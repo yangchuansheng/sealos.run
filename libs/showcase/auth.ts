@@ -4,7 +4,17 @@ import { z } from 'zod';
 export const LOGIN_COOKIE = 'showcase_login';
 export const SESSION_COOKIE = 'showcase_session';
 
-export type AuthConfig = { origin: string; clientId: string; callback: string; secret: string; secure: boolean };
+export type AuthConfig = {
+	origin: string;
+	clientId: string;
+	/** Exact callback URL per official site domain; the cloud redirects back to the one the trip started from. */
+	callbacks: [string, ...string[]];
+	/** Distinct origins of `callbacks`; the only site origins allowed to call the auth and vote APIs. */
+	allowedOrigins: [string, ...string[]];
+	secret: string;
+	secure: boolean;
+};
+
 export type SessionAccount = { uid: string; name: string | null };
 export type AuthErrorCode = 'expired' | 'failed';
 
@@ -23,38 +33,74 @@ export function parseAuthConfig(env: Record<string, string | undefined>): AuthCo
 	if (Buffer.byteLength(SHOWCASE_AUTH_SECRET) < 32) return null;
 	try {
 		const origin = new URL(SHOWCASE_AUTH_ORIGIN);
-		const callback = new URL(SHOWCASE_AUTH_CALLBACK_URL);
 		const validTransport = (url: URL) =>
 			url.protocol === 'https:' ||
 			(env['NODE_ENV'] !== 'production' &&
 				url.protocol === 'http:' &&
-				['127.0.0.1', '[::1]'].includes(url.hostname));
+				['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname));
 		if (
 			!validTransport(origin) ||
-			!validTransport(callback) ||
 			origin.username ||
 			origin.password ||
 			origin.pathname !== '/' ||
 			origin.search ||
-			origin.hash ||
-			callback.username ||
-			callback.password ||
-			callback.pathname !== '/api/showcase/auth/callback' ||
-			callback.search ||
-			callback.hash
+			origin.hash
 		) {
 			return null;
 		}
+		// One callback per official domain; entries are separated by whitespace or commas.
+		const candidates = [
+			...new Set(
+				SHOWCASE_AUTH_CALLBACK_URL.split(/[\s,]+/)
+					.filter(Boolean)
+					.map((href) => new URL(href).href),
+			),
+		];
+		const valid = candidates.every((href) => {
+			const url = new URL(href);
+			return (
+				validTransport(url) &&
+				!url.username &&
+				!url.password &&
+				url.pathname === '/api/showcase/auth/callback' &&
+				!url.search &&
+				!url.hash
+			);
+		});
+		const [primary, ...secondary] = candidates;
+		if (!valid || !primary) return null;
+		const origins = [...new Set(candidates.map((href) => new URL(href).origin))];
+		const [primaryOrigin, ...secondaryOrigins] = origins;
+		if (!primaryOrigin) return null;
 		return {
 			origin: origin.origin,
 			clientId: SHOWCASE_AUTH_CLIENT_ID.trim(),
-			callback: callback.href,
+			callbacks: [primary, ...secondary],
+			allowedOrigins: [primaryOrigin, ...secondaryOrigins],
 			secret: SHOWCASE_AUTH_SECRET,
-			secure: callback.protocol === 'https:',
+			secure: new URL(primary).protocol === 'https:',
 		};
 	} catch {
 		return null;
 	}
+}
+
+/** The exact callback registered for a site origin, or null when the origin may not use auth. */
+export function callbackForOrigin(config: AuthConfig, origin: string | null): string | null {
+	if (!origin) return null;
+	return config.callbacks.find((href) => new URL(href).origin === origin) ?? null;
+}
+
+export function isAllowedOrigin(config: AuthConfig, origin: string | null): boolean {
+	return callbackForOrigin(config, origin) !== null;
+}
+
+/** The site origin a top-level navigation arrived on, from ingress headers; null when unknown. */
+export function requestOriginFromHeaders(headers: { get(name: string): string | null }): string | null {
+	const host = headers.get('host')?.trim().toLowerCase();
+	if (!host || host.length > 253 || !/^(?:[a-z0-9_:-]+\.)*[a-z0-9_-]+(?::\d{1,5})?$/.test(host)) return null;
+	const proto = headers.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase() ?? 'http';
+	return proto === 'http' || proto === 'https' ? `${proto}://${host}` : null;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -63,6 +109,7 @@ const attemptSchema = z.object({
 	state: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
 	verifier: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
 	returnTo: z.string(),
+	callback: z.string().min(1).max(2048),
 	exp: z.number().int(),
 });
 const sessionSchema = z.object({
@@ -126,7 +173,7 @@ export function safeReturnPath(input: string | null): string | null {
 	return `${url.pathname}${url.search}`;
 }
 
-export function createLoginAttempt(secret: string, returnTo: string, now: number) {
+export function createLoginAttempt(secret: string, returnTo: string, callback: string, now: number) {
 	const target = safeReturnPath(returnTo);
 	if (!target) throw new Error('Invalid showcase return path');
 	const state = randomBytes(32).toString('base64url');
@@ -134,14 +181,21 @@ export function createLoginAttempt(secret: string, returnTo: string, now: number
 	return {
 		state,
 		challenge: createHash('sha256').update(verifier).digest('base64url'),
-		cookie: sign(secret, 'attempt', { state, verifier, returnTo: target, exp: now + 600 }),
+		cookie: sign(secret, 'attempt', { state, verifier, returnTo: target, callback, exp: now + 600 }),
 	};
 }
 
-export function readLoginAttempt(cookie: string | undefined, secret: string, state: string | null, now: number) {
+export function readLoginAttempt(
+	cookie: string | undefined,
+	secret: string,
+	state: string | null,
+	now: number,
+	allowedCallbacks?: readonly string[],
+) {
 	const result = attemptSchema.safeParse(verify(secret, 'attempt', cookie));
 	if (!result.success || result.data.exp <= now || result.data.state !== state) return null;
 	if (safeReturnPath(result.data.returnTo) !== result.data.returnTo) return null;
+	if (allowedCallbacks && !allowedCallbacks.includes(result.data.callback)) return null;
 	return result.data;
 }
 

@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { parseAuthConfig, SESSION_COOKIE } from '@/libs/showcase/auth';
+import { isAllowedOrigin, parseAuthConfig, SESSION_COOKIE } from '@/libs/showcase/auth';
 
 export async function POST(request: Request) {
 	const config = parseAuthConfig(process.env);
 	if (!config) return NextResponse.json({ error: 'unavailable' }, { status: 503 });
-	if (request.headers.get('origin') !== new URL(config.callback).origin) {
+	if (!isAllowedOrigin(config, request.headers.get('origin'))) {
 		return NextResponse.json({ error: 'invalid_origin' }, { status: 403 });
 	}
 	const response = NextResponse.json({ ok: true });

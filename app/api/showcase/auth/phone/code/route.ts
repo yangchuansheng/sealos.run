@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
+	isAllowedOrigin,
 	parseAuthConfig,
 	parsePhoneLoginConfig,
 	phoneChallengeFromCloudResponse,
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
 	const config = parsePhoneLoginConfig(process.env);
 	const oauth = parseAuthConfig(process.env);
 	if (!config || !oauth) return rejected('unavailable', 503);
-	if (request.headers.get('origin') !== new URL(oauth.callback).origin) return rejected('forbidden', 403);
+	if (!isAllowedOrigin(oauth, request.headers.get('origin'))) return rejected('forbidden', 403);
 	const ip = clientIp(request.headers);
 	if (!ip) return rejected('unavailable', 503);
 	if (!requestLimit(ip)) return rejected('rate_limited', 429);

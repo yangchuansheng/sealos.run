@@ -1,5 +1,12 @@
 import { NextResponse } from 'next/server';
-import { createLoginAttempt, LOGIN_COOKIE, parseAuthConfig, safeReturnPath } from '@/libs/showcase/auth';
+import {
+	callbackForOrigin,
+	createLoginAttempt,
+	LOGIN_COOKIE,
+	parseAuthConfig,
+	requestOriginFromHeaders,
+	safeReturnPath,
+} from '@/libs/showcase/auth';
 
 export async function GET(request: Request) {
 	const config = parseAuthConfig(process.env);
@@ -8,12 +15,16 @@ export async function GET(request: Request) {
 	const returnTo = params.getAll('returnTo');
 	const target = returnTo.length === 1 ? safeReturnPath(returnTo[0] ?? null) : null;
 	if (!target) return new NextResponse('登录地址无效。', { status: 400 });
-	const attempt = createLoginAttempt(config.secret, target, Math.floor(Date.now() / 1000));
+	// A top-level navigation carries no Origin header, so the ingress host decides which
+	// domain's callback the trip uses; unknown hosts never start a login.
+	const callback = callbackForOrigin(config, requestOriginFromHeaders(request.headers));
+	if (!callback) return new NextResponse('登录地址无效。', { status: 400 });
+	const attempt = createLoginAttempt(config.secret, target, callback, Math.floor(Date.now() / 1000));
 	const authorize = new URL('/api/auth/oauth2/code/authorize', config.origin);
 	authorize.search = new URLSearchParams({
 		response_type: 'code',
 		client_id: config.clientId,
-		redirect_uri: config.callback,
+		redirect_uri: callback,
 		state: attempt.state,
 		code_challenge: attempt.challenge,
 		code_challenge_method: 'S256',

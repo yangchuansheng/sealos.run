@@ -49,15 +49,29 @@ test('OAuth configuration rejects insecure or incomplete deployment settings', (
 test('login attempts bind state and PKCE to a signed, expiring cookie', () => {
 	assert.equal(typeof auth.createLoginAttempt, 'function');
 	const secret = 'a-strong-secret-at-least-32-characters';
-	const attempt = auth.createLoginAttempt(secret, '/showcase/rec123', 1_000);
+	const callback = 'https://sealos.run/api/showcase/auth/callback';
+	const attempt = auth.createLoginAttempt(secret, '/showcase/rec123', callback, 1_000);
 	const decoded = auth.readLoginAttempt(attempt.cookie, secret, attempt.state, 1_001);
 	assert.ok(decoded);
 	assert.equal(decoded.returnTo, '/showcase/rec123');
+	assert.equal(decoded.callback, callback);
 	assert.match(decoded.verifier, /^[A-Za-z0-9_-]{43,128}$/);
 	assert.equal(attempt.challenge, createHash('sha256').update(decoded.verifier).digest('base64url'));
 	assert.equal(auth.readLoginAttempt(attempt.cookie, secret, 'wrong-state', 1_001), null);
 	assert.equal(auth.readLoginAttempt(`${attempt.cookie}x`, secret, attempt.state, 1_001), null);
 	assert.equal(auth.readLoginAttempt(attempt.cookie, secret, attempt.state, 1_601), null);
+	// A callback outside the configured list invalidates the attempt even with a valid signature.
+	assert.equal(
+		auth.readLoginAttempt(attempt.cookie, secret, attempt.state, 1_001, [
+			'https://sealos.cn/api/showcase/auth/callback',
+		]),
+		null,
+	);
+	assert.ok(
+		auth.readLoginAttempt(attempt.cookie, secret, attempt.state, 1_001, [
+			'https://sealos.run/api/showcase/auth/callback',
+		]),
+	);
 });
 
 test('signed sessions reject altered, expired and unrelated cookies', () => {
@@ -69,7 +83,12 @@ test('signed sessions reject altered, expired and unrelated cookies', () => {
 	assert.equal(auth.readSession(`${cookie}x`, secret, 1_001), null);
 	assert.equal(auth.readSession(cookie, `${secret}x`, 1_001), null);
 	assert.equal(auth.readSession(cookie, secret, 2_000), null);
-	const attempt = auth.createLoginAttempt(secret, '/showcase', 1_000);
+	const attempt = auth.createLoginAttempt(
+		secret,
+		'/showcase',
+		'https://sealos.run/api/showcase/auth/callback',
+		1_000,
+	);
 	assert.equal(auth.readSession(attempt.cookie, secret, 1_001), null);
 });
 
@@ -354,4 +373,94 @@ test('phone login configuration needs the auth origin and a captcha scene id', (
 	]) {
 		assert.equal(auth.parsePhoneLoginConfig(invalid), null);
 	}
+});
+
+test('auth config accepts several callback domains and lists their origins', () => {
+	const base = {
+		SHOWCASE_AUTH_ORIGIN: 'https://bja.sealos.run',
+		SHOWCASE_AUTH_CLIENT_ID: 'showcase',
+		SHOWCASE_AUTH_SECRET: 'a-strong-secret-at-least-32-characters',
+		NODE_ENV: 'production',
+	};
+	const dual = auth.parseAuthConfig({
+		...base,
+		SHOWCASE_AUTH_CALLBACK_URL:
+			'https://sealos.run/api/showcase/auth/callback https://sealos.cn/api/showcase/auth/callback',
+	});
+	assert.ok(dual);
+	assert.deepEqual(dual.callbacks, [
+		'https://sealos.run/api/showcase/auth/callback',
+		'https://sealos.cn/api/showcase/auth/callback',
+	]);
+	assert.deepEqual(dual.allowedOrigins, ['https://sealos.run', 'https://sealos.cn']);
+	const single = auth.parseAuthConfig({
+		...base,
+		SHOWCASE_AUTH_CALLBACK_URL: 'https://sealos.run/api/showcase/auth/callback',
+	});
+	assert.deepEqual(single?.callbacks, ['https://sealos.run/api/showcase/auth/callback']);
+	const comma = auth.parseAuthConfig({
+		...base,
+		SHOWCASE_AUTH_CALLBACK_URL:
+			'https://sealos.run/api/showcase/auth/callback,https://sealos.cn/api/showcase/auth/callback',
+	});
+	assert.equal(comma?.callbacks.length, 2);
+	const dupe = auth.parseAuthConfig({
+		...base,
+		SHOWCASE_AUTH_CALLBACK_URL:
+			'https://sealos.run/api/showcase/auth/callback https://sealos.run/api/showcase/auth/callback',
+	});
+	assert.equal(dupe?.callbacks.length, 1);
+	const dev = auth.parseAuthConfig({
+		...base,
+		NODE_ENV: 'development',
+		SHOWCASE_AUTH_CALLBACK_URL:
+			'http://127.0.0.1:3210/api/showcase/auth/callback http://localhost:3210/api/showcase/auth/callback',
+	});
+	assert.ok(dev);
+	assert.deepEqual(dev.allowedOrigins, ['http://127.0.0.1:3210', 'http://localhost:3210']);
+	assert.equal(
+		auth.parseAuthConfig({
+			...base,
+			SHOWCASE_AUTH_CALLBACK_URL: 'https://sealos.run/api/showcase/auth/callback not-a-url',
+		}),
+		null,
+	);
+});
+
+test('origin helpers match the configured callback domains exactly', () => {
+	const dual = auth.parseAuthConfig({
+		SHOWCASE_AUTH_ORIGIN: 'https://bja.sealos.run',
+		SHOWCASE_AUTH_CLIENT_ID: 'showcase',
+		SHOWCASE_AUTH_SECRET: 'a-strong-secret-at-least-32-characters',
+		NODE_ENV: 'production',
+		SHOWCASE_AUTH_CALLBACK_URL:
+			'https://sealos.run/api/showcase/auth/callback https://sealos.cn/api/showcase/auth/callback',
+	});
+	assert.ok(dual);
+	assert.equal(auth.callbackForOrigin(dual, 'https://sealos.cn'), 'https://sealos.cn/api/showcase/auth/callback');
+	assert.equal(auth.callbackForOrigin(dual, 'https://sealos.run.evil.com'), null);
+	assert.equal(auth.callbackForOrigin(dual, 'http://sealos.run'), null);
+	assert.equal(auth.callbackForOrigin(dual, 'https://evil.example'), null);
+	assert.equal(auth.callbackForOrigin(dual, null), null);
+	assert.equal(auth.isAllowedOrigin(dual, 'https://sealos.run'), true);
+	assert.equal(auth.isAllowedOrigin(dual, 'http://sealos.cn'), false);
+	assert.equal(auth.isAllowedOrigin(dual, null), false);
+});
+
+test('navigation origin comes from the ingress host headers', () => {
+	const headers = (record: Record<string, string>) => ({
+		get: (name: string) => record[name.toLowerCase()] ?? null,
+	});
+	assert.equal(
+		auth.requestOriginFromHeaders(headers({ host: 'Sealos.Run', 'x-forwarded-proto': 'https' })),
+		'https://sealos.run',
+	);
+	assert.equal(auth.requestOriginFromHeaders(headers({ host: 'localhost:3210' })), 'http://localhost:3210');
+	assert.equal(
+		auth.requestOriginFromHeaders(headers({ host: 'sealos.run', 'x-forwarded-proto': 'https,http' })),
+		'https://sealos.run',
+	);
+	assert.equal(auth.requestOriginFromHeaders(headers({ host: 'sealos.run', 'x-forwarded-proto': 'ftp' })), null);
+	assert.equal(auth.requestOriginFromHeaders(headers({ host: 'se alos.run' })), null);
+	assert.equal(auth.requestOriginFromHeaders(headers({})), null);
 });

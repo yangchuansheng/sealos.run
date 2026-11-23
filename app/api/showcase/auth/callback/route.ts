@@ -4,9 +4,11 @@ import {
 	accountFromTrustedTokenResponse,
 	buildAuthErrorUrl,
 	createSession,
+	isAllowedOrigin,
 	LOGIN_COOKIE,
 	parseAuthConfig,
 	readLoginAttempt,
+	requestOriginFromHeaders,
 	SESSION_COOKIE,
 } from '@/libs/showcase/auth';
 
@@ -25,18 +27,26 @@ export async function GET(request: Request) {
 		return response;
 	};
 	const params = new URL(request.url).searchParams;
-	const callbackOrigin = new URL(config.callback).origin;
 	const states = params.getAll('state');
 	const now = Math.floor(Date.now() / 1000);
+	const requestOrigin = requestOriginFromHeaders(request.headers);
 	const attempt = readLoginAttempt(
 		(await cookies()).get(LOGIN_COOKIE)?.value,
 		config.secret,
 		states.length === 1 ? (states[0] ?? null) : null,
 		now,
+		config.callbacks,
 	);
 	if (!attempt) {
-		return clearAttempt(NextResponse.redirect(buildAuthErrorUrl(callbackOrigin, null, 'expired'), 303));
+		// Expired or missing attempts go back to whichever official domain the browser is on.
+		const fallback =
+			requestOrigin !== null && isAllowedOrigin(config, requestOrigin)
+				? requestOrigin
+				: new URL(config.callbacks[0]).origin;
+		return clearAttempt(NextResponse.redirect(buildAuthErrorUrl(fallback, null, 'expired'), 303));
 	}
+	// The trip must land on the domain it started from; the attempt carries its own callback.
+	const callbackOrigin = new URL(attempt.callback).origin;
 	const destination = new URL(attempt.returnTo, callbackOrigin);
 	if (params.get('error') === 'access_denied') return clearAttempt(NextResponse.redirect(destination, 303));
 	const codes = params.getAll('code');
@@ -50,7 +60,7 @@ export async function GET(request: Request) {
 			body: new URLSearchParams({
 				grant_type: 'authorization_code',
 				client_id: config.clientId,
-				redirect_uri: config.callback,
+				redirect_uri: attempt.callback,
 				code: codes[0],
 				code_verifier: attempt.verifier,
 			}),
@@ -79,7 +89,8 @@ export async function GET(request: Request) {
 			},
 		);
 		return clearAttempt(result);
-	} catch {
+	} catch (error) {
+		console.error('[showcase] sign-in failed', error instanceof Error ? error.message : error);
 		return clearAttempt(NextResponse.redirect(buildAuthErrorUrl(callbackOrigin, attempt.returnTo, 'failed'), 303));
 	}
 }

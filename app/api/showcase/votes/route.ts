@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import type { PoolClient } from 'pg';
-import { parseAuthConfig, readSession, SESSION_COOKIE } from '@/libs/showcase/auth';
+import { isAllowedOrigin, parseAuthConfig, readSession, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { getShowcasePool } from '@/libs/showcase/db';
 import { createRateLimiter } from '@/libs/showcase/rate-limit';
 import { clientIp, parseVoteRequest } from '@/libs/showcase/vote-request';
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
 	const config = parseAuthConfig(process.env);
 	const pool = getShowcasePool();
 	if (!config || !pool) return NextResponse.json({ error: 'unavailable' }, { status: 503 });
-	if (request.headers.get('origin') !== new URL(config.callback).origin) {
+	if (!isAllowedOrigin(config, request.headers.get('origin'))) {
 		return NextResponse.json({ error: 'invalid_origin' }, { status: 403 });
 	}
 	const voterId = readSession(
@@ -57,7 +57,7 @@ export async function DELETE(request: Request) {
 	const config = parseAuthConfig(process.env);
 	const pool = getShowcasePool();
 	if (!config || !pool) return NextResponse.json({ error: 'unavailable' }, { status: 503 });
-	if (request.headers.get('origin') !== new URL(config.callback).origin) {
+	if (!isAllowedOrigin(config, request.headers.get('origin'))) {
 		return NextResponse.json({ error: 'invalid_origin' }, { status: 403 });
 	}
 	const voterId = readSession(
