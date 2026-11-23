@@ -5,6 +5,8 @@ import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import type { Standing } from '@/libs/showcase/board';
 import type { VoteSnapshot } from '@/libs/showcase/ranking';
+import type { PhoneLoginConfig } from '../../components/ShowcaseLoginDialog';
+import { ShowcaseLoginDialog } from '../../components/ShowcaseLoginDialog';
 import { useVotes } from '../../utils/useVotes';
 
 function describeStanding({ rank, lead, toLeader, toPodium }: Standing): string {
@@ -27,6 +29,8 @@ type ProjectVotePanelProps = {
 	/** The account's daily voting allowance. */
 	voting: VoteSnapshot | null;
 	votingDisabled: boolean;
+	/** Null when the domestic phone login is not configured. */
+	phoneLogin: PhoneLoginConfig | null;
 };
 
 export function ProjectVotePanel({
@@ -37,8 +41,21 @@ export function ProjectVotePanel({
 	standing,
 	voting,
 	votingDisabled,
+	phoneLogin,
 }: ProjectVotePanelProps) {
-	const { snapshot, pendingId, failures, vote, logout, loggingOut, authError, dismissAuthError } = useVotes(voting);
+	const {
+		snapshot,
+		pendingId,
+		failures,
+		vote,
+		cancelVote,
+		logout,
+		loggingOut,
+		loginPrompt,
+		confirmLogin,
+		dismissLogin,
+		completeLogin,
+	} = useVotes(voting);
 
 	const votes = snapshot?.counts[projectId] ?? standing?.votes;
 	const spent = snapshot?.account === 'spent';
@@ -73,36 +90,23 @@ export function ProjectVotePanel({
 					<Button
 						className='mt-6 h-11 w-full first:mt-0 disabled:opacity-100'
 						variant={spent || unavailable || failure?.blocked ? 'secondary' : 'default'}
-						disabled={unavailable || spent || pendingId !== null || failure?.blocked}
-						onClick={() => vote(projectId)}
+						disabled={unavailable || (spent && !voted) || pendingId !== null || failure?.blocked}
+						onClick={voted ? () => cancelVote(projectId) : () => vote(projectId)}
 					>
 						{unavailable
 							? '投票功能暂未开放'
 							: voted
-								? '今天已为它投票'
+								? '取消投票'
 								: spent
-									? '今天的票已投出'
+									? '今天的票已投给其他作品'
 									: snapshot.account === 'anonymous'
 										? '登录后投票'
 										: '为它投票'}
 					</Button>
 					{snapshot && (
-						<p className='text-muted-foreground mt-2 text-sm'>每个账号每天一票，北京时间 0 点更新。</p>
-					)}
-					{authError && (
-						<div
-							role='alert'
-							className='border-destructive/30 bg-destructive/5 text-destructive mt-3 flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-sm'
-						>
-							<span>{authError}</span>
-							<button
-								type='button'
-								className='shrink-0 underline underline-offset-4 hover:opacity-80'
-								onClick={dismissAuthError}
-							>
-								关闭
-							</button>
-						</div>
+						<p className='text-muted-foreground mt-2 text-sm'>
+							每个账号每天一票，可取消改投；北京时间 0 点更新。
+						</p>
 					)}
 					{snapshot && failure && (
 						<output className='text-destructive mt-2 block text-sm'>{failure.message}</output>
@@ -151,6 +155,13 @@ export function ProjectVotePanel({
 					</ul>
 				</div>
 			)}
+			<ShowcaseLoginDialog
+				open={loginPrompt}
+				onLogin={confirmLogin}
+				onDismiss={dismissLogin}
+				onSuccess={completeLogin}
+				phoneLogin={phoneLogin}
+			/>
 		</aside>
 	);
 }

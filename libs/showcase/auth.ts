@@ -74,10 +74,15 @@ const ACCOUNT_NAME_LIMIT = 64;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: Display names must reject control characters.
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/g;
 
+// Accounts created by phone keep the phone number as their nickname; it must never be shown or stored whole.
+const PHONE_NUMBER = /^1[3-9]\d{9}$/;
+
 function normalizeAccountName(value: unknown): string | null {
 	if (typeof value !== 'string') return null;
 	const cleaned = value.replace(CONTROL_CHARACTERS, '').trim();
-	return cleaned ? [...cleaned].slice(0, ACCOUNT_NAME_LIMIT).join('') : null;
+	if (!cleaned) return null;
+	const shown = PHONE_NUMBER.test(cleaned) ? `${cleaned.slice(0, 3)}****${cleaned.slice(-4)}` : cleaned;
+	return [...shown].slice(0, ACCOUNT_NAME_LIMIT).join('');
 }
 
 function sign(secret: string, purpose: string, value: unknown): string {
@@ -175,6 +180,115 @@ export function buildAuthErrorUrl(baseOrigin: string, returnTo: string | null, c
 	const url = new URL(safeReturnPath(returnTo) ?? '/showcase', baseOrigin);
 	url.searchParams.set('authError', code);
 	return url;
+}
+
+/** Only use with the trusted, direct JSON response of the cloud's phone verify endpoint (getGlobalTokenSvc). */
+export function accountFromTrustedPhoneVerifyResponse(body: unknown): { uid: string; name: string | null } | null {
+	const result = z
+		.object({
+			code: z.number(),
+			data: z
+				.object({
+					token: z.string().min(1).max(8192),
+					user: z.object({ userUid: z.string().regex(UUID), name: z.unknown().optional() }),
+				})
+				.nullable(),
+		})
+		.safeParse(body);
+	if (!result.success || result.data.code !== 200 || !result.data.data) return null;
+	return {
+		uid: result.data.data.user.userUid.toLowerCase(),
+		name: normalizeAccountName(result.data.data.user.name),
+	};
+}
+
+export type PhoneChallenge = { challengeId: string; expiresIn: number; resendAfter: number };
+
+/** Only use with the trusted, direct JSON response of the cloud's phone sms endpoint (sendSmsCodeResp). */
+export function phoneChallengeFromCloudResponse(body: unknown): PhoneChallenge | null {
+	const result = z
+		.object({
+			code: z.number(),
+			data: z
+				.object({ challengeId: z.string().regex(UUID), expiresIn: z.number(), resendAfter: z.number() })
+				.nullable(),
+		})
+		.safeParse(body);
+	if (!result.success || result.data.code !== 200 || !result.data.data) return null;
+	return result.data.data;
+}
+
+export type PhoneCloudRejection = {
+	status: 400 | 401 | 429 | 502;
+	reason:
+		| 'invalid'
+		| 'unauthorized'
+		| 'captcha'
+		| 'expired_code'
+		| 'invalid_code'
+		| 'send_rate_limited'
+		| 'attempts_exhausted'
+		| 'upstream';
+	remainingAttempts?: number;
+	retryAfter?: number;
+};
+
+const UPSTREAM_REJECTION: PhoneCloudRejection = { status: 502, reason: 'upstream' };
+
+/**
+ * The cloud answers every phone request with HTTP 200 and the real status in `code`
+ * (jsonRes and the sms middleware in its desktop backend). Known client rejections keep their
+ * status class and retry details; server-side failures and unknown envelopes are upstream errors.
+ */
+export function phoneCloudRejection(body: unknown): PhoneCloudRejection {
+	const envelope = z.object({ code: z.number(), data: z.unknown() }).safeParse(body);
+	if (!envelope.success) return UPSTREAM_REJECTION;
+	const { code, data } = envelope.data;
+	if (code === 400) return { status: 400, reason: 'invalid' };
+	if (code === 401) return { status: 401, reason: 'unauthorized' };
+	const detail = z
+		.object({
+			error: z.string().optional(),
+			remainingAttempts: z.number().optional(),
+			retryAfter: z.number().optional(),
+		})
+		.safeParse(data);
+	if (!detail.success) return UPSTREAM_REJECTION;
+	const { error, remainingAttempts, retryAfter } = detail.data;
+	if (code === 409) {
+		if (error === undefined) return { status: 400, reason: 'captcha' };
+		if (error === 'expired_code') return { status: 400, reason: 'expired_code' };
+		if (error === 'invalid_code') {
+			return {
+				status: 400,
+				reason: 'invalid_code',
+				...(remainingAttempts !== undefined && { remainingAttempts }),
+			};
+		}
+	}
+	if (code === 429) {
+		if (error === 'send_rate_limited') {
+			return { status: 429, reason: 'send_rate_limited', ...(retryAfter !== undefined && { retryAfter }) };
+		}
+		if (error === 'attempts_exhausted') {
+			return { status: 429, reason: 'attempts_exhausted', ...(retryAfter !== undefined && { retryAfter }) };
+		}
+	}
+	return UPSTREAM_REJECTION;
+}
+
+/** Phone login is the domestic cloud's supported in-page method; it reuses the OAuth origin and needs the captcha scene. */
+export function parsePhoneLoginConfig(env: Record<string, string | undefined>): {
+	origin: string;
+	sceneId: string;
+	prefix: string;
+} | null {
+	const auth = parseAuthConfig(env);
+	if (!auth) return null;
+	const sceneId = env['SHOWCASE_ALIYUN_CAPTCHA_SCENE_ID']?.trim();
+	const prefix = env['SHOWCASE_ALIYUN_CAPTCHA_PREFIX']?.trim() || 'sealos';
+	if (!sceneId || !/^[A-Za-z0-9]{4,64}$/.test(sceneId)) return null;
+	return { origin: auth.origin, sceneId, prefix };
 }
 
 /** Only use with a direct, no-redirect HTTPS response from the configured Sealos token endpoint. */

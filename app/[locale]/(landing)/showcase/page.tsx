@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
-import { parseAuthConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
+import { parseAuthConfig, parsePhoneLoginConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { buildBoardPage } from '@/libs/showcase/board';
 import { loadProjects, loadVoting } from '@/libs/showcase/load';
 import { parsePage } from '@/libs/showcase/pagination';
@@ -33,6 +33,7 @@ export default async function ShowcasePage({ searchParams }: PageProps) {
 		loadProjects(),
 		loadVoting(session?.uid ?? null, Boolean(auth), session?.name ?? null),
 	]);
+	const phoneLogin = parsePhoneLoginConfig(process.env);
 	return (
 		<>
 			<HeroSection />
@@ -45,6 +46,7 @@ export default async function ShowcasePage({ searchParams }: PageProps) {
 					})}
 					voting={voting}
 					query={query}
+					phoneLogin={phoneLogin}
 				/>
 			)}
 			<BountySection />

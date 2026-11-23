@@ -16,6 +16,8 @@ export type VoteButtonProps = {
 	busy: boolean;
 	failure: VoteFailure | undefined;
 	onVote: () => void;
+	/** Present only while this button's vote is the account's cast vote: clicking takes it back. */
+	onCancel?: () => void;
 	className?: string;
 };
 
@@ -28,6 +30,7 @@ export function VoteButton({
 	busy,
 	failure,
 	onVote,
+	onCancel,
 	className,
 }: VoteButtonProps) {
 	const [celebrate, setCelebrate] = React.useState(false);
@@ -45,12 +48,20 @@ export function VoteButton({
 			<button
 				type='button'
 				className={css['vote']}
-				disabled={closed || spent || busy || failure?.blocked}
+				disabled={closed || (spent && !voted) || busy || failure?.blocked}
 				data-busy={busy || undefined}
 				aria-pressed={closed || failure?.blocked ? undefined : voted}
-				aria-label={unavailable ? undefined : `${voted ? '今天已为' : '为'}「${name}」点赞，当前 ${votes} 票`}
-				title={closed ? '投票功能暂未开放' : spent ? '今天的票已投出' : undefined}
-				onClick={onVote}
+				aria-label={
+					unavailable
+						? undefined
+						: voted
+							? `取消为「${name}」点赞，当前 ${votes} 票`
+							: `为「${name}」点赞，当前 ${votes} 票`
+				}
+				title={
+					closed ? '投票功能暂未开放' : spent && !voted ? '今天的票已投给其他作品，可在那里取消' : undefined
+				}
+				onClick={voted ? onCancel : onVote}
 			>
 				{voted ? (
 					<Icon

@@ -41,6 +41,7 @@ export function ProjectCard({ project, rank, vote }: ProjectCardProps) {
 		<li
 			className={css['slot']}
 			data-rank={rank}
+			data-project-id={project.id}
 		>
 			{rank === 1 && <Top1CrownBackdropSvg className={css['crownBackdrop']} />}
 			<span

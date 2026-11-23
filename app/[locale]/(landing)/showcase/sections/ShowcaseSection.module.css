@@ -35,11 +35,6 @@
 	line-height: 1.2;
 	letter-spacing: -0.025em;
 }
-.heading p {
-	margin-top: 20px;
-	color: #686873;
-	font-size: 15px;
-}
 
 /* ---------- ambient pixel backdrop ---------- */
 .backdrop {
@@ -146,7 +141,7 @@
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr);
 	align-items: end;
 	gap: 28px;
-	margin: 196px 0 0;
+	margin: 248px 0 0;
 	padding: 0;
 	list-style: none;
 }
@@ -904,12 +899,16 @@
 @media (max-width: 900px) {
 	.podium {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		margin-top: 190px;
+		/* The row gap keeps clear of the floating rank labels above the second-row cards. */
+		gap: 48px 28px;
+		margin-top: 238px;
 	}
 	.slot[data-rank="1"] {
 		order: 0;
 		grid-column: 1 / -1;
-		margin-bottom: 28px;
+		/* A spotlight card, not a full-bleed banner: centered and capped on the two-column stage. */
+		width: min(100%, 520px);
+		margin: 0 auto 28px;
 	}
 	.slot[data-rank="2"],
 	.slot[data-rank="3"] {
@@ -946,13 +945,9 @@
 	.heading h2 {
 		font-size: 32px;
 	}
-	.heading p {
-		margin-top: 16px;
-		font-size: 14px;
-	}
 	.podium {
-		margin-top: 160px;
-		gap: 14px;
+		margin-top: 200px;
+		gap: 40px 14px;
 	}
 	.cardBody {
 		gap: 10px;
@@ -1048,7 +1043,8 @@
 		justify-self: end;
 	}
 }
-@media (max-width: 640px) {
+/* Below this the two-up cards would get too small; the podium stacks into one column. */
+@media (max-width: 559px) {
 	.podium {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 56px;

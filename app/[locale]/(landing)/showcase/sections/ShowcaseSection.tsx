@@ -11,7 +11,8 @@ import { Pagination } from '../components/Pagination';
 import { PodiumBackdrop } from '../components/PodiumBackdrop';
 import { ProjectCard } from '../components/ProjectCard';
 import { ProjectRow } from '../components/ProjectRow';
-import { ShowcaseAuthBar } from '../components/ShowcaseAuthBar';
+import type { PhoneLoginConfig } from '../components/ShowcaseLoginDialog';
+import { ShowcaseLoginDialog } from '../components/ShowcaseLoginDialog';
 import { ShowcaseSearch } from '../components/ShowcaseSearch';
 import { useVotes } from '../utils/useVotes';
 import css from './ShowcaseSection.module.css';
@@ -22,12 +23,28 @@ type ShowcaseSectionProps = {
 	/** The account's voting allowance and live counts. */
 	voting: VoteSnapshot | null;
 	query: string;
+	/** Null when the domestic phone login is not configured. */
+	phoneLogin: PhoneLoginConfig | null;
 };
 
-export function ShowcaseSection({ board, voting, query }: ShowcaseSectionProps) {
+export function ShowcaseSection({ board, voting, query, phoneLogin }: ShowcaseSectionProps) {
 	const shown = board ? [...board.podium, ...board.rows] : [];
-	const { snapshot, pendingId, failures, vote, login, logout, loggingOut, authError, dismissAuthError } =
-		useVotes(voting);
+	const listedIds = React.useMemo(
+		() => (board ? [...board.podium, ...board.rows].map((project) => project.id) : undefined),
+		[board],
+	);
+	const {
+		snapshot,
+		pendingId,
+		failures,
+		vote,
+		cancelVote,
+		loginPrompt,
+		confirmLogin,
+		dismissLogin,
+		completeLogin,
+		highlightId,
+	} = useVotes(voting, listedIds);
 	const page = board?.page ?? 1;
 	const router = useRouter();
 	const listRef = React.useRef<HTMLElement>(null);
@@ -47,6 +64,26 @@ export function ShowcaseSection({ board, voting, query }: ShowcaseSectionProps) 
 		});
 	}, [listKey]);
 
+	// A returning visitor's vote intent names one work on this page; the id is validated
+	// (alphanumeric) before it may become a selector. The rAF loop rides out hydration and
+	// pagination timing so the smooth scroll starts once the card is actually in the DOM.
+	React.useEffect(() => {
+		if (!highlightId) return;
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let frame = 0;
+		const startedAt = performance.now();
+		const seek = () => {
+			const target = document.querySelector(`[data-project-id="${highlightId}"]`);
+			if (target) {
+				target.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' });
+				return;
+			}
+			if (performance.now() - startedAt < 2000) frame = requestAnimationFrame(seek);
+		};
+		frame = requestAnimationFrame(seek);
+		return () => cancelAnimationFrame(frame);
+	}, [highlightId]);
+
 	const topThree = board?.podium ?? [];
 	const rows = board?.rows ?? [];
 	const featuredMatches = board?.featuredMatches ?? 0;
@@ -60,6 +97,7 @@ export function ShowcaseSection({ board, voting, query }: ShowcaseSectionProps) 
 		busy: pendingId !== null,
 		failure: failures[id],
 		onVote: () => vote(id),
+		onCancel: () => cancelVote(id),
 	});
 
 	React.useEffect(() => {
@@ -92,22 +130,7 @@ export function ShowcaseSection({ board, voting, query }: ShowcaseSectionProps) 
 				<div className={css['container']}>
 					<div className={css['heading']}>
 						<h2>造物主作品馆</h2>
-						<p>
-							{!board
-								? '作品馆暂时打不开，请稍后再来'
-								: votingOpen
-									? '全部在线真实运行，点赞前三名置顶展示'
-									: '投票功能暂未开放'}
-						</p>
 					</div>
-					<ShowcaseAuthBar
-						snapshot={snapshot}
-						authError={authError}
-						loggingOut={loggingOut}
-						onLogin={login}
-						onLogout={logout}
-						onDismissAuthError={dismissAuthError}
-					/>
 					{topThree.length > 0 && (
 						<ol
 							ref={podiumRef}
@@ -199,6 +222,13 @@ export function ShowcaseSection({ board, voting, query }: ShowcaseSectionProps) 
 					)}
 				</div>
 			</div>
+			<ShowcaseLoginDialog
+				open={loginPrompt}
+				onLogin={confirmLogin}
+				onDismiss={dismissLogin}
+				onSuccess={completeLogin}
+				phoneLogin={phoneLogin}
+			/>
 		</section>
 	);
 }

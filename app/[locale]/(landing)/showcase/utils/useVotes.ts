@@ -3,24 +3,15 @@
 import React from 'react';
 import { useRouter } from '@/libs/i18n/navigation';
 import type { VoteSnapshot } from '@/libs/showcase/ranking';
+import { returnFocus } from '@/libs/showcase/return-focus';
 import { parseVoteRequest } from '@/libs/showcase/vote-request';
 
 export type VoteFailure = { message: string; blocked: boolean };
 type OwnVote = { day: string; projectId: string | null; votes?: number };
-type AuthErrorCode = 'expired' | 'failed';
 type PendingVote = { projectId: string; exp: number };
 
 const PENDING_VOTE_KEY = 'showcase_pending_vote';
 const PENDING_VOTE_TTL_MS = 10 * 60_000;
-const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, string> = {
-	expired: '登录已过期，请重新登录',
-	failed: '登录未完成，请重试',
-};
-
-/** Mirrors `parseAuthError`; `libs/showcase/auth.ts` imports `node:crypto` and stays server-only. */
-function authErrorCode(value: string | null): AuthErrorCode | null {
-	return value === 'expired' || value === 'failed' ? value : null;
-}
 
 function readPendingVote(): PendingVote | null {
 	try {
@@ -56,13 +47,16 @@ function clearPendingVote() {
 }
 
 /** The server is authoritative; optimistic state is scoped to the same activity day. */
-export function useVotes(serverSnapshot: VoteSnapshot | null) {
+export function useVotes(serverSnapshot: VoteSnapshot | null, highlightIds?: readonly string[]) {
 	const router = useRouter();
 	const [own, setOwn] = React.useState<OwnVote | null>(null);
 	const [pendingId, setPendingId] = React.useState<string | null>(null);
 	const [failures, setFailures] = React.useState<Partial<Record<string, VoteFailure>>>({});
-	const [authError, setAuthError] = React.useState<string | null>(null);
 	const [loggingOut, setLoggingOut] = React.useState(false);
+	/** True while the "sign in to vote" dialog is open; the pending vote is already stored. */
+	const [loginPrompt, setLoginPrompt] = React.useState(false);
+	/** The stored vote to scroll to once this page renders it; set once per mount after a sign-in trip. */
+	const [highlightId, setHighlightId] = React.useState<string | null>(null);
 	const autoVotedRef = React.useRef(false);
 	const activeOwn =
 		own && serverSnapshot && own.day === serverSnapshot.day && serverSnapshot.account === 'ready' ? own : null;
@@ -103,11 +97,11 @@ export function useVotes(serverSnapshot: VoteSnapshot | null) {
 		};
 	}, [router, serverSnapshot]);
 
+	// A failed sign-in is just "signed out": the callback's authError marker is stripped from
+	// the address bar and nothing is displayed — the visitor simply taps the vote again.
 	React.useEffect(() => {
 		const url = new URL(window.location.href);
-		const code = authErrorCode(url.searchParams.get('authError'));
-		if (!code) return;
-		setAuthError(AUTH_ERROR_MESSAGES[code]);
+		if (!url.searchParams.has('authError')) return;
 		url.searchParams.delete('authError');
 		window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
 	}, []);
@@ -121,11 +115,15 @@ export function useVotes(serverSnapshot: VoteSnapshot | null) {
 		);
 	};
 
+	const askForLogin = (projectId: string) => {
+		writePendingVote(projectId);
+		setLoginPrompt(true);
+	};
+
 	const vote = async (projectId: string) => {
 		if (!snapshot || pendingId || snapshot.account === 'spent' || snapshot.account === 'unavailable') return;
 		if (snapshot.account === 'anonymous') {
-			writePendingVote(projectId);
-			login();
+			askForLogin(projectId);
 			return;
 		}
 		setPendingId(projectId);
@@ -137,8 +135,7 @@ export function useVotes(serverSnapshot: VoteSnapshot | null) {
 				body: JSON.stringify({ projectId }),
 			});
 			if (response.status === 401) {
-				writePendingVote(projectId);
-				login();
+				askForLogin(projectId);
 				return;
 			}
 			if (response.status === 409) {
@@ -180,21 +177,52 @@ export function useVotes(serverSnapshot: VoteSnapshot | null) {
 		voteRef.current = vote;
 	});
 
+	/** A cast vote can be taken back; the day's allowance returns and may move to another work. */
+	const cancelVote = async (projectId: string) => {
+		if (!snapshot || pendingId) return;
+		if (snapshot.account !== 'spent' || snapshot.votedProjectId !== projectId) return;
+		setPendingId(projectId);
+		setFailures((current) => ({ ...current, [projectId]: undefined }));
+		try {
+			const response = await fetch('/api/showcase/votes', { method: 'DELETE' });
+			if (response.status === 429) {
+				setFailures((current) => ({
+					...current,
+					[projectId]: { message: '操作太频繁，请稍后再试', blocked: false },
+				}));
+				return;
+			}
+			// 404 means the server had no vote to cancel; the refresh resyncs the buttons either way.
+			if (!response.ok && response.status !== 404) {
+				throw new Error(`cancel vote request failed: ${response.status}`);
+			}
+			router.refresh();
+		} catch (error) {
+			console.error('[showcase] cancel failed', error);
+			setFailures((current) => ({
+				...current,
+				[projectId]: { message: '取消没成功，请再试一次', blocked: false },
+			}));
+		} finally {
+			setPendingId(null);
+		}
+	};
+
 	React.useEffect(() => {
 		if (!serverSnapshot) return;
 		if (serverSnapshot.account === 'anonymous') autoVotedRef.current = false;
-		if (serverSnapshot.account !== 'ready') {
-			clearPendingVote();
-			return;
+		const stored = readPendingVote();
+		// While anonymous the stored vote is what the visitor is about to cast after signing in, so a
+		// data refresh must keep it; only a closed vote or an account that already voted today drops it.
+		const focus = returnFocus(serverSnapshot.account, highlightIds, stored);
+		if (focus.clearStoredVote) clearPendingVote();
+		if (focus.castVote && stored && !autoVotedRef.current) {
+			if (stored.exp <= Date.now()) return;
+			autoVotedRef.current = true;
+			void voteRef.current(stored.projectId);
 		}
-		if (autoVotedRef.current) return;
-		const pending = readPendingVote();
-		if (!pending) return;
-		clearPendingVote();
-		if (pending.exp <= Date.now()) return;
-		autoVotedRef.current = true;
-		void voteRef.current(pending.projectId);
-	}, [serverSnapshot]);
+		if (focus.highlightId) setHighlightId(focus.highlightId);
+	}, [serverSnapshot, highlightIds]);
 
 	const logout = async () => {
 		if (loggingOut) return;
@@ -211,7 +239,35 @@ export function useVotes(serverSnapshot: VoteSnapshot | null) {
 		}
 	};
 
-	const dismissAuthError = () => setAuthError(null);
+	const confirmLogin = () => {
+		setLoginPrompt(false);
+		login();
+	};
 
-	return { snapshot, pendingId, failures, vote, login, logout, loggingOut, authError, dismissAuthError };
+	const dismissLogin = () => {
+		setLoginPrompt(false);
+		clearPendingVote();
+	};
+
+	/** The dialog signed the visitor in; the stored pending vote survives so the auto-vote effect completes it. */
+	const completeLogin = () => {
+		setLoginPrompt(false);
+		router.refresh();
+	};
+
+	return {
+		snapshot,
+		pendingId,
+		failures,
+		vote,
+		cancelVote,
+		login,
+		logout,
+		loggingOut,
+		highlightId,
+		loginPrompt,
+		confirmLogin,
+		dismissLogin,
+		completeLogin,
+	};
 }

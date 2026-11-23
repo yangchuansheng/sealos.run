@@ -117,6 +117,9 @@ test('display names prefer preferred_username, fall back to user_id and stay wit
 	assert.equal(nameOf({ preferred_username: '   ', user_id: '  user-2  ' }), 'user-2');
 	assert.equal(nameOf({ preferred_username: '', user_id: '' }), null);
 	assert.equal(nameOf({ preferred_username: 42, user_id: 'user-3' }), 'user-3');
+	// Accounts created by phone keep the phone number as their nickname; it must not be shown or stored whole.
+	assert.equal(nameOf({ preferred_username: '13812345678' }), '138****5678');
+	assert.equal(nameOf({ preferred_username: '12345678901' }), '12345678901');
 	assert.equal(nameOf({}), null);
 
 	assert.equal(nameOf({ preferred_username: 'a\u0000b\u001fc\u007f' }), 'abc');
@@ -183,5 +186,172 @@ test('callback errors stay within known codes and safe showcase paths', () => {
 		assert.equal(reset.origin, 'https://sealos.cn');
 		assert.equal(reset.pathname, '/showcase');
 		assert.equal(reset.searchParams.get('authError'), 'expired');
+	}
+});
+
+test('trusted phone verify responses must carry a real account before a session is issued', () => {
+	assert.equal(typeof auth.accountFromTrustedPhoneVerifyResponse, 'function');
+	const uid = 'c85cd505-fb10-4ff9-a8f4-4ba89fbe6643';
+	// Shape returned by getGlobalTokenSvc in the cloud's desktop backend.
+	const response = (data: unknown) => ({ code: 200, message: 'Successfully', data });
+	const valid = response({
+		token: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.sig',
+		user: { name: '  小明\u0000  ', avatar: '', userUid: 'C85CD505-FB10-4FF9-A8F4-4BA89FBE6643' },
+		needInit: false,
+	});
+	assert.deepEqual(auth.accountFromTrustedPhoneVerifyResponse(valid), { uid, name: '小明' });
+	assert.deepEqual(
+		auth.accountFromTrustedPhoneVerifyResponse(response({ token: 't', user: { userUid: uid }, needInit: true })),
+		{ uid, name: null },
+	);
+	assert.deepEqual(
+		auth.accountFromTrustedPhoneVerifyResponse(
+			response({ token: 't', user: { userUid: uid, name: '13812345678' } }),
+		),
+		{ uid, name: '138****5678' },
+	);
+
+	for (const invalid of [
+		response({ token: 't', user: { userUid: 'not-an-account' } }),
+		response({ token: 't' }),
+		response({ token: '', user: { userUid: uid } }),
+		response({ user: { userUid: uid } }),
+		{ code: 401, message: 'Account banned', data: null },
+		{ code: 401, message: 'Unauthorized', data: null },
+		{ code: 40000, message: 'Unauthorized', data: { error: 'OAUTH_PROVIDER_CONFLICT' } },
+		{ code: 200, message: 'Successfully', data: null },
+		{ data: { token: 't', user: { userUid: uid } } },
+		null,
+		'ok',
+	]) {
+		assert.equal(auth.accountFromTrustedPhoneVerifyResponse(invalid), null);
+	}
+});
+
+test('phone sms challenges carry a UUID challenge id and the resend timing', () => {
+	assert.equal(typeof auth.phoneChallengeFromCloudResponse, 'function');
+	// Shape returned by sendSmsCodeResp in the cloud's desktop backend.
+	const challengeId = '6f1a2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b';
+	assert.deepEqual(
+		auth.phoneChallengeFromCloudResponse({
+			code: 200,
+			message: 'successfully',
+			data: { challengeId, expiresIn: 300, resendAfter: 60 },
+		}),
+		{ challengeId, expiresIn: 300, resendAfter: 60 },
+	);
+	for (const invalid of [
+		{ code: 409, message: 'captcha verification failed', data: { result: false, code: 'T001' } },
+		{ code: 200, message: 'successfully', data: { challengeId: 'not-a-uuid', expiresIn: 300, resendAfter: 60 } },
+		{ code: 200, message: 'successfully', data: { challengeId } },
+		{ code: 200, message: 'successfully', data: null },
+		null,
+	]) {
+		assert.equal(auth.phoneChallengeFromCloudResponse(invalid), null);
+	}
+});
+
+test('cloud rejections keep the real status class and retry details', () => {
+	assert.equal(typeof auth.phoneCloudRejection, 'function');
+	const upstream = { status: 502, reason: 'upstream' };
+	// Exact bodies from the cloud's sms middleware and token service; every one arrives as HTTP 200.
+	assert.deepEqual(auth.phoneCloudRejection({ code: 400, message: 'phoneNumbers is invalid', data: null }), {
+		status: 400,
+		reason: 'invalid',
+	});
+	assert.deepEqual(auth.phoneCloudRejection({ code: 401, message: 'Account banned', data: null }), {
+		status: 401,
+		reason: 'unauthorized',
+	});
+	assert.deepEqual(
+		auth.phoneCloudRejection({
+			code: 409,
+			message: 'captcha verification failed',
+			data: { result: false, code: 'T001' },
+		}),
+		{ status: 400, reason: 'captcha' },
+	);
+	assert.deepEqual(
+		auth.phoneCloudRejection({
+			code: 409,
+			message: 'Verification code has expired',
+			data: { error: 'expired_code' },
+		}),
+		{ status: 400, reason: 'expired_code' },
+	);
+	assert.deepEqual(
+		auth.phoneCloudRejection({
+			code: 409,
+			message: 'Verification code is incorrect',
+			data: { error: 'invalid_code', remainingAttempts: 3 },
+		}),
+		{ status: 400, reason: 'invalid_code', remainingAttempts: 3 },
+	);
+	assert.deepEqual(
+		auth.phoneCloudRejection({
+			code: 429,
+			message: 'Verification code sending is rate limited',
+			data: { error: 'send_rate_limited', retryAfter: 42 },
+		}),
+		{ status: 429, reason: 'send_rate_limited', retryAfter: 42 },
+	);
+	assert.deepEqual(
+		auth.phoneCloudRejection({
+			code: 429,
+			message: 'Verification attempts exhausted',
+			data: { error: 'attempts_exhausted', remainingAttempts: 0, retryAfter: 900 },
+		}),
+		{ status: 429, reason: 'attempts_exhausted', retryAfter: 900 },
+	);
+	// Server-side failures and unknown envelopes are upstream errors, never user errors.
+	for (const invalid of [
+		{ code: 500, message: 'SMS sending failed', data: null },
+		{ code: 500, message: 'not support', data: null },
+		{ code: 40000, message: 'Unauthorized', data: { error: 'OAUTH_PROVIDER_CONFLICT' } },
+		{ code: 409, message: 'new shape', data: { error: 'something_new' } },
+		{ code: 409, message: 'no data' },
+		{ code: 429, message: 'limited', data: null },
+		{ code: 200, message: 'Successfully', data: {} },
+		{ code: '409', message: 'string code' },
+		null,
+		'error',
+	]) {
+		assert.deepEqual(auth.phoneCloudRejection(invalid), upstream);
+	}
+});
+
+test('phone login configuration needs the auth origin and a captcha scene id', () => {
+	assert.equal(typeof auth.parsePhoneLoginConfig, 'function');
+	const oauth = {
+		SHOWCASE_AUTH_ORIGIN: 'https://bja.sealos.run',
+		SHOWCASE_AUTH_CLIENT_ID: 'showcase',
+		SHOWCASE_AUTH_CALLBACK_URL: 'https://sealos.run/api/showcase/auth/callback',
+		SHOWCASE_AUTH_SECRET: 'a-strong-secret-at-least-32-characters',
+		NODE_ENV: 'production',
+	};
+	assert.deepEqual(auth.parsePhoneLoginConfig({ ...oauth, SHOWCASE_ALIYUN_CAPTCHA_SCENE_ID: 'abc123' }), {
+		origin: 'https://bja.sealos.run',
+		sceneId: 'abc123',
+		prefix: 'sealos',
+	});
+	assert.deepEqual(
+		auth.parsePhoneLoginConfig({
+			...oauth,
+			SHOWCASE_ALIYUN_CAPTCHA_SCENE_ID: 'abc123',
+			SHOWCASE_ALIYUN_CAPTCHA_PREFIX: 'sealosbja',
+		}),
+		{ origin: 'https://bja.sealos.run', sceneId: 'abc123', prefix: 'sealosbja' },
+	);
+	for (const invalid of [
+		oauth,
+		{ ...oauth, SHOWCASE_ALIYUN_CAPTCHA_SCENE_ID: '   ' },
+		{ ...oauth, SHOWCASE_ALIYUN_CAPTCHA_SCENE_ID: 'abc' },
+		{ ...oauth, SHOWCASE_ALIYUN_CAPTCHA_SCENE_ID: 'a'.repeat(65) },
+		{ ...oauth, SHOWCASE_ALIYUN_CAPTCHA_SCENE_ID: 'scene_id!' },
+		{ ...oauth, SHOWCASE_ALIYUN_CAPTCHA_SCENE_ID: 'abc123', SHOWCASE_VOTING_DISABLED: '1' },
+		{ ...oauth, SHOWCASE_AUTH_SECRET: 'short', SHOWCASE_ALIYUN_CAPTCHA_SCENE_ID: 'abc123' },
+		{ SHOWCASE_ALIYUN_CAPTCHA_SCENE_ID: 'abc123' },
+	]) {
+		assert.equal(auth.parsePhoneLoginConfig(invalid), null);
 	}
 });

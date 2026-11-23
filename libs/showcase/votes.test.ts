@@ -198,3 +198,59 @@ test('migration preserves old anonymous records and the new ranking ignores them
 		await client.end();
 	}
 });
+
+test('cancelling returns the allowance and the vote can move to another work', { skip: !databaseUrl }, async () => {
+	const client = new pg.Client({ connectionString: databaseUrl });
+	await client.connect();
+	const schema = `showcase_cancel_${process.pid}`;
+	try {
+		await client.query(`create schema ${schema}`);
+		await client.query(`set search_path to ${schema}`);
+		await client.query(await readFile('db/showcase.sql', 'utf8'));
+		await upsertProject(client, project('a'));
+		await upsertProject(client, project('b'));
+		assert.equal((await vote(client, 'a', 1)).status, 'ok');
+		assert.deepEqual(await voteQueries.cancelVote(client, { voterId: voter(1) }), {
+			status: 'ok',
+			projectId: 'a',
+		});
+		assert.deepEqual(await getVoteCounts(client), {});
+		assert.deepEqual(await getDailyVote(client, voter(1)), { spent: false, projectId: null });
+		assert.equal((await vote(client, 'b', 1)).status, 'ok');
+		assert.deepEqual(await getVoteCounts(client), { b: 1 });
+	} finally {
+		await client.query(`drop schema if exists ${schema} cascade`);
+		await client.end();
+	}
+});
+
+test(
+	'cancelling without a vote today reports no_vote and still works after the project is deleted',
+	{ skip: !databaseUrl },
+	async () => {
+		const client = new pg.Client({ connectionString: databaseUrl });
+		await client.connect();
+		const schema = `showcase_cancel_none_${process.pid}`;
+		try {
+			await client.query(`create schema ${schema}`);
+			await client.query(`set search_path to ${schema}`);
+			await client.query(await readFile('db/showcase.sql', 'utf8'));
+			await upsertProject(client, project('a'));
+			assert.deepEqual(await voteQueries.cancelVote(client, { voterId: voter(1) }), {
+				status: 'no_vote',
+				projectId: null,
+			});
+			assert.equal((await vote(client, 'a', 1)).status, 'ok');
+			await deleteProjects(client, ['a']);
+			// Deleting the project kept the spent row with a null project; cancelling still frees the day.
+			assert.deepEqual(await voteQueries.cancelVote(client, { voterId: voter(1) }), {
+				status: 'ok',
+				projectId: null,
+			});
+			assert.deepEqual(await getDailyVote(client, voter(1)), { spent: false, projectId: null });
+		} finally {
+			await client.query(`drop schema if exists ${schema} cascade`);
+			await client.end();
+		}
+	},
+);

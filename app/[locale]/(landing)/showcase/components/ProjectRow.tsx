@@ -13,7 +13,10 @@ type ProjectRowProps = {
 
 export function ProjectRow({ project, position, vote }: ProjectRowProps) {
 	return (
-		<li className={css['row']}>
+		<li
+			className={css['row']}
+			data-project-id={project.id}
+		>
 			<span className={css['position']}>
 				<span aria-hidden='true'>{position === null ? '—' : `No.${position}`}</span>
 				<span className='sr-only'>{position === null ? '暂无排名' : `第 ${position} 名`}</span>

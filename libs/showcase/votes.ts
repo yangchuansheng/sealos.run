@@ -119,3 +119,31 @@ export async function castVote(db: ClientBase, { projectId, voterId }: VoteInput
 		throw error;
 	}
 }
+
+export type CancelInput = { voterId: string };
+export type CancelResult = { status: 'no_vote' | 'ok'; projectId: string | null };
+
+/**
+ * Withdraws today's vote and returns the day's allowance; the account may cast it again for
+ * another work. Works even after the voted project was hidden or deleted — deleting a project
+ * keeps the spent row with a null project — and takes no project lock because it never touches
+ * project rows.
+ */
+export async function cancelVote(db: ClientBase, { voterId }: CancelInput): Promise<CancelResult> {
+	await db.query('begin');
+	try {
+		const { rows } = await db.query<{ project_id: string | null }>(
+			`delete from showcase_account_votes
+			where account_uid = $1::uuid and vote_date = (clock_timestamp() at time zone 'Asia/Shanghai')::date
+			returning project_id`,
+			[voterId],
+		);
+		await db.query('commit');
+		const projectId = rows[0]?.project_id;
+		if (projectId === undefined) return { status: 'no_vote', projectId: null };
+		return { status: 'ok', projectId };
+	} catch (error) {
+		await db.query('rollback');
+		throw error;
+	}
+}

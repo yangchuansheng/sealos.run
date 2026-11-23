@@ -6,7 +6,7 @@ import { ArrowUpRightIcon, ChevronDownIcon, ChevronRightIcon } from '@/assets/ic
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
-import { parseAuthConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
+import { parseAuthConfig, parsePhoneLoginConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { standingOf } from '@/libs/showcase/board';
 import { loadProjects, loadVoting } from '@/libs/showcase/load';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
@@ -142,6 +142,7 @@ export default async function ShowcaseProjectPage({ params }: PageProps) {
 								standing={standingOf(projects, voting?.counts ?? null, id)}
 								voting={voting}
 								votingDisabled={votingDisabled}
+								phoneLogin={parsePhoneLoginConfig(process.env)}
 							/>
 						</div>
 					</div>
