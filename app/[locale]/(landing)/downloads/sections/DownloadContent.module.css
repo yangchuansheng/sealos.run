@@ -82,7 +82,7 @@
 	justify-content: center;
 	gap: 10px;
 }
-.page .downloadButtons :is(a, button) {
+.downloadControls .downloadButtons :is(a, button) {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -99,13 +99,13 @@
 	cursor: pointer;
 	text-decoration: none;
 }
-.page .downloadButtons :is(a, button):not(:disabled):hover {
+.downloadControls .downloadButtons :is(a, button):not(:disabled):hover {
 	background-image: linear-gradient(
 		color-mix(in srgb, var(--color-white) 16%, transparent),
 		color-mix(in srgb, var(--color-white) 16%, transparent)
 	);
 }
-.page .downloadButtons :is(a, button):focus-visible {
+.downloadControls .downloadButtons :is(a, button):focus-visible {
 	outline: 2px solid var(--ring);
 	outline-offset: 3px;
 }
@@ -1102,7 +1102,7 @@
 	cursor: not-allowed;
 	border-radius: 999px;
 }
-.page .downloadButtons button:disabled {
+.downloadControls .downloadButtons button:disabled {
 	opacity: 0.5;
 	pointer-events: none;
 	cursor: not-allowed;
