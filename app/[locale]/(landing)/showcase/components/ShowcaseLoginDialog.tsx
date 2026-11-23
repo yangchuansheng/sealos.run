@@ -358,10 +358,10 @@ export function ShowcaseLoginDialog({ open, onLogin, onDismiss, onSuccess, phone
 						onClick={onLogin}
 					>
 						<SimpleIcon
-							d={siGithub.path}
+							d={siWechat.path}
 							className='size-4'
 						/>
-						GitHub 登录
+						微信登录
 					</Button>
 					<Button
 						variant='outline'
@@ -369,10 +369,10 @@ export function ShowcaseLoginDialog({ open, onLogin, onDismiss, onSuccess, phone
 						onClick={onLogin}
 					>
 						<SimpleIcon
-							d={siWechat.path}
+							d={siGithub.path}
 							className='size-4'
 						/>
-						微信登录
+						GitHub 登录
 					</Button>
 				</div>
 			</DialogContent>
