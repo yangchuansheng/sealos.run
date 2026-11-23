@@ -1,6 +1,6 @@
 .wrap {
 	position: relative;
-	z-index: 2;
+	z-index: 3;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
@@ -9,18 +9,17 @@
 .vote {
 	position: relative;
 	display: inline-flex;
-	height: 40px;
+	height: 36px;
 	align-items: center;
 	justify-content: center;
 	gap: 6px;
-	padding: 0 18px;
+	padding: 0 16px;
 	border: 0;
 	border-radius: 999px;
-	background: #005bff;
-	box-shadow: 0 6px 16px -6px #005bff99;
+	background: #171717;
 	color: #fff;
 	font-size: 14px;
-	font-weight: 600;
+	font-weight: 500;
 	white-space: nowrap;
 	cursor: pointer;
 	transition:
@@ -31,33 +30,41 @@
 .icon {
 	width: 16px;
 	height: 16px;
+	flex-shrink: 0;
 }
-.vote:hover:not(:disabled) {
-	background: #0047cc;
-	box-shadow: 0 10px 20px -8px #005bffb3;
+.vote:hover:not(:disabled),
+.vote:active:not(:disabled) {
+	background: #005bff;
+	box-shadow: 0 8px 20px -6px rgba(0, 91, 255, 0.45);
 	transform: translateY(-1px);
 }
 .vote:active:not(:disabled) {
-	transform: translateY(1px) scale(0.97);
+	transform: translateY(0) scale(0.97);
 }
 .vote:focus-visible {
 	outline: 2px solid #005bff;
 	outline-offset: 3px;
 }
-.vote:disabled {
-	cursor: progress;
-}
 .vote[aria-pressed="true"] {
-	background: #eaf1ff;
-	box-shadow: none;
-	color: #005bff;
+	background: #005bff;
+	box-shadow: 0 8px 20px -6px rgba(0, 91, 255, 0.35);
+	color: #fff;
 	cursor: default;
 }
-.vote:disabled:not([aria-pressed]) {
-	background: #f4f4f5;
-	box-shadow: none;
-	color: #a1a1aa;
+.vote:disabled {
 	cursor: not-allowed;
+}
+.vote:disabled:not([aria-pressed="true"]):not([data-busy]) {
+	background: #f4f4f5;
+	color: #a1a1aa;
+	box-shadow: none;
+	transform: none;
+}
+.vote[data-busy] {
+	background: #005bff;
+	color: #fff;
+	opacity: 0.85;
+	cursor: progress;
 }
 .plus {
 	position: absolute;

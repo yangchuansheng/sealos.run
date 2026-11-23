@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import * as auth from './auth.ts';
 
@@ -83,6 +83,7 @@ test('trusted Sealos token response must contain the expected client, account an
 	const response = (payload: Record<string, unknown>) => ({ token_type: 'Bearer', access_token: token(payload) });
 	assert.deepEqual(auth.accountFromTrustedTokenResponse(response(claims), 'website-client', 1_000), {
 		uid,
+		name: null,
 		expiresAt: 2_000,
 	});
 	for (const invalid of [
@@ -93,5 +94,94 @@ test('trusted Sealos token response must contain the expected client, account an
 		{ token_type: 'Bearer', access_token: 'not-a-token' },
 	]) {
 		assert.equal(auth.accountFromTrustedTokenResponse(invalid, 'website-client', 1_000), null);
+	}
+});
+
+test('display names prefer preferred_username, fall back to user_id and stay within 64 characters', () => {
+	const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
+	const uid = 'c85cd505-fb10-4ff9-a8f4-4ba89fbe6643';
+	const response = (extra: Record<string, unknown>) => ({
+		token_type: 'Bearer',
+		access_token: `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({
+			sub: uid,
+			client_id: 'website-client',
+			token_type: 'access_token',
+			exp: 2_000,
+			...extra,
+		})}.signature`,
+	});
+	const nameOf = (extra: Record<string, unknown>) =>
+		auth.accountFromTrustedTokenResponse(response(extra), 'website-client', 1_000)?.name;
+
+	assert.equal(nameOf({ preferred_username: '  小明  ', user_id: 'user-2' }), '小明');
+	assert.equal(nameOf({ preferred_username: '   ', user_id: '  user-2  ' }), 'user-2');
+	assert.equal(nameOf({ preferred_username: '', user_id: '' }), null);
+	assert.equal(nameOf({ preferred_username: 42, user_id: 'user-3' }), 'user-3');
+	assert.equal(nameOf({}), null);
+
+	assert.equal(nameOf({ preferred_username: 'a\u0000b\u001fc\u007f' }), 'abc');
+	const long = nameOf({ preferred_username: '名'.repeat(100) });
+	assert.ok(long);
+	assert.equal([...long].length, 64);
+	const emoji = nameOf({ preferred_username: '😀'.repeat(80) });
+	assert.ok(emoji);
+	assert.equal([...emoji].length, 64);
+});
+
+test('sessions carry an optional display name and still accept legacy cookies', () => {
+	const secret = 'a-strong-secret-at-least-32-characters';
+	const uid = 'c85cd505-fb10-4ff9-a8f4-4ba89fbe6643';
+	const named = auth.createSession(secret, uid, 2_000, 1_000, '  小明\u0000  ');
+	assert.deepEqual(auth.readSessionAccount(named, secret, 1_001), { uid, name: '小明' });
+	assert.equal(auth.readSession(named, secret, 1_001), uid);
+	assert.deepEqual(auth.readSessionAccount(auth.createSession(secret, uid, 2_000, 1_000), secret, 1_001), {
+		uid,
+		name: null,
+	});
+	assert.deepEqual(auth.readSessionAccount(auth.createSession(secret, uid, 2_000, 1_000, '  '), secret, 1_001), {
+		uid,
+		name: null,
+	});
+
+	const legacyPayload = Buffer.from(JSON.stringify({ uid, exp: 2_000 })).toString('base64url');
+	const legacy = `${legacyPayload}.${createHmac('sha256', secret).update(`session:${legacyPayload}`).digest('base64url')}`;
+	assert.deepEqual(auth.readSessionAccount(legacy, secret, 1_001), { uid, name: null });
+	assert.equal(auth.readSessionAccount(`${legacy}x`, secret, 1_001), null);
+	assert.equal(auth.readSessionAccount(legacy, `${secret}x`, 1_001), null);
+	assert.equal(auth.readSessionAccount(legacy, secret, 2_000), null);
+	assert.equal(auth.readSessionAccount(legacy, secret, 1_001)?.name, null);
+
+	const bounded = auth.readSessionAccount(
+		auth.createSession(secret, uid, 2_000, 1_000, '😀'.repeat(80)),
+		secret,
+		1_001,
+	);
+	assert.ok(bounded?.name);
+	assert.equal([...bounded.name].length, 64);
+});
+
+test('callback errors stay within known codes and safe showcase paths', () => {
+	assert.equal(auth.parseAuthError('expired'), 'expired');
+	assert.equal(auth.parseAuthError('failed'), 'failed');
+	for (const invalid of [null, '', 'other', 'EXPIRED', 'expired ']) {
+		assert.equal(auth.parseAuthError(invalid), null);
+	}
+
+	const kept = auth.buildAuthErrorUrl('https://sealos.cn', '/zh/showcase?q=abc&page=2', 'failed');
+	assert.equal(kept.origin, 'https://sealos.cn');
+	assert.equal(kept.pathname, '/zh/showcase');
+	assert.equal(kept.searchParams.get('q'), 'abc');
+	assert.equal(kept.searchParams.get('page'), '2');
+	assert.equal(kept.searchParams.get('authError'), 'failed');
+
+	const replaced = auth.buildAuthErrorUrl('https://sealos.cn', '/showcase?authError=expired&page=3', 'failed');
+	assert.deepEqual(replaced.searchParams.getAll('authError'), ['failed']);
+	assert.equal(replaced.searchParams.get('page'), '3');
+
+	for (const invalid of [null, '', 'https://evil.example/', '//evil.example/', '/other']) {
+		const reset = auth.buildAuthErrorUrl('https://sealos.cn', invalid, 'expired');
+		assert.equal(reset.origin, 'https://sealos.cn');
+		assert.equal(reset.pathname, '/showcase');
+		assert.equal(reset.searchParams.get('authError'), 'expired');
 	}
 });

@@ -1,9 +1,59 @@
+'use client';
+
 import React from 'react';
 import { useRouter } from '@/libs/i18n/navigation';
 import type { VoteSnapshot } from '@/libs/showcase/ranking';
+import { parseVoteRequest } from '@/libs/showcase/vote-request';
 
 export type VoteFailure = { message: string; blocked: boolean };
 type OwnVote = { day: string; projectId: string | null; votes?: number };
+type AuthErrorCode = 'expired' | 'failed';
+type PendingVote = { projectId: string; exp: number };
+
+const PENDING_VOTE_KEY = 'showcase_pending_vote';
+const PENDING_VOTE_TTL_MS = 10 * 60_000;
+const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, string> = {
+	expired: '登录已过期，请重新登录',
+	failed: '登录未完成，请重试',
+};
+
+/** Mirrors `parseAuthError`; `libs/showcase/auth.ts` imports `node:crypto` and stays server-only. */
+function authErrorCode(value: string | null): AuthErrorCode | null {
+	return value === 'expired' || value === 'failed' ? value : null;
+}
+
+function readPendingVote(): PendingVote | null {
+	try {
+		const value: unknown = JSON.parse(window.sessionStorage.getItem(PENDING_VOTE_KEY) ?? 'null');
+		if (!value || typeof value !== 'object') return null;
+		const { projectId, exp } = value as { projectId?: unknown; exp?: unknown };
+		const vote = parseVoteRequest({ projectId });
+		if (!vote || typeof exp !== 'number' || !Number.isInteger(exp)) return null;
+		return { projectId: vote.projectId, exp };
+	} catch {
+		return null;
+	}
+}
+
+/** Some browsers block session storage; voting and login must keep working without it. */
+function writePendingVote(projectId: string) {
+	try {
+		window.sessionStorage.setItem(
+			PENDING_VOTE_KEY,
+			JSON.stringify({ projectId, exp: Date.now() + PENDING_VOTE_TTL_MS }),
+		);
+	} catch {
+		return;
+	}
+}
+
+function clearPendingVote() {
+	try {
+		window.sessionStorage.removeItem(PENDING_VOTE_KEY);
+	} catch {
+		return;
+	}
+}
 
 /** The server is authoritative; optimistic state is scoped to the same activity day. */
 export function useVotes(serverSnapshot: VoteSnapshot | null) {
@@ -11,6 +61,9 @@ export function useVotes(serverSnapshot: VoteSnapshot | null) {
 	const [own, setOwn] = React.useState<OwnVote | null>(null);
 	const [pendingId, setPendingId] = React.useState<string | null>(null);
 	const [failures, setFailures] = React.useState<Partial<Record<string, VoteFailure>>>({});
+	const [authError, setAuthError] = React.useState<string | null>(null);
+	const [loggingOut, setLoggingOut] = React.useState(false);
+	const autoVotedRef = React.useRef(false);
 	const activeOwn =
 		own && serverSnapshot && own.day === serverSnapshot.day && serverSnapshot.account === 'ready' ? own : null;
 	const snapshot: VoteSnapshot | null = serverSnapshot && {
@@ -50,13 +103,28 @@ export function useVotes(serverSnapshot: VoteSnapshot | null) {
 		};
 	}, [router, serverSnapshot]);
 
+	React.useEffect(() => {
+		const url = new URL(window.location.href);
+		const code = authErrorCode(url.searchParams.get('authError'));
+		if (!code) return;
+		setAuthError(AUTH_ERROR_MESSAGES[code]);
+		url.searchParams.delete('authError');
+		window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+	}, []);
+
+	const login = () => {
+		const url = new URL(window.location.href);
+		url.searchParams.delete('authError');
+		url.hash = '';
+		window.location.assign(
+			`/api/showcase/auth/login?returnTo=${encodeURIComponent(`${url.pathname}${url.search}`)}`,
+		);
+	};
+
 	const vote = async (projectId: string) => {
 		if (!snapshot || pendingId || snapshot.account === 'spent' || snapshot.account === 'unavailable') return;
-		const login = () => {
-			const returnTo = `${window.location.pathname}${window.location.search}`;
-			window.location.assign(`/api/showcase/auth/login?returnTo=${encodeURIComponent(returnTo)}`);
-		};
 		if (snapshot.account === 'anonymous') {
+			writePendingVote(projectId);
 			login();
 			return;
 		}
@@ -69,6 +137,7 @@ export function useVotes(serverSnapshot: VoteSnapshot | null) {
 				body: JSON.stringify({ projectId }),
 			});
 			if (response.status === 401) {
+				writePendingVote(projectId);
 				login();
 				return;
 			}
@@ -106,5 +175,43 @@ export function useVotes(serverSnapshot: VoteSnapshot | null) {
 		}
 	};
 
-	return { snapshot, pendingId, failures, vote };
+	const voteRef = React.useRef(vote);
+	React.useEffect(() => {
+		voteRef.current = vote;
+	});
+
+	React.useEffect(() => {
+		if (!serverSnapshot) return;
+		if (serverSnapshot.account === 'anonymous') autoVotedRef.current = false;
+		if (serverSnapshot.account !== 'ready') {
+			clearPendingVote();
+			return;
+		}
+		if (autoVotedRef.current) return;
+		const pending = readPendingVote();
+		if (!pending) return;
+		clearPendingVote();
+		if (pending.exp <= Date.now()) return;
+		autoVotedRef.current = true;
+		void voteRef.current(pending.projectId);
+	}, [serverSnapshot]);
+
+	const logout = async () => {
+		if (loggingOut) return;
+		setLoggingOut(true);
+		try {
+			await fetch('/api/showcase/auth/logout', { method: 'POST' });
+		} catch (error) {
+			console.error('[showcase] logout failed', error);
+		} finally {
+			setOwn(null);
+			setFailures({});
+			setLoggingOut(false);
+			router.refresh();
+		}
+	};
+
+	const dismissAuthError = () => setAuthError(null);
+
+	return { snapshot, pendingId, failures, vote, login, logout, loggingOut, authError, dismissAuthError };
 }

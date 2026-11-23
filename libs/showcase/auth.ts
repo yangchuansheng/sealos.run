@@ -5,6 +5,8 @@ export const LOGIN_COOKIE = 'showcase_login';
 export const SESSION_COOKIE = 'showcase_session';
 
 export type AuthConfig = { origin: string; clientId: string; callback: string; secret: string; secure: boolean };
+export type SessionAccount = { uid: string; name: string | null };
+export type AuthErrorCode = 'expired' | 'failed';
 
 export function parseAuthConfig(env: Record<string, string | undefined>): AuthConfig | null {
 	// Kill switch: SHOWCASE_VOTING_DISABLED=1 turns voting off even when auth is fully configured.
@@ -63,7 +65,20 @@ const attemptSchema = z.object({
 	returnTo: z.string(),
 	exp: z.number().int(),
 });
-const sessionSchema = z.object({ uid: z.string().regex(UUID), exp: z.number().int() });
+const sessionSchema = z.object({
+	uid: z.string().regex(UUID),
+	exp: z.number().int(),
+	name: z.string().optional(),
+});
+const ACCOUNT_NAME_LIMIT = 64;
+// biome-ignore lint/suspicious/noControlCharactersInRegex: Display names must reject control characters.
+const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/g;
+
+function normalizeAccountName(value: unknown): string | null {
+	if (typeof value !== 'string') return null;
+	const cleaned = value.replace(CONTROL_CHARACTERS, '').trim();
+	return cleaned ? [...cleaned].slice(0, ACCOUNT_NAME_LIMIT).join('') : null;
+}
 
 function sign(secret: string, purpose: string, value: unknown): string {
 	if (Buffer.byteLength(secret) < 32) throw new Error('Showcase session secret must have at least 32 bytes');
@@ -125,14 +140,41 @@ export function readLoginAttempt(cookie: string | undefined, secret: string, sta
 	return result.data;
 }
 
-export function createSession(secret: string, uid: string, expiresAt: number, now: number): string {
+export function createSession(
+	secret: string,
+	uid: string,
+	expiresAt: number,
+	now: number,
+	name?: string | null,
+): string {
 	if (!UUID.test(uid) || !Number.isInteger(expiresAt) || expiresAt <= now) throw new Error('Invalid account session');
-	return sign(secret, 'session', { uid: uid.toLowerCase(), exp: Math.min(expiresAt, now + 3600) });
+	const displayName = normalizeAccountName(name);
+	return sign(secret, 'session', {
+		uid: uid.toLowerCase(),
+		exp: Math.min(expiresAt, now + 3600),
+		...(displayName ? { name: displayName } : {}),
+	});
+}
+
+export function readSessionAccount(cookie: string | undefined, secret: string, now: number): SessionAccount | null {
+	const result = sessionSchema.safeParse(verify(secret, 'session', cookie));
+	if (!result.success || result.data.exp <= now) return null;
+	return { uid: result.data.uid.toLowerCase(), name: normalizeAccountName(result.data.name) };
 }
 
 export function readSession(cookie: string | undefined, secret: string, now: number): string | null {
-	const result = sessionSchema.safeParse(verify(secret, 'session', cookie));
-	return result.success && result.data.exp > now ? result.data.uid.toLowerCase() : null;
+	return readSessionAccount(cookie, secret, now)?.uid ?? null;
+}
+
+export function parseAuthError(value: string | null): AuthErrorCode | null {
+	return value === 'expired' || value === 'failed' ? value : null;
+}
+
+/** Send recoverable callback failures back to a safe showcase page with an explicit error code. */
+export function buildAuthErrorUrl(baseOrigin: string, returnTo: string | null, code: AuthErrorCode): URL {
+	const url = new URL(safeReturnPath(returnTo) ?? '/showcase', baseOrigin);
+	url.searchParams.set('authError', code);
+	return url;
 }
 
 /** Only use with a direct, no-redirect HTTPS response from the configured Sealos token endpoint. */
@@ -140,7 +182,7 @@ export function accountFromTrustedTokenResponse(
 	body: unknown,
 	clientId: string,
 	now: number,
-): { uid: string; expiresAt: number } | null {
+): { uid: string; name: string | null; expiresAt: number } | null {
 	const response = z.object({ token_type: z.literal('Bearer'), access_token: z.string().max(8192) }).safeParse(body);
 	if (!response.success) return null;
 	const parts = response.data.access_token.split('.');
@@ -155,11 +197,16 @@ export function accountFromTrustedTokenResponse(
 				client_id: z.literal(clientId),
 				token_type: z.literal('access_token'),
 				exp: z.number().int(),
+				preferred_username: z.unknown().optional(),
+				user_id: z.unknown().optional(),
 			})
 			.safeParse(payload);
-		return claims.success && claims.data.exp > now
-			? { uid: claims.data.sub.toLowerCase(), expiresAt: claims.data.exp }
-			: null;
+		if (!claims.success || claims.data.exp <= now) return null;
+		return {
+			uid: claims.data.sub.toLowerCase(),
+			name: normalizeAccountName(claims.data.preferred_username) ?? normalizeAccountName(claims.data.user_id),
+			expiresAt: claims.data.exp,
+		};
 	} catch {
 		return null;
 	}

@@ -8,6 +8,8 @@ export type VoteSnapshot = {
 	nextResetInMs: number;
 	account: 'unavailable' | 'anonymous' | 'ready' | 'spent';
 	votedProjectId: string | null;
+	/** The signed-in Sealos display name, when the token provided one. */
+	voterName?: string | null;
 };
 
 export type Ranked<T> = T & { votes: number; rank: number };

@@ -19,7 +19,11 @@ export const loadProjects = React.cache(async (): Promise<ShowcaseProject[] | nu
 });
 
 /** Voting is enabled only when the write credentials and live counts are available. */
-export async function loadVoting(voterId: string | null, authConfigured: boolean): Promise<VoteSnapshot | null> {
+export async function loadVoting(
+	voterId: string | null,
+	authConfigured: boolean,
+	voterName?: string | null,
+): Promise<VoteSnapshot | null> {
 	const pool = getShowcasePool();
 	if (!pool) return null;
 	try {
@@ -31,6 +35,7 @@ export async function loadVoting(voterId: string | null, authConfigured: boolean
 			nextResetInMs: clock.nextResetInMs,
 			account: !authConfigured ? 'unavailable' : !voterId ? 'anonymous' : clock.spent ? 'spent' : 'ready',
 			votedProjectId: clock.projectId,
+			voterName: voterId ? (voterName ?? null) : null,
 		};
 	} catch (error) {
 		console.error('[showcase] failed to load live votes', error);

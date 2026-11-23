@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import {
 	accountFromTrustedTokenResponse,
+	buildAuthErrorUrl,
 	createSession,
 	LOGIN_COOKIE,
 	parseAuthConfig,
@@ -24,6 +25,7 @@ export async function GET(request: Request) {
 		return response;
 	};
 	const params = new URL(request.url).searchParams;
+	const callbackOrigin = new URL(config.callback).origin;
 	const states = params.getAll('state');
 	const now = Math.floor(Date.now() / 1000);
 	const attempt = readLoginAttempt(
@@ -32,12 +34,14 @@ export async function GET(request: Request) {
 		states.length === 1 ? (states[0] ?? null) : null,
 		now,
 	);
-	if (!attempt) return clearAttempt(new NextResponse('登录已失效，请返回作品页重新登录。', { status: 400 }));
-	const destination = new URL(attempt.returnTo, new URL(config.callback).origin);
+	if (!attempt) {
+		return clearAttempt(NextResponse.redirect(buildAuthErrorUrl(callbackOrigin, null, 'expired'), 303));
+	}
+	const destination = new URL(attempt.returnTo, callbackOrigin);
 	if (params.get('error') === 'access_denied') return clearAttempt(NextResponse.redirect(destination, 303));
 	const codes = params.getAll('code');
 	if (codes.length !== 1 || !codes[0] || !/^[A-Za-z0-9_-]{1,512}$/.test(codes[0])) {
-		return clearAttempt(new NextResponse('登录未完成，请返回作品页重试。', { status: 400 }));
+		return clearAttempt(NextResponse.redirect(buildAuthErrorUrl(callbackOrigin, attempt.returnTo, 'failed'), 303));
 	}
 	try {
 		const response = await fetch(new URL('/api/auth/oauth2/token', config.origin), {
@@ -63,15 +67,19 @@ export async function GET(request: Request) {
 		if (!account) throw new Error('Invalid Sealos token response');
 		const issuedAt = Math.floor(Date.now() / 1000);
 		const result = NextResponse.redirect(destination, 303);
-		result.cookies.set(SESSION_COOKIE, createSession(config.secret, account.uid, account.expiresAt, issuedAt), {
-			httpOnly: true,
-			secure: config.secure,
-			sameSite: 'lax',
-			path: '/',
-			maxAge: Math.min(account.expiresAt - issuedAt, 3600),
-		});
+		result.cookies.set(
+			SESSION_COOKIE,
+			createSession(config.secret, account.uid, account.expiresAt, issuedAt, account.name),
+			{
+				httpOnly: true,
+				secure: config.secure,
+				sameSite: 'lax',
+				path: '/',
+				maxAge: Math.min(account.expiresAt - issuedAt, 3600),
+			},
+		);
 		return clearAttempt(result);
 	} catch {
-		return clearAttempt(new NextResponse('登录暂时不可用，请返回作品页稍后重试。', { status: 503 }));
+		return clearAttempt(NextResponse.redirect(buildAuthErrorUrl(callbackOrigin, attempt.returnTo, 'failed'), 303));
 	}
 }

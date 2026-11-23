@@ -25,11 +25,26 @@ export function ShowcaseSearch({ query, votingOpen }: { query: string; votingOpe
 				apply(draft);
 			}}
 		>
-			<h3 className={css['listTitle']}>
-				更多作品
-				{votingOpen && <small>为喜欢的作品投票，帮它冲进前三</small>}
-			</h3>
+			<div className={css['listHeading']}>
+				<h3 className={css['listTitle']}>
+					<span>更多</span>
+					<span className={css['listTitleAccent']}>作品</span>
+				</h3>
+				{votingOpen && <p className={css['listSubtitle']}>为喜欢的作品点赞，帮它冲进前三！</p>}
+			</div>
 			<div className={css['search']}>
+				<button
+					type='submit'
+					className={css['searchButton']}
+					disabled={pending}
+					aria-label='搜索'
+				>
+					<Icon
+						src={SearchIcon}
+						className={css['searchIcon']}
+						aria-hidden='true'
+					/>
+				</button>
 				<input
 					id='showcase-search'
 					name='q'
@@ -45,17 +60,6 @@ export function ShowcaseSearch({ query, votingOpen }: { query: string; votingOpe
 					placeholder='搜索作品或作者'
 					aria-label='搜索作品或作者'
 				/>
-				<button
-					type='submit'
-					className={css['searchButton']}
-					disabled={pending}
-					aria-label='搜索'
-				>
-					<Icon
-						src={SearchIcon}
-						aria-hidden='true'
-					/>
-				</button>
 			</div>
 		</form>
 	);

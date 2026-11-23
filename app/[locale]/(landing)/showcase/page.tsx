@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
-import { parseAuthConfig, readSession, SESSION_COOKIE } from '@/libs/showcase/auth';
+import { parseAuthConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { buildBoardPage } from '@/libs/showcase/board';
 import { loadProjects, loadVoting } from '@/libs/showcase/load';
 import { parsePage } from '@/libs/showcase/pagination';
@@ -26,10 +26,13 @@ export default async function ShowcasePage({ searchParams }: PageProps) {
 	const query = typeof q === 'string' ? q.trim() : '';
 	const cookieStore = await cookies();
 	const auth = parseAuthConfig(process.env);
-	const voterId = auth
-		? readSession(cookieStore.get(SESSION_COOKIE)?.value, auth.secret, Math.floor(Date.now() / 1000))
+	const session = auth
+		? readSessionAccount(cookieStore.get(SESSION_COOKIE)?.value, auth.secret, Math.floor(Date.now() / 1000))
 		: null;
-	const [projects, voting] = await Promise.all([loadProjects(), loadVoting(voterId, Boolean(auth))]);
+	const [projects, voting] = await Promise.all([
+		loadProjects(),
+		loadVoting(session?.uid ?? null, Boolean(auth), session?.name ?? null),
+	]);
 	return (
 		<>
 			<HeroSection />

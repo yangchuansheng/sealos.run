@@ -75,7 +75,7 @@ pnpm build
 
 3. 配置测试环境的同步开关、飞书应用、数据库和对象存储。仅测试 Deployment 设置 `SHOWCASE_SYNC_ENABLED=1`，正式环境保持未设置；同步调度器运行在官网 Node 进程中，不需要 CronJob。飞书应用需要读取字段、目标表的全部记录和公开图片。确认应用已加入目标 Base、权限已发布，并使用应用身份核对整表读取权限。读取记录返回 `99991672` 时，检查 `base:record:retrieve` 权限。行级权限隐藏的记录也会在同步时消失，可能触发作品删除。测试数据库需先执行迁移；对象存储需允许官网写入 `showcase/`，访客需能匿名读取目录及 `showcase/covers/` 图片；`SHOWCASE_S3_ENDPOINT` 应使用可信 HTTPS 地址，`SHOWCASE_S3_PUBLIC_BASE_URL` 必须明确设置为访客可访问的测试桶地址。正式环境不要配置测试桶地址；如需要读取作品目录，必须使用独立的正式存储桶。`SHOWCASE_SYNC_SECRET` 仅供手动调用同步接口使用，内部调度不依赖它。
 
-4. 在 Sealos 授权服务注册支持 Authorization Code 和 PKCE 的客户端，并将官网 `/api/showcase/auth/callback` 的完整 HTTPS 地址加入客户端回调地址。为所有官网实例配置一致的 `SHOWCASE_AUTH_ORIGIN`、`SHOWCASE_AUTH_CLIENT_ID`、`SHOWCASE_AUTH_CALLBACK_URL` 和至少 32 字节的随机 `SHOWCASE_AUTH_SECRET`，确认授权服务及客户端已启用。更换签名密钥会使已有登录会话失效。先上线展示、暂不开放投票时，设置 `SHOWCASE_VOTING_DISABLED=1`：无论授权配置是否齐全，投票区块都会显示为暂不可用，投票接口返回 503；删除该变量并重新部署即可恢复投票。
+4. 在 Sealos 国内授权服务（`https://hzh.sealos.run` 或 `https://bja.sealos.run`）注册 OAuthClient：`clientType` 选择 `PUBLIC`，`allowedGrantTypes` 至少包含 `authorization_code` 和 `refresh_token`，回调地址填写 `https://sealos.cn/api/showcase/auth/callback`。`https://cloud.sealos.run` 只是静态分流页，不能填入 `SHOWCASE_AUTH_ORIGIN`。为所有官网实例配置一致的 `SHOWCASE_AUTH_ORIGIN`、`SHOWCASE_AUTH_CLIENT_ID`、`SHOWCASE_AUTH_CALLBACK_URL` 和至少 32 字节的随机 `SHOWCASE_AUTH_SECRET`，确认授权服务及客户端已启用。更换签名密钥会使已有登录会话失效。先上线展示、暂不开放投票时，设置 `SHOWCASE_VOTING_DISABLED=1`：无论授权配置是否齐全，投票区块都会显示为暂不可用，投票接口返回 503；删除该变量并重新部署即可恢复投票。
 
 5. 核对反向代理：投票请求的 Origin 须与 `SHOWCASE_AUTH_CALLBACK_URL` 的 origin 一致；代理应覆盖客户端可伪造的 IP 请求头并传入可信的 `x-real-ip` 或 `x-forwarded-for`。投票请求限频为每个官网进程每 IP 每分钟 10 次，未取得 IP 时投票接口返回 503。
 
@@ -86,7 +86,7 @@ pnpm build
 ### 报名、展示与投票
 
 - 报名和奖励申请使用同一张飞书表单。当前表单要求实名资料、作品和帖子链接、审核截图，以及帖子公开满 7 天；具体要求以表单为准。作品详情提供作品地址和创作者提交的公开分享链接；官网不自动读取或统计外部平台流量。
-- 投票使用 Sealos 账号，无需实名。每个账号在整个作品馆每天总共只能投一票，以北京时间自然日计算，0 点更新；不同设备和官网实例共用额度。登录返回后需再次点击投票。
+- 投票使用 Sealos 账号，无需实名。每个账号在整个作品馆每天总共只能投一票，以北京时间自然日计算，0 点更新；不同设备和官网实例共用额度。登录返回后自动完成本次投票，并支持查看当前账号与退出登录。
 - 作品获得首票后显示名次，得票最高的三件进入领奖台。数据库不可用时，已发布的作品、图集、搜索和分页仍可使用，投票与实时排名暂停；登录配置缺失时投票不可用。
 - 取消上架或撤回审核会隐藏作品并保留账号票，再次上架时恢复。删除源记录会移除作品及其排名计数，但保留已投账号当天的投票额度。
 

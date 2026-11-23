@@ -6,7 +6,7 @@ import { ArrowUpRightIcon, ChevronDownIcon, ChevronRightIcon } from '@/assets/ic
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
-import { parseAuthConfig, readSession, SESSION_COOKIE } from '@/libs/showcase/auth';
+import { parseAuthConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { standingOf } from '@/libs/showcase/board';
 import { loadProjects, loadVoting } from '@/libs/showcase/load';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
@@ -43,12 +43,12 @@ export default async function ShowcaseProjectPage({ params }: PageProps) {
 	const cookieStore = await cookies();
 	const votingDisabled = process.env['SHOWCASE_VOTING_DISABLED'] === '1';
 	const auth = parseAuthConfig(process.env);
-	const voterId = auth
-		? readSession(cookieStore.get(SESSION_COOKIE)?.value, auth.secret, Math.floor(Date.now() / 1000))
+	const session = auth
+		? readSessionAccount(cookieStore.get(SESSION_COOKIE)?.value, auth.secret, Math.floor(Date.now() / 1000))
 		: null;
 	const [projects, voting, downloads] = await Promise.all([
 		loadProjects(),
-		votingDisabled ? null : loadVoting(voterId, Boolean(auth)),
+		votingDisabled ? null : loadVoting(session?.uid ?? null, Boolean(auth), session?.name ?? null),
 		appDownloadsEnabled ? getDesktopDownloads() : {},
 	]);
 	if (!projects) throw new Error('作品目录暂时无法读取');

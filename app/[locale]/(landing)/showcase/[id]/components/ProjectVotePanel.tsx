@@ -38,7 +38,7 @@ export function ProjectVotePanel({
 	voting,
 	votingDisabled,
 }: ProjectVotePanelProps) {
-	const { snapshot, pendingId, failures, vote } = useVotes(voting);
+	const { snapshot, pendingId, failures, vote, logout, loggingOut, authError, dismissAuthError } = useVotes(voting);
 
 	const votes = snapshot?.counts[projectId] ?? standing?.votes;
 	const spent = snapshot?.account === 'spent';
@@ -89,8 +89,37 @@ export function ProjectVotePanel({
 					{snapshot && (
 						<p className='text-muted-foreground mt-2 text-sm'>每个账号每天一票，北京时间 0 点更新。</p>
 					)}
+					{authError && (
+						<div
+							role='alert'
+							className='border-destructive/30 bg-destructive/5 text-destructive mt-3 flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-sm'
+						>
+							<span>{authError}</span>
+							<button
+								type='button'
+								className='shrink-0 underline underline-offset-4 hover:opacity-80'
+								onClick={dismissAuthError}
+							>
+								关闭
+							</button>
+						</div>
+					)}
 					{snapshot && failure && (
 						<output className='text-destructive mt-2 block text-sm'>{failure.message}</output>
+					)}
+					{(snapshot?.account === 'ready' || snapshot?.account === 'spent') && (
+						<p className='text-muted-foreground mt-2 text-sm'>
+							<span className='text-foreground font-medium'>{snapshot.voterName || 'Sealos 账号'}</span>
+							<span className='mx-1.5'>·</span>
+							<button
+								type='button'
+								className='hover:text-foreground underline-offset-4 hover:underline disabled:cursor-progress'
+								disabled={loggingOut}
+								onClick={logout}
+							>
+								{loggingOut ? '正在退出…' : '退出'}
+							</button>
+						</p>
 					)}
 				</>
 			)}

@@ -18,7 +18,7 @@ function StepLink({
 			variant='outline'
 			size='sm'
 			disabled={!enabled}
-			className='min-h-11 px-3 sm:min-h-8'
+			className='h-9 rounded-full border-[#e5e5e5] bg-white px-3.5 text-sm font-normal text-[#171717] shadow-none'
 		>
 			{enabled ? (
 				<Link
@@ -38,7 +38,7 @@ export function Pagination({ page, pageCount, query }: ListSearch & { page: numb
 	return (
 		<nav
 			aria-label='作品列表分页'
-			className='mt-10 flex items-center justify-center gap-2'
+			className='mt-12 flex items-center justify-center gap-2.5'
 		>
 			<StepLink
 				page={page - 1}
@@ -47,16 +47,16 @@ export function Pagination({ page, pageCount, query }: ListSearch & { page: numb
 			>
 				上一页
 			</StepLink>
-			<span className='text-muted-foreground px-3 text-sm tabular-nums sm:hidden'>
+			<span className='text-muted-foreground px-2 text-sm tabular-nums sm:hidden'>
 				{page} / {pageCount}
 			</span>
-			<div className='hidden items-center gap-2 sm:flex'>
+			<div className='hidden items-center gap-2.5 sm:flex'>
 				{getPageItems(page, pageCount).map((item, index) =>
 					item === 'ellipsis' ? (
 						<span
 							// biome-ignore lint/suspicious/noArrayIndexKey: at most two gaps, in fixed positions
 							key={`gap-${index}`}
-							className='text-muted-foreground px-1 text-sm select-none'
+							className='px-1 text-sm text-[#9ca3af] select-none'
 						>
 							…
 						</span>
@@ -67,8 +67,10 @@ export function Pagination({ page, pageCount, query }: ListSearch & { page: numb
 							variant='outline'
 							size='sm'
 							className={cn(
-								'size-9 p-0 tabular-nums',
-								item === page ? 'text-brand border-brand font-semibold' : 'text-muted-foreground',
+								'size-9 rounded-full border bg-white p-0 text-sm tabular-nums shadow-none',
+								item === page
+									? 'border-[#005bff] font-semibold text-[#005bff]'
+									: 'border-transparent font-normal text-[#171717]',
 							)}
 						>
 							<Link

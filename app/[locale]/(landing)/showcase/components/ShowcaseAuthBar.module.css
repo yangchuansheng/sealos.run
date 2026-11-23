@@ -1,0 +1,122 @@
+.bar {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	margin-top: 22px;
+}
+.alert {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 7px 14px;
+	border: 1px solid #f3c7c2;
+	border-radius: 999px;
+	background: #fff4f2;
+	color: #b42318;
+	font-size: 13px;
+}
+.dismiss {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+.status {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	padding: 7px 8px 7px 16px;
+	border: 1px solid #e9e9ec;
+	border-radius: 999px;
+	background: #fff;
+}
+.name {
+	max-width: 220px;
+	overflow: hidden;
+	color: #18181b;
+	font-size: 14px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.quota {
+	color: #686873;
+	font-size: 13px;
+}
+.quota::before {
+	margin-right: 10px;
+	color: #d4d4d8;
+	content: "·";
+}
+.logout {
+	padding: 5px 12px;
+	border: 0;
+	border-radius: 999px;
+	background: #f4f4f5;
+	color: #686873;
+	font-size: 13px;
+	cursor: pointer;
+	transition:
+		background-color 160ms,
+		color 160ms;
+}
+.logout:hover:not(:disabled) {
+	background: #e9e9ec;
+	color: #18181b;
+}
+.logout:disabled {
+	cursor: progress;
+}
+.login {
+	height: 38px;
+	padding: 0 20px;
+	border: 0;
+	border-radius: 999px;
+	background: #005bff;
+	box-shadow: 0 6px 16px -6px #005bff99;
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background-color 160ms,
+		box-shadow 160ms,
+		transform 160ms;
+}
+.login:hover {
+	background: #0047cc;
+	box-shadow: 0 10px 20px -8px #005bffb3;
+	transform: translateY(-1px);
+}
+.login:active {
+	transform: translateY(1px) scale(0.98);
+}
+.login:focus-visible,
+.logout:focus-visible,
+.dismiss:focus-visible {
+	outline: 2px solid #005bff;
+	outline-offset: 3px;
+}
+@media (max-width: 767px) {
+	.name {
+		max-width: 140px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.login,
+	.logout {
+		transition: none;
+	}
+	.login:hover,
+	.login:active {
+		transform: none;
+	}
+}

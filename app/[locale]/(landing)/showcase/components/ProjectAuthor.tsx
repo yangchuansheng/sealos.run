@@ -1,15 +1,10 @@
-import { avatarOf, type ShowcaseProject } from '@/libs/showcase/project';
+import type { ShowcaseProject } from '@/libs/showcase/project';
+import { cn } from '@/libs/utils/styling';
 import css from '../sections/ShowcaseSection.module.css';
 
-export function ProjectAuthor({ project }: { project: ShowcaseProject }) {
+export function ProjectAuthor({ project, className }: { project: ShowcaseProject; className?: string }) {
 	return (
-		<span className={css['author']}>
-			<span
-				className={css['avatar']}
-				aria-hidden='true'
-			>
-				{avatarOf(project.author)}
-			</span>
+		<span className={cn(css['author'], className)}>
 			<span className={css['authorName']}>@{project.author}</span>
 			{project.role && <span className={css['authorRole']}>{project.role}</span>}
 		</span>
