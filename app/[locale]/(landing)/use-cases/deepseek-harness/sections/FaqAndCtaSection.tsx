@@ -69,7 +69,7 @@ export function FaqAndCtaSection() {
 								更多场景
 							</LandingOutlineButton>
 							<LandingOutlineButton
-								href='/downloads'
+								href='/'
 								size='lg'
 								borderStyle='solid'
 								className='w-full text-base font-medium sm:w-auto'

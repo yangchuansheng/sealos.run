@@ -26,6 +26,6 @@ export const bountyTiers: readonly {
 ];
 
 export const showcaseLinks = {
-	download: '/downloads',
+	download: '/',
 	applicationForm: 'https://fael3z0zfze.feishu.cn/share/base/form/shrcnuNRrA8AR75un8f9dss5O6f',
 };

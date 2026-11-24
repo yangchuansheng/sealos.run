@@ -133,7 +133,7 @@ export function HeroActionClient({
 					</a>
 				) : (
 					<Link
-						href='/downloads'
+						href='/'
 						className={primaryCapsuleClass}
 					>
 						<span>下载 Sealos Desktop</span>
@@ -187,7 +187,7 @@ export function HeroActionClient({
 						))}
 						{inviteHandoffHref && installerItems.length === 0 && (
 							<Link
-								href='/downloads'
+								href='/'
 								className={secondaryLinkClass}
 							>
 								<span>下载页</span>

@@ -270,7 +270,7 @@ export function buildDeepseekHarnessJsonLd() {
 				name: 'Sealos Desktop',
 				operatingSystem: 'macOS, Windows',
 				applicationCategory: 'DeveloperApplication',
-				url: `${SITE_URL}/downloads`,
+				url: SITE_URL,
 				description:
 					'Sealos Desktop 是内置云端部署 Agent 的桌面客户端，支持模板一键部署 AstrBot / MaiBot、同 Canvas 编排容器与托管数据库，并实现 24 小时云端托管。',
 				offers: {

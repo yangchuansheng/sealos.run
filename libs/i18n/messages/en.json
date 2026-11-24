@@ -263,7 +263,8 @@
 			},
 			"buttons": {
 				"contact": "联系我们",
-				"community": "社区"
+				"community": "社区",
+				"webConsole": "网页端"
 			},
 			"community": {
 				"discord": {

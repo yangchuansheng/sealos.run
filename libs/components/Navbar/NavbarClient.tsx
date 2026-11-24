@@ -27,27 +27,57 @@ export function NavbarClient({ links, className, headerHeight = 64, desktopBreak
 	const [openedPanel, setOpenedPanel] = React.useState('');
 	const [mounted, setMounted] = React.useState(false);
 	const prevPathnameRef = React.useRef(pathname);
+	const closeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	const openedItem = links.find((item) => item.href === openedPanel && item.panel);
 
+	const clearCloseTimer = React.useCallback(() => {
+		if (closeTimerRef.current !== null) {
+			clearTimeout(closeTimerRef.current);
+			closeTimerRef.current = null;
+		}
+	}, []);
+
+	const openPanel = React.useCallback(
+		(href: string) => {
+			clearCloseTimer();
+			setOpenedPanel(href);
+		},
+		[clearCloseTimer],
+	);
+
+	const closeImmediately = React.useCallback(() => {
+		clearCloseTimer();
+		setOpenedPanel('');
+	}, [clearCloseTimer]);
+
+	const scheduleClose = React.useCallback(() => {
+		clearCloseTimer();
+		closeTimerRef.current = setTimeout(() => {
+			closeTimerRef.current = null;
+			setOpenedPanel('');
+		}, 150);
+	}, [clearCloseTimer]);
+
 	React.useEffect(() => {
 		setMounted(true);
-	}, []);
+		return clearCloseTimer;
+	}, [clearCloseTimer]);
 
 	React.useEffect(() => {
 		if (!openedPanel) return;
 		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') setOpenedPanel('');
+			if (event.key === 'Escape') closeImmediately();
 		};
 		window.addEventListener('keydown', onKeyDown);
 		return () => window.removeEventListener('keydown', onKeyDown);
-	}, [openedPanel]);
+	}, [openedPanel, closeImmediately]);
 
 	React.useEffect(() => {
 		if (prevPathnameRef.current === pathname) return;
 		prevPathnameRef.current = pathname;
-		setOpenedPanel('');
-	}, [pathname]);
+		closeImmediately();
+	}, [pathname, closeImmediately]);
 
 	return (
 		<>
@@ -56,30 +86,38 @@ export function NavbarClient({ links, className, headerHeight = 64, desktopBreak
 					{links.map((item) => {
 						if (item.panel) {
 							const isOpen = openedPanel === item.href;
+							const isCurrent = pathname === item.href;
 							return (
 								<li
 									key={item.href}
 									className='relative'
+									onMouseEnter={() => openPanel(item.href)}
+									onMouseLeave={scheduleClose}
 								>
-									<button
-										type='button'
+									<Link
+										href={item.href}
+										aria-current={isCurrent ? 'page' : undefined}
 										aria-expanded={isOpen}
-										onClick={() => setOpenedPanel(isOpen ? '' : item.href)}
+										onClick={closeImmediately}
 										className={cn(
-											'h-auto rounded-md bg-transparent px-3 py-2 text-sm font-normal transition-colors xl:px-5',
+											'inline-flex h-auto rounded-md bg-transparent px-3 py-2 text-sm font-normal transition-colors xl:px-5',
 											isOpen
 												? 'bg-accent/50 text-accent-foreground'
 												: 'hover:bg-accent hover:text-accent-foreground',
+											isCurrent && 'text-blue-600',
 										)}
 									>
 										{t(item.textI18nKey)}
-									</button>
+									</Link>
 								</li>
 							);
 						}
 
 						return (
-							<li key={item.href}>
+							<li
+								key={item.href}
+								onMouseEnter={closeImmediately}
+							>
 								<Link
 									href={item.href}
 									aria-current={pathname === item.href ? 'page' : undefined}
@@ -104,7 +142,7 @@ export function NavbarClient({ links, className, headerHeight = 64, desktopBreak
 								<motion.button
 									type='button'
 									aria-label='Close products panel overlay'
-									onClick={() => setOpenedPanel('')}
+									onClick={closeImmediately}
 									initial={{ opacity: 0 }}
 									animate={{ opacity: 1 }}
 									exit={{ opacity: 0 }}
@@ -124,8 +162,15 @@ export function NavbarClient({ links, className, headerHeight = 64, desktopBreak
 									initial={{ height: 0 }}
 									animate={{ height: 'auto' }}
 									exit={{ height: 0 }}
-									transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
+									transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
 									style={{ top: headerHeight }}
+									onMouseEnter={clearCloseTimer}
+									onMouseLeave={scheduleClose}
+									onClick={(event) => {
+										if (event.target instanceof Element && event.target.closest('a')) {
+											closeImmediately();
+										}
+									}}
 									className={cn(
 										'bg-card fixed inset-x-0 z-50 hidden w-screen overflow-hidden border-t',
 										desktopVisibility,

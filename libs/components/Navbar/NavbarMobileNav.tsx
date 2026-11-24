@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import React from 'react';
 import { SolutionsLeadDialog } from '@/app/[locale]/(landing)/solutions/components/SolutionsLeadDialog';
 import {
+	ArrowUpRightIcon,
 	BoxIcon,
 	ChevronUpIcon,
 	ContactIcon,
@@ -41,6 +42,8 @@ interface NavbarMobileNavProps {
 		endpoint: string;
 		version: string;
 	};
+	webConsoleHref: string;
+	webConsoleLabel: string;
 }
 
 const productItems = [
@@ -67,7 +70,13 @@ const productItems = [
 	{ id: 'app', label: '应用', href: '/products/appstore', icon: CubesIcon },
 ] as const;
 
-export function NavbarMobileNav({ links, contactLabel, contactFormConfig }: NavbarMobileNavProps) {
+export function NavbarMobileNav({
+	links,
+	contactLabel,
+	contactFormConfig,
+	webConsoleHref,
+	webConsoleLabel,
+}: NavbarMobileNavProps) {
 	const t = useTranslations();
 	const pathname = usePathname();
 	const { open, setOpen } = React.useContext(NavbarMobileContext);
@@ -130,22 +139,35 @@ export function NavbarMobileNav({ links, contactLabel, contactFormConfig }: Navb
 								<div className='container flex w-full flex-col px-4'>
 									{/* Products */}
 									<div className='flex w-full flex-col'>
-										<button
-											type='button'
-											onClick={() => setProductsOpen((v) => !v)}
-											className='flex w-full items-center gap-2 rounded-md px-2 py-3 text-base'
-										>
-											<span className='text-foreground text-sm'>
-												{productsLink ? t(productsLink.textI18nKey) : '产品'}
-											</span>
-											<Icon
-												src={ChevronUpIcon}
+										<div className='flex w-full items-center justify-between gap-2'>
+											<Link
+												href={productsLink?.href ?? '/products'}
+												onClick={() => setOpen(false)}
 												className={cn(
-													'text-muted-foreground size-4 transition-transform',
-													productsOpen ? '' : 'rotate-180',
+													'flex-1 rounded-md px-2 py-3 text-sm',
+													pathname === (productsLink?.href ?? '/products')
+														? 'font-medium text-blue-600'
+														: 'text-foreground',
 												)}
-											/>
-										</button>
+											>
+												{productsLink ? t(productsLink.textI18nKey) : '产品'}
+											</Link>
+											<button
+												type='button'
+												aria-label={productsOpen ? '收起产品列表' : '展开产品列表'}
+												aria-expanded={productsOpen}
+												onClick={() => setProductsOpen((v) => !v)}
+												className='text-muted-foreground hover:text-foreground rounded-md p-2 transition-colors'
+											>
+												<Icon
+													src={ChevronUpIcon}
+													className={cn(
+														'size-4 transition-transform',
+														productsOpen ? '' : 'rotate-180',
+													)}
+												/>
+											</button>
+										</div>
 
 										{productsOpen && (
 											<NavigationMenu
@@ -255,6 +277,29 @@ export function NavbarMobileNav({ links, contactLabel, contactFormConfig }: Navb
 														/>
 														{contactLabel}
 													</button>
+												</NavigationMenuLink>
+											</NavigationMenuItem>
+
+											<NavigationMenuItem className='w-full'>
+												<NavigationMenuLink
+													asChild
+													className={cn(
+														buttonVariants({ variant: 'outline' }),
+														'border-border bg-card text-foreground hover:border-foreground/25 hover:bg-accent hover:text-accent-foreground h-9 w-full flex-row justify-center gap-1.5 rounded-full font-medium',
+													)}
+												>
+													<a
+														href={webConsoleHref}
+														target='_blank'
+														rel='noopener noreferrer'
+														onClick={() => setOpen(false)}
+													>
+														<span>{webConsoleLabel}</span>
+														<Icon
+															src={ArrowUpRightIcon}
+															className='size-3.5'
+														/>
+													</a>
 												</NavigationMenuLink>
 											</NavigationMenuItem>
 										</NavigationMenuList>

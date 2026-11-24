@@ -208,7 +208,7 @@ export default async function UseCasesPage({ params }: { params: Promise<{ local
 								查看大肥鱼部署方案
 							</LandingOutlineButton>
 							<LandingOutlineButton
-								href='/downloads'
+								href='/'
 								size='lg'
 								borderStyle='dashed'
 							>

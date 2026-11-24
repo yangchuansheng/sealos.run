@@ -102,6 +102,7 @@ export async function DownloadContent() {
 					<DownloadButtons
 						downloads={downloads}
 						enabled={appDownloadsEnabled}
+						showReward
 					/>
 				</div>
 				<DesktopDemo autoPlay />
@@ -527,6 +528,7 @@ export async function DownloadContent() {
 				<DownloadButtons
 					downloads={downloads}
 					enabled={appDownloadsEnabled}
+					showReward
 				/>
 			</section>
 

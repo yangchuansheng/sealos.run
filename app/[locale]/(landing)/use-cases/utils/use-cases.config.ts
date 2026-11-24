@@ -69,7 +69,7 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 		title: '本地 HTML / 交互汇报页 1 分钟公网分享',
 		description:
 			'将本地《大肥鱼观察日记》、课程展示页或 AI 生成的交互原型文件夹拖入 Sealos Desktop，无需买域名备案，1 分钟生成公网 HTTPS 分享链接。',
-		href: '/downloads#download',
+		href: '/#download',
 		ctaLabel: '查看桌面端本地代码上线演示',
 		highlights: ['拖入目录自动构建', '自动签发 SSL 证书', '适合社媒与群内分享'],
 	},

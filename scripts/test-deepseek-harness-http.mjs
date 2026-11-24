@@ -152,7 +152,7 @@ test('GET /use-cases returns HTTP 200 with 4 use-case cards, canonical, and Coll
 		'/use-cases/deepseek-harness',
 		'/products/appstore',
 		'/use-cases/deepseek-harness#maibot',
-		'/downloads',
+		'/#download',
 	]) {
 		assert.ok(html.includes(href), `missing use-case card link ${href}`);
 	}
@@ -208,9 +208,9 @@ test('GET /use-cases/deepseek-harness satisfies full Hub SEO, GEO, CTA, FAQ, and
 	}
 
 	assert.equal(
-		/<a[^>]*href="\/downloads"[^>]*data-desktop-download/i.test(html),
+		/<a[^>]*href="\/"[^>]*data-desktop-download/i.test(html),
 		false,
-		'fallback /downloads link must not carry data-desktop-download',
+		'fallback / link must not carry data-desktop-download',
 	);
 
 	assert.equal(/Sealox/.test(html), false);
@@ -298,14 +298,15 @@ test('GET /llms.txt and GET /sitemap.xml expose /use-cases, Hub, and all 5 Spoke
 	}
 });
 
-test('Internal link topology connects /, /downloads, /products/appstore, and /blog to the cluster', async () => {
+test('Internal link topology connects /, /downloads redirect, /products/appstore, and /blog to the cluster', async () => {
 	const homeHtml = await (await fetch(`${baseUrl}/`)).text();
 	assert.ok(homeHtml.includes('/use-cases'), 'footer missing /use-cases link on /');
-	assert.ok(homeHtml.includes('/use-cases/deepseek-harness'), 'footer missing Hub link on /');
+	assert.ok(homeHtml.includes('/use-cases/deepseek-harness'), 'missing Hub scenario entry on /');
 	assert.equal(homeHtml.includes('data-dafeiyu-campaign-banner'), false, 'campaign banner must default to off');
 
-	const downloadsHtml = await (await fetch(`${baseUrl}/downloads`)).text();
-	assert.ok(downloadsHtml.includes('/use-cases/deepseek-harness'), '/downloads missing Hub scenario entry');
+	const downloadsRes = await fetch(`${baseUrl}/downloads`, { redirect: 'manual' });
+	assert.equal(downloadsRes.status, 301, '/downloads should permanently redirect to /');
+	assert.equal(downloadsRes.headers.get('location'), '/', '/downloads should redirect to /');
 
 	const appstoreHtml = await (await fetch(`${baseUrl}/products/appstore`)).text();
 	assert.ok(appstoreHtml.includes('/use-cases/deepseek-harness'), '/products/appstore missing Hub link');

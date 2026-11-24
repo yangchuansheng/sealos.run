@@ -53,11 +53,13 @@ export async function Navbar() {
 
 	return (
 		<NavbarContainer>
-			<div className='container mx-auto flex h-16 items-center justify-between px-4 lg:grid lg:grid-cols-[1fr_auto_1fr]'>
+			<div className='container mx-auto flex h-16 items-center justify-between px-4 xl:grid xl:grid-cols-[1fr_auto_1fr]'>
 				{/* Brand */}
-				<NavbarBrand>
-					<Logo withLogotype />
-				</NavbarBrand>
+				<div className='shrink-0'>
+					<NavbarBrand>
+						<Logo withLogotype />
+					</NavbarBrand>
+				</div>
 
 				{/* Links */}
 				<div className='mx-auto hidden lg:block'>
@@ -90,6 +92,8 @@ export async function Navbar() {
 						<NavbarActions
 							contactLabel={t('components.navbar.buttons.contact')}
 							contactFormConfig={Config.pages.solutions.contactForm}
+							webConsoleHref={Config.components.navbar.webConsoleLink}
+							webConsoleLabel={t('components.navbar.buttons.webConsole')}
 						/>
 					</div>
 					<div className='lg:hidden'>
@@ -97,6 +101,8 @@ export async function Navbar() {
 							links={Config.components.navbar.links}
 							contactLabel={t('components.navbar.buttons.contact')}
 							contactFormConfig={Config.pages.solutions.contactForm}
+							webConsoleHref={Config.components.navbar.webConsoleLink}
+							webConsoleLabel={t('components.navbar.buttons.webConsole')}
 						/>
 					</div>
 				</div>

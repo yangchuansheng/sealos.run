@@ -112,6 +112,30 @@
 .downloadButtons svg {
 	flex-shrink: 0;
 }
+.page .downloadReward {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	margin-top: 4px;
+	padding: 5px 14px;
+	border: 1px solid color-mix(in srgb, #005bff 18%, var(--border));
+	border-radius: 999px;
+	background: color-mix(in srgb, #005bff 5%, #fff);
+	color: #404040;
+	font-size: 13px;
+	line-height: 20px;
+}
+.downloadReward svg {
+	flex-shrink: 0;
+	color: #005bff;
+}
+.page .downloadRewardAmount {
+	color: #005bff;
+	font-size: 14px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
 .downloadUnavailable {
 	color: var(--muted-foreground);
 	font-size: 12px;

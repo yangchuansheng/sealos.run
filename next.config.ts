@@ -22,6 +22,16 @@ const config: NextConfig = {
 	async redirects() {
 		return [
 			{
+				source: '/downloads',
+				destination: '/',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/downloads',
+				destination: '/',
+				statusCode: 301,
+			},
+			{
 				source: '/docs/overview/intro',
 				destination: '/docs/guides/devbox',
 				statusCode: 301,

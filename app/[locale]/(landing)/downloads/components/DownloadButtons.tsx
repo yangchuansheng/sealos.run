@@ -37,7 +37,43 @@ function DownloadPlatformIcon({ platform }: { platform: 'Mac' | 'Windows' }) {
 	);
 }
 
-export function DownloadButtons({ downloads, enabled }: { downloads: DesktopDownloads; enabled: boolean }) {
+function DownloadRewardIcon() {
+	return (
+		<svg
+			aria-hidden='true'
+			viewBox='0 0 16 16'
+			width='14'
+			height='14'
+			fill='none'
+			stroke='currentColor'
+			strokeWidth='1.5'
+			strokeLinecap='round'
+			strokeLinejoin='round'
+		>
+			<rect
+				x='2'
+				y='5.5'
+				width='12'
+				height='3'
+				rx='0.75'
+			/>
+			<path d='M3.25 8.5V13a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V8.5' />
+			<path d='M8 5.5V14' />
+			<path d='M8 5.5H5.5a1.5 1.5 0 1 1 0-3C7.25 2.5 8 5.5 8 5.5Z' />
+			<path d='M8 5.5h2.5a1.5 1.5 0 1 0 0-3C8.75 2.5 8 5.5 8 5.5Z' />
+		</svg>
+	);
+}
+
+export function DownloadButtons({
+	downloads,
+	enabled,
+	showReward = false,
+}: {
+	downloads: DesktopDownloads;
+	enabled: boolean;
+	showReward?: boolean;
+}) {
 	const macUrl = downloads.macArm64 ?? downloads.macX64;
 	const keyboardInteraction = React.useRef(false);
 	const [macMenuOpen, setMacMenuOpen] = React.useState(false);
@@ -179,6 +215,14 @@ export function DownloadButtons({ downloads, enabled }: { downloads: DesktopDown
 					</a>
 				)}
 			</div>
+			{showReward && (
+				<p className={styles['downloadReward']}>
+					<DownloadRewardIcon />
+					<span>
+						现在下载即赠 <strong className={styles['downloadRewardAmount']}>¥10</strong> Sealos 额度
+					</span>
+				</p>
+			)}
 			{(!macUrl || !downloads.windows) && (
 				<p className={styles['downloadUnavailable']}>
 					{!macUrl && !downloads.windows

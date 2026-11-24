@@ -243,7 +243,7 @@ test('builds /use-cases index CollectionPage + BreadcrumbList JSON-LD with 4 rea
 	assert.equal(USE_CASE_CARDS[1].href, '/products/appstore?q=openclaw#templates');
 	assert.equal(USE_CASE_CARDS[2].href, '/use-cases/deepseek-harness#maibot');
 	assert.equal(USE_CASE_CARDS[2].secondaryLink?.href, '/products/appstore?q=maibot#templates');
-	assert.equal(USE_CASE_CARDS[3].href, '/downloads#download');
+	assert.equal(USE_CASE_CARDS[3].href, '/#download');
 	const graph = buildUseCasesIndexJsonLd()['@graph'];
 	assert.deepEqual(
 		graph.map((node) => node['@type']),
@@ -288,7 +288,7 @@ test('builds Blog detail canonical URL and Article + BreadcrumbList + optional F
 test('builds /llms.txt containing core routes, Hub, all 5 Spoke URLs, and zero Sealox mentions', () => {
 	const content = buildLlmsTxt();
 	for (const requiredUrl of [
-		'https://sealos.run/downloads',
+		'https://sealos.run/products',
 		'https://sealos.run/pricing/payg',
 		'https://sealos.run/use-cases',
 		'https://sealos.run/use-cases/deepseek-harness',
