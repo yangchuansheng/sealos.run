@@ -301,7 +301,7 @@ export function DshArchitectureBlueprint({ className }: { className?: string }) 
 				strokeWidth='1'
 				strokeDasharray='3 3'
 			/>
-			{/* Left companion pod: NapCat QQ bridge */}
+			{/* Left companion pod: Access & plugin bridge */}
 			<path
 				d='M70 100 L94 114 L94 140 L70 154 L46 140 L46 114 Z'
 				fill='#FFFFFF'

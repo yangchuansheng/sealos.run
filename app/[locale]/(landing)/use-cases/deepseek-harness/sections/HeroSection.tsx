@@ -22,7 +22,7 @@ export function HeroSection({ downloads, inviteHandoffHref, shareCopyPayload }: 
 		<HeroStageClient>
 			<nav
 				aria-label='面包屑'
-				className='flex flex-wrap items-center justify-start gap-1.5 text-xs text-zinc-500'
+				className='flex flex-wrap items-center justify-center gap-1.5 text-xs text-zinc-400'
 			>
 				<Link
 					href='/'
@@ -32,7 +32,7 @@ export function HeroSection({ downloads, inviteHandoffHref, shareCopyPayload }: 
 				</Link>
 				<Icon
 					src={ChevronRightIcon}
-					className='size-3 shrink-0 text-zinc-400'
+					className='size-3 shrink-0 text-zinc-300'
 					aria-hidden
 				/>
 				<Link
@@ -43,18 +43,18 @@ export function HeroSection({ downloads, inviteHandoffHref, shareCopyPayload }: 
 				</Link>
 				<Icon
 					src={ChevronRightIcon}
-					className='size-3 shrink-0 text-zinc-400'
+					className='size-3 shrink-0 text-zinc-300'
 					aria-hidden
 				/>
 				<span
 					aria-current='page'
-					className='font-normal text-zinc-700'
+					className='text-zinc-500'
 				>
 					DeepSeek Harness
 				</span>
 			</nav>
 
-			<h1 className='text-foreground mx-auto mt-7 max-w-4xl text-center text-[30px] leading-[1.16] font-semibold tracking-tight sm:text-5xl lg:mt-8'>
+			<h1 className='text-foreground mx-auto mt-6 max-w-3xl text-center text-[34px] leading-[1.2] font-semibold tracking-tight sm:text-[52px]'>
 				<span className='sm:block'>{h1Lead}</span>
 				<span className='sm:block'>
 					<span className='text-brand whitespace-nowrap'>{H1_BREAK_BEFORE}</span>
@@ -62,7 +62,7 @@ export function HeroSection({ downloads, inviteHandoffHref, shareCopyPayload }: 
 				</span>
 			</h1>
 
-			<p className='mx-auto mt-3.5 max-w-3xl text-center text-base leading-relaxed text-pretty text-zinc-600 sm:text-lg'>
+			<p className='mx-auto mt-5 mb-7 max-w-2xl text-center text-base leading-relaxed text-[#737373] sm:text-lg'>
 				{HERO_LEAD}
 			</p>
 

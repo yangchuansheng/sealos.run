@@ -1,0 +1,300 @@
+.stage {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 22px;
+	width: 100%;
+	padding: 0 24px 80px;
+}
+
+.switcherWrap {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+}
+
+.switcher {
+	display: inline-flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 4px;
+	padding: 4px;
+	border: 1px solid rgb(0 0 0 / 7%);
+	border-radius: 999px;
+	background: rgb(244 244 245 / 90%);
+	box-shadow: inset 0 1px 2px rgb(0 0 0 / 3%);
+}
+
+.switcherBtn {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 7px 15px;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	background: transparent;
+	color: #52525b;
+	font-size: 13.5px;
+	font-weight: 500;
+	line-height: 1.3;
+	cursor: pointer;
+	transition:
+		background-color 160ms ease,
+		border-color 160ms ease,
+		color 160ms ease,
+		box-shadow 160ms ease;
+	white-space: nowrap;
+}
+
+.switcherBtn:hover {
+	color: #171717;
+}
+
+.switcherBtn[aria-selected="true"] {
+	border-color: rgb(0 0 0 / 6%);
+	background: #ffffff;
+	color: #171717;
+	box-shadow:
+		0 1px 2px rgb(0 0 0 / 6%),
+		0 2px 6px -1px rgb(0 0 0 / 4%);
+}
+
+.switcherDot {
+	width: 7px;
+	height: 7px;
+	border-radius: 999px;
+	opacity: 0.45;
+	transition:
+		opacity 160ms ease,
+		transform 160ms ease;
+}
+
+.switcherBtn:hover .switcherDot {
+	opacity: 0.75;
+}
+
+.switcherBtn[aria-selected="true"] .switcherDot {
+	opacity: 1;
+	transform: scale(1.08);
+}
+
+.switcherPrice {
+	color: #71717a;
+	font-size: 12px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+}
+
+.switcherBtn[aria-selected="true"] .switcherPrice {
+	color: #005bff;
+}
+
+/* Sealox real TemplatePlanCard overlay inside DesktopDemo playbackSurface */
+.planCardBackdrop {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	display: grid;
+	place-items: center;
+	padding: 20px;
+	background: rgb(255 255 255 / 72%);
+	backdrop-filter: blur(2px);
+}
+
+.planCard {
+	width: min(440px, 100%);
+	overflow: hidden;
+	border: 1px solid #e8e8e8;
+	border-radius: 16px;
+	background: #ffffff;
+	box-shadow: 0 10px 32px rgb(0 0 0 / 12%);
+}
+
+.planCardHeader {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 16px 18px;
+	border-bottom: 1px solid #eeeeee;
+}
+
+.planCardIcon {
+	display: grid;
+	width: 34px;
+	height: 34px;
+	flex-shrink: 0;
+	place-items: center;
+	border-radius: 9px;
+	color: #ffffff;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.planCardHeader strong {
+	display: block;
+	color: #171717;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.planCardHeader p {
+	margin: 2px 0 0;
+	color: #717171;
+	font-size: 12px;
+}
+
+.planCardBody {
+	display: grid;
+	gap: 12px;
+	padding: 14px 18px 16px;
+}
+
+.planCardRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 12px;
+	border: 1px solid #eeeeee;
+	border-radius: 10px;
+	background: #fafafa;
+	font-size: 12px;
+}
+
+.planCardRow span {
+	color: #717171;
+}
+
+.planCardRow code {
+	color: #171717;
+	font:
+		12px / 1.4 ui-monospace,
+		monospace;
+}
+
+.planCardFooter {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 18px;
+	border-top: 1px solid #eeeeee;
+	background: #fafafa;
+}
+
+.planCardCost {
+	color: #52525b;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+.planCardCost strong {
+	color: #171717;
+	font-weight: 600;
+}
+
+.planDeployBtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 32px;
+	padding: 0 18px;
+	border: 0;
+	border-radius: 999px;
+	background: #171717;
+	color: #ffffff;
+	font-size: 12.5px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.planDeployBtn:hover {
+	background: #333333;
+}
+
+/* Template card active highlight during NewTask intro */
+.templateCardBtn {
+	width: 100%;
+	min-width: 0;
+	padding: 12px;
+	border: 1px solid #eeeeee;
+	border-radius: 12px;
+	background: #ffffff;
+	text-align: left;
+	transition:
+		border-color 150ms ease,
+		box-shadow 150ms ease,
+		transform 150ms ease;
+}
+
+.templateCardBtn[data-interactive="true"] {
+	cursor: pointer;
+}
+
+.templateCardBtn[data-interactive="true"]:hover {
+	border-color: #d4d4d8;
+	box-shadow: 0 2px 8px rgb(0 0 0 / 5%);
+}
+
+.templateCardBtn[data-highlighted="true"] {
+	border-color: #171717;
+	box-shadow: 0 3px 12px rgb(0 0 0 / 9%);
+}
+
+.templateBadge {
+	display: inline-grid;
+	width: 22px;
+	height: 22px;
+	flex-shrink: 0;
+	place-items: center;
+	border-radius: 6px;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+/* Canvas graph for 1 or 2 services */
+.serviceStack {
+	width: 100%;
+	max-width: 320px;
+}
+
+.serviceStack > article {
+	width: 100%;
+	margin-inline: auto;
+}
+
+.serviceConnector {
+	position: relative;
+	padding-top: 28px;
+}
+
+.serviceConnector::before {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	width: 1px;
+	height: 28px;
+	border-left: 1px dashed #b0b0b0;
+	content: "";
+}
+
+.serviceConnector > article {
+	width: 100%;
+}
+
+@media (width < 640px) {
+	.stage {
+		padding: 0 16px 56px;
+	}
+	.switcher {
+		border-radius: 16px;
+	}
+	.switcherBtn {
+		padding: 6px 12px;
+		font-size: 12.5px;
+	}
+}

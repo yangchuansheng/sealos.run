@@ -179,13 +179,8 @@ test('GET /use-cases/deepseek-harness satisfies full Hub SEO, GEO, CTA, FAQ, and
 	assert.ok(html.includes('在线的云端小窝'));
 	assert.ok(html.includes('电脑关机也在线，重启不失忆'));
 	assert.ok(html.includes('独立于 DeepSeek 官方'));
-	assert.ok(html.includes('dafeiyu-diary.sealosbja.site'));
 	assert.ok(html.includes('data-desktop-download'), 'missing data-desktop-download on installer links');
 	assert.equal(extractCanonical(html), 'https://sealos.run/use-cases/deepseek-harness');
-
-	for (const slug of SPOKE_SLUGS) {
-		assert.ok(html.includes(`/blog/${slug}`), `missing Spoke link /blog/${slug}`);
-	}
 
 	assert.match(html, /<table[\s\S]*Sealos[\s\S]*本地电脑[\s\S]*闲置手机[\s\S]*云服务器包月/);
 

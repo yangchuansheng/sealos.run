@@ -2,13 +2,11 @@ import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { HUB_CANONICAL_URL, HUB_PATH, SITE_NAME, SITE_URL } from '@/libs/seo/deepseek-harness';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { DafeiyuInteractiveHub } from './components/DafeiyuInteractiveHub';
 import { CostAndComparisonSection } from './sections/CostAndComparisonSection';
-import { DiaryDemoSection } from './sections/DiaryDemoSection';
 import { FaqAndCtaSection } from './sections/FaqAndCtaSection';
 import { HeroSection } from './sections/HeroSection';
 import { PainPointsSection } from './sections/PainPointsSection';
-import { SpokeArticlesSection } from './sections/SpokeArticlesSection';
-import { WorkflowSection } from './sections/WorkflowSection';
 import { buildDeepseekHarnessJsonLd, HUB_META } from './utils/cluster.config';
 import { buildInviteHandoffHref, buildShareCopyPayload, parseValidInviteCode } from './utils/invite';
 
@@ -88,19 +86,11 @@ export default async function DeepseekHarnessPage({
 				shareCopyPayload={shareCopyPayload}
 			/>
 
+			<DafeiyuInteractiveHub />
+
 			<PainPointsSection />
 
-			<WorkflowSection />
-
 			<CostAndComparisonSection />
-
-			<DiaryDemoSection />
-
-			<section className='py-12'>
-				<div className='container mx-auto px-6'>
-					<SpokeArticlesSection />
-				</div>
-			</section>
 
 			<FaqAndCtaSection />
 		</div>

@@ -12,6 +12,7 @@ export const DOMESTIC_REGION_META: Record<DomesticRegionId, { label: string; ven
 export const MONTHLY_HOURS = 720;
 export const MONTHLY_DAYS = 30;
 export const DAFEIYU_CREDIT_CNY = 10;
+export const DAFEIYU_INVITE_BONUS_CNY = 5;
 
 export interface DafeiyuTierPreset {
 	id: string;
@@ -31,46 +32,34 @@ export const DAFEIYU_TIERS = [
 		id: 'astrbot-basic',
 		label: '档位 1：AstrBot 基础常驻',
 		shortLabel: 'AstrBot 基础版',
-		specSummary: '0.1 核 / 512Mi 内存 / 1Gi 持久卷 + 1 公网端口',
-		description: '内置 WebUI、官方通道与 SQLite 持久化，适合零基础玩家 24 小时常驻。',
+		specSummary: '0.1 核 / 512Mi 内存 / 1Gi 持久卷 · 默认 HTTPS 域名免端口费',
+		description: '内置 WebUI、插件市场与 SQLite 持久化，适合新手 24 小时挂机聊天。',
 		cpuCores: 0.1,
 		memoryGiB: 0.5,
 		storageGiB: 1,
-		ports: 1,
+		ports: 0,
 	},
 	{
 		id: 'maibot-companion',
 		label: '档位 2：MaiBot 数字伴侣',
 		shortLabel: 'MaiBot 伴侣版',
-		specSummary: '0.1 核 / 512Mi 内存 / 2Gi 持久卷 + 1 公网端口',
-		description: '官方 MaiBot v1.4.5 持久化模板，自带多 Bot 工作区与插件生态。',
+		specSummary: '0.1 核 / 512Mi 内存 / 2Gi 持久卷 · 默认 HTTPS 域名免端口费',
+		description: '官方 MaiBot v1.4.5 持久化模板，自带多 Bot 工作区与群聊拟人记忆。',
 		cpuCores: 0.1,
 		memoryGiB: 0.5,
 		storageGiB: 2,
-		ports: 1,
+		ports: 0,
 	},
 	{
-		id: 'astrbot-napcat',
-		label: '档位 3：AstrBot + NapCat（QQ 个人号）',
-		shortLabel: 'AstrBot + NapCat',
-		specSummary: '0.3 核 / 1Gi 内存 / 2Gi 持久卷 + 1 公网端口（NapCat 纯内网）',
-		description: '同 Canvas 追加 NapCat 个人 QQ 桥接容器，内网毫秒级直连，零额外端口费。',
+		id: 'dsh-standard',
+		label: '档位 3：DeepSeek Harness 官方工作台',
+		shortLabel: 'DeepSeek Harness',
+		specSummary: '0.3 核 / 1152Mi 内存 / 2Gi 持久卷（主服务 + 访问认证代理）',
+		description: '原汁原味的大肥鱼云端工作台，内置访问口令保护与持久化目录，手机电脑直连。',
 		cpuCores: 0.3,
-		memoryGiB: 1,
+		memoryGiB: 1.125,
 		storageGiB: 2,
-		ports: 1,
-		inviteBonusNote: '邀请 2 位好友再得 ¥10，可扩至约 38 天',
-	},
-	{
-		id: 'astrbot-napcat-pg',
-		label: '档位 4：进阶永生记忆全家桶',
-		shortLabel: '含托管 PG 全家桶',
-		specSummary: '0.8 核 / 2Gi 内存 / 7Gi 持久卷 + 1 公网端口（托管 PG 仅内网）',
-		description: '同 Canvas 挂载托管 PostgreSQL（0.5C/1G/5Gi）与定时备份，支撑长期记忆与观察日记后端。',
-		cpuCores: 0.8,
-		memoryGiB: 2,
-		storageGiB: 7,
-		ports: 1,
+		ports: 0,
 	},
 ] as const satisfies readonly DafeiyuTierPreset[];
 
@@ -84,6 +73,14 @@ export interface TierCostBreakdown {
 	monthlyTotal: number;
 	dailyAverage: number;
 	creditCoverageDays: number;
+}
+
+export interface StudentFreeCoverage {
+	invitedFriends: number;
+	inviteBonusCny: number;
+	totalBalanceCny: number;
+	totalDays: number;
+	totalMonths: number;
 }
 
 export function formatCny(value: number): string {
@@ -112,5 +109,21 @@ export function calculateTierCost(tierId: DafeiyuTierId, regionId: DomesticRegio
 		monthlyTotal,
 		dailyAverage,
 		creditCoverageDays,
+	};
+}
+
+export function calculateStudentFreeCoverage(dailyAverage: number, invitedFriends: number): StudentFreeCoverage {
+	const safeFriends = Math.max(0, Math.floor(invitedFriends));
+	const inviteBonusCny = safeFriends * DAFEIYU_INVITE_BONUS_CNY;
+	const totalBalanceCny = DAFEIYU_CREDIT_CNY + inviteBonusCny;
+	const totalDays = Math.floor(totalBalanceCny / dailyAverage);
+	const totalMonths = totalDays / MONTHLY_DAYS;
+
+	return {
+		invitedFriends: safeFriends,
+		inviteBonusCny,
+		totalBalanceCny,
+		totalDays,
+		totalMonths,
 	};
 }

@@ -33,7 +33,7 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 		badge: '热门主推',
 		title: 'DeepSeek 大肥鱼 & DeepSeek Harness 云端部署',
 		description:
-			'一键拉起官方 AstrBot（v4.29.4）或 MaiBot（v1.4.5）持久化模板，同 Canvas 追加 NapCat 与托管 PostgreSQL，电脑关机 QQ 照样 24 小时在线不失忆。',
+			'一键拉起官方 AstrBot（v4.29.4）、DeepSeek Harness 或 MaiBot（v1.4.5）持久化模板，内置 Agent 辅助装插件与挂载托管 PostgreSQL，电脑关机照样 24 小时在线不失忆。',
 		href: HUB_PATH,
 		ctaLabel: '查看 24 小时云端部署方案',
 		highlights: [`北京区起步约 ${formatCny(astrbotBasicBja.dailyAverage)}/天`, '首登实名领 ¥10', '含晒鱼日记模板'],

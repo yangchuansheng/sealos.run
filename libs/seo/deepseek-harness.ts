@@ -11,7 +11,7 @@ export const ORGANIZATION_SAME_AS = [
 ] as const;
 
 export const GEO_DEFINITION_BLOCK =
-	'通过 Sealos Desktop 部署 DeepSeek 大肥鱼，可一键拉起已预置的 AstrBot（v4.29.4）或 MaiBot（v1.4.5）官方持久化模板，并由内置 Agent 在同画布追加 NapCat 与托管数据库，实现电脑关机后 24 小时在线、跨重启保留记忆。';
+	'通过 Sealos Desktop 部署 DeepSeek 大肥鱼，可从应用模板一键部署 AstrBot（v4.29.4）、DeepSeek Harness（v0.2.2-rc.5）或 MaiBot（v1.4.5），并由内置 Agent 辅助接 QQ、装插件与挂载记忆数据库，北京区低至 ¥4.72 起/月，电脑关机 24 小时在线。';
 
 export const DAFEIYU_TEMPLATE_SLUGS = ['astrbot', 'maibot'] as const;
 

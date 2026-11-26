@@ -3,10 +3,12 @@ import { GENERAL_CAPABILITIES, TRUST_ENDORSEMENTS } from '../utils/cluster.confi
 
 export function GeneralCapabilitiesSection() {
 	return (
-		<div className='mt-9 border-y border-zinc-200 py-5'>
-			<h2 className='mb-4 text-center text-xs font-medium text-zinc-600'>从个人 AI 伴侣到生产级云交付</h2>
+		<div className='mt-8 rounded-2xl border border-zinc-200/80 bg-[#fafafa] px-4 py-6 sm:px-6'>
+			<p className='mb-5 text-center text-xs font-medium tracking-wide text-zinc-500'>
+				从个人 AI 伴侣到生产级云交付
+			</p>
 
-			<ul className='grid grid-cols-2 gap-y-4 lg:grid-cols-4 lg:divide-x lg:divide-zinc-200'>
+			<ul className='grid grid-cols-2 gap-y-5 lg:grid-cols-4 lg:divide-x lg:divide-zinc-200/80'>
 				{TRUST_ENDORSEMENTS.map((value, index) => {
 					const capability = GENERAL_CAPABILITIES[index];
 					return (
@@ -14,15 +16,21 @@ export function GeneralCapabilitiesSection() {
 							key={value}
 							className='flex flex-col items-center justify-center px-4 text-center'
 						>
-							<span className='text-foreground text-2xl leading-none font-medium tracking-tight tabular-nums lg:text-[28px]'>
+							<span className='text-foreground text-[22px] leading-none font-semibold tracking-tight tabular-nums sm:text-[26px]'>
 								{value}
 							</span>
 							{capability && (
 								<Link
 									href={capability.href}
-									className='focus-visible:outline-brand hover:text-brand mt-2 text-xs leading-none font-normal text-zinc-600 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-sm'
+									className='group focus-visible:outline-brand hover:text-brand mt-2.5 inline-flex items-center gap-1 rounded-sm text-xs leading-none font-medium text-zinc-500 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[13px]'
 								>
 									<h3>{capability.title}</h3>
+									<span
+										aria-hidden='true'
+										className='text-[11px] opacity-60 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:opacity-100'
+									>
+										→
+									</span>
 								</Link>
 							)}
 						</li>

@@ -32,116 +32,94 @@ registerHooks({
 const { DAFEIYU_TEMPLATE_SLUGS, HUB_CANONICAL_URL, isDafeiyuTemplateSlug, SPOKE_ARTICLES } = await import(
 	'../libs/seo/deepseek-harness.ts'
 );
-const { buildDeepseekHarnessJsonLd, DEEPSEEK_HARNESS_FAQS, DEEPSEEK_HARNESS_STEPS, DIARY_DEMO_CONFIG } = await import(
+const { buildDeepseekHarnessJsonLd, DEEPSEEK_HARNESS_FAQS, DEEPSEEK_HARNESS_STEPS } = await import(
 	'../app/[locale]/(landing)/use-cases/deepseek-harness/utils/cluster.config.ts'
 );
 const { buildInviteHandoffHref, buildShareCopyPayload, parseValidInviteCode } = await import(
 	'../app/[locale]/(landing)/use-cases/deepseek-harness/utils/invite.ts'
 );
-const { calculateTierCost, DAFEIYU_CREDIT_CNY, DAFEIYU_TIERS, DOMESTIC_REGION_IDS } = await import(
-	'../libs/pricing/deepseek-harness.ts'
-);
+const { calculateStudentFreeCoverage, calculateTierCost, DAFEIYU_CREDIT_CNY, DAFEIYU_TIERS, DOMESTIC_REGION_IDS } =
+	await import('../libs/pricing/deepseek-harness.ts');
 const { buildUseCasesIndexJsonLd, USE_CASE_CARDS } = await import(
 	'../app/[locale]/(landing)/use-cases/utils/use-cases.config.ts'
 );
 const { buildBlogPostJsonLd, buildCanonicalBlogUrl } = await import('../libs/blog/seo.ts');
 const { buildLlmsTxt } = await import('../libs/seo/llms.ts');
 
-test('calculates all 4 tiers across bja, gzg, and hzh matching payg.config unit prices for 720h', () => {
+test('calculates all 3 tiers across bja, gzg, and hzh matching payg-prices unit prices for 720h with ¥0 Ingress HTTPS', () => {
 	assert.deepEqual(DOMESTIC_REGION_IDS, ['bja', 'gzg', 'hzh']);
-	assert.equal(DAFEIYU_TIERS.length, 4);
+	assert.equal(DAFEIYU_TIERS.length, 3);
 	assert.equal(DAFEIYU_CREDIT_CNY, 10);
 
-	// Independent worked expectations from payg.config.ts unitPricesByRegion * 720h (30 days)
+	// Independent worked expectations from payg-prices.ts unitPricesByRegion * 720h (30 days), Ingress HTTPS portMonthly = 0
 	const expected = {
 		bja: {
 			'astrbot-basic': {
 				computeAndStorageMonthly: 4.72,
-				portMonthly: 5.04,
-				monthlyTotal: 9.76,
-				dailyAverage: 0.33,
-				creditCoverageDays: 30,
+				portMonthly: 0,
+				monthlyTotal: 4.72,
+				dailyAverage: 0.16,
+				creditCoverageDays: 63,
 			},
 			'maibot-companion': {
 				computeAndStorageMonthly: 5.1,
-				portMonthly: 5.04,
-				monthlyTotal: 10.14,
-				dailyAverage: 0.34,
-				creditCoverageDays: 29,
+				portMonthly: 0,
+				monthlyTotal: 5.1,
+				dailyAverage: 0.17,
+				creditCoverageDays: 58,
 			},
-			'astrbot-napcat': {
-				computeAndStorageMonthly: 10.67,
-				portMonthly: 5.04,
-				monthlyTotal: 15.71,
-				dailyAverage: 0.52,
-				creditCoverageDays: 19,
-			},
-			'astrbot-napcat-pg': {
-				computeAndStorageMonthly: 24.94,
-				portMonthly: 5.04,
-				monthlyTotal: 29.98,
-				dailyAverage: 1.0,
-				creditCoverageDays: 10,
+			'dsh-standard': {
+				computeAndStorageMonthly: 11.45,
+				portMonthly: 0,
+				monthlyTotal: 11.45,
+				dailyAverage: 0.38,
+				creditCoverageDays: 26,
 			},
 		},
 		gzg: {
 			'astrbot-basic': {
 				computeAndStorageMonthly: 4.8,
-				portMonthly: 5.04,
-				monthlyTotal: 9.84,
-				dailyAverage: 0.33,
-				creditCoverageDays: 30,
+				portMonthly: 0,
+				monthlyTotal: 4.8,
+				dailyAverage: 0.16,
+				creditCoverageDays: 62,
 			},
 			'maibot-companion': {
 				computeAndStorageMonthly: 5.18,
-				portMonthly: 5.04,
-				monthlyTotal: 10.22,
-				dailyAverage: 0.34,
-				creditCoverageDays: 29,
+				portMonthly: 0,
+				monthlyTotal: 5.18,
+				dailyAverage: 0.17,
+				creditCoverageDays: 57,
 			},
-			'astrbot-napcat': {
-				computeAndStorageMonthly: 10.85,
-				portMonthly: 5.04,
-				monthlyTotal: 15.89,
-				dailyAverage: 0.53,
-				creditCoverageDays: 18,
-			},
-			'astrbot-napcat-pg': {
-				computeAndStorageMonthly: 25.37,
-				portMonthly: 5.04,
-				monthlyTotal: 30.41,
-				dailyAverage: 1.01,
-				creditCoverageDays: 9,
+			'dsh-standard': {
+				computeAndStorageMonthly: 11.65,
+				portMonthly: 0,
+				monthlyTotal: 11.65,
+				dailyAverage: 0.39,
+				creditCoverageDays: 25,
 			},
 		},
 		hzh: {
 			'astrbot-basic': {
 				computeAndStorageMonthly: 7.63,
-				portMonthly: 10.01,
-				monthlyTotal: 17.63,
-				dailyAverage: 0.59,
-				creditCoverageDays: 17,
+				portMonthly: 0,
+				monthlyTotal: 7.63,
+				dailyAverage: 0.25,
+				creditCoverageDays: 39,
 			},
 			'maibot-companion': {
 				computeAndStorageMonthly: 8.23,
-				portMonthly: 10.01,
-				monthlyTotal: 18.24,
-				dailyAverage: 0.61,
+				portMonthly: 0,
+				monthlyTotal: 8.23,
+				dailyAverage: 0.27,
+				creditCoverageDays: 36,
+			},
+			'dsh-standard': {
+				computeAndStorageMonthly: 18.5,
+				portMonthly: 0,
+				monthlyTotal: 18.5,
+				dailyAverage: 0.62,
 				creditCoverageDays: 16,
-			},
-			'astrbot-napcat': {
-				computeAndStorageMonthly: 17.24,
-				portMonthly: 10.01,
-				monthlyTotal: 27.25,
-				dailyAverage: 0.91,
-				creditCoverageDays: 11,
-			},
-			'astrbot-napcat-pg': {
-				computeAndStorageMonthly: 40.3,
-				portMonthly: 10.01,
-				monthlyTotal: 50.31,
-				dailyAverage: 1.68,
-				creditCoverageDays: 5,
 			},
 		},
 	};
@@ -161,6 +139,12 @@ test('calculates all 4 tiers across bja, gzg, and hzh matching payg.config unit 
 			assert.equal(result.creditCoverageDays, want.creditCoverageDays, `${regionId}/${tier.id} credit days`);
 		}
 	}
+
+	const astrbotBja = calculateTierCost('astrbot-basic', 'bja');
+	const withTwoFriends = calculateStudentFreeCoverage(astrbotBja.dailyAverage, 2);
+	assert.equal(withTwoFriends.inviteBonusCny, 10);
+	assert.equal(withTwoFriends.totalBalanceCny, 20);
+	assert.equal(withTwoFriends.totalDays, 127);
 });
 
 test('validates invite codes strictly against the 8-char backend alphabet and ignores invalid input', () => {
@@ -231,8 +215,6 @@ test('builds Hub 6-node JSON-LD @graph synchronized with visible steps and FAQs 
 	for (const article of SPOKE_ARTICLES) {
 		assert.ok(article.shortLabel.length > 0);
 	}
-	assert.equal(DIARY_DEMO_CONFIG.isLiveDemo, false);
-	assert.equal(DIARY_DEMO_CONFIG.publicHost, 'dafeiyu-diary.sealosbja.site');
 
 	const serialized = JSON.stringify(graph);
 	assert.equal(/sealox/i.test(serialized), false);

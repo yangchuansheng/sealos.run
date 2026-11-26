@@ -176,9 +176,9 @@ export function CanvasPreviewCard({ activeStep = 0 }: { activeStep?: number }) {
 
 							<div className='grid grid-rows-2 gap-3'>
 								<CanvasNode
-									id='napcat'
-									name='napcat'
-									image='QQ Bridge'
+									id='astrbot-plugins'
+									name='plugins'
+									image='Plugin Store'
 									icon={LayersIcon}
 									highlighted={secondaryActive}
 								/>
