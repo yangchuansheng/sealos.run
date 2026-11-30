@@ -1,0 +1,24 @@
+.stage {
+	display: flex;
+	justify-content: center;
+	width: 100%;
+	padding: 0 20px 56px;
+}
+
+/* Holds the demo's place before it loads. The two ratios are the stage's two
+   designs (DafeiyuHeroScene.tsx: 1180 x 768, and 358 x 364 below a 600px
+   container, which the 20px side padding puts at a 640px viewport). */
+.host {
+	position: relative;
+	width: min(1180px, 100%);
+	aspect-ratio: 1180 / 768;
+}
+
+@media (width < 640px) {
+	.stage {
+		padding-bottom: 40px;
+	}
+	.host {
+		aspect-ratio: 358 / 364;
+	}
+}

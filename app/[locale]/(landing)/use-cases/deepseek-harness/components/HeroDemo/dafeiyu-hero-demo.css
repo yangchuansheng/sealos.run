@@ -1,0 +1,682 @@
+/* The 大肥鱼 hero demo (DafeiyuHeroScene.tsx). The window, shell, conversation
+   and canvas are styled by the home hero's sheet (hero-demo.css, under
+   .shd-host); this one adds the 智能体沙箱 card and the request it becomes, and
+   re-places what this story lays out differently. Sizes, radii and colors of
+   the card follow sealox/packages/ui/src/sealos-service/sealos-entry-card.css.
+   Everything is scoped under .shd-host.dfy-host. */
+.shd-host.dfy-host {
+	--dfy-brand-wash: #f2f8ff;
+
+	/* The session's title runs longer than the home demo's project. Only while the
+	   tab is open: a closed tab still folds to nothing. */
+	.shd-tab:not([data-out]) {
+		max-width: 232px;
+	}
+	.shd-chat__title {
+		width: auto;
+	}
+
+	/* New task: an entry answers the pointer, as a button does. */
+	.shd-method {
+		transition: background-color 0.15s ease;
+	}
+	.shd-method:is([data-hover], [data-pressed]) {
+		background: var(--shd-muted-fill);
+	}
+
+	/* The card open: the greeting and the entries give way, the composer docks
+	   at the page's foot and the card takes the space above it. */
+	.dfy-home :is(.shd-new__title, .shd-new__hint, .shd-methods) {
+		transition: opacity 0.2s ease-out 0.14s;
+	}
+	.dfy-home[data-form] :is(.shd-new__title, .shd-new__hint, .shd-methods) {
+		opacity: 0;
+		transition: opacity 0.14s ease-in;
+	}
+	.dfy-home .shd-composer {
+		/* Kept on its own layer, so its words don't hop a fraction of a pixel as it docks. */
+		will-change: transform;
+		transition: transform 0.46s cubic-bezier(0.45, 0, 0.1, 1);
+	}
+	/* Whole, even widths with the chevron pinned to the end, so no glyph rides a half pixel while the composer moves. */
+	.dfy-home .shd-tool:not(.shd-tool--icon) {
+		justify-content: space-between;
+		width: 118px;
+	}
+	.dfy-home .shd-tool.shd-tool--model {
+		width: 170px;
+	}
+	/* From under the greeting (300) to 24 above the page's foot (514), where the app docks it. */
+	.dfy-home[data-form] .shd-composer {
+		transform: translateY(214px);
+	}
+	/* The card keeps the same 26 from the page's top, which leaves the key menu clear of the composer. */
+	.dfy-form-area {
+		position: absolute;
+		inset: 26px 0 0;
+		display: grid;
+		place-items: start center;
+		pointer-events: none;
+	}
+
+	/* The card. It arrives whole, by moving, once the greeting is nearly gone. */
+	.dfy-form {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		width: 720px;
+		padding: 20px;
+		border: 1px solid var(--ss-line);
+		border-radius: 16px;
+		background: var(--shd-card);
+		box-shadow: var(--shd-shadow-node);
+		opacity: 0;
+		transform: translateY(12px);
+		will-change: transform;
+		transition:
+			opacity 0.14s ease-in,
+			transform 0s 0.14s;
+	}
+	.dfy-home[data-form] .dfy-form {
+		opacity: 1;
+		transform: none;
+		transition:
+			opacity 0.18s ease-out 0.12s,
+			transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1) 0.12s;
+	}
+	.dfy-form__head {
+		display: flex;
+		align-items: flex-start;
+		gap: 12px;
+		color: var(--ss-text);
+	}
+	.dfy-form__head svg {
+		flex: none;
+		margin-top: 3px;
+	}
+	.dfy-form__heading {
+		flex: 1;
+		min-width: 0;
+	}
+	.dfy-form__title {
+		color: var(--ss-text-strong);
+		font-size: 16px;
+		font-weight: 500;
+		line-height: 22px;
+		letter-spacing: -0.01em;
+	}
+	.dfy-form__hint {
+		margin-top: 2px;
+		font-size: 12px;
+		line-height: 16px;
+	}
+
+	/* Presets: two columns, one chosen. The chosen one reads in the brand color, as a radio does. */
+	.dfy-options {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 8px 12px;
+	}
+	.dfy-option {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-width: 0;
+		padding: 12px;
+		border: 1px solid var(--ss-line);
+		border-radius: 12px;
+		background: var(--shd-card);
+		transition:
+			border-color 0.15s ease,
+			background-color 0.15s ease;
+	}
+	.dfy-option[data-hover]:not([data-on]) {
+		background: var(--shd-muted-fill);
+	}
+	.dfy-option[data-on] {
+		border-color: var(--shd-info);
+		background: var(--dfy-brand-wash);
+	}
+	.dfy-option__logo {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border: 1px solid var(--ss-line);
+		border-radius: 8px;
+		background: var(--shd-card);
+	}
+	.dfy-option__logo img {
+		width: 20px;
+		height: 20px;
+		object-fit: contain;
+	}
+	.dfy-option__text {
+		flex: 1;
+		min-width: 0;
+	}
+	.dfy-option__name {
+		font-weight: 500;
+		line-height: 18px;
+	}
+	.dfy-option__hint {
+		margin-top: 2px;
+		color: var(--ss-text);
+		font-size: 12px;
+		line-height: 16px;
+		white-space: nowrap;
+	}
+	.dfy-option__radio {
+		display: grid;
+		flex: none;
+		place-items: center;
+		box-sizing: border-box;
+		width: 16px;
+		height: 16px;
+		border: 1px solid var(--shd-idle);
+		border-radius: 50%;
+		background: var(--shd-card);
+		transition:
+			border-color 0.15s ease,
+			background-color 0.15s ease;
+	}
+	.dfy-option__radio::after {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: #fff;
+		opacity: 0;
+		transition: opacity 0.15s ease;
+		content: "";
+	}
+	.dfy-option[data-on] .dfy-option__radio {
+		border-color: var(--shd-info);
+		background: var(--shd-info);
+	}
+	.dfy-option[data-on] .dfy-option__radio::after {
+		opacity: 1;
+	}
+
+	/* Fields: the label over its control, two to a row on the options' own columns. */
+	.dfy-fields {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 12px;
+		/* The options sit 20 above the fields, as fields sit from each other. */
+		margin-top: -4px;
+	}
+	.dfy-field {
+		position: relative;
+		min-width: 0;
+	}
+	.dfy-field__label {
+		margin-bottom: 5px;
+		font-weight: 500;
+		line-height: 18px;
+	}
+	.dfy-input {
+		display: flex;
+		align-items: center;
+		box-sizing: border-box;
+		height: 32px;
+		padding: 0 12px;
+		border: 1px solid var(--shd-control-line);
+		border-radius: 8px;
+		background: var(--shd-card);
+		transition: border-color 0.15s ease;
+	}
+	.dfy-select {
+		justify-content: space-between;
+		gap: 8px;
+		padding-right: 10px;
+		color: var(--ss-text);
+	}
+	.dfy-select > :first-child {
+		color: var(--ss-text-strong);
+	}
+	.dfy-select svg {
+		flex: none;
+	}
+	/* The app's primary button: near-black, a full-width pill at the card's foot. */
+	.dfy-create {
+		--ss-accent: var(--ss-text-strong);
+		--ss-button-height: 32px;
+		border-radius: 999px;
+	}
+
+	/* Session: a narrower conversation, so two cards and a full address fit the canvas. */
+	.shd-session {
+		/* 361: the rule plus an even 360. */
+		grid-template-columns: 361px minmax(0, 1fr);
+	}
+	/* A message is its card; the air under it is the thread's, not the row's. */
+	.shd-ask {
+		margin-bottom: 12px;
+		padding-bottom: 0;
+	}
+
+	/* The request as the conversation shows it: what is being created, then what was chosen. */
+	.dfy-request {
+		box-sizing: border-box;
+		flex: none;
+		/* The conversation's full column: its edges are the rule's and the composer's. */
+		width: 329px;
+		border: 1px solid var(--ss-line);
+		border-radius: 16px;
+		background: var(--shd-card);
+		box-shadow: var(--shd-shadow-node);
+		font-size: 12px;
+		line-height: 16px;
+	}
+	.shd-ask .dfy-request:not([data-on]) {
+		visibility: hidden;
+	}
+	.dfy-request__head {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 12px 16px;
+	}
+	.dfy-request__tile {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 8px;
+		background: var(--shd-muted-fill);
+	}
+	.dfy-request__title {
+		min-width: 0;
+	}
+	.dfy-request__kind {
+		color: var(--ss-text);
+	}
+	.dfy-request__name {
+		margin-top: 2px;
+		font-size: 14px;
+		font-weight: 500;
+		line-height: 18px;
+	}
+	.dfy-request__rows {
+		display: grid;
+		gap: 6px;
+		padding: 12px 16px;
+		border-top: 1px solid var(--ss-line);
+	}
+	.dfy-request__row {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+	}
+	.dfy-request__row > :first-child {
+		color: var(--ss-text);
+	}
+	/* In flight it rises out of the card it summarizes: nothing of it is there at take-off. */
+	.ss-fly[data-go] .dfy-request--fly {
+		animation: dfy-request 0.28s ease-out both;
+	}
+
+	/* The pointer waits on empty canvas, under the cards and beside the conversation. */
+	.shd-park {
+		top: 474px;
+		left: 452px;
+	}
+
+	/* Two cards, one width: 40 + 264 + 73 + 264 + 40 across the canvas. The
+	   sandbox (137 tall) and its key (94) share one middle line, where the wire runs. */
+	.dfy-node--sandbox {
+		top: 229px;
+		left: 40px;
+		width: 264px;
+	}
+	.dfy-node--gateway {
+		top: 251px;
+		left: 377px;
+		width: 264px;
+	}
+	.dfy-node--gateway .shd-node__logo {
+		color: var(--ss-text-strong);
+	}
+	/* They rise in at full size: a card that waits scaled down has its status word measured small, and cut by a pixel. */
+	.shd-node:is(.dfy-node--sandbox, .dfy-node--gateway):not([data-on]) {
+		transform: translateY(12px);
+	}
+
+	/* The reply's link answers the pointer as a link does. */
+	.shd-reply__link [data-target="link"] {
+		text-underline-offset: 3px;
+	}
+	.shd-reply__link [data-target="link"]:is([data-hover], [data-pressed]) {
+		text-decoration: underline;
+	}
+
+	/* The side pane's tabs: the browser tab opens beside 架构 and takes the selection from it. */
+	.shd-view-tab {
+		transition:
+			background-color 0.2s ease,
+			color 0.2s ease;
+	}
+	.shd-view-tab[data-off] {
+		background: transparent;
+		color: var(--ss-text);
+	}
+	.dfy-web-tab {
+		gap: 7px;
+		/* Folded to nothing until it opens; the + after it moves over as it does. */
+		max-width: 0;
+		margin-left: -16px;
+		padding: 0;
+		overflow: hidden;
+		background: transparent;
+		opacity: 0;
+		white-space: nowrap;
+		transition:
+			max-width 0.32s cubic-bezier(0.25, 0.8, 0.25, 1),
+			margin 0.32s cubic-bezier(0.25, 0.8, 0.25, 1),
+			padding 0.32s cubic-bezier(0.25, 0.8, 0.25, 1),
+			opacity 0.2s ease,
+			background-color 0.2s ease;
+	}
+	.dfy-web-tab[data-on] {
+		max-width: 180px;
+		margin-left: 0;
+		padding: 0 13px 0 11px;
+		background: var(--shd-selected);
+		opacity: 1;
+	}
+	.dfy-web-tab img {
+		flex: none;
+		width: 16px;
+		height: 16px;
+	}
+
+	/* The side pane's browser, over the canvas. */
+	.dfy-web {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		background: var(--shd-card);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.14s ease-in;
+	}
+	.dfy-web[data-on] {
+		opacity: 1;
+		transition: opacity 0.16s ease-out;
+	}
+	.dfy-web__bar {
+		position: relative;
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 12px;
+		height: 40px;
+		padding: 0 12px 0 14px;
+		border-bottom: 1px solid var(--ss-line);
+		color: var(--ss-text);
+	}
+	.dfy-web__bar svg {
+		flex: none;
+	}
+	.dfy-web__url {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: 6px;
+		min-width: 0;
+		height: 26px;
+		padding: 0 10px;
+		border-radius: 8px;
+		background: var(--shd-muted-fill);
+		color: var(--ss-text-strong);
+		font-size: 12px;
+		white-space: nowrap;
+	}
+	.dfy-web__url svg {
+		color: var(--ss-text);
+	}
+	/* The load bar: runs across once while the page loads, then fades. */
+	.dfy-web__load {
+		position: absolute;
+		right: 0;
+		bottom: -1px;
+		left: 0;
+		height: 2px;
+		background: var(--shd-info);
+		opacity: 0;
+		transform: scaleX(0);
+		transform-origin: left;
+	}
+	.dfy-web[data-on] .dfy-web__load {
+		opacity: 1;
+		transform: scaleX(1);
+		transition:
+			transform 0.4s cubic-bezier(0.3, 0.6, 0.4, 1),
+			opacity 0.2s ease 0.4s;
+	}
+	.dfy-web[data-loaded] .dfy-web__load {
+		opacity: 0;
+	}
+	.dfy-web__page {
+		display: grid;
+		flex: 1;
+		min-height: 0;
+		opacity: 0;
+		transition: opacity 0.12s ease-in;
+	}
+	.dfy-web[data-loaded] .dfy-web__page {
+		opacity: 1;
+		transition: opacity 0.22s ease-out;
+	}
+
+	/* The DeepSeek Harness workbench without its sidebar, at about four fifths of
+	   its size, as the canvas cards are drawn: near-black type and DeepSeek blue (#4176e6). */
+	.dsh-main {
+		position: relative;
+		display: grid;
+		place-items: center;
+		min-width: 0;
+		background: #fff;
+		color: #0f1115;
+	}
+	.dsh-hero {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 420px;
+		/* A little above centre, as the workbench sets it. */
+		margin-top: -24px;
+	}
+	.dsh-hero__headline {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 21px;
+		font-weight: 500;
+		line-height: 28px;
+	}
+	.dsh-hero__headline img {
+		width: 28px;
+		height: 28px;
+	}
+	.dsh-hero__badge {
+		align-self: flex-start;
+		padding: 0 6px;
+		border-radius: 999px;
+		background: #edf3fe;
+		color: #4176e6;
+		font-size: 10px;
+		font-weight: 400;
+		line-height: 16px;
+	}
+	.dsh-hero__workspace {
+		display: flex;
+		align-self: flex-start;
+		align-items: center;
+		gap: 4px;
+		margin: 16px 0 6px 8px;
+		color: #4b5059;
+		font-size: 11px;
+	}
+	.dsh-input {
+		box-sizing: border-box;
+		width: 100%;
+		padding: 10px 10px 8px 12px;
+		border: 1px solid #e8e9ec;
+		border-radius: 14px;
+		background: #fff;
+		box-shadow: 0 2px 8px rgb(15 17 21 / 4%);
+		font-size: 12px;
+		line-height: 18px;
+	}
+	.dsh-input__hint {
+		color: #a2a6ae;
+		white-space: nowrap;
+	}
+	.dsh-input__tools {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 14px;
+		color: #4b5059;
+		font-size: 11px;
+	}
+	.dsh-input__add {
+		display: grid;
+		place-items: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background: #f3f4f6;
+	}
+	.dsh-input__tool,
+	.dsh-input__model {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		white-space: nowrap;
+	}
+	.dsh-input__model {
+		font-weight: 500;
+	}
+	.dsh-input__model span {
+		color: #a2a6ae;
+		font-weight: 400;
+	}
+	/* Empty, so the send button wears the workbench's pale, idle blue. */
+	.dsh-input__send {
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		background: #a9c0f2;
+		color: #fff;
+	}
+
+	/* The phone column: the card fills the small window with three presets and
+	   the one action; on the canvas the sandbox sits over its key. */
+	.shd .ss-stage[data-layout="compact"] {
+		.dfy-home[data-form] .shd-composer {
+			transform: none;
+			opacity: 0;
+			transition: opacity 0.14s ease-in;
+		}
+		.dfy-home .shd-composer {
+			transition: opacity 0.2s ease-out 0.14s;
+		}
+		/* The phone's composer is narrower: its one labelled tool keeps its own width. */
+		.dfy-home .shd-tool:not(.shd-tool--icon) {
+			justify-content: flex-start;
+			width: auto;
+		}
+		.dfy-form-area {
+			inset: 0;
+			place-items: center;
+		}
+		.dfy-form {
+			gap: 12px;
+			width: 294px;
+			padding: 12px;
+		}
+		.dfy-form__head {
+			align-items: center;
+		}
+		.dfy-form__head svg {
+			margin-top: 0;
+		}
+		.dfy-form__title {
+			font-size: 15px;
+			line-height: 20px;
+		}
+		.dfy-options {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 6px;
+		}
+		.dfy-option {
+			gap: 10px;
+			padding: 7px 12px 7px 8px;
+		}
+		.dfy-option__logo {
+			width: 28px;
+			height: 28px;
+		}
+		.dfy-option__logo img {
+			width: 18px;
+			height: 18px;
+		}
+		.shd-session {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		/* On the sandbox card's empty side, above the address it goes to next. */
+		.shd-park {
+			top: 98px;
+			left: 264px;
+		}
+		.dfy-node--sandbox {
+			top: 10px;
+			left: 10px;
+			width: 298px;
+		}
+		.dfy-node--gateway {
+			top: 158px;
+			left: 10px;
+			width: 298px;
+		}
+		/* The phone's browser fills the pane under its head: the hero and a shorter composer. */
+		.dfy-web__bar {
+			gap: 10px;
+			height: 34px;
+			padding: 0 10px 0 12px;
+		}
+		.dfy-web__url {
+			height: 22px;
+			font-size: 11px;
+		}
+		.dsh-hero {
+			width: 270px;
+			margin-top: -8px;
+		}
+		.dsh-hero__headline {
+			gap: 6px;
+			margin-bottom: 18px;
+			font-size: 18px;
+			line-height: 24px;
+		}
+		.dsh-hero__headline img {
+			width: 24px;
+			height: 24px;
+		}
+	}
+}
+
+@keyframes dfy-request {
+	from {
+		opacity: 0;
+	}
+}

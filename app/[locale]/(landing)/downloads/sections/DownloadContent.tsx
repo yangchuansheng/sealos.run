@@ -33,9 +33,9 @@ import {
 	valueBadge,
 	valueCardPattern,
 } from '../assets';
-import { DesktopDemo } from '../components/DesktopDemo';
 import { DownloadButtons } from '../components/DownloadButtons';
 import { FeatureItem } from '../components/FeatureItem';
+import { HeroDemo } from '../components/HeroDemo/HeroDemo';
 import { MarketplaceShowcase } from '../components/MarketplaceShowcase';
 import { MobileScenarioPuzzle } from '../components/MobileScenarioPuzzle';
 import { WorkflowDiagram } from '../components/WorkflowDiagram';
@@ -105,7 +105,7 @@ export async function DownloadContent() {
 						showReward
 					/>
 				</div>
-				<DesktopDemo autoPlay />
+				<HeroDemo />
 			</section>
 
 			<section className={cn(styles['section'], styles['whiteSection'], styles['scenariosSection'])}>

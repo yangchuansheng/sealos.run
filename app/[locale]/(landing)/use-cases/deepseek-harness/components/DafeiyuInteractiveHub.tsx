@@ -2,38 +2,25 @@
 
 import React from 'react';
 import type { DafeiyuTierId } from '@/libs/pricing/deepseek-harness';
-import { DAFEIYU_SOLUTIONS, type DafeiyuSolutionKey } from '../utils/solutions.config';
 import { CostEstimatorClient } from './CostEstimatorClient';
-import { DafeiyuDesktopDemo } from './DafeiyuDesktopDemo';
+import { DafeiyuHeroDemo } from './HeroDemo/DafeiyuHeroDemo';
 
 export function DafeiyuInteractiveHub() {
-	const [activeSolution, setActiveSolution] = React.useState<DafeiyuSolutionKey>('astrbot');
 	const [activeTierId, setActiveTierId] = React.useState<DafeiyuTierId>('astrbot-basic');
 
 	React.useEffect(() => {
 		const syncFromHash = () => {
-			if (window.location.hash === '#maibot') {
-				setActiveSolution('maibot');
-				setActiveTierId('maibot-companion');
-			}
+			if (window.location.hash === '#maibot') setActiveTierId('maibot-companion');
 		};
 		syncFromHash();
 		window.addEventListener('hashchange', syncFromHash);
 		return () => window.removeEventListener('hashchange', syncFromHash);
 	}, []);
 
-	const handleSelectSolution = React.useCallback((nextSolution: DafeiyuSolutionKey) => {
-		setActiveSolution(nextSolution);
-		setActiveTierId(DAFEIYU_SOLUTIONS[nextSolution].tierId);
-	}, []);
-
 	return (
 		<>
 			<div className='bg-[#fafafa]'>
-				<DafeiyuDesktopDemo
-					activeSolution={activeSolution}
-					onSelectSolution={handleSelectSolution}
-				/>
+				<DafeiyuHeroDemo />
 			</div>
 
 			<section

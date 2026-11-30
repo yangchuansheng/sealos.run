@@ -7,7 +7,8 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["**/*"]
+		// libs/stageshow/kit is vendored upstream code in its own style.
+		"includes": ["**/*", "!libs/stageshow/kit"]
 	},
 	"formatter": {
 		"enabled": true,

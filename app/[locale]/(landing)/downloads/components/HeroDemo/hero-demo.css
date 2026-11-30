@@ -1,0 +1,827 @@
+/* The home hero's product demo (HeroScene.tsx). Colors, radii, shadows and type
+   follow sealox/packages/ui/src/styles/sealos-tokens.css; every rule is scoped
+   under .shd-host so nothing reaches the page around it. */
+.shd-host {
+	.shd .ss-stage {
+		/* The shell is frosted glass: the hero's grid shows faintly through the rail and title bar. */
+		--shd-shell: rgb(236 236 238 / 55%);
+		--shd-page: #fcfcfc;
+		--shd-card: #fff;
+		--shd-muted-fill: #f5f5f5;
+		--shd-selected: rgb(0 0 0 / 6%);
+		--shd-control-line: #ededed;
+		--shd-idle: #d8d8d8;
+		--shd-info: #0a84ff;
+		--shd-link: #0066dd;
+		--shd-shadow-node: 0 1px 2px rgb(0 0 0 / 4%), 0 2px 8px rgb(0 0 0 / 3%);
+		--shd-shadow-composer: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 12px rgb(0 0 0 / 6%);
+
+		--ss-canvas: var(--shd-shell);
+		--ss-chrome: var(--shd-shell);
+		--ss-surface: var(--shd-card);
+		--ss-line: rgb(0 0 0 / 7%);
+		--ss-text-strong: #1c1c1c;
+		--ss-text: #717171;
+		--ss-text-faint: #909090;
+		--ss-icon: #717171;
+		--ss-success: #1f9e3f;
+		--ss-radius-window: 12px;
+		/* The window sits whole on the page, so its shadow has to end inside the stage's 40px margin. */
+		--ss-shadow-hero:
+			0 0 0 1px rgb(0 0 0 / 7%), 0 20px 40px -14px rgb(0 0 0 / 15%), 0 8px 18px -10px rgb(0 0 0 / 14%);
+		--ss-font:
+			-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+
+		overflow: hidden;
+		background: transparent;
+		color: var(--ss-text-strong);
+		font-size: 14px;
+		line-height: 20px;
+		text-align: left;
+	}
+
+	.shd-window {
+		position: absolute;
+		top: 40px;
+		left: 40px;
+		width: 1100px;
+		/* 1.6:1, the app's own window (1297 x 810). */
+		height: 688px;
+		box-shadow: var(--ss-shadow-hero);
+		-webkit-backdrop-filter: blur(8px) saturate(1.4);
+		backdrop-filter: blur(8px) saturate(1.4);
+	}
+	/* The app's title bar is part of its gray shell: no rule under it, and no
+	   fill of its own, or the glass would stack twice and the bar read darker than the rail. */
+	.shd-window > .ss-window__bar {
+		border-bottom-color: transparent;
+		background: transparent;
+	}
+
+	/* Title bar: sidebar toggle, history, the task's tab. */
+	.shd-titlebar {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-left: 12px;
+		color: var(--ss-text);
+		font-size: 13px;
+		line-height: 18px;
+	}
+	.shd-titlebar svg {
+		flex: none;
+	}
+	.shd-titlebar__nav {
+		display: flex;
+		gap: 14px;
+	}
+	.shd-dim {
+		opacity: 0.45;
+	}
+	.shd-tab {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 28px;
+		padding: 0 8px 0 10px;
+		border-radius: 8px;
+		background: var(--shd-selected);
+		color: var(--ss-text-strong);
+		font-weight: 500;
+		white-space: nowrap;
+		/* A closed tab folds away and takes its gap with it; a new one opens the same way. */
+		max-width: 180px;
+		transition:
+			max-width 0.28s cubic-bezier(0.45, 0, 0.1, 1),
+			padding 0.28s cubic-bezier(0.45, 0, 0.1, 1),
+			margin 0.28s cubic-bezier(0.45, 0, 0.1, 1),
+			opacity 0.16s ease;
+	}
+	.shd-tab[data-out] {
+		max-width: 0;
+		margin-right: -12px;
+		padding-inline: 0;
+		opacity: 0;
+	}
+	.shd-tab__mark {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 14px;
+		height: 14px;
+	}
+	.shd-tab__mark > * {
+		grid-area: 1 / 1;
+		transition: opacity 0.2s ease;
+	}
+	.shd-tab__mark i {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--shd-info);
+		opacity: 0;
+		transition:
+			opacity 0.2s ease,
+			background-color 0.2s ease;
+	}
+	.shd-tab__mark i[data-done] {
+		background: var(--ss-success);
+	}
+	.shd-tab__mark[data-session] svg {
+		opacity: 0;
+	}
+	.shd-tab__mark[data-session] i {
+		opacity: 1;
+	}
+	.shd-tab__close {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 18px;
+		height: 18px;
+		border-radius: 50%;
+		color: var(--ss-text);
+		transition: background-color 0.15s ease;
+	}
+	.shd-tab__close:is([data-hover], [data-pressed]) {
+		background: var(--shd-selected);
+	}
+
+	/* Shell: the rail on gray, the page as a white panel inset in it. */
+	.shd-body {
+		display: flex;
+		min-height: 0;
+	}
+	.shd-rail {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		align-items: center;
+		gap: 4px;
+		width: 52px;
+		padding-top: 2px;
+		color: var(--ss-text);
+	}
+	.shd-rail__item {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 8px;
+	}
+	.shd-rail__item[data-active] {
+		background: var(--shd-selected);
+		color: var(--ss-text-strong);
+	}
+	/* Settings and the account sit at the rail's foot. */
+	.shd-rail__gap {
+		flex: 1;
+	}
+	.shd-rail__me {
+		display: grid;
+		place-items: center;
+		width: 26px;
+		height: 26px;
+		margin: 6px 0 12px;
+		border-radius: 50%;
+		background: #b24a6e;
+		color: #fff;
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 1;
+	}
+	.shd-page {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+		margin: 0 6px 6px 0;
+		overflow: hidden;
+		border-radius: 10px;
+		background: var(--shd-page);
+		box-shadow: 0 1px 0 rgb(0 0 0 / 4%);
+	}
+
+	/* One window, two pages: only the body changes. The page leaving is nearly
+	   gone before the next one rises in, so the two are never read at once. */
+	.shd-view {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		transition: opacity 0.14s ease-in;
+	}
+	.shd-view[data-show] {
+		opacity: 1;
+		transition: opacity 0.24s ease-out 0.1s;
+		animation: shd-rise 0.42s cubic-bezier(0.25, 0.8, 0.25, 1) 0.1s backwards;
+	}
+
+	/* New task */
+	.shd-new {
+		position: absolute;
+		/* A little below centre, as the app sets it. */
+		top: 214px;
+		left: 50%;
+		width: 720px;
+		margin-left: -360px;
+		text-align: center;
+	}
+	.shd-new__title {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		font-size: 24px;
+		font-weight: 500;
+		line-height: 32px;
+	}
+	.shd-new__title img {
+		width: 26px;
+		height: 26px;
+	}
+	.shd-new__hint {
+		margin-top: 6px;
+		color: var(--ss-text);
+	}
+	.shd-composer {
+		--ss-control: 24px;
+		margin-top: 28px;
+		padding: 14px 10px 10px;
+		border: 1px solid var(--shd-control-line);
+		border-radius: 20px;
+		background: var(--shd-card);
+		box-shadow: var(--shd-shadow-composer);
+		text-align: left;
+		transition: border-color 0.2s ease;
+	}
+	.shd-composer[data-focus] {
+		border-color: var(--shd-idle);
+	}
+	/* The draft is a line of text inside the composer card, not a boxed field. */
+	.shd-composer__draft .ss-field__box {
+		border-radius: 0;
+		background: transparent;
+		box-shadow: none;
+		font-size: 14px;
+	}
+	.shd-composer__draft .ss-field__placeholder {
+		color: var(--ss-text-faint);
+	}
+	/* Sent: the typed line has left as the message, so it is not also here. */
+	.shd-composer[data-sent] .ss-field__chars,
+	.shd-composer[data-sent] .ss-field__caret {
+		visibility: hidden;
+	}
+	.shd-composer__tools {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		margin-top: 26px;
+	}
+	.shd-composer__gap {
+		flex: 1;
+	}
+	.shd-tool {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 6px;
+		height: 30px;
+		padding: 0 9px;
+		border-radius: 999px;
+	}
+	.shd-tool svg:last-child:not(:first-child) {
+		color: var(--ss-text);
+	}
+	.shd-tool--icon {
+		width: 30px;
+		padding: 0;
+		justify-content: center;
+	}
+	.shd-send {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		margin-left: 4px;
+		border-radius: 50%;
+		background: var(--ss-text-faint);
+		color: #fff;
+		transition: background-color 0.15s ease;
+	}
+	.shd-send[data-ready] {
+		background: var(--ss-text-strong);
+	}
+	.shd-send[data-pressed] {
+		transform: scale(0.94);
+	}
+	.shd-methods {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+		margin-top: 18px;
+	}
+	.shd-method {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 34px;
+		padding: 0 14px 0 12px;
+		border: 1px solid var(--shd-control-line);
+		border-radius: 999px;
+		background: var(--shd-card);
+		font-weight: 500;
+	}
+	.shd-method :is(svg, img) {
+		flex: none;
+		width: 16px;
+		height: 16px;
+	}
+
+	/* Session: the conversation beside the Architecture canvas. */
+	.shd-session {
+		display: grid;
+		/* 401: the rule plus an even 400, so everything inside sits on whole pixels. */
+		grid-template-columns: 401px minmax(0, 1fr);
+	}
+	.shd-pane-head {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 6px;
+		height: 48px;
+		padding: 0 16px;
+		color: var(--ss-text);
+	}
+	.shd-pane-head svg {
+		flex: none;
+	}
+	.shd-chat {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		border-right: 1px solid var(--ss-line);
+	}
+	.shd-chat__title {
+		/* A whole-pixel width, so the chevron after it never sits on a half pixel. */
+		width: 68px;
+		color: var(--ss-text-strong);
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.shd-thread {
+		flex: 1;
+		min-height: 0;
+		padding: 10px 16px 0;
+	}
+	/* The conversation's own composer, at the foot of its column as in the app. */
+	.shd-follow {
+		flex: none;
+		margin: 0 16px 16px;
+	}
+	.shd-follow__hint {
+		height: 24px;
+		padding: 0 11px;
+		color: var(--ss-text-faint);
+		line-height: 24px;
+	}
+	.shd-ask {
+		display: flex;
+		justify-content: flex-end;
+		padding-bottom: 12px;
+	}
+	.shd-bubble {
+		padding: 9px 16px;
+		border-radius: 20px;
+		background: var(--shd-muted-fill);
+		line-height: 22px;
+		white-space: nowrap;
+	}
+	.shd-ask .shd-bubble:not([data-on]) {
+		visibility: hidden;
+	}
+	/* In flight it starts as the bare typed line and takes the bubble's surface on the way. */
+	.shd-bubble--fly {
+		background: transparent;
+	}
+	.ss-fly[data-go] .shd-bubble--fly {
+		animation: shd-bubble 0.4s ease 0.08s both;
+	}
+	.shd-worked {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		height: 38px;
+		margin-bottom: 8px;
+		box-shadow: inset 0 -1px 0 var(--ss-line);
+		color: var(--ss-text);
+	}
+	.shd-worked__mark {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 14px;
+		height: 14px;
+	}
+	.shd-worked__mark > * {
+		grid-area: 1 / 1;
+		transition: opacity 0.25s ease;
+	}
+	.shd-worked__mark > :last-child,
+	.shd-worked__mark[data-done] > :first-child {
+		opacity: 0;
+	}
+	.shd-worked__mark[data-done] > :last-child {
+		opacity: 1;
+	}
+	.shd-step {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		height: 32px;
+		color: var(--ss-text);
+	}
+	.shd-step svg {
+		flex: none;
+	}
+	.shd-step__label {
+		font-weight: 500;
+	}
+	.shd-reply {
+		padding-top: 10px;
+		line-height: 23px;
+	}
+	.shd-run {
+		opacity: 0;
+		white-space: pre-wrap;
+		transition: opacity 0.3s ease;
+	}
+	.shd-run[data-on] {
+		opacity: 1;
+	}
+	.shd-reply__link {
+		display: block;
+		color: var(--shd-link);
+	}
+	.shd-park {
+		position: absolute;
+		top: 420px;
+		left: 292px;
+	}
+
+	.shd-arch {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.shd-arch__head {
+		gap: 16px;
+		/* 12 + 17: an even inner width, so its glyphs sit on whole pixels. */
+		padding: 0 17px 0 12px;
+		background: linear-gradient(var(--ss-line), var(--ss-line)) bottom / 100% 1px no-repeat;
+	}
+	.shd-view-tab {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 32px;
+		margin-right: 2px;
+		padding: 0 13px 0 11px;
+		border-radius: 999px;
+		background: var(--shd-selected);
+		color: var(--ss-text-strong);
+		font-weight: 500;
+	}
+	.shd-arch__rule {
+		width: 1px;
+		height: 16px;
+		background: var(--ss-line);
+	}
+	.shd-canvas {
+		position: relative;
+		flex: 1;
+		/* The app's dots (24px apart) as its fit-to-view zoom draws them. */
+		background-image: radial-gradient(circle, #cfcfcf 0.7px, transparent 0.7px);
+		background-position: 9px 9px;
+		background-size: 18px 18px;
+	}
+
+	/* A Service on the canvas. It arrives whole, by moving. The cards are drawn
+	   at about three quarters of their real size, as the app's fit-to-view shows
+	   three of them in a pane this wide: one width, 62px of canvas either side. */
+	.shd-node {
+		position: absolute;
+		border: 1px solid var(--shd-control-line);
+		border-radius: 12px;
+		background: var(--shd-card);
+		box-shadow: var(--shd-shadow-node);
+		overflow: hidden;
+		opacity: 0;
+		transform: translateY(12px) scale(0.97);
+		/* Kept on its own layer, so its words don't hop a fraction of a pixel as it lands. */
+		will-change: transform;
+		transition:
+			opacity 0.3s ease,
+			transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+	}
+	.shd-node[data-on] {
+		opacity: 1;
+		transform: none;
+	}
+	/* The two dependencies are a pair (94 + 31 + 94); the app's card (137) is centred on the pair's middle. */
+	.shd-node--app {
+		top: 221px;
+		left: 62px;
+		width: 220px;
+	}
+	.shd-node--pg {
+		top: 180px;
+		left: 359px;
+		width: 220px;
+	}
+	.shd-node--redis {
+		top: 305px;
+		left: 359px;
+		width: 220px;
+	}
+	.shd-node__main {
+		display: grid;
+		grid-template-columns: 20px minmax(0, 1fr);
+		column-gap: 12px;
+		padding: 16px;
+	}
+	.shd-node__logo {
+		display: grid;
+		grid-row: 1 / span 2;
+		place-items: center;
+		align-self: start;
+		width: 20px;
+		height: 20px;
+	}
+	.shd-node__logo img {
+		width: 18px;
+		height: 18px;
+		object-fit: contain;
+	}
+	.shd-node__name {
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 18px;
+	}
+	.shd-node__source {
+		color: var(--ss-text);
+		font-size: 12px;
+		line-height: 16px;
+	}
+	.shd-node__slot {
+		display: grid;
+		place-items: center;
+		width: 20px;
+		height: 16px;
+		color: var(--ss-text);
+	}
+	.shd-node__slot svg {
+		width: 14px;
+		height: 14px;
+	}
+	.shd-node__main > .shd-node__slot,
+	.shd-node__status {
+		margin-top: 10px;
+	}
+	.shd-node__status {
+		font-size: 12px;
+		line-height: 16px;
+	}
+	.shd-dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--shd-info);
+		transition: background-color 0.2s ease;
+	}
+	.shd-dot[data-tone="ok"] {
+		background: var(--ss-success);
+	}
+	.shd-node__address {
+		position: relative;
+		display: grid;
+		grid-template-columns: 20px minmax(0, 1fr);
+		align-items: center;
+		column-gap: 12px;
+		/* 42 under its 1px rule, so the glyphs inside sit on whole pixels. */
+		height: 43px;
+		padding: 0 16px;
+		border-top: 1px solid var(--ss-line);
+		color: var(--ss-text-faint);
+		font-size: 12px;
+		transition:
+			color 0.3s ease,
+			background-color 0.15s ease;
+	}
+	.shd-node__address[data-live] {
+		color: var(--ss-text-strong);
+	}
+	/* Under the pointer the address is a link, as in the app: a wash and an open mark. */
+	.shd-node__address[data-hover] {
+		background: rgb(0 0 0 / 4%);
+	}
+	.shd-node__open {
+		position: absolute;
+		top: 14px;
+		right: 16px;
+		color: var(--ss-text);
+		opacity: 0;
+		transition: opacity 0.15s ease;
+	}
+	.shd-node__address[data-hover] .shd-node__open {
+		opacity: 1;
+	}
+	.shd-add {
+		position: absolute;
+		bottom: 16px;
+		left: 16px;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		height: 32px;
+		padding: 0 12px 0 10px;
+		border: 1px solid var(--shd-control-line);
+		border-radius: 999px;
+		background: var(--shd-card);
+		box-shadow: var(--shd-shadow-node);
+	}
+
+	/* The wires' layer stops short of the page's foot, so it is never the thing the page's corner clips. */
+	.shd-wires {
+		position: absolute;
+		inset: 0 0 16px;
+		pointer-events: none;
+	}
+	.shd-wire {
+		--ss-accent: #c6c6c6;
+		z-index: 0;
+	}
+
+	/* The phone column: the same window drawn small and whole, without the rail
+	   and the conversation, so the page is the canvas alone. */
+	.shd .ss-stage[data-layout="compact"] {
+		--ss-shadow-hero: 0 0 0 1px rgb(0 0 0 / 7%), 0 8px 18px -8px rgb(0 0 0 / 16%), 0 3px 8px -4px rgb(0 0 0 / 10%);
+
+		.shd-window {
+			top: 14px;
+			left: 14px;
+			width: 330px;
+			height: 336px;
+		}
+		.shd-titlebar {
+			margin-left: 10px;
+		}
+		.shd-page {
+			margin-left: 6px;
+		}
+		.shd-new {
+			top: 40px;
+			left: 50%;
+			width: 294px;
+			margin-left: -147px;
+		}
+		.shd-new__title {
+			font-size: 20px;
+			line-height: 28px;
+		}
+		.shd-new__title img {
+			width: 22px;
+			height: 22px;
+		}
+		.shd-new__hint {
+			margin-top: 4px;
+			font-size: 13px;
+		}
+		.shd-composer {
+			margin-top: 18px;
+		}
+		.shd-composer__tools {
+			margin-top: 14px;
+		}
+		.shd-methods {
+			flex-wrap: nowrap;
+			gap: 6px;
+			margin-top: 14px;
+		}
+		.shd-method {
+			flex: none;
+			gap: 6px;
+			height: 32px;
+			padding: 0 11px 0 9px;
+			font-size: 13px;
+		}
+		.shd-session {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.shd-pane-head {
+			gap: 8px;
+			height: 44px;
+			padding: 0 14px;
+		}
+		.shd-chat__title {
+			width: auto;
+		}
+		/* On the head's empty stretch, between the title and the step. */
+		.shd-park {
+			top: 22px;
+			left: 150px;
+		}
+		/* The phone's cards fill its small window, so they keep the app's full size. */
+		.shd-node {
+			border-radius: 16px;
+		}
+		.shd-node__main {
+			grid-template-columns: 22px minmax(0, 1fr);
+			column-gap: 10px;
+			padding: 14px;
+		}
+		.shd-node__logo,
+		.shd-node__slot {
+			width: 22px;
+		}
+		.shd-node__logo {
+			grid-row: 1;
+			height: 22px;
+		}
+		.shd-node__logo img {
+			width: 20px;
+			height: 20px;
+		}
+		.shd-node__slot {
+			height: 20px;
+		}
+		.shd-node__slot svg {
+			width: 16px;
+			height: 16px;
+		}
+		.shd-node__name {
+			font-size: 15px;
+			line-height: 22px;
+		}
+		.shd-node__status {
+			font-size: 14px;
+			line-height: 20px;
+		}
+		.shd-node__source {
+			display: none;
+		}
+		.shd-node__main > .shd-node__slot,
+		.shd-node__status {
+			margin-top: 8px;
+		}
+		.shd-node__address {
+			grid-template-columns: 22px minmax(0, 1fr);
+			column-gap: 10px;
+			height: 45px;
+			padding: 0 14px;
+			font-size: 13px;
+		}
+		.shd-node__open {
+			top: 15px;
+			right: 14px;
+		}
+		.shd-node--app {
+			top: 10px;
+			left: 10px;
+			width: 298px;
+		}
+		.shd-node--pg,
+		.shd-node--redis {
+			top: 158px;
+			width: 146px;
+		}
+		.shd-node--pg {
+			left: 10px;
+		}
+		.shd-node--redis {
+			left: 162px;
+		}
+	}
+}
+
+@keyframes shd-bubble {
+	from {
+		background-color: transparent;
+	}
+	to {
+		background-color: var(--shd-muted-fill);
+	}
+}
+
+@keyframes shd-rise {
+	from {
+		transform: translateY(8px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shd-host .shd-view[data-show] {
+		animation: none;
+	}
+}
