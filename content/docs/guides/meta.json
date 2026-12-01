@@ -1,0 +1,16 @@
+{
+	"title": "使用指南",
+	"defaultOpen": true,
+	"pages": [
+		"feature-list",
+		"account-workspace",
+		"app-management",
+		"devbox",
+		"ai-proxy",
+		"appstore",
+		"databases",
+		"object-storage",
+		"cron-jobs",
+		"terminal"
+	]
+}

@@ -7,8 +7,17 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		// libs/stageshow/kit is vendored upstream code in its own style.
-		"includes": ["**/*", "!libs/stageshow/kit"]
+		// libs/stageshow/kit is vendored upstream code in its own style; docs/local worktrees are excluded.
+		"includes": [
+			"**/*",
+			"!libs/stageshow/kit",
+			"!content/appstore/icons",
+			"!content/docs",
+			"!reference",
+			"!.astro",
+			"!dist",
+			"!docs/superpowers/reports"
+		]
 	},
 	"formatter": {
 		"enabled": true,

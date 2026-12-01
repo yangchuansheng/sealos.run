@@ -27,11 +27,11 @@ const blogFaqSchema = z.object({
 });
 
 export const docs = defineDocs({
-	dir: 'content/content/docs',
+	dir: 'content/docs',
 });
 
 export const blog = defineDocs({
-	dir: 'content/content/blog',
+	dir: 'content/blog',
 	docs: {
 		schema: pageSchema
 			.extend({
@@ -53,7 +53,7 @@ export const blog = defineDocs({
 });
 
 export const appstore = defineDocs({
-	dir: 'content/content/appstore',
+	dir: 'content/appstore',
 	docs: {
 		schema: pageSchema.extend({
 			category: z.string().optional(),
@@ -70,7 +70,7 @@ export const appstore = defineDocs({
 
 export const aiproxyModels = defineCollections({
 	type: 'meta',
-	dir: 'content/content/aiproxy-models',
+	dir: 'content/aiproxy-models',
 	schema: z.object({
 		name: z.string(),
 		ownerKey: z.string(),
@@ -142,7 +142,7 @@ const githubRepositorySchema = z.looseObject({
 
 export const githubMetadata = defineCollections({
 	type: 'meta',
-	dir: 'content/content/github-metadata',
+	dir: 'content/github-metadata',
 	schema: githubRepositorySchema,
 });
 

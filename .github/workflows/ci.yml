@@ -44,11 +44,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Prepare debug content
-        run: |
-          rm -rf content/content
-          mkdir -p content/content
-          cp -R content-debug/. content/content/
+      - name: Test content layout and sync scripts
+        run: pnpm test:content
 
       - name: Test showcase publication and voting
         env:

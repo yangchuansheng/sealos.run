@@ -49,5 +49,5 @@
 		".next/types/**/*.ts",
 		".next/dev/types/**/*.ts"
 	],
-	"exclude": ["node_modules", "content/**"]
+	"exclude": ["node_modules", "content/**", "reference/**", ".astro/**", "dist/**"]
 }

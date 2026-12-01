@@ -11,7 +11,7 @@ export async function syncAppstoreIcons({
 	contentRoot = path.join(repoRoot, 'content'),
 	publicRoot = path.join(repoRoot, 'public'),
 } = {}) {
-	const sourceDir = path.join(contentRoot, 'content/appstore/icons');
+	const sourceDir = path.join(contentRoot, 'appstore/icons');
 	const targetDir = path.join(publicRoot, 'appstore/icons');
 
 	try {
@@ -21,7 +21,7 @@ export async function syncAppstoreIcons({
 		}
 	} catch (error) {
 		if (error?.code === 'ENOENT') {
-			const hasLocalReferences = await hasLocalAppstoreIconReferences(path.join(contentRoot, 'content/appstore'));
+			const hasLocalReferences = await hasLocalAppstoreIconReferences(path.join(contentRoot, 'appstore'));
 			if (!hasLocalReferences) {
 				return {
 					sourceDir,
@@ -94,7 +94,7 @@ async function hasLocalAppstoreIconReferences(targetDir) {
 			continue;
 		}
 
-		if (!entry.isFile() || !entry.name.endsWith('.mdx')) {
+		if (!entry.isFile() || !/\.mdx?$/i.test(entry.name)) {
 			continue;
 		}
 

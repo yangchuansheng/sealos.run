@@ -6,3 +6,9 @@ README.md
 .next
 .env.local
 config.yaml
+.local
+.superpowers
+docs
+reference
+.astro
+dist

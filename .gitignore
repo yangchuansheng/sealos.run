@@ -13,6 +13,7 @@
 /build
 *.tsbuildinfo
 /public/images/og-blog
+/public/appstore/
 
 # misc
 .DS_Store
@@ -30,7 +31,10 @@ yarn-error.log*
 next-env.d.ts
 .cursorrules
 
-content/
+.local/
+reference/
+/.astro/
+/dist/
 
 .cursor/
 .agents/
