@@ -6,6 +6,10 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const config: NextConfig = {
 	reactStrictMode: true,
 	pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
+	experimental: {
+		// app/global-not-found.tsx 需要：站点没有根 layout，未匹配路由只有它能兜住。
+		globalNotFound: true,
+	},
 	async headers() {
 		return [
 			{
