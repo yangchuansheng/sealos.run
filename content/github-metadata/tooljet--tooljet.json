@@ -26,7 +26,7 @@
 		"site_admin": false
 	},
 	"html_url": "https://github.com/ToolJet/ToolJet",
-	"description": "ToolJet is the open-source foundation of ToolJet AI - the enterprise app generation platform for building internal tools, dashboard, business applications, workflows and AI agents 🚀",
+	"description": "Open-source foundation of ToolJet AI - the enterprise app generation platform for internal tools, dashboards, business applications, workflows and AI agents. Build visually, from a prompt, or from Claude Code, Codex and Cursor over MCP 🚀",
 	"fork": false,
 	"url": "https://api.github.com/repos/ToolJet/ToolJet",
 	"forks_url": "https://api.github.com/repos/ToolJet/ToolJet/forks",
@@ -66,28 +66,28 @@
 	"releases_url": "https://api.github.com/repos/ToolJet/ToolJet/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/ToolJet/ToolJet/deployments",
 	"created_at": "2021-03-30T08:51:34Z",
-	"updated_at": "2026-06-16T06:13:18Z",
-	"pushed_at": "2026-06-16T07:58:41Z",
+	"updated_at": "2026-12-01T18:47:50Z",
+	"pushed_at": "2026-12-01T19:50:26Z",
 	"git_url": "git://github.com/ToolJet/ToolJet.git",
 	"ssh_url": "git@github.com:ToolJet/ToolJet.git",
 	"clone_url": "https://github.com/ToolJet/ToolJet.git",
 	"svn_url": "https://github.com/ToolJet/ToolJet",
 	"homepage": "https://tooljet.com",
-	"size": 1661493,
-	"stargazers_count": 38027,
-	"watchers_count": 38027,
-	"language": "JavaScript",
+	"size": 1810980,
+	"stargazers_count": 41337,
+	"watchers_count": 41337,
+	"language": "HTML",
 	"has_issues": true,
 	"has_projects": true,
-	"has_downloads": true,
+	"has_downloads": false,
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 5116,
+	"forks_count": 5526,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 990,
+	"open_issues_count": 961,
 	"license": {
 		"key": "agpl-3.0",
 		"name": "GNU Affero General Public License v3.0",
@@ -103,7 +103,6 @@
 	"topics": [
 		"ai-app-builder",
 		"docker",
-		"hacktoberfest",
 		"internal-applications",
 		"internal-project",
 		"internal-tool",
@@ -122,19 +121,21 @@
 		"workflow-automation"
 	],
 	"visibility": "public",
-	"forks": 5116,
-	"open_issues": 990,
-	"watchers": 38027,
+	"forks": 5526,
+	"open_issues": 961,
+	"watchers": 41337,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
-	"custom_properties": {},
+	"custom_properties": {
+		"scrut_branch_name": "main"
+	},
 	"organization": {
 		"login": "ToolJet",
 		"id": 82193554,
@@ -156,6 +157,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 5116,
-	"subscribers_count": 194
+	"network_count": 5526,
+	"subscribers_count": 203,
+	"requested_repo": "tooljet/tooljet"
 }

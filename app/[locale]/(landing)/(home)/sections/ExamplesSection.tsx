@@ -9,7 +9,7 @@ const examples = [
 		title: '1 分钟启动企业级应用',
 		description: '应用商店一键部署数据库、中间件、N8N、FastGPT 等常用服务，免配置、免运维，打开即用。',
 		tag: '应用商店',
-		href: '/products/appstore',
+		href: '/products/app-store',
 	},
 	{
 		icon: Number02Icon,

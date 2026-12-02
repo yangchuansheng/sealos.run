@@ -50,6 +50,31 @@ const config: NextConfig = {
 				destination: '/docs/guides/devbox/entrypoint-sh',
 				statusCode: 301,
 			},
+			{
+				source: '/products/appstore',
+				destination: '/products/app-store',
+				statusCode: 301,
+			},
+			{
+				source: '/products/appstore/:path*',
+				destination: '/products/app-store/:path*',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/products/appstore',
+				destination: '/products/app-store',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/products/appstore/:path*',
+				destination: '/products/app-store/:path*',
+				statusCode: 301,
+			},
+			{
+				source: '/products/app-store/lobe-chat',
+				destination: '/products/app-store/lobehub',
+				statusCode: 301,
+			},
 		];
 	},
 	compiler: {

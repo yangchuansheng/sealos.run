@@ -175,10 +175,10 @@ test('validates invite codes strictly against the 8-char backend alphabet and ig
 	assert.equal(buildInviteHandoffHref('bad'), null);
 
 	const payloadWithInvite = buildShareCopyPayload('ABCD2345');
-	assert.match(payloadWithInvite, /https:\/\/sealos\.run\/use-cases\/deepseek-harness\?invite=ABCD2345/);
+	assert.match(payloadWithInvite, /https:\/\/sealos\.cn\/use-cases\/deepseek-harness\?invite=ABCD2345/);
 
 	const payloadWithoutInvite = buildShareCopyPayload('bad<script>');
-	assert.match(payloadWithoutInvite, /https:\/\/sealos\.run\/use-cases\/deepseek-harness(?!\?invite=)/);
+	assert.match(payloadWithoutInvite, /https:\/\/sealos\.cn\/use-cases\/deepseek-harness(?!\?invite=)/);
 	assert.equal(payloadWithoutInvite.includes('bad<script>'), false);
 });
 
@@ -188,14 +188,14 @@ test('builds Hub 6-node JSON-LD @graph synchronized with visible steps and FAQs 
 	assert.deepEqual(types, ['Organization', 'WebPage', 'BreadcrumbList', 'SoftwareApplication', 'HowTo', 'FAQPage']);
 
 	const org = graph.find((node) => node['@type'] === 'Organization');
-	assert.equal(org['@id'], 'https://sealos.run/#organization');
+	assert.equal(org['@id'], 'https://sealos.cn/#organization');
 	assert.equal(org.name, 'Sealos');
 	assert.ok(org.sameAs.some((url) => url.includes('github.com/labring/sealos')));
 	assert.ok(org.sameAs.some((url) => url.includes('bilibili.com')));
 	assert.ok(org.sameAs.some((url) => url.includes('mp.weixin.qq.com')));
 
 	const webPage = graph.find((node) => node['@type'] === 'WebPage');
-	assert.equal(webPage.url, 'https://sealos.run/use-cases/deepseek-harness');
+	assert.equal(webPage.url, 'https://sealos.cn/use-cases/deepseek-harness');
 	assert.equal(webPage.inLanguage, 'zh-CN');
 
 	const howTo = graph.find((node) => node['@type'] === 'HowTo');
@@ -206,7 +206,7 @@ test('builds Hub 6-node JSON-LD @graph synchronized with visible steps and FAQs 
 	const faqPage = graph.find((node) => node['@type'] === 'FAQPage');
 	assert.equal(faqPage.mainEntity.length, 8);
 	assert.equal(faqPage.mainEntity.length, DEEPSEEK_HARNESS_FAQS.length);
-	assert.equal(HUB_CANONICAL_URL, 'https://sealos.run/use-cases/deepseek-harness');
+	assert.equal(HUB_CANONICAL_URL, 'https://sealos.cn/use-cases/deepseek-harness');
 	assert.deepEqual(DAFEIYU_TEMPLATE_SLUGS, ['astrbot', 'maibot']);
 	assert.equal(isDafeiyuTemplateSlug('AstrBot'), true);
 	assert.equal(isDafeiyuTemplateSlug('maibot'), true);
@@ -222,22 +222,22 @@ test('builds Hub 6-node JSON-LD @graph synchronized with visible steps and FAQs 
 
 test('builds /use-cases index CollectionPage + BreadcrumbList JSON-LD with 4 real cards', () => {
 	assert.equal(USE_CASE_CARDS.length, 4);
-	assert.equal(USE_CASE_CARDS[1].href, '/products/appstore?q=openclaw#templates');
+	assert.equal(USE_CASE_CARDS[1].href, '/products/app-store?q=openclaw#templates');
 	assert.equal(USE_CASE_CARDS[2].href, '/use-cases/deepseek-harness#maibot');
-	assert.equal(USE_CASE_CARDS[2].secondaryLink?.href, '/products/appstore?q=maibot#templates');
+	assert.equal(USE_CASE_CARDS[2].secondaryLink?.href, '/products/app-store?q=maibot#templates');
 	assert.equal(USE_CASE_CARDS[3].href, '/#download');
 	const graph = buildUseCasesIndexJsonLd()['@graph'];
 	assert.deepEqual(
 		graph.map((node) => node['@type']),
 		['CollectionPage', 'BreadcrumbList'],
 	);
-	assert.equal(graph[0].url, 'https://sealos.run/use-cases');
+	assert.equal(graph[0].url, 'https://sealos.cn/use-cases');
 });
 
 test('builds Blog detail canonical URL and Article + BreadcrumbList + optional FAQPage JSON-LD', () => {
 	assert.equal(
 		buildCanonicalBlogUrl('/blog/deepseek-harness-blue-whale-guide'),
-		'https://sealos.run/blog/deepseek-harness-blue-whale-guide',
+		'https://sealos.cn/blog/deepseek-harness-blue-whale-guide',
 	);
 
 	const withoutFaq = buildBlogPostJsonLd({
@@ -270,15 +270,15 @@ test('builds Blog detail canonical URL and Article + BreadcrumbList + optional F
 test('builds /llms.txt containing core routes, Hub, all 5 Spoke URLs, and zero Sealox mentions', () => {
 	const content = buildLlmsTxt();
 	for (const requiredUrl of [
-		'https://sealos.run/products',
-		'https://sealos.run/pricing/payg',
-		'https://sealos.run/use-cases',
-		'https://sealos.run/use-cases/deepseek-harness',
-		'https://sealos.run/blog/deepseek-harness-blue-whale-guide',
-		'https://sealos.run/blog/deploy-deepseek-qq-bot-astrbot-napcat',
-		'https://sealos.run/blog/deepseek-bot-memory-database-rate-limit',
-		'https://sealos.run/blog/deepseek-bot-hosting-cost-comparison',
-		'https://sealos.run/blog/deepseek-whale-persona-diary-template',
+		'https://sealos.cn/products',
+		'https://sealos.cn/pricing/payg',
+		'https://sealos.cn/use-cases',
+		'https://sealos.cn/use-cases/deepseek-harness',
+		'https://sealos.cn/blog/deepseek-harness-blue-whale-guide',
+		'https://sealos.cn/blog/deploy-deepseek-qq-bot-astrbot-napcat',
+		'https://sealos.cn/blog/deepseek-bot-memory-database-rate-limit',
+		'https://sealos.cn/blog/deepseek-bot-hosting-cost-comparison',
+		'https://sealos.cn/blog/deepseek-whale-persona-diary-template',
 	]) {
 		assert.ok(content.includes(requiredUrl), `missing ${requiredUrl} in llms.txt`);
 	}

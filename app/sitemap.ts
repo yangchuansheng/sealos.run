@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { getAppStoreTemplates } from '@/libs/appstore/utils';
 import { getAllPosts } from '@/libs/blog/utils';
-
-const SITE_URL = 'https://sealos.run';
+import { SITE_URL } from '@/libs/seo/site';
 
 const staticRoutes: Array<{
 	path: string;
@@ -20,7 +20,7 @@ const staticRoutes: Array<{
 	{ path: '/docs', changeFrequency: 'weekly', priority: 0.8 },
 	{ path: '/products/devbox', changeFrequency: 'monthly', priority: 0.8 },
 	{ path: '/products/database', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/products/appstore', changeFrequency: 'monthly', priority: 0.8 },
+	{ path: '/products/app-store', changeFrequency: 'monthly', priority: 0.8 },
 	{ path: '/products/aiproxy', changeFrequency: 'monthly', priority: 0.8 },
 	{ path: '/products/oss', changeFrequency: 'monthly', priority: 0.8 },
 	{ path: '/products/launchpad', changeFrequency: 'monthly', priority: 0.8 },
@@ -115,5 +115,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		priority: 0.6,
 	}));
 
-	return [...staticEntries, ...docsEntries, ...blogEntries];
+	const appStoreEntries: MetadataRoute.Sitemap = getAppStoreTemplates().map((template) => {
+		const updatedTimestamp = template.updatedAt ? Date.parse(template.updatedAt) : Number.NaN;
+		return {
+			url: `${SITE_URL}/products/app-store/${template.slug}`,
+			lastModified: Number.isNaN(updatedTimestamp) ? now : new Date(updatedTimestamp),
+			changeFrequency: 'weekly',
+			priority: 0.7,
+		};
+	});
+
+	return [...staticEntries, ...docsEntries, ...blogEntries, ...appStoreEntries];
 }

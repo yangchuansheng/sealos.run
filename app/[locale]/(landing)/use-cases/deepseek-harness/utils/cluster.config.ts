@@ -162,7 +162,7 @@ export interface GeneralCapabilityItem {
 export const GENERAL_CAPABILITIES: readonly GeneralCapabilityItem[] = [
 	{ title: '云部署平台', href: '/products/launchpad', iconKey: 'launchpad' },
 	{ title: '托管数据库', href: '/products/database', iconKey: 'database' },
-	{ title: '应用商店', href: '/products/appstore', iconKey: 'appstore' },
+	{ title: '应用商店', href: '/products/app-store', iconKey: 'appstore' },
 	{ title: 'AI Gateway', href: '/products/aiproxy', iconKey: 'aiproxy' },
 ] as const;
 

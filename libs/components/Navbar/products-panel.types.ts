@@ -17,7 +17,7 @@ export type AppStoreCategoryPanelData = {
 		title: string;
 		href: string;
 		thumbnail?: string;
-		deployCount?: number;
+		starsCount?: number;
 	}>;
 };
 

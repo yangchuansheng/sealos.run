@@ -146,11 +146,11 @@ test('GET /use-cases returns HTTP 200 with 4 use-case cards, canonical, and Coll
 
 	assert.match(html, /<title>Sealos 热门使用场景/);
 	assert.match(html, /<h1[^>]*>/);
-	assert.equal(extractCanonical(html), 'https://sealos.run/use-cases');
+	assert.equal(extractCanonical(html), 'https://sealos.cn/use-cases');
 
 	for (const href of [
 		'/use-cases/deepseek-harness',
-		'/products/appstore',
+		'/products/app-store',
 		'/use-cases/deepseek-harness#maibot',
 		'/#download',
 	]) {
@@ -180,7 +180,7 @@ test('GET /use-cases/deepseek-harness satisfies full Hub SEO, GEO, CTA, FAQ, and
 	assert.ok(html.includes('电脑关机也在线，重启不失忆'));
 	assert.ok(html.includes('独立于 DeepSeek 官方'));
 	assert.ok(html.includes('data-desktop-download'), 'missing data-desktop-download on installer links');
-	assert.equal(extractCanonical(html), 'https://sealos.run/use-cases/deepseek-harness');
+	assert.equal(extractCanonical(html), 'https://sealos.cn/use-cases/deepseek-harness');
 
 	assert.match(html, /<table[\s\S]*Sealos[\s\S]*本地电脑[\s\S]*闲置手机[\s\S]*云服务器包月/);
 
@@ -218,7 +218,7 @@ test('Hub ?invite=<code> preserves canonical without query params and strictly v
 	);
 	assert.equal(validResponse.status, 200);
 	const validHtml = await validResponse.text();
-	assert.equal(extractCanonical(validHtml), 'https://sealos.run/use-cases/deepseek-harness');
+	assert.equal(extractCanonical(validHtml), 'https://sealos.cn/use-cases/deepseek-harness');
 	assert.ok(validHtml.includes('/invite/ABCD2345'), 'valid invite code should generate /invite/ABCD2345 link');
 	assert.ok(validHtml.includes('领取邀请礼并下载'), 'valid invite code should switch primary CTA to invite handoff');
 	assert.equal(
@@ -229,13 +229,13 @@ test('Hub ?invite=<code> preserves canonical without query params and strictly v
 	const validGraph = extractJsonLdScripts(validHtml)[0]['@graph'];
 	assert.equal(
 		validGraph.find((node) => node['@type'] === 'WebPage').url,
-		'https://sealos.run/use-cases/deepseek-harness',
+		'https://sealos.cn/use-cases/deepseek-harness',
 	);
 
 	const invalidResponse = await fetch(`${baseUrl}/use-cases/deepseek-harness?invite=INVALID999`);
 	assert.equal(invalidResponse.status, 200);
 	const invalidHtml = await invalidResponse.text();
-	assert.equal(extractCanonical(invalidHtml), 'https://sealos.run/use-cases/deepseek-harness');
+	assert.equal(extractCanonical(invalidHtml), 'https://sealos.cn/use-cases/deepseek-harness');
 	assert.equal(
 		invalidHtml.includes('/invite/INVALID999'),
 		false,
@@ -253,7 +253,7 @@ test('All 5 Spoke blog routes return HTTP 200 with canonical, Article+Breadcrumb
 		const response = await fetch(`${baseUrl}/blog/${slug}`);
 		assert.equal(response.status, 200, `/blog/${slug} status`);
 		const html = await response.text();
-		assert.equal(extractCanonical(html), `https://sealos.run/blog/${slug}`);
+		assert.equal(extractCanonical(html), `https://sealos.cn/blog/${slug}`);
 		assert.ok(html.includes('/use-cases/deepseek-harness'), `/blog/${slug} missing Hub link`);
 		for (const siblingSlug of SPOKE_SLUGS) {
 			if (siblingSlug === slug) continue;
@@ -276,24 +276,24 @@ test('GET /llms.txt and GET /sitemap.xml expose /use-cases, Hub, and all 5 Spoke
 	const llmsResponse = await fetch(`${baseUrl}/llms.txt`);
 	assert.equal(llmsResponse.status, 200);
 	const llmsText = await llmsResponse.text();
-	assert.ok(llmsText.includes('https://sealos.run/use-cases'));
-	assert.ok(llmsText.includes('https://sealos.run/use-cases/deepseek-harness'));
+	assert.ok(llmsText.includes('https://sealos.cn/use-cases'));
+	assert.ok(llmsText.includes('https://sealos.cn/use-cases/deepseek-harness'));
 	for (const slug of SPOKE_SLUGS) {
-		assert.ok(llmsText.includes(`https://sealos.run/blog/${slug}`), `llms.txt missing ${slug}`);
+		assert.ok(llmsText.includes(`https://sealos.cn/blog/${slug}`), `llms.txt missing ${slug}`);
 	}
 	assert.equal(/sealox/i.test(llmsText), false);
 
 	const sitemapResponse = await fetch(`${baseUrl}/sitemap.xml`);
 	assert.equal(sitemapResponse.status, 200);
 	const sitemapXml = await sitemapResponse.text();
-	assert.ok(sitemapXml.includes('<loc>https://sealos.run/use-cases</loc>'));
-	assert.ok(sitemapXml.includes('<loc>https://sealos.run/use-cases/deepseek-harness</loc>'));
+	assert.ok(sitemapXml.includes('<loc>https://sealos.cn/use-cases</loc>'));
+	assert.ok(sitemapXml.includes('<loc>https://sealos.cn/use-cases/deepseek-harness</loc>'));
 	for (const slug of SPOKE_SLUGS) {
-		assert.ok(sitemapXml.includes(`<loc>https://sealos.run/blog/${slug}</loc>`), `sitemap.xml missing ${slug}`);
+		assert.ok(sitemapXml.includes(`<loc>https://sealos.cn/blog/${slug}</loc>`), `sitemap.xml missing ${slug}`);
 	}
 });
 
-test('Internal link topology connects /, /downloads redirect, /products/appstore, and /blog to the cluster', async () => {
+test('Internal link topology connects /, /downloads redirect, /products/app-store, and /blog to the cluster', async () => {
 	const homeHtml = await (await fetch(`${baseUrl}/`)).text();
 	assert.ok(homeHtml.includes('/use-cases'), 'footer missing /use-cases link on /');
 	assert.ok(homeHtml.includes('/use-cases/deepseek-harness'), 'missing Hub scenario entry on /');
@@ -303,16 +303,34 @@ test('Internal link topology connects /, /downloads redirect, /products/appstore
 	assert.equal(downloadsRes.status, 301, '/downloads should permanently redirect to /');
 	assert.equal(downloadsRes.headers.get('location'), '/', '/downloads should redirect to /');
 
-	const appstoreHtml = await (await fetch(`${baseUrl}/products/appstore`)).text();
-	assert.ok(appstoreHtml.includes('/use-cases/deepseek-harness'), '/products/appstore missing Hub link');
-	assert.ok(
-		appstoreHtml.includes('查看大肥鱼 24 小时云端部署方案'),
-		'/products/appstore missing AstrBot/MaiBot CTA text',
+	const appstoreRedirectRes = await fetch(`${baseUrl}/products/appstore`, { redirect: 'manual' });
+	assert.equal(
+		appstoreRedirectRes.status,
+		301,
+		'/products/appstore should permanently redirect to /products/app-store',
 	);
+	assert.equal(
+		appstoreRedirectRes.headers.get('location'),
+		'/products/app-store',
+		'/products/appstore should redirect to /products/app-store',
+	);
+
+	const appstoreRes = await fetch(`${baseUrl}/products/app-store`);
+	assert.equal(appstoreRes.status, 200, '/products/app-store should return 200');
+	const appstoreHtml = await appstoreRes.text();
+	assert.ok(appstoreHtml.includes('/use-cases/deepseek-harness'), '/products/app-store missing Hub link');
 	assert.equal(
 		appstoreHtml.includes('部署 AstrBot / MaiBot 养 DeepSeek 大肥鱼？'),
 		false,
-		'/products/appstore should not render an unrequested global top banner',
+		'/products/app-store should not render an unrequested global top banner',
+	);
+
+	const appstoreAstrbotRes = await fetch(`${baseUrl}/products/app-store?q=astrbot`);
+	assert.equal(appstoreAstrbotRes.status, 200, '/products/app-store?q=astrbot should return 200');
+	const appstoreAstrbotHtml = await appstoreAstrbotRes.text();
+	assert.ok(
+		appstoreAstrbotHtml.includes('查看大肥鱼 24 小时云端部署方案'),
+		'/products/app-store?q=astrbot missing AstrBot/MaiBot CTA text',
 	);
 
 	const blogHtml = await (await fetch(`${baseUrl}/blog`)).text();

@@ -1,6 +1,6 @@
-import { remarkNpm } from 'fumadocs-core/mdx-plugins';
+import { rehypeCodeDefaultOptions, remarkNpm } from 'fumadocs-core/mdx-plugins';
 import { pageSchema } from 'fumadocs-core/source/schema';
-import { defineCollections, defineConfig, defineDocs } from 'fumadocs-mdx/config';
+import { applyMdxPreset, defineCollections, defineConfig, defineDocs } from 'fumadocs-mdx/config';
 import lastModified from 'fumadocs-mdx/plugins/last-modified';
 import { z } from 'zod';
 
@@ -52,17 +52,40 @@ export const blog = defineDocs({
 	},
 });
 
+const appstoreInputSchema = z.object({
+	key: z.string(),
+	description: z.string().default(''),
+	type: z.string(),
+	default: z.string().optional(),
+	required: z.boolean().optional(),
+	options: z.array(z.string()).optional(),
+});
+
 export const appstore = defineDocs({
 	dir: 'content/appstore',
 	docs: {
+		mdxOptions: applyMdxPreset({
+			rehypeCodeOptions: {
+				...rehypeCodeDefaultOptions,
+				fallbackLanguage: 'plaintext',
+			},
+			remarkImageOptions: {
+				external: false,
+				useImport: false,
+			},
+		}),
 		schema: pageSchema.extend({
-			category: z.string().optional(),
-			deployCount: z.coerce.number().int().positive().optional(),
+			category: z.string().min(1),
+			templateName: z.string().min(1),
 			github: z.url().optional(),
+			website: z.url().optional(),
+			youtube: z.url().optional(),
 			starsText: z.string().optional(),
 			versionText: z.string().optional(),
 			trendDeltaText: z.string().optional(),
 			thumbnail: z.string().optional(),
+			screenshot: z.string().optional(),
+			inputs: z.array(appstoreInputSchema).optional(),
 			rank: z.coerce.number().int().min(1).max(5).optional(),
 		}),
 	},
@@ -108,6 +131,7 @@ const githubRepositorySchema = z.looseObject({
 	node_id: z.string(),
 	name: z.string(),
 	full_name: z.string(),
+	requested_repo: z.string().optional(),
 	private: z.boolean(),
 	owner: githubUserSchema,
 	html_url: z.url(),

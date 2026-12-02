@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ArchitectureBoxIcon, FramedCheckIcon, MoreIcon, SealosBoxIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { VerticalDashedLine } from '@/libs/components/VerticalDashedLine';
+import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { FeaturesSectionWrapper } from '../(home)/components/FeaturesSectionWrapper';
 import { ArchSection } from '../(home)/sections/ArchSection';
 import { CTASection } from '../(home)/sections/CTASection';
@@ -11,8 +12,6 @@ import { OrgsSection } from '../(home)/sections/OrgsSection';
 import { PrivateDeploySection } from '../(home)/sections/PrivateDeploySection';
 import { SecuritySection } from '../(home)/sections/SecuritySection';
 
-const SITE_URL = 'https://sealos.run';
-const SITE_NAME = 'Sealos';
 const PAGE_PATH = '/products';
 const PAGE_URL = `${SITE_URL}${PAGE_PATH}`;
 const TITLE = 'Sealos | 应用为中心的智能云操作系统';

@@ -79,7 +79,7 @@
 	"language": "Shell",
 	"has_issues": true,
 	"has_projects": true,
-	"has_downloads": true,
+	"has_downloads": false,
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": false,
@@ -105,9 +105,10 @@
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
 	"network_count": 2,
-	"subscribers_count": 2
+	"subscribers_count": 2,
+	"requested_repo": "yangchuansheng/templates-palworld"
 }

@@ -12,6 +12,8 @@
 			"**/*",
 			"!libs/stageshow/kit",
 			"!content/appstore/icons",
+			"!content/appstore/screenshots",
+			"!content/appstore/assets",
 			"!content/docs",
 			"!reference",
 			"!.astro",

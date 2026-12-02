@@ -4,6 +4,7 @@ import { getAiproxyModels } from '@/libs/aiproxy/utils';
 import { Icon } from '@/libs/components/ui/icon';
 import { VerticalDashedLine } from '@/libs/components/VerticalDashedLine';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { CTASection } from './sections/CTASection';
 import { FAQSection, faqs } from './sections/FAQSection';
 import { FeaturesSection } from './sections/FeaturesSection';
@@ -11,8 +12,6 @@ import { HeroSection } from './sections/HeroSection';
 import { MigGuideSection } from './sections/MigGuideSection';
 import { ModelsSection } from './sections/ModelsSection';
 
-const SITE_URL = 'https://sealos.run';
-const SITE_NAME = 'Sealos';
 const PAGE_PATH = '/products/aiproxy';
 const AIPROXY_DOC_HREF = '/docs/guides/ai-proxy';
 

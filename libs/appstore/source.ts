@@ -6,6 +6,6 @@ import { i18n } from '@/libs/i18n/fumadocs';
 
 export const appstore = loader({
 	i18n,
-	baseUrl: '/products/appstore',
+	baseUrl: '/products/app-store',
 	source: appstoreSource.toFumadocsSource(),
 });

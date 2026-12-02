@@ -2,24 +2,11 @@ import 'server-only';
 
 import React from 'react';
 import { getAiproxyModels } from '@/libs/aiproxy/utils';
-import { APPSTORE_CATEGORY_META } from '@/libs/appstore/constants';
+import { APPSTORE_CATEGORY_LABELS, APPSTORE_CATEGORY_META } from '@/libs/appstore/constants';
 import type { AppStoreTemplateCategory } from '@/libs/appstore/types';
 import { getAppStoreTemplates } from '@/libs/appstore/utils';
 import { getPrimaryLocale, routing } from '@/libs/i18n/routing';
 import type { ProductsPanelData } from './products-panel.types';
-
-const APPSTORE_CATEGORY_LABELS: Record<AppStoreTemplateCategory, string> = {
-	ai: 'AI',
-	backend: '后端',
-	blog: '博客',
-	database: '数据库',
-	'dev-ops': 'DevOps',
-	game: '游戏',
-	'low-code': '低代码',
-	monitor: '监控',
-	storage: '存储',
-	tool: '工具',
-};
 
 const NAV_APPSTORE_CATEGORIES = APPSTORE_CATEGORY_META.flatMap((item) =>
 	item.slug === 'all' ? [] : [item.slug as AppStoreTemplateCategory],
@@ -56,8 +43,8 @@ const getProductsPanelDataCached = React.cache((locale: string): ProductsPanelDa
 	for (const template of templates) {
 		const list = templateMap.get(template.category) ?? [];
 		list.push({
-			deployCount: template.deployCount,
-			href: `https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3D${template.slug}`,
+			starsCount: template.starsCount,
+			href: `/products/app-store/${template.slug}`,
 			thumbnail: template.thumbnail,
 			title: template.title,
 		});
@@ -66,7 +53,7 @@ const getProductsPanelDataCached = React.cache((locale: string): ProductsPanelDa
 
 	const appStoreCategories = NAV_APPSTORE_CATEGORIES.map((category) => ({
 		apps: (templateMap.get(category) ?? [])
-			.toSorted((a, b) => (b.deployCount ?? 0) - (a.deployCount ?? 0) || localeCollator.compare(a.title, b.title))
+			.toSorted((a, b) => (b.starsCount ?? -1) - (a.starsCount ?? -1) || localeCollator.compare(a.title, b.title))
 			.slice(0, 9),
 		label: APPSTORE_CATEGORY_LABELS[category],
 		slug: category,

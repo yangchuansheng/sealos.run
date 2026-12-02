@@ -3,6 +3,7 @@ import { ClockCounterIcon, CloudBoxIcon, CubesIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { VerticalDashedLine } from '@/libs/components/VerticalDashedLine';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { StepsSectionLine } from './components/StepsSectionLine';
 import { CTASection } from './sections/CTASection';
 import { FAQSection, faqs } from './sections/FAQSection';
@@ -10,8 +11,6 @@ import { CloudCollaborationSection, QuickReleaseSection, UnifiedEnvironmentSecti
 import { HeroSection } from './sections/HeroSection';
 import { StepsSection } from './sections/StepsSection';
 
-const SITE_URL = 'https://sealos.run';
-const SITE_NAME = 'Sealos';
 const PAGE_PATH = '/products/devbox';
 const DEVBOX_DOC_HREF = '/docs/guides/devbox';
 const DEVBOX_CREATE_HREF = 'https://cloud.sealos.run/';

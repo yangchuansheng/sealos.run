@@ -1,0 +1,216 @@
+import { ArrowUpRightIcon, ChevronRightIcon, StarIcon } from '@/assets/icons';
+import { APPSTORE_CATEGORY_LABELS } from '@/libs/appstore/constants';
+import type { AppStoreTemplate } from '@/libs/appstore/types';
+import { Badge } from '@/libs/components/ui/badge';
+import { Button } from '@/libs/components/ui/button';
+import { Icon } from '@/libs/components/ui/icon';
+import { Link } from '@/libs/i18n/navigation';
+import { AppStoreIcon } from '../../components/AppStoreIcon';
+
+function formatUpdatedDate(isoDate?: string): string | undefined {
+	if (!isoDate) {
+		return undefined;
+	}
+	const parsed = new Date(isoDate);
+	if (Number.isNaN(parsed.getTime())) {
+		return undefined;
+	}
+	return parsed.toISOString().slice(0, 10);
+}
+
+export function AppDetailHero({ template, deployUrl }: { template: AppStoreTemplate; deployUrl: string }) {
+	const categoryLabel = APPSTORE_CATEGORY_LABELS[template.category];
+	const updatedDate = formatUpdatedDate(template.updatedAt);
+	const showWebsite = Boolean(template.website && template.website !== template.github);
+
+	return (
+		<section className='border-border border-b-hairline bg-linear-to-b from-zinc-50 via-blue-50/40 to-white'>
+			<div className='container mx-auto px-6 pt-28 pb-10 sm:pt-32 sm:pb-12'>
+				<nav
+					aria-label='面包屑'
+					className='text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm'
+				>
+					<Link
+						href='/'
+						className='hover:text-foreground transition-colors'
+					>
+						首页
+					</Link>
+					<Icon
+						src={ChevronRightIcon}
+						className='size-4 shrink-0'
+						aria-hidden
+					/>
+					<Link
+						href='/products/app-store'
+						className='hover:text-foreground transition-colors'
+					>
+						应用商店
+					</Link>
+					<Icon
+						src={ChevronRightIcon}
+						className='size-4 shrink-0'
+						aria-hidden
+					/>
+					<span>{categoryLabel}</span>
+					<Icon
+						src={ChevronRightIcon}
+						className='size-4 shrink-0'
+						aria-hidden
+					/>
+					<span
+						className='text-foreground truncate font-medium'
+						aria-current='page'
+					>
+						{template.title}
+					</span>
+				</nav>
+
+				<div className='mt-8 flex flex-col gap-6'>
+					<div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5'>
+						<div className='border-border border-hairline flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border bg-white p-2.5 shadow-xs'>
+							<AppStoreIcon
+								alt={template.title}
+								src={template.thumbnail}
+								className='size-full'
+								imageClassName='object-contain'
+								fallbackClassName='size-10'
+							/>
+						</div>
+
+						<div className='min-w-0 flex-1'>
+							<div className='flex flex-wrap items-center gap-3'>
+								<h1 className='text-foreground text-3xl font-semibold tracking-tight break-words sm:text-4xl'>
+									{template.title}
+								</h1>
+								<Badge
+									className='bg-accent text-muted-foreground rounded-sm border-none'
+									size='sm'
+								>
+									<span className='bg-brand mr-1.5 inline-block size-1.5 rounded-full' />
+									{categoryLabel}
+								</Badge>
+							</div>
+							<p className='text-muted-foreground mt-3 max-w-3xl text-base leading-relaxed sm:text-lg'>
+								{template.description}
+							</p>
+						</div>
+					</div>
+
+					<div className='text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm'>
+						{template.starsText && (
+							<span className='inline-flex items-center gap-1.5 font-medium text-zinc-700'>
+								<Icon
+									src={StarIcon}
+									className='text-brand size-4'
+									aria-hidden
+								/>
+								{template.starsText}
+							</span>
+						)}
+						{template.forksText && template.forksText !== '-' && <span>Fork {template.forksText}</span>}
+						{template.licenseText && <span>{template.licenseText} 协议</span>}
+						{updatedDate && <span>最近更新：{updatedDate}</span>}
+						<span className='font-mono text-xs text-zinc-500'>模板：{template.templateName}</span>
+					</div>
+
+					<div className='flex flex-wrap items-center gap-3'>
+						<Button
+							asChild
+							size='lg'
+							className='rounded-full px-6'
+						>
+							<a
+								href={deployUrl}
+								target='_blank'
+								rel='noopener noreferrer'
+							>
+								<span>在 Sealos 一键部署</span>
+								<Icon
+									src={ArrowUpRightIcon}
+									className='size-4'
+									aria-hidden
+								/>
+							</a>
+						</Button>
+
+						<Button
+							asChild
+							variant='outline'
+							size='lg'
+							className='rounded-full px-5'
+						>
+							<a href='#guide'>部署指南</a>
+						</Button>
+
+						{template.github && (
+							<Button
+								asChild
+								variant='outline'
+								size='lg'
+								className='rounded-full px-5'
+							>
+								<a
+									href={template.github}
+									target='_blank'
+									rel='noopener noreferrer'
+								>
+									<span>GitHub</span>
+									<Icon
+										src={ArrowUpRightIcon}
+										className='size-4'
+										aria-hidden
+									/>
+								</a>
+							</Button>
+						)}
+
+						{showWebsite && (
+							<Button
+								asChild
+								variant='outline'
+								size='lg'
+								className='rounded-full px-5'
+							>
+								<a
+									href={template.website}
+									target='_blank'
+									rel='noopener noreferrer'
+								>
+									<span>官网</span>
+									<Icon
+										src={ArrowUpRightIcon}
+										className='size-4'
+										aria-hidden
+									/>
+								</a>
+							</Button>
+						)}
+
+						{template.youtube && (
+							<Button
+								asChild
+								variant='outline'
+								size='lg'
+								className='rounded-full px-5'
+							>
+								<a
+									href={template.youtube}
+									target='_blank'
+									rel='noopener noreferrer'
+								>
+									<span>演示视频</span>
+									<Icon
+										src={ArrowUpRightIcon}
+										className='size-4'
+										aria-hidden
+									/>
+								</a>
+							</Button>
+						)}
+					</div>
+				</div>
+			</div>
+		</section>
+	);
+}

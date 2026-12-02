@@ -45,7 +45,7 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 		title: 'OpenClaw 私人 AI Agent 24 小时云端托管',
 		description:
 			'告别本机常开与网络受限，通过应用商店模板快速在云端拉起 OpenClaw 私人 Agent，自动配置 PublicAccess 公网 HTTPS 访问与持久卷。',
-		href: '/products/appstore?q=openclaw#templates',
+		href: '/products/app-store?q=openclaw#templates',
 		ctaLabel: '查看应用商店 OpenClaw 模板',
 		highlights: ['免写 YAML', '自动 HTTPS 域名', '按量付费随时启停'],
 	},
@@ -58,7 +58,7 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 		href: `${HUB_PATH}#maibot`,
 		ctaLabel: '查看 MaiBot 配置与对比',
 		secondaryLink: {
-			href: '/products/appstore?q=maibot#templates',
+			href: '/products/app-store?q=maibot#templates',
 			label: '前往应用商店 MaiBot 模板',
 		},
 		highlights: ['v1.4.5 官方模板', '2Gi 持久化存储', `北京区约 ${formatCny(maibotCompanionBja.monthlyTotal)}/月`],

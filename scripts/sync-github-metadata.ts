@@ -105,8 +105,8 @@ function parseFrontmatter(source: string): Record<string, unknown> {
 	}
 }
 
-function isMdxFile(entry: Dirent) {
-	return entry.isFile() && entry.name.endsWith('.mdx');
+function isTemplateMarkdownFile(entry: Dirent) {
+	return entry.isFile() && /\.mdx?$/iu.test(entry.name);
 }
 
 function normalizeGithubRepo(input: string) {
@@ -164,7 +164,9 @@ async function readTemplateRepos(templateDir: string) {
 	const entries = await readdir(templateDir, { withFileTypes: true });
 	const repos: string[] = [];
 
-	for (const entry of entries.filter(isMdxFile).sort((left, right) => left.name.localeCompare(right.name))) {
+	for (const entry of entries
+		.filter(isTemplateMarkdownFile)
+		.sort((left, right) => left.name.localeCompare(right.name))) {
 		const source = await readFile(path.join(templateDir, entry.name), { encoding: 'utf8' });
 		const frontmatter = parseFrontmatter(source);
 		const { github: rawGithub } = frontmatter;
@@ -221,7 +223,8 @@ async function fetchGitHubRepoMetadata(
 			};
 		}
 
-		const payload = (await response.json()) as unknown;
+		const rawPayload = (await response.json()) as unknown;
+		const payload = isRecord(rawPayload) ? { ...rawPayload, requested_repo: repo.toLowerCase() } : rawPayload;
 		return {
 			fileName: createRepoFileName(repo),
 			payload,

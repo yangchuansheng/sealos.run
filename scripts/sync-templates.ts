@@ -5,10 +5,30 @@ import type { Dirent } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { dump, load } from 'js-yaml';
 import { $, chalk } from 'zx';
 
 import templatesConfig from '../config/templates.json' with { type: 'json' };
+import {
+	type AppstorePageSchema,
+	isPublishedTemplate,
+	mergeTemplateInputs,
+	normalizeGitHubUrl,
+	normalizeHttpUrl,
+	normalizeMarkdownAndAssets,
+	parseTemplateManifest,
+	renderAppstoreMarkdown,
+	resolveChineseDescription,
+	resolveTemplateCategory,
+	resolveTemplateIdentifiers,
+	type TemplateManifest,
+	type TemplateSpec,
+	type TrendPageSchema,
+} from './sync-templates-lib.ts';
+
+type TrendItem = {
+	slug: string;
+	delta: string;
+};
 
 type TemplatesConfig = {
 	repo: string;
@@ -16,13 +36,9 @@ type TemplatesConfig = {
 	template_dir: string;
 	contents_output_dir: string;
 	trends_output_dir: string;
+	valid_categories: string[];
+	category_overrides: Record<string, string>;
 	trends_items: TrendItem[];
-};
-
-type TrendItem = {
-	slug: string;
-	stars: string;
-	delta: string;
 };
 
 type TemplatesLock = {
@@ -32,64 +48,12 @@ type TemplatesLock = {
 	updated_at: string;
 };
 
-type TemplateSpecField = {
-	type: string;
-	value: string;
-};
-
-type TemplateInput = {
-	type: string;
-	default?: string;
-	description?: string;
-	required?: boolean;
-};
-
-type TemplateSpec = {
-	author?: string;
-	categories?: string[];
-	defaults?: Record<string, TemplateSpecField>;
-	description?: string;
-	draft?: boolean;
-	gitRepo?: string;
-	icon?: string;
-	inputs?: Record<string, TemplateInput>;
-	readme?: string;
-	templateType: string;
-	title: string;
-	url?: string;
-};
-
-type TemplateManifest = {
-	apiVersion?: string;
-	kind?: string;
-	metadata?: {
-		name?: string;
-	};
-	spec: TemplateSpec;
-};
-
-type AppstorePageSchema = {
-	title: string;
-	description?: string;
-	category?: string;
-	deployCount?: number;
-	github?: string;
-	starsText?: string;
-	versionText?: string;
-	trendDeltaText?: string;
-	thumbnail?: string;
-};
-
 type ParsedTemplate = {
 	slug: string;
 	manifestPath: string;
 	spec: TemplateSpec;
 	appstore: AppstorePageSchema;
-};
-
-type TrendPageSchema = AppstorePageSchema & {
-	rank: number;
-	trendDeltaText: string;
+	body: string;
 };
 
 type IconManifestEntry = {
@@ -107,9 +71,12 @@ type IconManifest = Record<string, IconManifestEntry>;
 
 const config = templatesConfig satisfies TemplatesConfig;
 const ICONS_ROUTE_BASE_PATH = '/appstore/icons';
+const SCREENSHOTS_ROUTE_BASE_PATH = '/appstore/screenshots';
 const ICONS_OUTPUT_DIRNAME = 'icons';
-const MAX_ICON_SIZE_BYTES = 5 * 1024 * 1024;
-const ICON_DOWNLOAD_TIMEOUT_MS = 15_000;
+const SCREENSHOTS_OUTPUT_DIRNAME = 'screenshots';
+const ASSETS_OUTPUT_DIRNAME = 'assets';
+const MAX_MEDIA_SIZE_BYTES = 10 * 1024 * 1024;
+const MEDIA_DOWNLOAD_TIMEOUT_MS = 15_000;
 const CONTENT_TYPE_EXTENSION_MAP = new Map([
 	['image/svg+xml', '.svg'],
 	['image/png', '.png'],
@@ -119,57 +86,11 @@ const CONTENT_TYPE_EXTENSION_MAP = new Map([
 	['image/x-icon', '.ico'],
 	['image/vnd.microsoft.icon', '.ico'],
 ]);
-const SUPPORTED_ICON_EXTENSIONS = new Set(['.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico']);
+const SUPPORTED_IMAGE_EXTENSIONS = new Set(['.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico']);
+const SUPPORTED_SCREENSHOT_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
 const EXTENSION_CONTENT_TYPE_MAP = new Map(
 	[...CONTENT_TYPE_EXTENSION_MAP.entries()].map(([contentType, extension]) => [extension, contentType]),
 );
-
-function normalizeGitHubUrl(input?: string) {
-	if (!input) {
-		return undefined;
-	}
-
-	const trimmed = input.trim();
-	if (!trimmed) {
-		return undefined;
-	}
-
-	const scpLikeMatch = trimmed.match(/^git@github\.com:(.+)$/u);
-	const candidate = scpLikeMatch ? `https://github.com/${scpLikeMatch[1]}` : trimmed;
-	const directRepoMatch = candidate.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?$/u);
-	if (directRepoMatch) {
-		const [, owner, repo] = directRepoMatch;
-		if (!owner || !repo) {
-			return undefined;
-		}
-
-		return `https://github.com/${owner}/${repo}`;
-	}
-
-	let parsedUrl: URL;
-	try {
-		parsedUrl = new URL(candidate);
-	} catch {
-		return undefined;
-	}
-
-	const hostname = parsedUrl.hostname.toLowerCase();
-	if (hostname !== 'github.com' && hostname !== 'www.github.com') {
-		return undefined;
-	}
-
-	const [owner, repoWithOptionalSuffix] = parsedUrl.pathname.split('/').filter(Boolean);
-	const repo = repoWithOptionalSuffix?.replace(/\.git$/u, '');
-	if (!owner || !repo) {
-		return undefined;
-	}
-
-	return `https://github.com/${owner}/${repo}`;
-}
-
-function normalizeSlug(input: string) {
-	return input.trim().toLowerCase();
-}
 
 async function ensureGitEnvironment() {
 	try {
@@ -280,11 +201,11 @@ function normalizeContentType(contentType: string | null) {
 	return contentType?.split(';')[0]?.trim().toLowerCase();
 }
 
-function getExtensionFromUrl(source: string) {
+function getExtensionFromUrl(source: string, supported: Set<string>) {
 	try {
 		const url = new URL(source);
 		const ext = path.extname(url.pathname).toLowerCase();
-		return SUPPORTED_ICON_EXTENSIONS.has(ext) ? ext : undefined;
+		return supported.has(ext) ? ext : undefined;
 	} catch {
 		return undefined;
 	}
@@ -316,7 +237,7 @@ async function downloadIcon(slug: string, source: string, iconsDir: string): Pro
 	}
 
 	const controller = new AbortController();
-	const timeout = setTimeout(() => controller.abort(), ICON_DOWNLOAD_TIMEOUT_MS);
+	const timeout = setTimeout(() => controller.abort(), MEDIA_DOWNLOAD_TIMEOUT_MS);
 
 	try {
 		const response = await fetch(source, {
@@ -331,19 +252,20 @@ async function downloadIcon(slug: string, source: string, iconsDir: string): Pro
 		}
 
 		const contentLength = Number(response.headers.get('content-length'));
-		if (Number.isFinite(contentLength) && contentLength > MAX_ICON_SIZE_BYTES) {
-			throw new Error(`icon is larger than ${MAX_ICON_SIZE_BYTES} bytes`);
+		if (Number.isFinite(contentLength) && contentLength > MAX_MEDIA_SIZE_BYTES) {
+			throw new Error(`icon is larger than ${MAX_MEDIA_SIZE_BYTES} bytes`);
 		}
 
 		const contentType = normalizeContentType(response.headers.get('content-type'));
-		const extension = getExtensionFromUrl(source) ?? getExtensionFromContentType(contentType);
+		const extension =
+			getExtensionFromUrl(source, SUPPORTED_IMAGE_EXTENSIONS) ?? getExtensionFromContentType(contentType);
 		if (!extension) {
 			throw new Error(`unsupported icon content type: ${contentType ?? 'unknown'}`);
 		}
 
 		const bytes = Buffer.from(await response.arrayBuffer());
-		if (bytes.byteLength > MAX_ICON_SIZE_BYTES) {
-			throw new Error(`icon is larger than ${MAX_ICON_SIZE_BYTES} bytes`);
+		if (bytes.byteLength > MAX_MEDIA_SIZE_BYTES) {
+			throw new Error(`icon is larger than ${MAX_MEDIA_SIZE_BYTES} bytes`);
 		}
 
 		const outputPath = path.join(iconsDir, `${slug}${extension}`);
@@ -381,7 +303,7 @@ async function copyLocalTemplateIcon(slug: string, manifestPath: string, source:
 			};
 		})
 		.find(
-			(entry) => entry.name.toLowerCase().startsWith('logo.') && SUPPORTED_ICON_EXTENSIONS.has(entry.extension),
+			(entry) => entry.name.toLowerCase().startsWith('logo.') && SUPPORTED_IMAGE_EXTENSIONS.has(entry.extension),
 		);
 
 	if (!localIcon) {
@@ -402,6 +324,95 @@ async function copyLocalTemplateIcon(slug: string, manifestPath: string, source:
 		source,
 		status: 'copied',
 	} satisfies IconManifestEntry;
+}
+
+async function resolveTemplateScreenshot(
+	slug: string,
+	templateDir: string,
+	spec: TemplateSpec,
+	screenshotsDir: string,
+): Promise<string | undefined> {
+	const entries = await readdir(templateDir, { withFileTypes: true });
+	const localScreenshot = entries
+		.filter((entry) => entry.isFile())
+		.map((entry) => ({
+			name: entry.name,
+			extension: path.extname(entry.name).toLowerCase(),
+		}))
+		.find(
+			(entry) =>
+				entry.name.toLowerCase().startsWith('website-screenshot.') &&
+				SUPPORTED_SCREENSHOT_EXTENSIONS.has(entry.extension),
+		);
+
+	if (localScreenshot) {
+		const bytes = await readFile(path.join(templateDir, localScreenshot.name));
+		await writeFile(path.join(screenshotsDir, `${slug}${localScreenshot.extension}`), bytes);
+		return `${SCREENSHOTS_ROUTE_BASE_PATH}/${slug}${localScreenshot.extension}`;
+	}
+
+	const remoteScreenshot = spec.screenshots?.find((candidate) => isRemoteUrl(candidate));
+	if (!remoteScreenshot) {
+		return undefined;
+	}
+
+	const controller = new AbortController();
+	const timeout = setTimeout(() => controller.abort(), MEDIA_DOWNLOAD_TIMEOUT_MS);
+	try {
+		const response = await fetch(remoteScreenshot, {
+			headers: { 'user-agent': 'sealos.run content sync' },
+			signal: controller.signal,
+		});
+		if (!response.ok) {
+			return undefined;
+		}
+		const contentType = normalizeContentType(response.headers.get('content-type'));
+		const extension =
+			getExtensionFromUrl(remoteScreenshot, SUPPORTED_SCREENSHOT_EXTENSIONS) ??
+			getExtensionFromContentType(contentType);
+		if (!extension || !SUPPORTED_SCREENSHOT_EXTENSIONS.has(extension)) {
+			return undefined;
+		}
+		const bytes = Buffer.from(await response.arrayBuffer());
+		if (bytes.byteLength > MAX_MEDIA_SIZE_BYTES) {
+			return undefined;
+		}
+		await writeFile(path.join(screenshotsDir, `${slug}${extension}`), bytes);
+		return `${SCREENSHOTS_ROUTE_BASE_PATH}/${slug}${extension}`;
+	} catch {
+		return undefined;
+	} finally {
+		clearTimeout(timeout);
+	}
+}
+
+async function readTemplateReadme(templateDir: string, spec: TemplateSpec, slug: string): Promise<string> {
+	const entries = await readdir(templateDir, { withFileTypes: true });
+	const fileNames = new Map(
+		entries.filter((entry) => entry.isFile()).map((entry) => [entry.name.toLowerCase(), entry.name]),
+	);
+
+	for (const candidate of ['readme_zh.md', 'readme.zh.md', 'readme.md']) {
+		const matched = fileNames.get(candidate);
+		if (matched) {
+			return readFile(path.join(templateDir, matched), { encoding: 'utf8' });
+		}
+	}
+
+	if (spec.readme && isRemoteUrl(spec.readme)) {
+		const response = await fetch(spec.readme, {
+			headers: { 'user-agent': 'sealos.run content sync' },
+		});
+		if (response.ok) {
+			return response.text();
+		}
+	}
+
+	if (spec.readme && !isRemoteUrl(spec.readme)) {
+		return spec.readme;
+	}
+
+	throw new Error(`missing README for template: ${slug}`);
 }
 
 function applyLocalIconPaths(templates: ParsedTemplate[], manifest: IconManifest) {
@@ -453,7 +464,19 @@ async function downloadTemplateIcons(iconsDir: string, templates: ParsedTemplate
 		templates
 			.toSorted((a, b) => a.slug.localeCompare(b.slug))
 			.map(async (template) => {
-				const source = template.spec.icon;
+				const source = template.spec.icon ?? '';
+				if (source) {
+					const icon = await downloadIcon(template.slug, source, iconsDir);
+					if (icon.status === 'downloaded') {
+						return [template.slug, icon] as const;
+					}
+				}
+
+				const localIcon = await copyLocalTemplateIcon(template.slug, template.manifestPath, source, iconsDir);
+				if (localIcon) {
+					return [template.slug, localIcon] as const;
+				}
+
 				if (!source) {
 					return [
 						template.slug,
@@ -465,17 +488,14 @@ async function downloadTemplateIcons(iconsDir: string, templates: ParsedTemplate
 					] as const;
 				}
 
-				const icon = await downloadIcon(template.slug, source, iconsDir);
-				if (icon.status === 'downloaded') {
-					return [template.slug, icon] as const;
-				}
-
-				const localIcon = await copyLocalTemplateIcon(template.slug, template.manifestPath, source, iconsDir);
-				if (localIcon) {
-					return [template.slug, localIcon] as const;
-				}
-
-				return [template.slug, icon] as const;
+				return [
+					template.slug,
+					{
+						source,
+						status: 'failed',
+						error: 'failed to download remote icon and no local logo file found',
+					} satisfies IconManifestEntry,
+				] as const;
 			}),
 	);
 	const manifest = Object.fromEntries(manifestEntries);
@@ -520,116 +540,9 @@ async function listTemplateManifestPaths(templateRootDir: string) {
 	return manifestPaths.filter((manifestPath): manifestPath is string => manifestPath !== null).sort();
 }
 
-function splitYamlDocuments(source: string) {
-	return source
-		.split(/^---\s*$/mu)
-		.map((documentSource) => documentSource.trim())
-		.filter((documentSource) => documentSource.length > 0);
-}
-
-function assertTemplateSpec(manifestPath: string, manifest: unknown): TemplateManifest {
-	if (!manifest || typeof manifest !== 'object') {
-		throw new Error(`template manifest must be an object: ${manifestPath}`);
-	}
-
-	const typedManifest = manifest as TemplateManifest;
-	if (!typedManifest.spec) {
-		throw new Error(`template manifest is missing spec: ${manifestPath}`);
-	}
-
-	if (!typedManifest.spec.title || !typedManifest.spec.templateType) {
-		throw new Error(`template spec is missing required fields: ${manifestPath}`);
-	}
-
-	return typedManifest;
-}
-
-function isTemplateManifest(manifest: unknown): manifest is TemplateManifest {
-	if (!manifest || typeof manifest !== 'object') {
-		return false;
-	}
-
-	const candidate = manifest as { kind?: unknown };
-	if (candidate.kind !== 'Template') {
-		return false;
-	}
-
-	try {
-		assertTemplateSpec('template resource', manifest);
-		return true;
-	} catch {
-		return false;
-	}
-}
-
-async function readTemplateManifest(manifestPath: string) {
+async function readTemplateManifest(manifestPath: string): Promise<TemplateManifest | null> {
 	const source = await readFile(manifestPath, { encoding: 'utf8' });
-	const documents = splitYamlDocuments(source);
-	const parsedDocuments: unknown[] = [];
-
-	for (const documentSource of documents) {
-		try {
-			parsedDocuments.push(load(documentSource));
-		} catch {}
-	}
-
-	const manifest = parsedDocuments.find((document) => isTemplateManifest(document));
-	if (!manifest) {
-		return null;
-	}
-
-	return assertTemplateSpec(manifestPath, manifest);
-}
-
-function mapTemplateSpecToAppstore(spec: TemplateSpec): AppstorePageSchema {
-	return {
-		title: spec.title,
-		description: spec.description,
-		category: spec.categories?.[0],
-		github: normalizeGitHubUrl(spec.gitRepo),
-		thumbnail: spec.icon,
-	};
-}
-
-function generateDeployCount(title: string, templateStaticMap: Record<string, number>) {
-	const appTitle = title.toUpperCase();
-	const currentCount = templateStaticMap[appTitle] || 0;
-	const randomFactor = 11 + Math.floor(Math.random() * 5);
-	const deployCount = (currentCount + 1) * randomFactor;
-
-	templateStaticMap[appTitle] = currentCount + 1;
-
-	return deployCount;
-}
-
-function renderMdxDocument(frontmatterObject: Record<string, string | number | boolean>, body: string) {
-	const frontmatter = dump(frontmatterObject, { lineWidth: -1 }).trimEnd();
-
-	return `---\n${frontmatter}\n---\n\n${body}`;
-}
-
-function renderAppstoreMdx(appstore: AppstorePageSchema) {
-	const frontmatterObject = Object.fromEntries(
-		Object.entries(appstore).filter(([, value]) => value !== undefined),
-	) as Record<string, string | number | boolean>;
-
-	return renderMdxDocument(frontmatterObject, renderAppstoreBody(appstore));
-}
-
-function renderAppstoreBody(appstore: AppstorePageSchema) {
-	return `# ${appstore.title}\n`;
-}
-
-function renderTrendMdx(trend: TrendPageSchema) {
-	const frontmatterObject = Object.fromEntries(
-		Object.entries(trend).filter(([, value]) => value !== undefined),
-	) as Record<string, string | number | boolean>;
-
-	return renderMdxDocument(frontmatterObject, renderTrendBody(trend));
-}
-
-function renderTrendBody(trend: TrendPageSchema) {
-	return `# ${trend.title}\n`;
+	return parseTemplateManifest(manifestPath, source);
 }
 
 async function writeTemplatePages(outputDir: string, templates: ParsedTemplate[]) {
@@ -638,8 +551,8 @@ async function writeTemplatePages(outputDir: string, templates: ParsedTemplate[]
 
 	await Promise.all(
 		templates.map(async (template) => {
-			const outputPath = path.join(outputDir, `${template.slug}.mdx`);
-			const content = renderAppstoreMdx(template.appstore);
+			const outputPath = path.join(outputDir, `${template.slug}.md`);
+			const content = renderAppstoreMarkdown(template.appstore, template.body);
 			await writeFile(outputPath, content, { encoding: 'utf8' });
 		}),
 	);
@@ -648,7 +561,6 @@ async function writeTemplatePages(outputDir: string, templates: ParsedTemplate[]
 function mapTrendItemToPage(template: ParsedTemplate, trendItem: TrendItem, rank: number): TrendPageSchema {
 	return {
 		...template.appstore,
-		starsText: `Star ${trendItem.stars}`,
 		trendDeltaText: trendItem.delta,
 		rank,
 	};
@@ -673,42 +585,98 @@ async function writeTrendPages(outputDir: string, templates: ParsedTemplate[], t
 			}
 
 			const trendPage = mapTrendItemToPage(template, trendItem, rank);
-			const outputPath = path.join(outputDir, `${trendItem.slug}.mdx`);
-			await writeFile(outputPath, renderTrendMdx(trendPage), { encoding: 'utf8' });
+			const outputPath = path.join(outputDir, `${trendItem.slug}.md`);
+			await writeFile(outputPath, renderAppstoreMarkdown(trendPage, template.body), { encoding: 'utf8' });
 		}),
 	);
 }
 
-async function parseTemplates(templateRootDir: string) {
+function buildRepoBlobBaseUrl(repo: string, branch: string): string | undefined {
+	const cleaned = repo.replace(/\.git$/u, '').replace(/\/+$/u, '');
+	return cleaned ? `${cleaned}/blob/${branch}` : undefined;
+}
+
+async function parseTemplates({
+	templateRootDir,
+	screenshotsDir,
+	assetsDir,
+	validCategories,
+	categoryOverrides,
+	repoRootDir,
+	repoBlobBaseUrl,
+}: {
+	templateRootDir: string;
+	screenshotsDir: string;
+	assetsDir: string;
+	validCategories: readonly string[];
+	categoryOverrides: Record<string, string>;
+	repoRootDir: string;
+	repoBlobBaseUrl?: string;
+}) {
+	await rm(screenshotsDir, { force: true, recursive: true });
+	await rm(assetsDir, { force: true, recursive: true });
+	await mkdir(screenshotsDir, { recursive: true });
+	await mkdir(assetsDir, { recursive: true });
+
 	const manifestPaths = await listTemplateManifestPaths(templateRootDir);
-	const templateStaticMap: Record<string, number> = {};
-	const templates = await Promise.all(
-		manifestPaths.map(async (manifestPath) => {
-			const manifest = await readTemplateManifest(manifestPath);
-			if (!manifest) {
-				return null;
-			}
+	const seenSlugs = new Set<string>();
+	const parsedResults: ParsedTemplate[] = [];
 
-			const spec = manifest.spec;
-			const fileSlug = path.basename(manifestPath).replace(/\.ya?ml$/u, '');
-			const rawSlug = fileSlug === 'index' ? path.basename(path.dirname(manifestPath)) : fileSlug;
-			const slug = normalizeSlug(rawSlug);
+	for (const manifestPath of manifestPaths) {
+		const manifest = await readTemplateManifest(manifestPath);
+		if (!manifest || !isPublishedTemplate(manifest)) {
+			continue;
+		}
 
-			const template: ParsedTemplate = {
-				slug,
-				manifestPath,
-				spec,
-				appstore: {
-					...mapTemplateSpecToAppstore(spec),
-					deployCount: generateDeployCount(spec.title, templateStaticMap),
-				},
-			};
+		const { slug, templateName } = resolveTemplateIdentifiers(manifestPath, manifest);
+		if (seenSlugs.has(slug)) {
+			throw new Error(`duplicate lowercase template slug "${slug}" at ${manifestPath}`);
+		}
+		seenSlugs.add(slug);
 
-			return template;
-		}),
-	);
+		const spec = manifest.spec;
+		const templateDir = path.dirname(manifestPath);
+		const rawReadme = await readTemplateReadme(templateDir, spec, slug);
+		const description = resolveChineseDescription({ spec, readmeZh: rawReadme, slug });
+		const category = resolveTemplateCategory({
+			slug,
+			specCategories: spec.categories,
+			validCategories,
+			categoryOverrides,
+		});
+		const screenshot = await resolveTemplateScreenshot(slug, templateDir, spec, screenshotsDir);
+		const body = await normalizeMarkdownAndAssets({
+			markdown: rawReadme,
+			slug,
+			templateDir,
+			assetsOutputDir: assetsDir,
+			screenshotRoutePath: screenshot,
+			repoRootDir,
+			repoBlobBaseUrl,
+		});
+		const inputs = mergeTemplateInputs(spec.inputs, spec.i18n?.zh?.inputs);
 
-	return templates.filter((template): template is ParsedTemplate => template !== null);
+		parsedResults.push({
+			slug,
+			manifestPath,
+			spec,
+			appstore: {
+				title: spec.title,
+				templateName,
+				description,
+				category,
+				github: normalizeGitHubUrl(spec.gitRepo),
+				website: normalizeHttpUrl(spec.url),
+				youtube: normalizeHttpUrl(spec.youtube),
+				thumbnail: spec.icon,
+				screenshot,
+				inputs,
+			},
+			body,
+		});
+	}
+
+	return parsedResults;
 }
 
 async function syncTemplates(templatesConfig: TemplatesConfig) {
@@ -718,6 +686,8 @@ async function syncTemplates(templatesConfig: TemplatesConfig) {
 		template_dir: templateDir,
 		contents_output_dir: contentsOutputDir,
 		trends_output_dir: trendsOutputDir,
+		valid_categories: validCategories,
+		category_overrides: categoryOverrides,
 		trends_items: trendItems,
 	} = templatesConfig;
 	const workspaceRoot = await getWorkspaceRoot();
@@ -729,11 +699,21 @@ async function syncTemplates(templatesConfig: TemplatesConfig) {
 	const outputDir = path.join(workspaceRoot, contentsOutputDir);
 	const trendsDir = path.join(workspaceRoot, trendsOutputDir);
 	const iconsDir = path.join(workspaceRoot, 'content', 'appstore', ICONS_OUTPUT_DIRNAME);
+	const screenshotsDir = path.join(workspaceRoot, 'content', 'appstore', SCREENSHOTS_OUTPUT_DIRNAME);
+	const assetsDir = path.join(workspaceRoot, 'content', 'appstore', ASSETS_OUTPUT_DIRNAME);
 
 	await mkdir(cloneBaseDir, { recursive: true });
 	await syncCloneTarget(cloneTargetDir, repo, branch);
 
-	const parsedTemplates = await parseTemplates(templateRootDir);
+	const parsedTemplates = await parseTemplates({
+		templateRootDir,
+		screenshotsDir,
+		assetsDir,
+		validCategories,
+		categoryOverrides,
+		repoRootDir: cloneTargetDir,
+		repoBlobBaseUrl: buildRepoBlobBaseUrl(repo, branch),
+	});
 	const iconManifest = await downloadTemplateIcons(iconsDir, parsedTemplates);
 	const templates = applyLocalIconPaths(removeUnavailableIconPaths(parsedTemplates, iconManifest), iconManifest);
 	await writeTemplatePages(outputDir, templates);
@@ -742,7 +722,7 @@ async function syncTemplates(templatesConfig: TemplatesConfig) {
 	await writeTemplatesLock(lockPath, lock);
 
 	console.log(chalk.green(`templates synced to ${cloneTargetDir}`));
-	console.log(chalk.green(`parsed ${templates.length} templates from ${templateRootDir}`));
+	console.log(chalk.green(`parsed ${templates.length} published templates from ${templateRootDir}`));
 	console.log(chalk.green(`generated appstore icons in ${iconsDir}`));
 	console.log(chalk.green(`generated ${templates.length} appstore pages in ${outputDir}`));
 	console.log(chalk.green(`generated ${trendItems.length} trend pages in ${trendsDir}`));

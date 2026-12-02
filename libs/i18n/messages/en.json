@@ -14,7 +14,8 @@
 						"monitor": "Monitoring",
 						"game": "Game",
 						"blog": "Blog",
-						"storage": "Storage"
+						"storage": "Storage",
+						"frontend": "Frontend"
 					}
 				}
 			}

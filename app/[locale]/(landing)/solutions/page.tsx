@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
 import { Config } from '@/libs/config';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { BootstrapSection } from './sections/BootstrapSection';
 import { CTASection } from './sections/CTASection';
 import { HeroSection } from './sections/HeroSection';
 import { SolutionsGridSection } from './sections/SolutionsGridSection';
 
-const SITE_URL = 'https://sealos.run';
-const SITE_NAME = 'Sealos';
 const PAGE_PATH = '/solutions';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

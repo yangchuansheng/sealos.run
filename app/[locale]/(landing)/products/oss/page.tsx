@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { SITE_URL } from '@/libs/seo/site';
 import { CTASection } from './sections/CTASection';
 import { FAQSection, faqs } from './sections/FAQSection';
 import { FeaturesSection } from './sections/FeaturesSection';
@@ -7,7 +8,6 @@ import { HeroSection } from './sections/HeroSection';
 import { ScenariosSection } from './sections/ScenariosSection';
 import { TypesSection } from './sections/TypesSection';
 
-const SITE_URL = 'https://sealos.run';
 const PAGE_PATH = '/products/oss';
 const OSS_DOC_HREF = '/docs/getting-started/create-object-storage';
 const OSS_CREATE_HREF = 'https://cloud.sealos.run/?openapp=system-objectstorage%3F%2FbucketConfig%3F';

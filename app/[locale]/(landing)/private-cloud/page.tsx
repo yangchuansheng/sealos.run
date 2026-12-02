@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import { Config } from '@/libs/config';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { ArchSection } from './sections/ArchSection';
 import { ComparisonSection } from './sections/ComparisonSection';
 import { CTASection } from './sections/CTASection';
 import { HeroSection } from './sections/HeroSection';
 import { ScenarioSection } from './sections/ScenarioSection';
 
-const SITE_URL = 'https://sealos.run';
-const SITE_NAME = 'Sealos';
 const PAGE_PATH = '/private-cloud';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

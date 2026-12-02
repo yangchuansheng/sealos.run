@@ -26,7 +26,7 @@
 		"site_admin": false
 	},
 	"html_url": "https://github.com/goharbor/harbor",
-	"description": "An open source trusted cloud native registry project that stores, signs, and scans content.",
+	"description": "Harbor is a CNCF graduated open-source container registry to manage container images and other OCI artifacts securely with policies, role-based access control, vulnerability scans and signing.",
 	"fork": false,
 	"url": "https://api.github.com/repos/goharbor/harbor",
 	"forks_url": "https://api.github.com/repos/goharbor/harbor/forks",
@@ -66,28 +66,28 @@
 	"releases_url": "https://api.github.com/repos/goharbor/harbor/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/goharbor/harbor/deployments",
 	"created_at": "2016-01-28T21:10:28Z",
-	"updated_at": "2026-06-16T07:37:50Z",
-	"pushed_at": "2026-06-16T06:15:08Z",
+	"updated_at": "2026-12-01T19:41:18Z",
+	"pushed_at": "2026-12-01T18:22:33Z",
 	"git_url": "git://github.com/goharbor/harbor.git",
 	"ssh_url": "git@github.com:goharbor/harbor.git",
 	"clone_url": "https://github.com/goharbor/harbor.git",
 	"svn_url": "https://github.com/goharbor/harbor",
 	"homepage": "https://goharbor.io",
-	"size": 264575,
-	"stargazers_count": 28710,
-	"watchers_count": 28710,
+	"size": 268122,
+	"stargazers_count": 29840,
+	"watchers_count": 29840,
 	"language": "Go",
 	"has_issues": true,
 	"has_projects": true,
-	"has_downloads": true,
+	"has_downloads": false,
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 5260,
+	"forks_count": 5442,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 828,
+	"open_issues_count": 1099,
 	"license": {
 		"key": "apache-2.0",
 		"name": "Apache License 2.0",
@@ -115,16 +115,16 @@
 		"registry"
 	],
 	"visibility": "public",
-	"forks": 5260,
-	"open_issues": 828,
-	"watchers": 28710,
+	"forks": 5442,
+	"open_issues": 1099,
+	"watchers": 29840,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
 	"custom_properties": {
@@ -151,6 +151,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 5260,
-	"subscribers_count": 518
+	"network_count": 5442,
+	"subscribers_count": 532,
+	"requested_repo": "goharbor/harbor"
 }

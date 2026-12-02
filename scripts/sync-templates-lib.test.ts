@@ -1,0 +1,403 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import sharp from 'sharp';
+import { syncAppstoreAssets } from './sync-appstore-icons.mjs';
+import {
+	isPublishedTemplate,
+	mergeTemplateInputs,
+	normalizeMarkdownAndAssets,
+	parseTemplateManifest,
+	renderAppstoreMarkdown,
+	resolveChineseDescription,
+	resolveTemplateCategory,
+	resolveTemplateIdentifiers,
+} from './sync-templates-lib.ts';
+
+const VALID_CATEGORIES = [
+	'tool',
+	'ai',
+	'database',
+	'low-code',
+	'backend',
+	'dev-ops',
+	'monitor',
+	'game',
+	'blog',
+	'storage',
+	'frontend',
+] as const;
+
+test('excludes draft: true templates', () => {
+	const draftSource = `
+apiVersion: app.sealos.io/v1
+kind: Template
+metadata:
+  name: draft-app
+spec:
+  title: Draft App
+  templateType: inline
+  draft: true
+`;
+	const publishedSource = `
+apiVersion: app.sealos.io/v1
+kind: Template
+metadata:
+  name: live-app
+spec:
+  title: Live App
+  templateType: inline
+`;
+
+	const draftManifest = parseTemplateManifest('/tmp/template/draft-app/index.yaml', draftSource);
+	const publishedManifest = parseTemplateManifest('/tmp/template/live-app/index.yaml', publishedSource);
+	assert.ok(draftManifest);
+	assert.ok(publishedManifest);
+	assert.equal(isPublishedTemplate(draftManifest), false);
+	assert.equal(isPublishedTemplate(publishedManifest), true);
+});
+
+test('preserves mixed-case metadata.name as templateName while lowercasing route slug', () => {
+	const manifest = parseTemplateManifest(
+		'/tmp/template/Reactive-Resume/index.yaml',
+		`
+kind: Template
+metadata:
+  name: Reactive-Resume
+spec:
+  title: Reactive Resume
+  templateType: inline
+`,
+	);
+	assert.ok(manifest);
+	const ids = resolveTemplateIdentifiers('/tmp/template/Reactive-Resume/index.yaml', manifest);
+	assert.deepEqual(ids, {
+		slug: 'reactive-resume',
+		templateName: 'Reactive-Resume',
+	});
+});
+
+test('resolves description in priority i18n.zh -> CJK spec.description -> first CJK paragraph of README_zh.md -> English spec.description fallback, and throws when all missing', () => {
+	const fromI18n = resolveChineseDescription({
+		slug: 'app-a',
+		spec: {
+			title: 'App A',
+			templateType: 'inline',
+			description: '中文原描述',
+			i18n: { zh: { description: '优先中文描述' } },
+		},
+		readmeZh: '# App A\n\n来自 README 的描述。',
+	});
+	assert.equal(fromI18n, '优先中文描述');
+
+	const fromSpec = resolveChineseDescription({
+		slug: 'app-b',
+		spec: {
+			title: 'App B',
+			templateType: 'inline',
+			description: '开源容器监控面板',
+		},
+		readmeZh: '# App B\n\n备用段落。',
+	});
+	assert.equal(fromSpec, '开源容器监控面板');
+
+	const fromReadme = resolveChineseDescription({
+		slug: 'eaglercraft-server',
+		spec: {
+			title: 'Eaglercraft Server',
+			templateType: 'inline',
+			description: 'English only description.',
+		},
+		readmeZh: `# Eaglercraft Server
+
+[![License](https://img.shields.io/badge/license-MIT-blue)](https://example.com)
+![banner](./website-screenshot.png)
+
+## 简介
+
+[Eaglercraft](https://eaglercraft.com) 是一款支持**浏览器直连**的 \`Minecraft\` 开源服务端，无需本地安装客户端即可联机畅玩。
+
+## 部署步骤
+`,
+	});
+	assert.equal(
+		fromReadme,
+		'Eaglercraft 是一款支持浏览器直连的 Minecraft 开源服务端，无需本地安装客户端即可联机畅玩。',
+	);
+
+	assert.equal(
+		resolveChineseDescription({
+			slug: 'english-only',
+			spec: {
+				title: 'English Only',
+				templateType: 'inline',
+				description: 'Pure English description',
+			},
+			readmeZh: '# English Only\n\nOnly English text here.',
+		}),
+		'Pure English description',
+	);
+
+	assert.throws(
+		() =>
+			resolveChineseDescription({
+				slug: 'empty-desc',
+				spec: {
+					title: 'Empty Desc',
+					templateType: 'inline',
+				},
+				readmeZh: '# Empty Desc\n\nOnly English text here.',
+			}),
+		/missing description/,
+	);
+});
+
+test('resolves explicit category overrides and rejects unknown categories without silent tool fallback', () => {
+	const overrides = {
+		opendeepwiki: 'ai',
+		registry: 'dev-ops',
+		memos: 'tool',
+	};
+
+	assert.equal(
+		resolveTemplateCategory({
+			slug: 'opendeepwiki',
+			specCategories: undefined,
+			validCategories: VALID_CATEGORIES,
+			categoryOverrides: overrides,
+		}),
+		'ai',
+	);
+	assert.equal(
+		resolveTemplateCategory({
+			slug: 'vue-app',
+			specCategories: ['frontend'],
+			validCategories: VALID_CATEGORIES,
+			categoryOverrides: overrides,
+		}),
+		'frontend',
+	);
+
+	assert.throws(
+		() =>
+			resolveTemplateCategory({
+				slug: 'missing-cat',
+				specCategories: [],
+				validCategories: VALID_CATEGORIES,
+				categoryOverrides: overrides,
+			}),
+		/missing category/,
+	);
+	assert.throws(
+		() =>
+			resolveTemplateCategory({
+				slug: 'weird-cat',
+				specCategories: ['unknown-cat'],
+				validCategories: VALID_CATEGORIES,
+				categoryOverrides: overrides,
+			}),
+		/unknown category/,
+	);
+});
+
+test('merges spec.inputs with spec.i18n.zh.inputs keeping Chinese descriptions first', () => {
+	const merged = mergeTemplateInputs(
+		{
+			OPENAI_API_KEY: {
+				type: 'string',
+				description: 'Your OpenAI key',
+				required: true,
+			},
+			PORT: {
+				type: 'number',
+				default: '3000',
+				description: 'Listen port',
+			},
+		},
+		{
+			OPENAI_API_KEY: {
+				description: 'OpenAI 接口密钥',
+			},
+		},
+	);
+
+	assert.deepEqual(merged, [
+		{
+			key: 'OPENAI_API_KEY',
+			description: 'OpenAI 接口密钥',
+			type: 'string',
+			required: true,
+		},
+		{
+			key: 'PORT',
+			description: 'Listen port',
+			type: 'number',
+			default: '3000',
+		},
+	]);
+});
+
+test('rewrites HTML img/a tags, localizes existing README relative images into assets/<slug>/, and blocks .. path traversal', async () => {
+	const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sealos-md-assets-'));
+	try {
+		const templateDir = path.join(tmpDir, 'template/demo-app');
+		const assetsOutputDir = path.join(tmpDir, 'content/appstore/assets');
+		await fs.mkdir(path.join(templateDir, 'images'), { recursive: true });
+		await fs.writeFile(path.join(templateDir, 'images/arch.png'), 'png-bytes', 'utf8');
+		await fs.writeFile(path.join(tmpDir, 'secret.txt'), 'secret', 'utf8');
+
+		const normalized = await normalizeMarkdownAndAssets({
+			markdown: `# Demo App
+
+<p align="center">
+  <a href="https://example.com"><img src="./images/arch.png" alt="架构图" width="600" /></a>
+</p>
+
+![屏幕截图](https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/demo-app/website-screenshot.webp)
+![标志](https://raw.githubusercontent.com/labring-actions/templates/main/template/demo-app/images/arch.png)
+
+查看 <a href="https://docs.example.com">官方文档</a>。
+`,
+			slug: 'demo-app',
+			templateDir,
+			assetsOutputDir,
+			screenshotRoutePath: '/appstore/screenshots/demo-app.webp',
+		});
+
+		assert.equal(normalized.startsWith('# Demo App'), false);
+		assert.ok(normalized.includes('![架构图](/appstore/assets/demo-app/images/arch.png)'));
+		assert.ok(normalized.includes('![屏幕截图](/appstore/screenshots/demo-app.webp)'));
+		assert.ok(normalized.includes('![标志](/appstore/assets/demo-app/images/arch.png)'));
+		assert.ok(normalized.includes('[官方文档](https://docs.example.com)'));
+		const copied = await fs.readFile(path.join(assetsOutputDir, 'demo-app/images/arch.png'), 'utf8');
+		assert.equal(copied, 'png-bytes');
+
+		await assert.rejects(
+			() =>
+				normalizeMarkdownAndAssets({
+					markdown: '![leak](../../secret.txt)',
+					slug: 'demo-app',
+					templateDir,
+					assetsOutputDir,
+				}),
+			/path traversal/i,
+		);
+	} finally {
+		await fs.rm(tmpDir, { recursive: true, force: true });
+	}
+});
+
+test('renders .md document cleanly with YAML frontmatter preserving tricky HTML/comment/brace strings', () => {
+	const body = '使用 <br> 换行\n\n<!-- html comment -->\n\n保留变量 `{PORT}` 与 {{raw_expr}}。\n';
+	const rendered = renderAppstoreMarkdown(
+		{
+			title: 'Demo App',
+			templateName: 'Demo-App',
+			description: '中文简介',
+			category: 'tool',
+		},
+		body,
+	);
+
+	assert.ok(rendered.startsWith('---\n'));
+	assert.ok(rendered.includes('templateName: Demo-App'));
+	assert.equal(rendered.includes('deployCount'), false);
+	assert.ok(rendered.includes('<!-- html comment -->'));
+	assert.ok(rendered.includes('{{raw_expr}}'));
+});
+
+test('normalizes sealos.io/sealos.run guide links, scheme-less console links, repo-relative links, and Deploy Now button copy outside fences', async () => {
+	const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sealos-md-links-'));
+	try {
+		const templateDir = path.join(tmpDir, 'template/demo-app');
+		const assetsOutputDir = path.join(tmpDir, 'content/appstore/assets');
+		await fs.mkdir(templateDir, { recursive: true });
+		await fs.writeFile(path.join(tmpDir, 'LICENSE'), 'Apache-2.0', 'utf8');
+
+		const normalized = await normalizeMarkdownAndAssets({
+			markdown: `# Demo App
+
+> 推荐使用 [Sealos AI Proxy](os.sealos.io/?openapp=system-aiproxy) 获取密钥，或访问 [云平台](https://cloud.sealos.io)。
+
+1. 打开 [Demo 模板](https://sealos.io/products/app-store/demo-app)，点击 **Deploy Now**（立即部署）。
+2. 旧链 [Zitadel](https://sealos.io/appstore/zitadel) 与 [Chrome](https://sealos.run/products/app-store/chrome) 并点击 **Deploy Now**。
+3. 文档 [Sealos 文档](https://sealos.io/docs) 与 [模板文档](https://sealos.run/docs/guides/templates/) 与 [旧模板文档](https://sealos.run/docs/docs/user-guide/templates/)。
+4. 主页 [Sealos](https://sealos.io/) 与 [Run](https://sealos.run/)，保留 [Registry](https://gui-registry.cloud.sealos.io) 与 [北京区](https://bja.sealos.run/?openapp=system-template%3FtemplateName%3Ddemo-app)。
+5. 许可证 [模板仓库许可证](../../LICENSE)。
+
+\`\`\`bash
+# keep code fence intact
+curl https://sealos.io/docs && echo "Deploy Now"
+\`\`\`
+`,
+			slug: 'demo-app',
+			templateDir,
+			assetsOutputDir,
+			repoRootDir: tmpDir,
+			repoBlobBaseUrl: 'https://github.com/labring-actions/templates/blob/kb-0.9',
+		});
+
+		assert.ok(normalized.includes('[Sealos AI Proxy](https://cloud.sealos.run/?openapp=system-aiproxy)'));
+		assert.ok(normalized.includes('[云平台](https://cloud.sealos.run)'));
+		assert.ok(normalized.includes('[Demo 模板](/products/app-store/demo-app)，点击 **在 Sealos 一键部署**。'));
+		assert.ok(normalized.includes('[Zitadel](/products/app-store/zitadel)'));
+		assert.ok(normalized.includes('[Chrome](/products/app-store/chrome) 并点击 **在 Sealos 一键部署**。'));
+		assert.ok(normalized.includes('[Sealos 文档](https://sealos.cn/docs)'));
+		assert.ok(normalized.includes('[模板文档](https://sealos.cn/docs/guides/appstore)'));
+		assert.ok(normalized.includes('[旧模板文档](https://sealos.cn/docs/guides/appstore)'));
+		assert.ok(normalized.includes('[Sealos](https://sealos.cn/)'));
+		assert.ok(normalized.includes('[Run](https://sealos.cn/)'));
+		assert.ok(normalized.includes('[Registry](https://gui-registry.cloud.sealos.io)'));
+		assert.ok(
+			normalized.includes('[北京区](https://bja.sealos.run/?openapp=system-template%3FtemplateName%3Ddemo-app)'),
+		);
+		assert.ok(
+			normalized.includes('[模板仓库许可证](https://github.com/labring-actions/templates/blob/kb-0.9/LICENSE)'),
+		);
+		assert.ok(normalized.includes('curl https://sealos.io/docs && echo "Deploy Now"'));
+	} finally {
+		await fs.rm(tmpDir, { recursive: true, force: true });
+	}
+});
+
+test('syncAppstoreAssets copies icons, screenshots, assets, and generates 1200x630 .jpg OG images via sharp while cleaning stale files', async () => {
+	const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sealos-assets-sync-'));
+	try {
+		const contentRoot = path.join(tmpDir, 'content');
+		const publicRoot = path.join(tmpDir, 'public');
+		await fs.mkdir(path.join(contentRoot, 'appstore/icons'), { recursive: true });
+		await fs.mkdir(path.join(contentRoot, 'appstore/screenshots'), { recursive: true });
+		await fs.mkdir(path.join(contentRoot, 'appstore/assets/dify/images'), { recursive: true });
+		await fs.mkdir(path.join(publicRoot, 'appstore/og'), { recursive: true });
+		await fs.writeFile(path.join(publicRoot, 'appstore/og/stale-app.jpg'), 'stale', 'utf8');
+
+		await fs.writeFile(path.join(contentRoot, 'appstore/icons/dify.svg'), '<svg></svg>', 'utf8');
+		await fs.writeFile(path.join(contentRoot, 'appstore/assets/dify/images/arch.png'), 'img', 'utf8');
+		await sharp({
+			create: {
+				width: 400,
+				height: 200,
+				channels: 4,
+				background: { r: 0, g: 91, b: 255, alpha: 1 },
+			},
+		})
+			.png()
+			.toFile(path.join(contentRoot, 'appstore/screenshots/dify.png'));
+
+		const result = await syncAppstoreAssets({ contentRoot, publicRoot });
+		assert.equal(result.copiedCount, 1);
+		assert.equal(result.screenshotsCount, 1);
+		assert.equal(result.assetsCount, 1);
+		assert.equal(result.ogCount, 1);
+
+		await assert.rejects(() => fs.stat(path.join(publicRoot, 'appstore/og/stale-app.jpg')));
+		const ogMeta = await sharp(path.join(publicRoot, 'appstore/og/dify.jpg')).metadata();
+		assert.equal(ogMeta.format, 'jpeg');
+		assert.equal(ogMeta.width, 1200);
+		assert.equal(ogMeta.height, 630);
+	} finally {
+		await fs.rm(tmpDir, { recursive: true, force: true });
+	}
+});

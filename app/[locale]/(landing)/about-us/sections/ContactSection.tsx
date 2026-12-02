@@ -19,7 +19,7 @@ const CONTACT_CONTENT = {
 		{
 			type: 'website',
 			label: '网站',
-			value: 'https://sealos.run/',
+			value: 'https://sealos.cn/',
 			iconImage: GlobalIcon,
 		},
 	],

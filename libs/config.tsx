@@ -113,7 +113,7 @@ export const Config = (() => {
 					},
 					{
 						textI18nKey: t('components.navbar.links.appstore'),
-						href: '/products/appstore',
+						href: '/products/app-store',
 					},
 					{
 						textI18nKey: t('components.navbar.links.about-us'),
@@ -172,7 +172,7 @@ export const Config = (() => {
 							},
 							{
 								textI18nKey: t('components.footer.menuItems.products.links.appstore'),
-								url: '/products/appstore',
+								url: '/products/app-store',
 							},
 						],
 					},

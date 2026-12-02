@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { SITE_URL } from '@/libs/seo/site';
 import { LegalPage } from '../components/LegalPage';
 import { legalPages } from '../utils/legal-pages';
 
-const SITE_URL = 'https://sealos.run';
 const PAGE_PATH = '/legal/cookie-policy';
 const content = legalPages.cookiePolicy;
 

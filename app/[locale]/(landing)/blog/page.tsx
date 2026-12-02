@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import CategoriesAndListSection from './sections/CategoriesAndListSection';
 import CTABannerSection from './sections/CTABannerSection';
 import DafeiyuSpotlightSection from './sections/DafeiyuSpotlightSection';
@@ -8,8 +9,6 @@ import HotAndSubscribeSection from './sections/HotAndSubscribeSection';
 import HotPostsSection from './sections/HotPostsSection';
 
 export const dynamic = 'force-dynamic';
-const SITE_URL = 'https://sealos.run';
-const SITE_NAME = 'Sealos';
 const PAGE_PATH = '/blog';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

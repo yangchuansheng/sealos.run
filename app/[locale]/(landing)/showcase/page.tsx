@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
+import { SITE_URL } from '@/libs/seo/site';
 import { parseAuthConfig, parsePhoneLoginConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { buildBoardPage } from '@/libs/showcase/board';
 import { loadProjects, loadVoting } from '@/libs/showcase/load';
@@ -12,10 +13,11 @@ const title = 'Vibe Coding 作品馆 — 晒出你用 Sealos Desktop 上线的�
 const description = '别让代码停在本地。用 Sealos Desktop 把项目上线，提交作品并邀请朋友投票，前三名在作品馆置顶展示。';
 
 export const metadata: Metadata = {
+	metadataBase: new URL(SITE_URL),
 	title,
 	description,
 	alternates: { canonical: '/showcase' },
-	openGraph: { title, description, url: 'https://sealos.run/showcase', locale: 'zh_CN', type: 'website' },
+	openGraph: { title, description, url: `${SITE_URL}/showcase`, locale: 'zh_CN', type: 'website' },
 };
 
 const PAGE_SIZE = 10;

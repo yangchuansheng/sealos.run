@@ -66,28 +66,28 @@
 	"releases_url": "https://api.github.com/repos/go-gitea/gitea/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/go-gitea/gitea/deployments",
 	"created_at": "2016-11-01T02:13:26Z",
-	"updated_at": "2026-06-16T07:52:56Z",
-	"pushed_at": "2026-06-16T07:07:32Z",
+	"updated_at": "2026-12-01T18:57:43Z",
+	"pushed_at": "2026-12-01T18:29:44Z",
 	"git_url": "git://github.com/go-gitea/gitea.git",
 	"ssh_url": "git@github.com:go-gitea/gitea.git",
 	"clone_url": "https://github.com/go-gitea/gitea.git",
 	"svn_url": "https://github.com/go-gitea/gitea",
 	"homepage": "https://gitea.com",
-	"size": 338544,
-	"stargazers_count": 56326,
-	"watchers_count": 56326,
+	"size": 376047,
+	"stargazers_count": 59400,
+	"watchers_count": 59400,
 	"language": "Go",
 	"has_issues": true,
 	"has_projects": false,
-	"has_downloads": true,
+	"has_downloads": false,
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 6793,
+	"forks_count": 7463,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 2751,
+	"open_issues_count": 2192,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -123,16 +123,16 @@
 		"vue"
 	],
 	"visibility": "public",
-	"forks": 6793,
-	"open_issues": 2751,
-	"watchers": 56326,
+	"forks": 7463,
+	"open_issues": 2192,
+	"watchers": 59400,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
 	"custom_properties": {
@@ -159,6 +159,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 6793,
-	"subscribers_count": 486
+	"network_count": 7463,
+	"subscribers_count": 506,
+	"requested_repo": "go-gitea/gitea"
 }

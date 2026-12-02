@@ -3,7 +3,7 @@ import { cn } from '@/libs/utils/styling';
 
 export function Table({ children, className, ...props }: React.HTMLAttributes<HTMLTableElement>) {
 	return (
-		<div className='overflow-hidden rounded-lg'>
+		<div className='overflow-x-auto rounded-lg'>
 			<table
 				className={cn('mt-0 mb-0 w-full border-collapse text-sm', className)}
 				{...props}

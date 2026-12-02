@@ -345,7 +345,7 @@ function AppStoreAppCard({ href, thumbnail, title }: { href: string; thumbnail?:
 
 function AppStoreMoreCard() {
 	return (
-		<Link href='/products/appstore'>
+		<Link href='/products/app-store'>
 			<div className='border-border group flex items-center border bg-linear-to-r from-white via-white to-white px-3 py-4 transition-colors hover:via-blue-100'>
 				<div className='flex w-full items-center gap-2'>
 					<div className='bg-muted flex size-6 items-center justify-center overflow-hidden rounded-md'>
@@ -385,7 +385,7 @@ function AppStoreFeatures({ categories }: { categories: AppStoreCategoryPanelDat
 	return (
 		<div className='px-8 pt-6 pb-8'>
 			<div className='flex flex-col gap-5'>
-				<PanelTabsWithMore moreHref='/products/appstore'>
+				<PanelTabsWithMore moreHref='/products/app-store'>
 					{categories.map((category) => (
 						<button
 							key={category.slug}

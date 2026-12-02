@@ -15,6 +15,7 @@
 		"typecheck": "tsc --noEmit",
 		"test:showcase": "node --test libs/showcase/*.test.ts",
 		"test:content": "node --test scripts/monorepo-migration.test.ts",
+		"test:appstore": "node --test libs/seo/site.test.ts libs/github-metadata/helpers.test.ts libs/appstore/helpers.test.ts libs/components/prose/Table.test.ts scripts/sync-templates-lib.test.ts 'app/**/seo.test.ts' 'app/**/search.test.ts'",
 		"lint:check": "biome check",
 		"lint:fix": "biome check --write",
 		"format:check": "biome format",

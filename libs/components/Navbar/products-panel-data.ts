@@ -122,7 +122,7 @@ export const NAV_MENU_ITEMS_BASE: NavMenuItem[] = [
 		content: {
 			title: '应用商店',
 			description: '丰富的应用模板，快速部署',
-			href: '/products/appstore',
+			href: '/products/app-store',
 		},
 	},
 ];

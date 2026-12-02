@@ -4,30 +4,45 @@
 	"template_dir": "template",
 	"contents_output_dir": "content/appstore/templates",
 	"trends_output_dir": "content/appstore/trends",
+	"valid_categories": [
+		"tool",
+		"ai",
+		"database",
+		"low-code",
+		"backend",
+		"dev-ops",
+		"monitor",
+		"game",
+		"blog",
+		"storage",
+		"frontend"
+	],
+	"category_overrides": {
+		"opendeepwiki": "ai",
+		"registry": "dev-ops",
+		"memos": "tool",
+		"wechat2rss": "tool",
+		"tailchat": "tool"
+	},
 	"trends_items": [
 		{
 			"slug": "fastgpt",
-			"stars": "27.6k",
 			"delta": "+3.6k"
 		},
 		{
-			"slug": "lobe-chat",
-			"stars": "74.5k",
+			"slug": "lobehub",
 			"delta": "+2.3k"
 		},
 		{
 			"slug": "affine",
-			"stars": "66.7k",
 			"delta": "+390"
 		},
 		{
 			"slug": "tianji",
-			"stars": "3k",
 			"delta": "+78"
 		},
 		{
 			"slug": "umami",
-			"stars": "35.9k",
 			"delta": "+66"
 		}
 	]

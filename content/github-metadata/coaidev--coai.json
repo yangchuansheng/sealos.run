@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/coaidev/coai/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/coaidev/coai/deployments",
 	"created_at": "2023-07-17T18:09:57Z",
-	"updated_at": "2026-06-16T01:59:24Z",
+	"updated_at": "2026-11-30T16:36:53Z",
 	"pushed_at": "2026-03-12T10:00:31Z",
 	"git_url": "git://github.com/coaidev/coai.git",
 	"ssh_url": "git@github.com:coaidev/coai.git",
@@ -74,20 +74,20 @@
 	"svn_url": "https://github.com/coaidev/coai",
 	"homepage": "https://coai.dev",
 	"size": 34852,
-	"stargazers_count": 9201,
-	"watchers_count": 9201,
+	"stargazers_count": 9341,
+	"watchers_count": 9341,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
-	"has_downloads": true,
+	"has_downloads": false,
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 1215,
+	"forks_count": 1225,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 35,
+	"open_issues_count": 49,
 	"license": {
 		"key": "apache-2.0",
 		"name": "Apache License 2.0",
@@ -114,16 +114,16 @@
 		"react"
 	],
 	"visibility": "public",
-	"forks": 1215,
-	"open_issues": 35,
-	"watchers": 9201,
+	"forks": 1225,
+	"open_issues": 49,
+	"watchers": 9341,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
 	"custom_properties": {},
@@ -148,6 +148,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 1215,
-	"subscribers_count": 65
+	"network_count": 1225,
+	"subscribers_count": 65,
+	"requested_repo": "coaidev/coai"
 }

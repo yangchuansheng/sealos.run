@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { CalculatorSection } from './sections/CalculatorSection';
 import { CTASection } from './sections/CTASection';
 import { FAQSection } from './sections/FAQSection';
 import { HeroSection } from './sections/HeroSection';
 import { paygFaqs } from './utils/payg.faq';
 
-const SITE_URL = 'https://sealos.run';
-const SITE_NAME = 'Sealos';
 const PAGE_PATH = '/pricing/payg';
 
 const metadataByLocale = {

@@ -36,7 +36,7 @@ const appBoxIcons = [
 	{
 		id: 'appstore',
 		src: AppstoreBoxImage,
-		href: '/products/appstore',
+		href: '/products/app-store',
 		x: 952.06,
 		y: 107.58,
 	},

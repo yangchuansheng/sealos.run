@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { SITE_URL } from '@/libs/seo/site';
 import { CapsSection } from './sections/CapsSection';
 import { CTASection } from './sections/CTASection';
 import { DatabasesSection } from './sections/DatabasesSection';
 import { FAQSection, faqs } from './sections/FAQSection';
 import { HeroSection } from './sections/HeroSection';
 
-const SITE_URL = 'https://sealos.run';
 const PAGE_PATH = '/products/database';
 const DATABASE_CREATE_HREF = 'https://hzh.sealos.run/?openapp=system-dbprovider%3F%2Fdb%2Fedit%3F';
 const DATABASE_DOC_HREF = '/docs/getting-started/create-database';

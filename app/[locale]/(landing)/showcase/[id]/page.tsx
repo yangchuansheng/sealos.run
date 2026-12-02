@@ -6,6 +6,7 @@ import { ArrowUpRightIcon, ChevronDownIcon, ChevronRightIcon } from '@/assets/ic
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
+import { SITE_URL } from '@/libs/seo/site';
 import { parseAuthConfig, parsePhoneLoginConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { standingOf } from '@/libs/showcase/board';
 import { loadProjects, loadVoting } from '@/libs/showcase/load';
@@ -25,13 +26,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	if (!project) return {};
 	const title = `${project.name} — Vibe Coding 作品馆`;
 	return {
+		metadataBase: new URL(SITE_URL),
 		title,
 		description: project.summary,
 		alternates: { canonical: `/showcase/${id}` },
 		openGraph: {
 			title,
 			description: project.summary,
-			url: `https://sealos.run/showcase/${id}`,
+			url: `${SITE_URL}/showcase/${id}`,
 			locale: 'zh_CN',
 			type: 'website',
 		},

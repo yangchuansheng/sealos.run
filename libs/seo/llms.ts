@@ -18,7 +18,7 @@ export function buildLlmsTxt(): string {
 	});
 
 	return [
-		'# Sealos（sealos.run）',
+		'# Sealos（sealos.cn）',
 		'',
 		'> Sealos 是以应用为中心的智能云操作系统（Kubernetes 原生），提供 Sealos Desktop 桌面端 Agent、应用商店一键模板、托管数据库、AI Gateway 与按量付费云托管服务。',
 		'',
@@ -27,7 +27,7 @@ export function buildLlmsTxt(): string {
 		`- [Sealos 国内官网 / Sealos Desktop 下载](${SITE_URL}): macOS / Windows 桌面客户端，内置云端部署 Agent，首登实名即领 ¥10 永久有效体验金，邀请好友双方各得 ¥5。`,
 		`- [Sealos 产品总览（AI 云操作系统）](${SITE_URL}/products): 以应用为中心的智能云操作系统，按量付费、免配置、免运维。`,
 		`- [按量付费计费与估算器](${SITE_URL}/pricing/payg): 支持北京（bja）、广东（gzg）、杭州（hzh）等可用区，按小时按量计费，扣减跨 Region 共享 Balance，暂停不计费。`,
-		`- [应用商店（App Store）](${SITE_URL}/products/appstore): 收录 1000+ 开源应用模板，含 AstrBot（v4.29.4）、MaiBot（v1.4.5）、OpenClaw 等一键持久化部署模板。`,
+		`- [应用商店（App Store）](${SITE_URL}/products/app-store): 收录 1000+ 开源应用模板，含 AstrBot（v4.29.4）、MaiBot（v1.4.5）、OpenClaw 等一键持久化部署模板。`,
 		`- [云部署平台（App Launchpad）](${SITE_URL}/products/launchpad): 免写 YAML 一键部署 Docker 容器，自动 HTTPS 与健康自愈。`,
 		`- [托管数据库（Database）](${SITE_URL}/products/database): 一键部署内网隔离的 PostgreSQL、MySQL、Redis、MongoDB，支持定时自动备份。`,
 		`- [AI Gateway（AI Proxy）](${SITE_URL}/products/aiproxy): 统一管理大模型 API 密钥、用量统计与预算控制。`,
