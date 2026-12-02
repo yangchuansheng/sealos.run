@@ -185,14 +185,14 @@ test('ci.yml reads content/ directly and runs test:content without content-debug
 	assert.ok(steps.some((step) => step.run?.includes('pnpm test:content')));
 });
 
-test('build.yml targets v1 branch in-repo and keeps Rybbit build args without external content clone', async () => {
+test('build.yml targets v1 branch in-repo, sets sealos.cn GHCR image, and keeps Rybbit build args without external content clone', async () => {
 	const raw = await fs.readFile(path.join(repoRoot, '.github/workflows/build.yml'), 'utf8');
 	assert.equal(raw.includes('SITE_REPO_URL'), false);
 	assert.equal(raw.includes('SITE_REPO_TOKEN'), false);
 	assert.equal(raw.includes('is_default_branch'), false);
 	assert.ok(raw.includes('NEXT_PUBLIC_RYBBIT_HOST'));
 	assert.ok(raw.includes('NEXT_PUBLIC_RYBBIT_SITE_ID'));
-	assert.ok(raw.includes(['ghcr.io/$', '{{ github.repository_owner }}/sealos.run'].join('')));
+	assert.ok(raw.includes(['ghcr.io/$', '{{ github.repository_owner }}/sealos.cn'].join('')));
 
 	const parsed = loadYaml(raw) as WorkflowDoc;
 	assert.deepEqual(parsed.on?.push?.branches, ['v1']);
