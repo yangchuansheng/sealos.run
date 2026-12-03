@@ -2,6 +2,7 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/page
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ProseImage } from '@/libs/components/prose';
+import { buildDocsMetadata } from '@/libs/docs/seo';
 import { source } from '@/libs/docs/source';
 import { getMDXComponents } from '@/mdx-components';
 
@@ -33,16 +34,18 @@ export default async function Page(props: DocsParams) {
 }
 
 export async function generateStaticParams() {
-	return source.generateParams();
+	return source.generateParams('slug', 'locale');
 }
 
 export async function generateMetadata(props: DocsParams): Promise<Metadata> {
 	const params = await props.params;
-	const page = source.getPage(params.slug);
+	const page = source.getPage(params.slug, params.locale);
 	if (!page) notFound();
 
-	return {
+	return buildDocsMetadata({
+		url: page.url,
 		title: page.data.title,
 		description: page.data.description,
-	};
+		locale: params.locale,
+	});
 }

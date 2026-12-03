@@ -79,7 +79,7 @@ function initialConsent(stored: string | null | undefined): AcquisitionConsent {
 	}
 	return consent;
 }
-export function readAcquisitionConsent(runtime: AcquisitionRuntime): AcquisitionConsent {
+function readConsentState(runtime: AcquisitionRuntime, analyticsEnabled: boolean): AcquisitionConsent {
 	const queue = runtime.consentUpdates;
 	const stored = storedConsent(runtime);
 	let state = consentReads.get(queue);
@@ -146,10 +146,23 @@ export function readAcquisitionConsent(runtime: AcquisitionRuntime): Acquisition
 	return {
 		...state.consent,
 		analytics_storage:
-			!state.analyticsUpdated && runtime.analyticsEnabled && officialDomain(runtime.href)
+			!state.analyticsUpdated && analyticsEnabled && officialDomain(runtime.href)
 				? 'granted'
 				: state.consent.analytics_storage,
 	};
+}
+export function readAcquisitionConsent(runtime: AcquisitionRuntime): AcquisitionConsent {
+	return readConsentState(runtime, Boolean(runtime.analyticsEnabled));
+}
+export function readClarityConsent(runtime: AcquisitionRuntime, clarityEnabled = true): AcquisitionConsent {
+	return readConsentState(runtime, Boolean(runtime.analyticsEnabled || clarityEnabled));
+}
+const syncedClarityConsents = new WeakMap<object, 'granted' | 'denied'>();
+export function readSyncedClarityConsent(targetWindow: object): 'granted' | 'denied' | undefined {
+	return syncedClarityConsents.get(targetWindow);
+}
+export function writeSyncedClarityConsent(targetWindow: object, value: 'granted' | 'denied'): void {
+	syncedClarityConsents.set(targetWindow, value);
 }
 export function setAcquisitionAnalyticsConsent(runtime: AcquisitionRuntime, allowed: boolean): AcquisitionConsent {
 	const consent = {
@@ -176,42 +189,69 @@ export function setAcquisitionAnalyticsConsent(runtime: AcquisitionRuntime, allo
 	if (!allowed) clearIdentity(runtime);
 	return consent;
 }
+type DataLayerSubscriptionHost = {
+	listeners: Set<() => void>;
+	previousPush: (...items: unknown[]) => number;
+	push: (...items: unknown[]) => number;
+	scheduled: boolean;
+};
+const dataLayerSubscriptionHosts = new WeakMap<unknown[], DataLayerSubscriptionHost>();
 export function subscribeAcquisitionConsent(listener: () => void): () => void {
 	const runtimeWindow = window as Window & { dataLayer?: unknown[] };
 	runtimeWindow.dataLayer ||= [];
 	const queue = runtimeWindow.dataLayer;
-	const previousPush = queue.push;
 	let active = true;
-	let scheduled = false;
-	const push = function (this: unknown[], ...items: unknown[]) {
-		const length = previousPush.apply(this, items);
-		const hasUpdate = items.some((value) => {
-			const item: Record<string, unknown> | undefined =
-				object(value) || (Array.isArray(value) ? { 0: value[0], 1: value[1] } : undefined);
-			return (
-				item?.['event'] === 'sealos_consent_update' || (item?.['0'] === 'consent' && item?.['1'] === 'update')
-			);
-		});
-		if (active && this === queue && hasUpdate && !scheduled) {
-			scheduled = true;
-			queueMicrotask(() => {
-				scheduled = false;
-				if (active) listener();
-			});
-		}
-		return length;
+	const entry = () => {
+		if (active) listener();
 	};
-	queue.push = push;
+	let host = dataLayerSubscriptionHosts.get(queue);
+	if (!host) {
+		const previousPush = queue.push;
+		const created: DataLayerSubscriptionHost = {
+			listeners: new Set(),
+			previousPush,
+			scheduled: false,
+			push: function (this: unknown[], ...items: unknown[]) {
+				const length = created.previousPush.apply(this, items);
+				const hasUpdate = items.some((value) => {
+					const item: Record<string, unknown> | undefined =
+						object(value) || (Array.isArray(value) ? { 0: value[0], 1: value[1] } : undefined);
+					return (
+						item?.['event'] === 'sealos_consent_update' ||
+						(item?.['0'] === 'consent' && item?.['1'] === 'update')
+					);
+				});
+				if (this === queue && hasUpdate && !created.scheduled && created.listeners.size > 0) {
+					created.scheduled = true;
+					queueMicrotask(() => {
+						created.scheduled = false;
+						for (const fn of [...created.listeners]) {
+							if (created.listeners.has(fn)) fn();
+						}
+					});
+				}
+				return length;
+			},
+		};
+		queue.push = created.push;
+		dataLayerSubscriptionHosts.set(queue, created);
+		host = created;
+	}
+	host.listeners.add(entry);
 	const storage = (event: StorageEvent) => {
 		// Ignore source/visitor writes so cross-tab updates cannot cause a read/write loop.
-		if (event.key === CONSENT_KEY || event.key === null) listener();
+		if (event.key === CONSENT_KEY || event.key === null) entry();
 	};
-	runtimeWindow.addEventListener('sealos_consent_update', listener);
+	runtimeWindow.addEventListener('sealos_consent_update', entry);
 	runtimeWindow.addEventListener('storage', storage);
 	return () => {
 		active = false;
-		if (queue.push === push) queue.push = previousPush;
-		runtimeWindow.removeEventListener('sealos_consent_update', listener);
+		host.listeners.delete(entry);
+		if (host.listeners.size === 0) {
+			dataLayerSubscriptionHosts.delete(queue);
+			if (queue.push === host.push) queue.push = host.previousPush;
+		}
+		runtimeWindow.removeEventListener('sealos_consent_update', entry);
 		runtimeWindow.removeEventListener('storage', storage);
 	};
 }
@@ -245,7 +285,7 @@ function referrerHostname(value: string): string | undefined {
 		return undefined;
 	}
 }
-function captureSource(runtime: AcquisitionRuntime): AcquisitionSource {
+export function resolveAcquisitionSource(runtime: Pick<AcquisitionRuntime, 'href' | 'referrer'>): AcquisitionSource {
 	const url = new URL(runtime.href);
 	const referrer = referrerHostname(runtime.referrer);
 	return {
@@ -254,6 +294,10 @@ function captureSource(runtime: AcquisitionRuntime): AcquisitionSource {
 		medium: label(url.searchParams.get('utm_medium')),
 		campaign: label(url.searchParams.get('utm_campaign')),
 	};
+}
+
+function captureSource(runtime: AcquisitionRuntime): AcquisitionSource {
+	return resolveAcquisitionSource(runtime);
 }
 function storedSource(value: unknown): AcquisitionSource | undefined {
 	const record = object(value);

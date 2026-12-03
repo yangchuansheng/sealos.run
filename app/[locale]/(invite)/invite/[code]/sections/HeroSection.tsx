@@ -63,7 +63,7 @@ export async function HeroSection({ preview }: { preview: InvitePreview }) {
 									className='size-11.5 shrink-0 rounded-full bg-white object-cover'
 								/>
 								<div>
-									<p>{preview.inviterNickname ?? '***'}</p>
+									<p data-clarity-mask='true'>{preview.inviterNickname ?? '***'}</p>
 									<p>{t('inviterLine')}</p>
 								</div>
 							</div>

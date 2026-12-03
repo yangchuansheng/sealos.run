@@ -1,7 +1,13 @@
+import type { NextRequest } from 'next/server';
 import createNextIntlMiddleware from 'next-intl/middleware';
 import { routing } from '@/libs/i18n/routing';
+import { createIndexNowResponse } from '@/libs/seo/indexnow';
 
-export default createNextIntlMiddleware(routing);
+const handleI18nRouting = createNextIntlMiddleware(routing);
+
+export default function proxy(request: NextRequest) {
+	return createIndexNowResponse(request.nextUrl.pathname, process.env['INDEXNOW_KEY']) ?? handleI18nRouting(request);
+}
 
 export const config = {
 	matcher: [

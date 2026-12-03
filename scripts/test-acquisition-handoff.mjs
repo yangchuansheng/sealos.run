@@ -1045,3 +1045,294 @@ test('observer never intercepts modified clicks, other pages, or non-installer l
 	}
 	h.cleanup();
 });
+
+test('AcquisitionObserver dispatches Rybbit and Clarity simultaneously without leaking visitor_id', () => {
+	const target = new EventTarget();
+	const doc = new EventTarget();
+	const { runtime, cookies } = browser();
+	runtime.analyticsEnabled = true;
+	const rybbitCalls = [];
+	const clarityCalls = [];
+	let cleanup;
+	class Anchor {
+		constructor(href) {
+			this.href = href;
+		}
+		closest() {
+			return this;
+		}
+	}
+	target.location = { href: 'https://sealos.cn/downloads', assign: () => {} };
+	target.rybbit = {
+		event: (name, properties) => rybbitCalls.push({ name, properties }),
+	};
+	target.clarity = (...args) => clarityCalls.push(args);
+
+	const exports = {};
+	const componentCode = ts.transpileModule(observerSource, {
+		compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+	}).outputText;
+	vm.runInNewContext(componentCode, {
+		exports,
+		require: (name) =>
+			name === 'react'
+				? {
+						useRef: (current) => ({ current }),
+						useEffect: (effect) => {
+							cleanup = effect();
+						},
+					}
+				: {
+						...api,
+						createBrowserAcquisitionRuntime: () => runtime,
+						subscribeAcquisitionConsent: (listener) => {
+							target.addEventListener('sealos_consent_update', listener);
+							return () => target.removeEventListener('sealos_consent_update', listener);
+						},
+					},
+		window: target,
+		document: doc,
+		Element: Anchor,
+		HTMLAnchorElement: Anchor,
+		URL,
+	});
+
+	exports.AcquisitionObserver({ clarityEnabled: true });
+	const event = Object.defineProperty(new Event('click', { cancelable: true }), 'target', {
+		value: new Anchor('https://dl.example/Sealos.dmg'),
+	});
+	Object.assign(event, { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false });
+	doc.dispatchEvent(event);
+
+	assert.deepEqual(
+		rybbitCalls.map((entry) => entry.name),
+		['acquisition_visit', 'download_click'],
+	);
+	assert.deepEqual(clarityCalls, [
+		['set', 'surface', 'website'],
+		['set', 'source', 'campaign'],
+		['event', 'acquisition_visit'],
+		['set', 'surface', 'website'],
+		['set', 'source', 'campaign'],
+		['event', 'download_click'],
+	]);
+	const serializedClarity = JSON.stringify(clarityCalls);
+	assert.equal(serializedClarity.includes(payload(cookies).visitor_id), false);
+	assert.equal(serializedClarity.includes('identify'), false);
+	cleanup?.();
+});
+
+test('AcquisitionObserver dispatches Clarity events even when Rybbit is not configured', () => {
+	const target = new EventTarget();
+	const doc = new EventTarget();
+	const { runtime, cookies, values } = browser();
+	runtime.analyticsEnabled = false;
+	runtime.href = 'https://sealos.run/downloads?utm_source=bing';
+	const clarityCalls = [];
+	let cleanup;
+	class Anchor {
+		constructor(href) {
+			this.href = href;
+		}
+		closest() {
+			return this;
+		}
+	}
+	target.location = { href: runtime.href, assign: () => {} };
+	target.clarity = (...args) => clarityCalls.push(args);
+
+	const exports = {};
+	const componentCode = ts.transpileModule(observerSource, {
+		compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+	}).outputText;
+	vm.runInNewContext(componentCode, {
+		exports,
+		require: (name) =>
+			name === 'react'
+				? {
+						useRef: (current) => ({ current }),
+						useEffect: (effect) => {
+							cleanup = effect();
+						},
+					}
+				: {
+						...api,
+						createBrowserAcquisitionRuntime: () => runtime,
+						subscribeAcquisitionConsent: (listener) => {
+							target.addEventListener('sealos_consent_update', listener);
+							return () => target.removeEventListener('sealos_consent_update', listener);
+						},
+					},
+		window: target,
+		document: doc,
+		Element: Anchor,
+		HTMLAnchorElement: Anchor,
+		URL,
+	});
+
+	exports.AcquisitionObserver({ clarityEnabled: true });
+	assert.deepEqual(clarityCalls, [
+		['set', 'surface', 'website'],
+		['set', 'source', 'bing'],
+		['event', 'acquisition_visit'],
+	]);
+	assert.equal(cookies.length, 0, 'Clarity-only mode on sealos.run must not write Rybbit acquisition cookie');
+	assert.equal(values.size, 0, 'Clarity-only mode must not persist Rybbit visitor/source storage');
+
+	api.setAcquisitionAnalyticsConsent(runtime, false);
+	target.dispatchEvent(new Event('sealos_consent_update'));
+	const event = Object.defineProperty(new Event('click', { cancelable: true }), 'target', {
+		value: new Anchor('https://dl.example/Sealos.dmg'),
+	});
+	Object.assign(event, { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false });
+	doc.dispatchEvent(event);
+	assert.equal(clarityCalls.length, 3, 'Denied consent must block subsequent Clarity events');
+	cleanup?.();
+});
+
+test('multi-subscriber subscribeAcquisitionConsent restores dataLayer.push regardless of unmount order', async () => {
+	const previousWindow = globalThis.window;
+	const target = new EventTarget();
+	target.dataLayer = [];
+	globalThis.window = target;
+	try {
+		const originalPush = target.dataLayer.push;
+		const calls = [];
+		const unsub1 = api.subscribeAcquisitionConsent(() => calls.push('first'));
+		const unsub2 = api.subscribeAcquisitionConsent(() => calls.push('second'));
+		assert.notEqual(target.dataLayer.push, originalPush);
+		target.dataLayer.push(['consent', 'update', { analytics_storage: 'denied' }]);
+		await Promise.resolve();
+		assert.deepEqual(calls, ['first', 'second']);
+
+		// Unmount in mount order (first before second) must still restore native push cleanly.
+		unsub1();
+		assert.notEqual(target.dataLayer.push, originalPush);
+		unsub2();
+		assert.equal(target.dataLayer.push, originalPush);
+	} finally {
+		if (previousWindow === undefined) delete globalThis.window;
+		else globalThis.window = previousWindow;
+	}
+});
+
+test('AcquisitionObserver handles visitor_id rotation for Clarity and waits for Clarity consentv2 re-grant ordering', async () => {
+	const previousWindow = globalThis.window;
+	const target = new EventTarget();
+	const doc = new EventTarget();
+	const { runtime, values } = browser();
+	runtime.analyticsEnabled = true;
+	runtime.href = 'https://sealos.cn/downloads?utm_source=bing';
+	target.dataLayer = runtime.consentUpdates;
+	target.location = { href: runtime.href, assign: () => {} };
+	globalThis.window = target;
+	const clarityCalls = [];
+	const rybbitCalls = [];
+	target.rybbit = { event: (name, properties) => rybbitCalls.push({ name, properties }) };
+	target.clarity = (...args) => clarityCalls.push(args);
+
+	class Anchor {
+		constructor(href) {
+			this.href = href;
+		}
+		closest() {
+			return this;
+		}
+	}
+
+	const claritySource = await readFile('libs/components/ClarityAnalytics.tsx', 'utf8');
+	const observerCode = ts.transpileModule(observerSource, {
+		compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+	}).outputText;
+	const clarityCode = ts.transpileModule(claritySource, {
+		compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+	}).outputText;
+
+	let observerCleanup;
+	let clarityCleanup;
+	try {
+		const obsExports = {};
+		vm.runInNewContext(observerCode, {
+			exports: obsExports,
+			require: (name) =>
+				name === 'react'
+					? {
+							useRef: (current) => ({ current }),
+							useEffect: (effect) => {
+								observerCleanup = effect();
+							},
+						}
+					: { ...api, createBrowserAcquisitionRuntime: () => runtime },
+			window: target,
+			document: doc,
+			Element: Anchor,
+			HTMLAnchorElement: Anchor,
+			URL,
+		});
+
+		const clrExports = {};
+		vm.runInNewContext(clarityCode, {
+			exports: clrExports,
+			require: (name) => {
+				if (name === 'react') {
+					const reactHooks = {
+						useState: (initial) => [initial, () => {}],
+						useEffect: (effect) => {
+							clarityCleanup = effect();
+						},
+					};
+					return {
+						__esModule: true,
+						...reactHooks,
+						default: reactHooks,
+					};
+				}
+				if (name === 'next/script') return 'NextScript';
+				if (name === '@/libs/seo/clarity') {
+					return { normalizeClarityProjectId: (v) => v, getClarityScriptUrl: (v) => v };
+				}
+				return { ...api, createBrowserAcquisitionRuntime: () => runtime };
+			},
+			window: target,
+			Event,
+		});
+
+		// Deliberately mount AcquisitionObserver BEFORE ClarityAnalytics (worst-case registration order).
+		obsExports.AcquisitionObserver({ clarityEnabled: true });
+		clrExports.ClarityAnalytics({ projectId: 'proj_1234' });
+
+		// Visitor rotation while granted must reset Clarity journey and re-emit acquisition_visit.
+		values.set('sealos_acquisition_visitor_v1', '11111111-1111-4111-8111-111111111111');
+		target.dispatchEvent(Object.assign(new Event('storage'), { key: 'sealos_acquisition_consent_v1' }));
+
+		assert.deepEqual(
+			rybbitCalls.map((c) => c.properties.visitor_id),
+			['c85cd505-fb10-4ff9-a8f4-4ba89fbe6643', '11111111-1111-4111-8111-111111111111'],
+		);
+		assert.equal(clarityCalls.filter((args) => args[0] === 'event' && args[1] === 'acquisition_visit').length, 2);
+
+		// Deny then re-grant: consentv2 granted MUST precede the re-granted acquisition_visit event.
+		target.dataLayer.push(['consent', 'update', { analytics_storage: 'denied' }]);
+		await Promise.resolve();
+		const deniedIdx = clarityCalls.findIndex(
+			(args) => args[0] === 'consentv2' && args[1]?.analytics_Storage === 'denied',
+		);
+		assert.notEqual(deniedIdx, -1);
+
+		const beforeRegrantLen = clarityCalls.length;
+		target.dataLayer.push(['consent', 'update', { analytics_storage: 'granted' }]);
+		await Promise.resolve();
+		const tail = JSON.parse(JSON.stringify(clarityCalls.slice(beforeRegrantLen)));
+		assert.deepEqual(tail, [
+			['consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' }],
+			['set', 'surface', 'website'],
+			['set', 'source', 'bing'],
+			['event', 'acquisition_visit'],
+		]);
+		observerCleanup?.();
+		clarityCleanup?.();
+	} finally {
+		if (previousWindow === undefined) delete globalThis.window;
+		else globalThis.window = previousWindow;
+	}
+});

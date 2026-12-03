@@ -245,6 +245,7 @@ export function ShowcaseLoginDialog({ open, onLogin, onDismiss, onSuccess, phone
 				<div className='mt-8 flex flex-col gap-3'>
 					{phoneLogin && step === 'phone' && (
 						<form
+							data-clarity-mask='true'
 							className='flex flex-col gap-3'
 							onSubmit={(event) => {
 								event.preventDefault();
@@ -294,6 +295,7 @@ export function ShowcaseLoginDialog({ open, onLogin, onDismiss, onSuccess, phone
 					)}
 					{phoneLogin && step === 'code' && (
 						<form
+							data-clarity-mask='true'
 							className='flex flex-col gap-3'
 							onSubmit={(event) => {
 								event.preventDefault();

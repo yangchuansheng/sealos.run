@@ -195,6 +195,7 @@ export function RequestSection({ templateRequestFormConfig }: RequestSectionProp
 				</div>
 			) : (
 				<form
+					data-clarity-mask='true'
 					className='w-full max-w-4xl'
 					onSubmit={handleSubmit}
 				>

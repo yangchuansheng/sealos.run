@@ -50,6 +50,9 @@ jobs:
       - name: Test AppStore SEO, sync helpers, and canonical URLs
         run: pnpm test:appstore
 
+      - name: Test acquisition handoff and Clarity consent
+        run: pnpm test:acquisition
+
       - name: Test showcase publication and voting
         env:
           SHOWCASE_TEST_DATABASE_URL: postgresql://showcase_test@127.0.0.1:5432/showcase_test

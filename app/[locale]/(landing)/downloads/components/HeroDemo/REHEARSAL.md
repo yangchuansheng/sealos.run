@@ -46,7 +46,6 @@ Film lines left standing (candidates, not gate lines):
   takes over from the typed line at take-off and the real bubble takes over at landing, same place and look.
 - `settle snap: shd-titlebar__add shifted 1.3px` — the tab's label is a kit `Roll`; its eased width is whole
   pixels and the text's is not, so the "+" after the tab moves 1.3px when the roll lets go. Not fixed.
-- `film: inconclusive` on every run — the host page logs a failed analytics request (`hm.baidu.com`) in dev.
 
 Review (fresh eye, independent) → response:
 

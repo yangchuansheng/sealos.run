@@ -6,6 +6,7 @@ import { routing } from './routing';
 export const i18n = defineI18n({
 	languages: routing.locales as NotReadonly<typeof routing.locales>,
 	defaultLanguage: routing.defaultLocale,
+	hideLocale: 'default-locale',
 });
 
 const languageDisplayNames = new Intl.DisplayNames(['zh'], {

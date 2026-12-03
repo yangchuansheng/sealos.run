@@ -5,6 +5,7 @@ import { Navbar } from '@/libs/components/Navbar';
 import { Config } from '@/libs/config';
 import { baseOptions } from '@/libs/docs/layout.shared';
 import { source } from '@/libs/docs/source';
+import { getPrimaryLocale } from '@/libs/i18n/routing';
 
 export default async function Layout({
 	children,
@@ -15,7 +16,7 @@ export default async function Layout({
 }) {
 	const { locale } = await params;
 
-	const tree = source.pageTree[locale];
+	const tree = source.pageTree[getPrimaryLocale(locale)];
 	if (!tree) {
 		return null;
 	}

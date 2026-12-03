@@ -46,6 +46,7 @@ export default async function HotAndSubscribeSection({ locale }: { locale: strin
 					<p className='text-muted-foreground mb-5 text-lg'>{t('newsletterDescription')}</p>
 					<div className='flex gap-5'>
 						<Input
+							data-clarity-mask='true'
 							placeholder={t('emailPlaceholder')}
 							type='email'
 							name='email'

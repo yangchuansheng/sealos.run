@@ -113,7 +113,12 @@ export function ProjectVotePanel({
 					)}
 					{(snapshot?.account === 'ready' || snapshot?.account === 'spent') && (
 						<p className='text-muted-foreground mt-2 text-sm'>
-							<span className='text-foreground font-medium'>{snapshot.voterName || 'Sealos 账号'}</span>
+							<span
+								data-clarity-mask='true'
+								className='text-foreground font-medium'
+							>
+								{snapshot.voterName || 'Sealos 账号'}
+							</span>
 							<span className='mx-1.5'>·</span>
 							<button
 								type='button'

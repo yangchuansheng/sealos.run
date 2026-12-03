@@ -276,6 +276,7 @@ export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange 
 					</div>
 				) : (
 					<form
+						data-clarity-mask='true'
 						className='flex flex-col gap-6'
 						onSubmit={handleSubmit}
 					>

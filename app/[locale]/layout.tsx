@@ -1,17 +1,41 @@
 import { RootProvider } from 'fumadocs-ui/provider/next';
+import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import { connection } from 'next/server';
 import { NextIntlClientProvider } from 'next-intl';
 import type React from 'react';
 import { AcquisitionObserver } from '@/libs/components/AcquisitionObserver';
-import { BaiduAnalytics } from '@/libs/components/BaiduAnalytics';
+import { ClarityAnalytics } from '@/libs/components/ClarityAnalytics';
 import { RybbitAnalytics } from '@/libs/components/RybbitAnalytics';
 import { i18nUIProvider } from '@/libs/i18n/fumadocs';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { readClarityProjectId, readVerificationEnv } from '@/libs/seo/runtime-config';
+import { SITE_URL } from '@/libs/seo/site';
 import { cn } from '@/libs/utils/styling';
 
 import './global.css';
 
 // [TODO] Should add a chinese font.
+
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+	await connection();
+	const verification = readVerificationEnv(process.env);
+	return {
+		metadataBase: new URL(SITE_URL),
+		...(verification ? { verification } : {}),
+	};
+}
+
+function getRybbitOrigin(): string | undefined {
+	const host = process.env['NEXT_PUBLIC_RYBBIT_HOST']?.trim();
+	const siteId = process.env['NEXT_PUBLIC_RYBBIT_SITE_ID']?.trim();
+	if (!host || !siteId) {
+		return undefined;
+	}
+	return new URL(host).origin;
+}
 
 const inter = Inter({
 	subsets: ['latin'],
@@ -26,8 +50,11 @@ type Props = {
 };
 
 export default async function RootLayout({ children, params }: Props) {
+	await connection();
 	const { locale } = await params;
 	const actualLocale = getPrimaryLocale(locale);
+	const rybbitOrigin = getRybbitOrigin();
+	const clarityProjectId = readClarityProjectId(process.env);
 
 	return (
 		<html
@@ -105,41 +132,18 @@ export default async function RootLayout({ children, params }: Props) {
 				/>
 
 				{/* Performance and Resource Hints */}
-				<link
-					rel='dns-prefetch'
-					href='https://www.googletagmanager.com'
-				/>
-				<link
-					rel='dns-prefetch'
-					href='https://www.google-analytics.com'
-				/>
-				<link
-					rel='dns-prefetch'
-					href='https://hm.baidu.com'
-				/>
-				<link
-					rel='dns-prefetch'
-					href='https://analytics.sealos.in'
-				/>
-				<link
-					rel='dns-prefetch'
-					href='https://engage.sealos.in'
-				/>
-
-				{/* Preconnect to critical third-party domains */}
-				<link
-					rel='preconnect'
-					href='https://www.googletagmanager.com'
-				/>
-				<link
-					rel='preconnect'
-					href='https://fonts.googleapis.com'
-				/>
-				<link
-					rel='preconnect'
-					href='https://fonts.gstatic.com'
-					crossOrigin='anonymous'
-				/>
+				{rybbitOrigin ? (
+					<link
+						rel='dns-prefetch'
+						href={rybbitOrigin}
+					/>
+				) : null}
+				{clarityProjectId ? (
+					<link
+						rel='dns-prefetch'
+						href='https://www.clarity.ms'
+					/>
+				) : null}
 
 				{/* Language and Locale */}
 				<meta
@@ -149,8 +153,8 @@ export default async function RootLayout({ children, params }: Props) {
 			</head>
 			<body className='bg-background flex min-h-screen flex-col overflow-x-hidden'>
 				<NextIntlClientProvider>
-					<AcquisitionObserver />
-					<BaiduAnalytics />
+					<ClarityAnalytics projectId={clarityProjectId} />
+					<AcquisitionObserver clarityEnabled={Boolean(clarityProjectId)} />
 					<RybbitAnalytics />
 					<RootProvider
 						i18n={i18nUIProvider(actualLocale)}
