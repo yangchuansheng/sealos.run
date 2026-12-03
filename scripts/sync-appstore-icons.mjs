@@ -71,6 +71,36 @@ async function hasLocalAppstoreIconReferences(targetDir) {
 	return false;
 }
 
+async function pruneStaleEntries(sourceDir, targetDir, isRoot = true) {
+	const [sourceEntries, targetEntries] = await Promise.all([
+		readdir(sourceDir, { withFileTypes: true }),
+		readdir(targetDir, { withFileTypes: true }),
+	]);
+	const sourceMap = new Map(sourceEntries.map((entry) => [entry.name, entry]));
+
+	for (const targetEntry of targetEntries) {
+		if (isRoot && targetEntry.name === '.gitignore') {
+			continue;
+		}
+		const sourceEntry = sourceMap.get(targetEntry.name);
+		const targetPath = path.join(targetDir, targetEntry.name);
+		if (!sourceEntry) {
+			await rm(targetPath, { force: true, recursive: true });
+			continue;
+		}
+		if (targetEntry.isDirectory() && sourceEntry.isDirectory()) {
+			await pruneStaleEntries(path.join(sourceDir, sourceEntry.name), targetPath, false);
+		}
+	}
+}
+
+async function syncDirectoryInPlace(sourceDir, targetDir) {
+	await mkdir(targetDir, { recursive: true });
+	await cp(sourceDir, targetDir, { force: true, recursive: true });
+	await pruneStaleEntries(sourceDir, targetDir);
+	await writeGitignore(targetDir);
+}
+
 async function syncOptionalDirectory(sourceDir, targetDir) {
 	let sourceStats;
 	try {
@@ -87,10 +117,7 @@ async function syncOptionalDirectory(sourceDir, targetDir) {
 		throw new Error(`appstore directory source is not a directory: ${sourceDir}`);
 	}
 
-	await rm(targetDir, { force: true, recursive: true });
-	await mkdir(path.dirname(targetDir), { recursive: true });
-	await cp(sourceDir, targetDir, { recursive: true });
-	await writeGitignore(targetDir);
+	await syncDirectoryInPlace(sourceDir, targetDir);
 	return countFiles(targetDir);
 }
 
@@ -185,10 +212,7 @@ export async function syncAppstoreAssets({
 		throw error;
 	}
 
-	await rm(targetDir, { force: true, recursive: true });
-	await mkdir(path.dirname(targetDir), { recursive: true });
-	await cp(sourceDir, targetDir, { recursive: true });
-	await writeGitignore(targetDir);
+	await syncDirectoryInPlace(sourceDir, targetDir);
 
 	const screenshotsSourceDir = path.join(contentRoot, 'appstore/screenshots');
 	const screenshotsTargetDir = path.join(publicRoot, 'appstore/screenshots');

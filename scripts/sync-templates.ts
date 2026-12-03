@@ -8,6 +8,7 @@ import path from 'node:path';
 import { $, chalk } from 'zx';
 
 import templatesConfig from '../config/templates.json' with { type: 'json' };
+import { syncAppstoreAssets } from './sync-appstore-icons.mjs';
 import {
 	type AppstorePageSchema,
 	isPublishedTemplate,
@@ -716,6 +717,10 @@ async function syncTemplates(templatesConfig: TemplatesConfig) {
 	});
 	const iconManifest = await downloadTemplateIcons(iconsDir, parsedTemplates);
 	const templates = applyLocalIconPaths(removeUnavailableIconPaths(parsedTemplates, iconManifest), iconManifest);
+	await syncAppstoreAssets({
+		contentRoot: path.join(workspaceRoot, 'content'),
+		publicRoot: path.join(workspaceRoot, 'public'),
+	});
 	await writeTemplatePages(outputDir, templates);
 	await writeTrendPages(trendsDir, templates, trendItems);
 	const lock = await buildTemplatesLock(cloneTargetDir, configPath);

@@ -66,7 +66,7 @@ LobeHub 2.x 使用 Better Auth，并内置邮箱密码注册。邮箱验证和�
 - [LobeHub 文档](https://lobehub.com/docs) - 官方产品与自托管文档
 - [LobeHub GitHub 仓库](https://github.com/lobehub/lobehub) - 源码与版本发布
 - [Better Auth 配置](https://lobehub.com/docs/self-hosting/auth) - 注册与身份认证设置
-- [Sealos 应用商店](https://sealos.io/products/app-store/lobehub) - 一键部署入口
+- [Sealos 应用商店](/products/app-store/lobehub) - 一键部署入口
 
 ### 实现细节
 
@@ -86,7 +86,7 @@ Sealos 在一个部署界面中整合 Kubernetes 应用编排、托管数据库�
 
 ## 部署指南
 
-1. 打开 [LobeHub 模板](https://sealos.io/products/app-store/lobehub)，点击 **Deploy Now**。
+1. 打开 [LobeHub 模板](/products/app-store/lobehub)，点击 **在 Sealos 一键部署**。
 2. 按需使用 `AUTH_ALLOWED_EMAILS` 限制注册范围，并配置 OpenAI 兼容模型参数。模板会自动生成并持久化 `JWKS_KEY`。
 3. 等待 PostgreSQL、Redis、对象存储和 LobeHub 数据库迁移就绪，通常需要 2-3 分钟。
 4. 从 Canvas 打开生成的 LobeHub HTTPS 地址。
@@ -144,7 +144,7 @@ Sealos 在一个部署界面中整合 Kubernetes 应用编排、托管数据库�
 
 - [LobeHub 自托管指南](https://lobehub.com/docs/self-hosting/start)
 - [LobeHub 环境变量](https://lobehub.com/docs/self-hosting/environment-variables)
-- [Sealos 文档](https://sealos.io/docs)
+- [Sealos 文档](https://sealos.cn/docs)
 
 ## 许可证
 

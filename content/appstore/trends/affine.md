@@ -43,7 +43,7 @@ AFFiNE 以 self-hosted all-in-one 模式运行，一个应用工作负载同时�
 - [AFFiNE 官方网站](https://affine.pro/) - 产品介绍和功能信息
 - [AFFiNE 自托管文档](https://docs.affine.pro/docs/self-host-affine) - 官方自托管指南
 - [AFFiNE GitHub 仓库](https://github.com/toeverything/AFFiNE) - 源码、版本发布和问题追踪
-- [Sealos 文档](https://sealos.io/docs) - 平台使用和运维文档
+- [Sealos 文档](https://sealos.cn/docs) - 平台使用和运维文档
 
 ### 实现细节
 
@@ -88,7 +88,7 @@ Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一处理部署、
 
 ## 部署指南
 
-1. 打开 [AFFiNE 模板](https://sealos.io/products/app-store/affine)，点击 **Deploy Now**。
+1. 打开 [AFFiNE 模板](/products/app-store/affine)，点击 **在 Sealos 一键部署**。
 2. 在弹窗中检查生成的应用名称和域名。保留默认配置即可部署可用实例。
 3. 等待部署完成，通常需要 2-3 分钟。部署完成后会跳转到 Canvas；后续变更可在对话框中描述需求让 AI 应用，或点击相关资源卡片调整配置。
 4. 从应用卡片打开生成的 AFFiNE 访问地址。
@@ -158,7 +158,7 @@ AFFiNE 自托管模式必须先创建初始管理员，工作区才能正常使�
 
 - [AFFiNE 文档](https://docs.affine.pro/)
 - [AFFiNE 社区](https://community.affine.pro/)
-- [Sealos 文档](https://sealos.io/docs)
+- [Sealos 文档](https://sealos.cn/docs)
 
 ## 许可证
 

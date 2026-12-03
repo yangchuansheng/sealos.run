@@ -82,7 +82,7 @@ Sealos 模板包含 Tianji Deployment、Service、Ingress、PostgreSQL 16.4 Clus
 
 ## 为什么在 Sealos 上部署 Tianji？
 
-- **一键部署**：打开模板页，点击 **Deploy Now**，无需手写 Kubernetes YAML。
+- **一键部署**：打开模板页，点击 **在 Sealos 一键部署**，无需手写 Kubernetes YAML。
 - **托管 PostgreSQL**：Sealos 自动创建并完成数据库接线。
 - **自动 HTTPS**：控制台通过 Sealos 公网域名和 TLS 访问。
 - **运维简单**：可用 Canvas、AI 对话和资源卡片查看状态或调整资源。
@@ -90,7 +90,7 @@ Sealos 模板包含 Tianji Deployment、Service、Ingress、PostgreSQL 16.4 Clus
 
 ## 部署指南
 
-1. 打开 [Tianji 模板](https://sealos.io/products/app-store/tianji) 并点击 **Deploy Now**。
+1. 打开 [Tianji 模板](/products/app-store/tianji) 并点击 **在 Sealos 一键部署**。
 2. 在弹窗中配置参数：
    - **ALLOW_REGISTER**：首次创建所有者账号时保持 `true`；私有实例可之后改为 `false`。
    - **ALLOW_OPENAPI**：开启或关闭 OpenAPI。

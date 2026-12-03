@@ -34,6 +34,10 @@ type WorkflowDoc = {
 		push?: {
 			branches?: string[];
 		};
+		schedule?: Array<{
+			cron?: string;
+		}>;
+		workflow_dispatch?: unknown;
 	};
 	jobs?: Record<
 		string,
@@ -198,16 +202,23 @@ test('build.yml targets v1 branch in-repo, sets sealos.cn GHCR image, and keeps 
 	assert.deepEqual(parsed.on?.push?.branches, ['v1']);
 });
 
-test('sync-templates.yml and sync-github-metadata.yml check out v1, format content/config, and target --base v1', async () => {
+test('sync-templates.yml and sync-github-metadata.yml run on schedule + workflow_dispatch, check out v1, format content/config, deduplicate open PRs, and target --base v1', async () => {
 	const expected = [
-		{ file: '.github/workflows/sync-templates.yml', command: 'pnpm sync:templates' },
-		{ file: '.github/workflows/sync-github-metadata.yml', command: 'pnpm sync:github-metadata' },
+		{ file: '.github/workflows/sync-templates.yml', command: 'pnpm sync:templates', cron: '0 2 * * *' },
+		{
+			file: '.github/workflows/sync-github-metadata.yml',
+			command: 'pnpm sync:github-metadata',
+			cron: '30 2 * * *',
+		},
 	];
 
-	for (const { file, command } of expected) {
+	for (const { file, command, cron } of expected) {
 		const raw = await fs.readFile(path.join(repoRoot, file), 'utf8');
 		const parsed = loadYaml(raw) as WorkflowDoc;
 		const steps = parsed.jobs?.['sync']?.steps ?? [];
+
+		assert.deepEqual(parsed.on?.schedule, [{ cron }], `${file} must declare daily cron schedule`);
+		assert.equal('workflow_dispatch' in (parsed.on ?? {}), true, `${file} must keep workflow_dispatch`);
 
 		const checkoutStep = steps.find((step) => step.uses?.startsWith('actions/checkout@'));
 		assert.equal(checkoutStep?.with?.['ref'], 'v1', `${file} checkout must target ref: v1`);
@@ -220,8 +231,14 @@ test('sync-templates.yml and sync-github-metadata.yml check out v1, format conte
 			`${file} must format content config`,
 		);
 		assert.ok(
-			steps.some((step) => step.run?.includes('gh pr create') && step.run.includes('--base v1')),
-			`${file} must pass --base v1 to gh pr create`,
+			steps.some(
+				(step) =>
+					step.run?.includes('gh pr list --base v1 --head "$BRANCH_NAME" --state open') &&
+					step.run.includes('gh pr edit "$existing_pr"') &&
+					step.run.includes('gh pr create') &&
+					step.run.includes('--base v1'),
+			),
+			`${file} must reuse open PR or create one targeting --base v1`,
 		);
 	}
 });

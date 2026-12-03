@@ -370,7 +370,11 @@ test('syncAppstoreAssets copies icons, screenshots, assets, and generates 1200x6
 		await fs.mkdir(path.join(contentRoot, 'appstore/icons'), { recursive: true });
 		await fs.mkdir(path.join(contentRoot, 'appstore/screenshots'), { recursive: true });
 		await fs.mkdir(path.join(contentRoot, 'appstore/assets/dify/images'), { recursive: true });
+		await fs.mkdir(path.join(publicRoot, 'appstore/icons'), { recursive: true });
+		await fs.mkdir(path.join(publicRoot, 'appstore/screenshots'), { recursive: true });
 		await fs.mkdir(path.join(publicRoot, 'appstore/og'), { recursive: true });
+		await fs.writeFile(path.join(publicRoot, 'appstore/icons/stale-app.svg'), 'stale', 'utf8');
+		await fs.writeFile(path.join(publicRoot, 'appstore/screenshots/stale-app.webp'), 'stale', 'utf8');
 		await fs.writeFile(path.join(publicRoot, 'appstore/og/stale-app.jpg'), 'stale', 'utf8');
 
 		await fs.writeFile(path.join(contentRoot, 'appstore/icons/dify.svg'), '<svg></svg>', 'utf8');
@@ -392,6 +396,8 @@ test('syncAppstoreAssets copies icons, screenshots, assets, and generates 1200x6
 		assert.equal(result.assetsCount, 1);
 		assert.equal(result.ogCount, 1);
 
+		await assert.rejects(() => fs.stat(path.join(publicRoot, 'appstore/icons/stale-app.svg')));
+		await assert.rejects(() => fs.stat(path.join(publicRoot, 'appstore/screenshots/stale-app.webp')));
 		await assert.rejects(() => fs.stat(path.join(publicRoot, 'appstore/og/stale-app.jpg')));
 		const ogMeta = await sharp(path.join(publicRoot, 'appstore/og/dify.jpg')).metadata();
 		assert.equal(ogMeta.format, 'jpeg');
@@ -400,4 +406,13 @@ test('syncAppstoreAssets copies icons, screenshots, assets, and generates 1200x6
 	} finally {
 		await fs.rm(tmpDir, { recursive: true, force: true });
 	}
+});
+
+test('sync-templates.ts syncs public/appstore assets before writing template markdown pages', async () => {
+	const source = await fs.readFile(path.join(import.meta.dirname, 'sync-templates.ts'), 'utf8');
+	const syncAssetsIdx = source.indexOf('await syncAppstoreAssets(');
+	const writePagesIdx = source.indexOf('await writeTemplatePages(');
+	assert.ok(syncAssetsIdx !== -1, 'sync-templates.ts must invoke syncAppstoreAssets');
+	assert.ok(writePagesIdx !== -1, 'sync-templates.ts must invoke writeTemplatePages');
+	assert.ok(syncAssetsIdx < writePagesIdx, 'syncAppstoreAssets must run before writeTemplatePages');
 });
