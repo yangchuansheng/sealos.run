@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ArchitectureBoxIcon, FramedCheckIcon, MoreIcon, SealosBoxIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { VerticalDashedLine } from '@/libs/components/VerticalDashedLine';
-import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { FeaturesSectionWrapper } from '../(home)/components/FeaturesSectionWrapper';
 import { ArchSection } from '../(home)/sections/ArchSection';
 import { CTASection } from '../(home)/sections/CTASection';
@@ -45,6 +45,7 @@ export const metadata: Metadata = {
 		url: PAGE_URL,
 		title: TITLE,
 		description: DESCRIPTION,
+		images: [DEFAULT_OG_IMAGE],
 		locale: 'zh_CN',
 	},
 	twitter: {
@@ -52,6 +53,7 @@ export const metadata: Metadata = {
 		site: '@Sealos_io',
 		title: TITLE,
 		description: DESCRIPTION,
+		images: [DEFAULT_OG_IMAGE_URL],
 	},
 	robots: {
 		index: true,

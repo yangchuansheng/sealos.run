@@ -8,6 +8,7 @@ import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { HUB_PATH, SITE_NAME, SITE_URL, USE_CASES_PATH } from '@/libs/seo/deepseek-harness';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL } from '@/libs/seo/site';
 import { cn } from '@/libs/utils/styling';
 import { buildUseCasesIndexJsonLd, USE_CASE_CARDS, USE_CASES_META } from './utils/use-cases.config';
 
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 			url: `${SITE_URL}${USE_CASES_PATH}`,
 			title: USE_CASES_META.title,
 			description: USE_CASES_META.description,
+			images: [DEFAULT_OG_IMAGE],
 			locale: 'zh_CN',
 		},
 		twitter: {
@@ -38,6 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 			site: '@Sealos_io',
 			title: USE_CASES_META.title,
 			description: USE_CASES_META.description,
+			images: [DEFAULT_OG_IMAGE_URL],
 		},
 		robots: {
 			index: isIndexableLocale,

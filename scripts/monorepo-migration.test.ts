@@ -25,7 +25,6 @@ const REQUIRED_BLOG_FILES = [
 	'docker-security-best-practices.zh.mdx',
 	'kubernetes-cluster-management.en.mdx',
 	'kubernetes-cluster-management.zh.mdx',
-	'mdx-components-test.mdx',
 	'microservices-architecture.zh.mdx',
 	'monitoring-and-observability.zh.mdx',
 ] as const;
@@ -61,9 +60,10 @@ async function assertRequiredContentLayout(contentRoot: string) {
 	}
 }
 
-test('migrated single-layer content/ contains all 5 collections and all 14 blog files while content-debug is gone', async () => {
+test('migrated single-layer content/ contains all 5 collections and production blog files while content-debug and mdx test fixture are gone', async () => {
 	await assertRequiredContentLayout(path.join(repoRoot, 'content'));
 	await assert.rejects(() => fs.stat(path.join(repoRoot, 'content-debug')));
+	await assert.rejects(() => fs.stat(path.join(repoRoot, 'content/blog/mdx-components-test.mdx')));
 });
 
 test('content layout validator allows additional blog posts and collections without breaking CI', async () => {
@@ -163,7 +163,7 @@ test('.gitignore and tsconfig.json keep content/ tracked while excluding .local,
 	]);
 
 	await assert.rejects(() =>
-		execFileAsync('git', ['check-ignore', 'content/blog/mdx-components-test.mdx'], { cwd: repoRoot }),
+		execFileAsync('git', ['check-ignore', 'content/blog/database-on-kubernetes.zh.mdx'], { cwd: repoRoot }),
 	);
 
 	const tsconfigText = await fs.readFile(path.join(repoRoot, 'tsconfig.json'), 'utf8');

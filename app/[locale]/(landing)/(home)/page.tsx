@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Geist } from 'next/font/google';
-import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { DownloadContent } from '../downloads/sections/DownloadContent';
 import { DafeiyuCampaignBanner } from './components/DafeiyuCampaignBanner';
 
@@ -35,6 +35,7 @@ export const metadata: Metadata = {
 		url: SITE_URL,
 		title: TITLE,
 		description: DESCRIPTION,
+		images: [DEFAULT_OG_IMAGE],
 		locale: 'zh_CN',
 	},
 	twitter: {
@@ -42,6 +43,7 @@ export const metadata: Metadata = {
 		site: '@Sealos_io',
 		title: TITLE,
 		description: DESCRIPTION,
+		images: [DEFAULT_OG_IMAGE_URL],
 	},
 	robots: {
 		index: true,

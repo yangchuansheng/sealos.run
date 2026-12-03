@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
-import { SITE_URL } from '@/libs/seo/site';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { parseAuthConfig, parsePhoneLoginConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { buildBoardPage } from '@/libs/showcase/board';
 import { loadProjects, loadVoting } from '@/libs/showcase/load';
@@ -17,7 +17,22 @@ export const metadata: Metadata = {
 	title,
 	description,
 	alternates: { canonical: '/showcase' },
-	openGraph: { title, description, url: `${SITE_URL}/showcase`, locale: 'zh_CN', type: 'website' },
+	openGraph: {
+		siteName: SITE_NAME,
+		title,
+		description,
+		url: `${SITE_URL}/showcase`,
+		images: [DEFAULT_OG_IMAGE],
+		locale: 'zh_CN',
+		type: 'website',
+	},
+	twitter: {
+		card: 'summary_large_image',
+		site: '@Sealos_io',
+		title,
+		description,
+		images: [DEFAULT_OG_IMAGE_URL],
+	},
 };
 
 const PAGE_SIZE = 10;

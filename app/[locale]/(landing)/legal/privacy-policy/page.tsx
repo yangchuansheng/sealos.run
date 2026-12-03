@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
-import { SITE_URL } from '@/libs/seo/site';
+import { DEFAULT_OG_IMAGE, SITE_URL } from '@/libs/seo/site';
 import { LegalPage } from '../components/LegalPage';
 import { legalPages } from '../utils/legal-pages';
 
@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 			url: `${SITE_URL}${PAGE_PATH}`,
 			title: `${content.title} - Sealos`,
 			description: content.description,
+			images: [DEFAULT_OG_IMAGE],
 			locale: 'zh_CN',
 		},
 		robots: {

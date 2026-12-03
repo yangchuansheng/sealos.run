@@ -4,7 +4,7 @@ import { getAppStoreTemplates } from '@/libs/appstore/utils';
 import { Config } from '@/libs/config';
 import { Link } from '@/libs/i18n/navigation';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
-import { SITE_NAME, SITE_URL, serializeJsonLd } from '@/libs/seo/site';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL, serializeJsonLd } from '@/libs/seo/site';
 import { ReqBgImage } from './assets';
 import { AppStoreSearchExperience } from './sections/AppStoreSearchExperience';
 import { CTASection } from './sections/CTASection';
@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 			url: `${SITE_URL}${PAGE_PATH}`,
 			title,
 			description,
+			images: [DEFAULT_OG_IMAGE],
 			locale: 'zh_CN',
 		},
 		twitter: {
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 			site: '@Sealos_io',
 			title,
 			description,
+			images: [DEFAULT_OG_IMAGE_URL],
 		},
 		robots: {
 			index: isIndexableLocale,

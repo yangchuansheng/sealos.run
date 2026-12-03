@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { HUB_CANONICAL_URL, HUB_PATH, SITE_NAME, SITE_URL } from '@/libs/seo/deepseek-harness';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL } from '@/libs/seo/site';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { DafeiyuInteractiveHub } from './components/DafeiyuInteractiveHub';
 import { CostAndComparisonSection } from './sections/CostAndComparisonSection';
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 			url: HUB_CANONICAL_URL,
 			title: HUB_META.title,
 			description: HUB_META.description,
+			images: [DEFAULT_OG_IMAGE],
 			locale: 'zh_CN',
 		},
 		twitter: {
@@ -37,6 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 			site: '@Sealos_io',
 			title: HUB_META.title,
 			description: HUB_META.description,
+			images: [DEFAULT_OG_IMAGE_URL],
 		},
 		robots: {
 			index: isIndexableLocale,

@@ -5,7 +5,16 @@ import test from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { createIndexNowResponse } from './indexnow.ts';
-import { buildCanonicalUrl, SITE_DOMAIN, SITE_NAME, SITE_URL, serializeJsonLd } from './site.ts';
+import {
+	buildCanonicalUrl,
+	DEFAULT_OG_IMAGE,
+	DEFAULT_OG_IMAGE_PATH,
+	DEFAULT_OG_IMAGE_URL,
+	SITE_DOMAIN,
+	SITE_NAME,
+	SITE_URL,
+	serializeJsonLd,
+} from './site.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 
@@ -180,4 +189,170 @@ test('child routes do not override root verification metadata and PII surfaces h
 		const content = await fs.readFile(path.join(repoRoot, piiFile), 'utf8');
 		assert.ok(content.includes("data-clarity-mask='true'"), `${piiFile} missing data-clarity-mask='true'`);
 	}
+});
+
+test('default OG image asset exists as 1200x630 PNG and is bypassed by proxy.ts', async () => {
+	assert.equal(DEFAULT_OG_IMAGE_PATH, '/images/og-default.png');
+	assert.equal(DEFAULT_OG_IMAGE_URL, 'https://sealos.cn/images/og-default.png');
+	assert.equal(DEFAULT_OG_IMAGE.url, DEFAULT_OG_IMAGE_URL);
+	assert.equal(DEFAULT_OG_IMAGE.width, 1200);
+	assert.equal(DEFAULT_OG_IMAGE.height, 630);
+
+	const png = await fs.readFile(path.join(repoRoot, 'public', DEFAULT_OG_IMAGE_PATH));
+	assert.deepEqual(Array.from(png.subarray(0, 8)), [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+	assert.equal(png.readUInt32BE(16), 1200);
+	assert.equal(png.readUInt32BE(20), 630);
+
+	const proxySource = await fs.readFile(path.join(repoRoot, 'proxy.ts'), 'utf8');
+	assert.ok(proxySource.includes('images/'), 'proxy.ts matcher must bypass public/images/');
+});
+
+test('layout, landing, blog, and showcase metadata declare openGraph images and showcase detail emits JSON-LD', async () => {
+	const metadataFiles = [
+		'app/[locale]/layout.tsx',
+		'app/[locale]/(landing)/(home)/page.tsx',
+		'app/[locale]/(landing)/about-us/page.tsx',
+		'app/[locale]/(landing)/blog/page.tsx',
+		'app/[locale]/(landing)/blog/[slug]/page.tsx',
+		'app/[locale]/(landing)/legal/cookie-policy/page.tsx',
+		'app/[locale]/(landing)/legal/privacy-policy/page.tsx',
+		'app/[locale]/(landing)/legal/terms-of-service/page.tsx',
+		'app/[locale]/(landing)/pricing/payg/page.tsx',
+		'app/[locale]/(landing)/private-cloud/page.tsx',
+		'app/[locale]/(landing)/products/page.tsx',
+		'app/[locale]/(landing)/products/aiproxy/page.tsx',
+		'app/[locale]/(landing)/products/app-store/page.tsx',
+		'app/[locale]/(landing)/products/database/page.tsx',
+		'app/[locale]/(landing)/products/devbox/page.tsx',
+		'app/[locale]/(landing)/products/launchpad/page.tsx',
+		'app/[locale]/(landing)/products/oss/page.tsx',
+		'app/[locale]/(landing)/showcase/page.tsx',
+		'app/[locale]/(landing)/showcase/[id]/page.tsx',
+		'app/[locale]/(landing)/solutions/page.tsx',
+		'app/[locale]/(landing)/use-cases/page.tsx',
+		'app/[locale]/(landing)/use-cases/deepseek-harness/page.tsx',
+	];
+
+	const findObjectProp = (source: ts.SourceFile, propName: string): ts.ObjectLiteralExpression | undefined => {
+		let found: ts.ObjectLiteralExpression | undefined;
+		const visit = (node: ts.Node) => {
+			if (found) return;
+			if (
+				ts.isPropertyAssignment(node) &&
+				ts.isIdentifier(node.name) &&
+				node.name.text === propName &&
+				ts.isObjectLiteralExpression(node.initializer)
+			) {
+				found = node.initializer;
+				return;
+			}
+			ts.forEachChild(node, visit);
+		};
+		visit(source);
+		return found;
+	};
+	const getNonEmptyImagesProp = (obj: ts.ObjectLiteralExpression) => {
+		const prop = obj.properties.find(
+			(p): p is ts.PropertyAssignment =>
+				ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === 'images',
+		);
+		if (!prop) return false;
+		if (ts.isArrayLiteralExpression(prop.initializer)) {
+			return prop.initializer.elements.length > 0;
+		}
+		return ts.isIdentifier(prop.initializer);
+	};
+
+	for (const rel of metadataFiles) {
+		const content = await fs.readFile(path.join(repoRoot, rel), 'utf8');
+		assert.ok(content.includes('DEFAULT_OG_IMAGE'), `${rel} should reference DEFAULT_OG_IMAGE`);
+		const sf = ts.createSourceFile(rel, content, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
+		const ogObj = findObjectProp(sf, 'openGraph');
+		assert.ok(ogObj && getNonEmptyImagesProp(ogObj), `${rel} openGraph must declare non-empty images`);
+		const twitterObj = findObjectProp(sf, 'twitter');
+		if (twitterObj) {
+			assert.ok(getNonEmptyImagesProp(twitterObj), `${rel} twitter must declare non-empty images`);
+		}
+	}
+
+	const showcaseDetail = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/showcase/[id]/page.tsx'),
+		'utf8',
+	);
+	assert.ok(showcaseDetail.includes("'@type': 'CreativeWork'"));
+	assert.ok(showcaseDetail.includes("'@type': 'BreadcrumbList'"));
+	assert.ok(showcaseDetail.includes("type='application/ld+json'"));
+	assert.ok(showcaseDetail.includes('dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}'));
+});
+
+test('blog MDX files contain no duplicate top-level H1 outside fenced code blocks and no mdx-components-test fixture', async () => {
+	const blogDir = path.join(repoRoot, 'content/blog');
+	const files = (await fs.readdir(blogDir)).filter((name) => name.endsWith('.mdx') || name.endsWith('.md'));
+	assert.equal(files.includes('mdx-components-test.mdx'), false, 'test blog fixture must not ship in content/blog');
+
+	for (const file of files) {
+		const raw = await fs.readFile(path.join(blogDir, file), 'utf8');
+		const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+		let inFence = false;
+		for (const [index, line] of body.split(/\r?\n/).entries()) {
+			if (/^\s*(?:```|~~~)/.test(line)) {
+				inFence = !inFence;
+				continue;
+			}
+			if (!inFence && /^#\s+\S/.test(line)) {
+				assert.fail(`content/blog/${file} has duplicate H1 on body line ${index + 1}: ${line}`);
+			}
+		}
+	}
+});
+
+test('Icon defaults alt to empty string and aria-hidden to true for decorative icons while preserving explicit alt', async () => {
+	const iconSource = await fs.readFile(path.join(repoRoot, 'libs/components/ui/icon.tsx'), 'utf8');
+	const transpiled = ts.transpileModule(iconSource, {
+		compilerOptions: {
+			module: ts.ModuleKind.CommonJS,
+			target: ts.ScriptTarget.ES2022,
+			jsx: ts.JsxEmit.ReactJSX,
+			esModuleInterop: true,
+		},
+	}).outputText;
+
+	const exportsObj: {
+		Icon?: (props: Record<string, unknown>) => { type: string; props: Record<string, unknown> };
+	} = {};
+	vm.runInNewContext(transpiled, {
+		exports: exportsObj,
+		require: (name: string) => {
+			if (name === 'react/jsx-runtime') {
+				return {
+					jsx: (type: string, props: Record<string, unknown>) => ({ type, props }),
+					jsxs: (type: string, props: Record<string, unknown>) => ({ type, props }),
+				};
+			}
+			throw new Error(`Unexpected require: ${name}`);
+		},
+		process,
+	});
+
+	assert.ok(exportsObj.Icon, 'Icon component should be exported');
+	const monoSrc = { src: 'data:image/svg+xml,mono', width: 16, height: 16, flags: { colorful: false } };
+	const colorfulSrc = { src: 'data:image/svg+xml,color', width: 24, height: 24, flags: { colorful: true } };
+
+	const decorativeMono = exportsObj.Icon({ src: monoSrc });
+	assert.equal(decorativeMono.type, 'img');
+	assert.equal(decorativeMono.props['alt'], '');
+	assert.equal(decorativeMono.props['aria-hidden'], true);
+
+	const decorativeColorful = exportsObj.Icon({ src: colorfulSrc });
+	assert.equal(decorativeColorful.type, 'img');
+	assert.equal(decorativeColorful.props['alt'], '');
+	assert.equal(decorativeColorful.props['aria-hidden'], true);
+
+	const semanticMono = exportsObj.Icon({ src: monoSrc, alt: 'Sealos' });
+	assert.equal(semanticMono.props['alt'], 'Sealos');
+	assert.equal(semanticMono.props['aria-hidden'], undefined);
+
+	const explicitAriaFalse = exportsObj.Icon({ src: colorfulSrc, 'aria-hidden': false });
+	assert.equal(explicitAriaFalse.props['alt'], '');
+	assert.equal(explicitAriaFalse.props['aria-hidden'], false);
 });

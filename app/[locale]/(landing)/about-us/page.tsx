@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
-import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { AppsSection } from './sections/AppsSection';
 import { CertsSection } from './sections/CertsSection';
 import { ContactSection } from './sections/ContactSection';
@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 			url: `${SITE_URL}${PAGE_PATH}`,
 			title,
 			description,
+			images: [DEFAULT_OG_IMAGE],
 			locale: 'zh_CN',
 		},
 		twitter: {
@@ -39,6 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 			site: '@Sealos_io',
 			title,
 			description,
+			images: [DEFAULT_OG_IMAGE_URL],
 		},
 		robots: {
 			index: isIndexableLocale,

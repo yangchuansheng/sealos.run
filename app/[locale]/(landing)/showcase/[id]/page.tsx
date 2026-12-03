@@ -6,7 +6,7 @@ import { ArrowUpRightIcon, ChevronDownIcon, ChevronRightIcon } from '@/assets/ic
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
-import { SITE_URL } from '@/libs/seo/site';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL, serializeJsonLd } from '@/libs/seo/site';
 import { parseAuthConfig, parsePhoneLoginConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { standingOf } from '@/libs/showcase/board';
 import { loadProjects, loadVoting } from '@/libs/showcase/load';
@@ -25,17 +25,28 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	const project = (await loadProjects())?.find((item) => item.id === id);
 	if (!project) return {};
 	const title = `${project.name} — Vibe Coding 作品馆`;
+	const ogImages = project.coverUrl ? [{ url: project.coverUrl, alt: project.name }] : [DEFAULT_OG_IMAGE];
+	const twitterImage = project.coverUrl || DEFAULT_OG_IMAGE_URL;
 	return {
 		metadataBase: new URL(SITE_URL),
 		title,
 		description: project.summary,
 		alternates: { canonical: `/showcase/${id}` },
 		openGraph: {
+			siteName: SITE_NAME,
 			title,
 			description: project.summary,
 			url: `${SITE_URL}/showcase/${id}`,
+			images: ogImages,
 			locale: 'zh_CN',
 			type: 'website',
+		},
+		twitter: {
+			card: 'summary_large_image',
+			site: '@Sealos_io',
+			title,
+			description: project.summary,
+			images: [twitterImage],
 		},
 	};
 }
@@ -57,9 +68,38 @@ export default async function ShowcaseProjectPage({ params }: PageProps) {
 	const project = projects.find((item) => item.id === id);
 	if (!project) notFound();
 	const images = [project.coverUrl, ...project.imageUrls];
+	const pageUrl = `${SITE_URL}/showcase/${id}`;
+	const jsonLd = {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'CreativeWork',
+				name: project.name,
+				description: project.summary,
+				url: pageUrl,
+				inLanguage: 'zh-CN',
+				image: project.coverUrl || DEFAULT_OG_IMAGE_URL,
+				...(project.author.trim() ? { author: { '@type': 'Person', name: project.author.trim() } } : {}),
+				publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+			},
+			{
+				'@type': 'BreadcrumbList',
+				itemListElement: [
+					{ '@type': 'ListItem', position: 1, name: '首页', item: SITE_URL },
+					{ '@type': 'ListItem', position: 2, name: '作品馆', item: `${SITE_URL}/showcase` },
+					{ '@type': 'ListItem', position: 3, name: project.name, item: pageUrl },
+				],
+			},
+		],
+	};
 
 	return (
 		<>
+			<script
+				type='application/ld+json'
+				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data requires raw HTML injection
+				dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+			/>
 			<section className='relative overflow-hidden bg-linear-to-b from-zinc-50 via-blue-50 to-indigo-50'>
 				<div
 					className={heroStyles['grid']}

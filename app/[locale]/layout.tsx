@@ -10,7 +10,7 @@ import { RybbitAnalytics } from '@/libs/components/RybbitAnalytics';
 import { i18nUIProvider } from '@/libs/i18n/fumadocs';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { readClarityProjectId, readVerificationEnv } from '@/libs/seo/runtime-config';
-import { SITE_URL } from '@/libs/seo/site';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { cn } from '@/libs/utils/styling';
 
 import './global.css';
@@ -24,6 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
 	const verification = readVerificationEnv(process.env);
 	return {
 		metadataBase: new URL(SITE_URL),
+		openGraph: {
+			siteName: SITE_NAME,
+			images: [DEFAULT_OG_IMAGE],
+			locale: 'zh_CN',
+		},
+		twitter: {
+			card: 'summary_large_image',
+			site: '@Sealos_io',
+			images: [DEFAULT_OG_IMAGE_URL],
+		},
 		...(verification ? { verification } : {}),
 	};
 }

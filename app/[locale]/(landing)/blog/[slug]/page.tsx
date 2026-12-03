@@ -12,7 +12,8 @@ import type { BlogPost } from '@/libs/blog/types';
 import { getPostPageByLocaleFallback, resolveBlogCategorySlug } from '@/libs/blog/utils';
 import { Icon } from '@/libs/components/ui/icon';
 import { getTranslations } from '@/libs/i18n/server';
-import { SITE_NAME, SITE_URL, SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
+import { SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { getMDXComponents } from '@/mdx-components';
 import { BlogSidebar } from './components/BlogSidebar';
 import { DafeiyuClusterBanner } from './components/DafeiyuClusterBanner';
@@ -49,9 +50,20 @@ export async function generateMetadata({
 		return {};
 	}
 
-	const { title, description, date, author } = page.data as Partial<BlogPageData>;
+	const { title, description, date, author, thumbnail } = page.data as Partial<BlogPageData> & {
+		thumbnail?: string | StaticImageData;
+	};
 	const normalizedUrl = page.url.replace(new RegExp(`^/${locale}`), '') || `/blog/${slug}`;
 	const canonicalUrl = buildCanonicalBlogUrl(normalizedUrl);
+	const rawThumb = getImageSrc(thumbnail);
+	const rasterThumb =
+		rawThumb && !/\.svg(?:$|\?)/i.test(rawThumb)
+			? rawThumb.startsWith('http')
+				? rawThumb
+				: `${SITE_URL}${rawThumb.startsWith('/') ? rawThumb : `/${rawThumb}`}`
+			: undefined;
+	const ogImages = rasterThumb ? [{ url: rasterThumb, alt: title || SITE_NAME }] : [DEFAULT_OG_IMAGE];
+	const twitterImage = rasterThumb ?? DEFAULT_OG_IMAGE_URL;
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -71,7 +83,15 @@ export async function generateMetadata({
 			description,
 			type: 'article',
 			publishedTime: date,
+			images: ogImages,
 			locale: 'zh_CN',
+		},
+		twitter: {
+			card: 'summary_large_image',
+			site: '@Sealos_io',
+			title,
+			description,
+			images: [twitterImage],
 		},
 	};
 }
