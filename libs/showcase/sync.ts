@@ -1,17 +1,21 @@
 import 'server-only';
 import type { PoolClient } from 'pg';
+import { purgeExpiredRateLimits } from '@/libs/db/rate-limit';
 import { publicBucketUrl } from './catalog';
 import { publishCatalog, type StorageConfig, toCoverImage, uploadCover } from './covers';
 import { getShowcasePool } from './db';
 import { downloadCover, type FeishuConfig, fetchRecords, getTenantToken, sendGroupText } from './feishu';
 import { synchronize } from './publication';
+import { readLastSyncedAt, recordLastSyncedAt } from './store';
+import { shouldThrottleScheduledSync } from './throttle';
 
 const LOCK_ID = 7_301_533;
 
 type SyncResult =
 	| Awaited<ReturnType<typeof synchronize>>
 	| { status: 'unconfigured'; missing: string[] }
-	| { status: 'busy' };
+	| { status: 'busy' }
+	| { status: 'skipped' };
 
 function readConfig(): { feishu: FeishuConfig; storage: StorageConfig } | { missing: string[] } {
 	const names = [
@@ -50,7 +54,13 @@ function readConfig(): { feishu: FeishuConfig; storage: StorageConfig } | { miss
 }
 
 /** One pinned PostgreSQL session owns the lock through publication and alert delivery. */
-export async function runSync({ force }: { force: boolean }): Promise<SyncResult> {
+export async function runSync({
+	force,
+	scheduled = false,
+}: {
+	force: boolean;
+	scheduled?: boolean;
+}): Promise<SyncResult> {
 	if (process.env['SHOWCASE_SYNC_ENABLED'] !== '1') {
 		return { status: 'unconfigured', missing: ['SHOWCASE_SYNC_ENABLED'] };
 	}
@@ -67,9 +77,15 @@ export async function runSync({ force }: { force: boolean }): Promise<SyncResult
 		const lock = await db.query('select pg_try_advisory_lock($1) as locked', [LOCK_ID]);
 		if (!lock.rows[0]?.locked) return { status: 'busy' };
 		try {
+			if (scheduled) {
+				const lastSyncedAt = await readLastSyncedAt(db);
+				if (shouldThrottleScheduledSync(lastSyncedAt, Date.now())) {
+					return { status: 'skipped' };
+				}
+			}
 			let token: string;
 			const chatId = process.env['SHOWCASE_ALERT_CHAT_ID'];
-			return await synchronize(
+			const result = await synchronize(
 				db,
 				{
 					readRecords: async () => {
@@ -88,6 +104,13 @@ export async function runSync({ force }: { force: boolean }): Promise<SyncResult
 				},
 				force,
 			);
+			await recordLastSyncedAt(db);
+			try {
+				await purgeExpiredRateLimits(db);
+			} catch (cleanupError) {
+				console.warn('[showcase] expired rate-limit cleanup failed', cleanupError);
+			}
+			return result;
 		} finally {
 			await db.query('select pg_advisory_unlock($1)', [LOCK_ID]);
 		}

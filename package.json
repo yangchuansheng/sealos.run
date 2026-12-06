@@ -13,6 +13,7 @@
 		"sync:aiproxy-models": "tsx scripts/sync-aiproxy-models.ts",
 		"baidu:submit": "node scripts/submit-baidu-urls.mjs",
 		"typecheck": "tsc --noEmit",
+		"test:db": "node --test libs/db/*.test.ts",
 		"test:showcase": "node --test libs/showcase/*.test.ts",
 		"test:content": "node --test scripts/monorepo-migration.test.ts",
 		"test:acquisition": "node --test scripts/test-acquisition-handoff.mjs",

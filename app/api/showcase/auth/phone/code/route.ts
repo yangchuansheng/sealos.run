@@ -7,10 +7,10 @@ import {
 	phoneChallengeFromCloudResponse,
 	phoneCloudRejection,
 } from '@/libs/showcase/auth';
-import { createRateLimiter } from '@/libs/showcase/rate-limit';
+import { getShowcasePool } from '@/libs/showcase/db';
+import { enforcePgRateLimit, SHOWCASE_RATE_LIMITS } from '@/libs/showcase/rate-limit-guard';
 import { clientIp } from '@/libs/showcase/vote-request';
-
-const requestLimit = createRateLimiter({ limit: 3, windowMs: 600_000 });
+import { liveVoteQueries } from '@/libs/showcase/votes';
 
 // The cloud's phone/sms contract: `id` is the phone number, `captchaVerifyParam` comes from its Aliyun captcha.
 const bodySchema = z.object({
@@ -30,11 +30,19 @@ function rejected(reason: string, status: number, extra: Record<string, number> 
 export async function POST(request: Request) {
 	const config = parsePhoneLoginConfig(process.env);
 	const oauth = parseAuthConfig(process.env);
-	if (!config || !oauth) return rejected('unavailable', 503);
+	const pool = getShowcasePool();
+	if (!config || !oauth || !pool) return rejected('unavailable', 503);
 	if (!isAllowedOrigin(oauth, request.headers.get('origin'))) return rejected('forbidden', 403);
 	const ip = clientIp(request.headers);
 	if (!ip) return rejected('unavailable', 503);
-	if (!requestLimit(ip)) return rejected('rate_limited', 429);
+	const limitOutcome = await enforcePgRateLimit({
+		db: liveVoteQueries(pool),
+		secret: process.env['RATE_LIMIT_HASH_SECRET'],
+		...SHOWCASE_RATE_LIMITS.phoneCode,
+		rawKey: ip,
+	});
+	if (limitOutcome === 'unavailable') return rejected('unavailable', 503);
+	if (limitOutcome === 'rate_limited') return rejected('rate_limited', 429);
 	const parsed = bodySchema.safeParse(await request.json().catch(() => null));
 	if (!parsed.success) return rejected('invalid', 400);
 

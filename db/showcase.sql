@@ -50,9 +50,10 @@ create table if not exists showcase_account_votes (
 );
 create index if not exists showcase_account_votes_project_idx on showcase_account_votes (project_id);
 
--- One row: the last alert sent, so a repeated failure is reported once.
+-- One row: the last alert sent and the last sync run time for cross-replica throttling.
 create table if not exists showcase_sync_state (
 	id boolean primary key default true check (id),
 	alert_key text not null default 'ok',
 	updated_at timestamptz not null default now()
 );
+alter table showcase_sync_state add column if not exists last_synced_at timestamptz;

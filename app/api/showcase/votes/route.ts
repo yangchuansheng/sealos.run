@@ -3,11 +3,9 @@ import { NextResponse } from 'next/server';
 import type { PoolClient } from 'pg';
 import { isAllowedOrigin, parseAuthConfig, readSession, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { getShowcasePool } from '@/libs/showcase/db';
-import { createRateLimiter } from '@/libs/showcase/rate-limit';
+import { enforcePgRateLimit, SHOWCASE_RATE_LIMITS } from '@/libs/showcase/rate-limit-guard';
 import { clientIp, parseVoteRequest } from '@/libs/showcase/vote-request';
-import { cancelVote, castVote } from '@/libs/showcase/votes';
-
-const allowRequest = createRateLimiter({ limit: 10, windowMs: 60_000 });
+import { cancelVote, castVote, liveVoteQueries } from '@/libs/showcase/votes';
 
 export async function POST(request: Request) {
 	const config = parseAuthConfig(process.env);
@@ -24,7 +22,14 @@ export async function POST(request: Request) {
 	if (!voterId) return NextResponse.json({ error: 'login_required' }, { status: 401 });
 	const ip = clientIp(request.headers);
 	if (!ip) return NextResponse.json({ error: 'unavailable' }, { status: 503 });
-	if (!allowRequest(ip)) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+	const limitOutcome = await enforcePgRateLimit({
+		db: liveVoteQueries(pool),
+		secret: process.env['RATE_LIMIT_HASH_SECRET'],
+		...SHOWCASE_RATE_LIMITS.vote,
+		rawKey: ip,
+	});
+	if (limitOutcome === 'unavailable') return NextResponse.json({ error: 'unavailable' }, { status: 503 });
+	if (limitOutcome === 'rate_limited') return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
 
 	let body: unknown;
 	try {
@@ -68,7 +73,14 @@ export async function DELETE(request: Request) {
 	if (!voterId) return NextResponse.json({ error: 'login_required' }, { status: 401 });
 	const ip = clientIp(request.headers);
 	if (!ip) return NextResponse.json({ error: 'unavailable' }, { status: 503 });
-	if (!allowRequest(ip)) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+	const limitOutcome = await enforcePgRateLimit({
+		db: liveVoteQueries(pool),
+		secret: process.env['RATE_LIMIT_HASH_SECRET'],
+		...SHOWCASE_RATE_LIMITS.vote,
+		rawKey: ip,
+	});
+	if (limitOutcome === 'unavailable') return NextResponse.json({ error: 'unavailable' }, { status: 503 });
+	if (limitOutcome === 'rate_limited') return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
 
 	let db: PoolClient | undefined;
 	try {

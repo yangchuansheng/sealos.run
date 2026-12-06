@@ -50,9 +50,10 @@ pnpm build
 
 仅上线活动介绍与报名入口时，可以暂不配置作品数据源与投票。展示作品前需先完成以下数据源配置；仅测试环境设置 `SHOWCASE_SYNC_ENABLED=1`，正式环境保持未设置。官网服务启动约 5 分钟后执行首轮同步，之后每轮完成后 5 分钟再执行。作品目录未配置或无法读取时，`/showcase/sitemap.xml` 返回 500，公开目录可访问后需重新验证该地址。
 
-1. 在目标库执行迁移。脚本可重复执行；所有官网实例必须连接同一数据库。`SHOWCASE_DATABASE_URL` 应直连 PostgreSQL 或使用会话池，同步锁需要在同一数据库会话中持有到发布结束。迁移保留旧匿名票，但账号投票的排名从新表开始计算。
+1. 在目标库执行迁移。脚本可重复执行；所有官网实例必须连接同一数据库。`SHOWCASE_DATABASE_URL` 应直连 PostgreSQL 或使用会话池（Session 模式，不可用 Transaction 模式），同步锁需要在同一数据库会话中持有到发布结束。`PG_POOL_MAX` 控制单 Pod 同 DSN 复用连接池上限（默认 5，范围 3..20，预算公式：`replicas × PG_POOL_MAX + 10 ≤ max_connections`）。迁移保留旧匿名票，但账号投票的排名从新表开始计算。
 
    ```bash
+   psql -v ON_ERROR_STOP=1 "$SHOWCASE_DATABASE_URL" -f db/platform.sql
    psql -v ON_ERROR_STOP=1 "$SHOWCASE_DATABASE_URL" -f db/showcase.sql
    ```
 
@@ -77,9 +78,9 @@ pnpm build
 
 4. 在 Sealos 国内授权服务（`https://hzh.sealos.run` 或 `https://bja.sealos.run`）注册 OAuthClient：`clientType` 选择 `PUBLIC`，`allowedGrantTypes` 至少包含 `authorization_code` 和 `refresh_token`，回调地址按官网域名分别登记：`https://sealos.run/api/showcase/auth/callback` 和 `https://sealos.cn/api/showcase/auth/callback` 各一条（回调精确匹配）。`https://cloud.sealos.run` 只是静态分流页，不能填入 `SHOWCASE_AUTH_ORIGIN`。为所有官网实例配置一致的 `SHOWCASE_AUTH_ORIGIN`、`SHOWCASE_AUTH_CLIENT_ID`、`SHOWCASE_AUTH_SECRET`，`SHOWCASE_AUTH_CALLBACK_URL` 填全部官网域名的回调（空格或逗号分隔，投票和登录接口只接受这些域名的请求），确认授权服务及客户端已启用。更换签名密钥会使已有登录会话失效。先上线展示、暂不开放投票时，设置 `SHOWCASE_VOTING_DISABLED=1`：无论授权配置是否齐全，投票区块都会显示为暂不可用，投票接口返回 503；删除该变量并重新部署即可恢复投票。站内弹窗还支持国内云的手机验证码登录：`SHOWCASE_ALIYUN_CAPTCHA_SCENE_ID` 与 `SHOWCASE_ALIYUN_CAPTCHA_PREFIX` 取自该云的公共配置接口 `/api/platform/getAppConfig`（`desktop.auth.captcha.ali`），配置后未登录用户可在弹窗内直接用手机号登录；留空则弹窗只保留跳转登录页的方式（微信、GitHub 始终经云平台登录页完成）。本机联调时回调地址登记为不带端口的 `http://127.0.0.1/api/showcase/auth/callback`，并用 `127.0.0.1` 而不是 `localhost` 打开站点。
 
-5. 核对反向代理：投票请求的 Origin 须与 `SHOWCASE_AUTH_CALLBACK_URL` 的 origin 一致；代理应覆盖客户端可伪造的 IP 请求头并传入可信的 `x-real-ip` 或 `x-forwarded-for`。投票请求限频为每个官网进程每 IP 每分钟 10 次，未取得 IP 时投票接口返回 503。
+5. 核对反向代理与共享限频：投票及手机验证码登录请求的 Origin 须与 `SHOWCASE_AUTH_CALLBACK_URL` 的 origin 一致；代理应覆盖客户端可伪造的 IP 请求头并传入可信的 `x-real-ip` 或 `x-forwarded-for`。所有副本须配置一致的 `RATE_LIMIT_HASH_SECRET`（≥ 32 字节）与 `SHOWCASE_DATABASE_URL`，投票（10 次/分钟/IP）、发短信（3 次/10 分钟/IP）与短信登录（10 次/10 分钟/IP）均在 PostgreSQL `site_rate_limits` 中按全局阈值计数，未取得 IP、缺少密钥或数据库不可用时统一 Fail-Closed 返回 503。
 
-6. 不部署 Kubernetes CronJob。测试 Deployment 保持单副本；官网进程每轮同步完成后等待 5 分钟再执行下一轮。现有数据库 advisory lock 可以阻止同步任务同时运行，但多个副本各自调度时仍可能背靠背执行。
+6. 不部署 Kubernetes CronJob。多副本均可同时开启 `SHOWCASE_SYNC_ENABLED=1`：官网进程每轮同步完成后等待 5 分钟 + 0～30 秒随机抖动再执行下一轮，并通过 PostgreSQL advisory lock 与 `showcase_sync_state.last_synced_at`（4 分 30 秒跨副本节流）避免多副本并发冲突与背靠背重复同步。
 
 7. 首次发布后，通过公开地址读取 `showcase/catalog.json`，确认 `version` 为 `1`，再打开 `/showcase` 核对作品与图片。没有可展示的作品、目录尚未发布或读取失败时，作品馆区块不会显示；活动介绍和报名入口仍可访问。
 

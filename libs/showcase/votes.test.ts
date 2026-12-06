@@ -8,7 +8,9 @@ import {
 	lastDeliveredAlert,
 	listStoredProjects,
 	listVisibleProjects,
+	readLastSyncedAt,
 	recordDeliveredAlert,
+	recordLastSyncedAt,
 	upsertProject,
 } from './store.ts';
 import * as voteQueries from './votes.ts';
@@ -248,6 +250,30 @@ test(
 				projectId: null,
 			});
 			assert.deepEqual(await getDailyVote(client, voter(1)), { spent: false, projectId: null });
+		} finally {
+			await client.query(`drop schema if exists ${schema} cascade`);
+			await client.end();
+		}
+	},
+);
+
+test(
+	'readLastSyncedAt returns null on empty showcase_sync_state and recordLastSyncedAt preserves alert_key',
+	{ skip: !databaseUrl },
+	async () => {
+		const client = new pg.Client({ connectionString: databaseUrl });
+		await client.connect();
+		const schema = `showcase_sync_throttle_${process.pid}`;
+		try {
+			await client.query(`create schema ${schema}`);
+			await client.query(`set search_path to ${schema}`);
+			await client.query(await readFile('db/showcase.sql', 'utf8'));
+			assert.equal(await readLastSyncedAt(client), null);
+			await recordDeliveredAlert(client, 'failed:test');
+			await recordLastSyncedAt(client);
+			const recorded = await readLastSyncedAt(client);
+			assert.ok(recorded instanceof Date && Number.isFinite(recorded.getTime()));
+			assert.equal(await lastDeliveredAlert(client), 'failed:test');
 		} finally {
 			await client.query(`drop schema if exists ${schema} cascade`);
 			await client.end();

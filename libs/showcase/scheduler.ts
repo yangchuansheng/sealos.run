@@ -1,26 +1,28 @@
 import 'server-only';
 import { runSync } from './sync';
-
-const INTERVAL_MS = 5 * 60 * 1000;
+import { computeNextDelayMs, SHOWCASE_MAX_JITTER_MS, SHOWCASE_SCHEDULE_INTERVAL_MS } from './throttle';
 
 type SchedulerGlobal = typeof globalThis & { showcaseSyncSchedulerStarted?: boolean };
 
 const globalForScheduler = globalThis as SchedulerGlobal;
 
 function scheduleNext(): void {
+	const delayMs = computeNextDelayMs(SHOWCASE_SCHEDULE_INTERVAL_MS, SHOWCASE_MAX_JITTER_MS);
 	const timer = setTimeout(() => {
 		void runScheduledSync();
-	}, INTERVAL_MS);
+	}, delayMs);
 	timer.unref();
 }
 
 async function runScheduledSync(): Promise<void> {
 	try {
-		const result = await runSync({ force: false });
+		const result = await runSync({ force: false, scheduled: true });
 		switch (result.status) {
 			case 'ok':
 				break;
 			case 'busy':
+				break;
+			case 'skipped':
 				break;
 			case 'blocked':
 				console.warn(`[showcase] scheduled sync blocked: ${result.reason}`);

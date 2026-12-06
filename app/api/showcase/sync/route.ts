@@ -18,7 +18,10 @@ export async function POST(request: Request) {
 		return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 	}
 
-	const result = await runSync({ force: new URL(request.url).searchParams.get('force') === '1' });
-	const status = { ok: 200, busy: 409, blocked: 409, failed: 502, unconfigured: 503 }[result.status];
+	const result = await runSync({
+		force: new URL(request.url).searchParams.get('force') === '1',
+		scheduled: false,
+	});
+	const status = { ok: 200, skipped: 200, busy: 409, blocked: 409, failed: 502, unconfigured: 503 }[result.status];
 	return NextResponse.json(result, { status });
 }

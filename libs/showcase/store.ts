@@ -106,3 +106,18 @@ export async function recordDeliveredAlert(db: Queryable, key: string): Promise<
 		[key],
 	);
 }
+
+export async function readLastSyncedAt(db: Queryable): Promise<Date | null> {
+	const { rows } = await db.query('select last_synced_at from showcase_sync_state where id');
+	const raw = rows[0]?.['last_synced_at'];
+	if (raw == null) return null;
+	const parsed = raw instanceof Date ? raw : new Date(String(raw));
+	return Number.isFinite(parsed.getTime()) ? parsed : null;
+}
+
+export async function recordLastSyncedAt(db: Queryable): Promise<void> {
+	await db.query(
+		`insert into showcase_sync_state (id, last_synced_at, updated_at) values (true, now(), now())
+		on conflict (id) do update set last_synced_at = now(), updated_at = now()`,
+	);
+}
