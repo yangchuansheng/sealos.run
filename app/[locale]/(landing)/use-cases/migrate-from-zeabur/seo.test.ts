@@ -109,14 +109,22 @@ test('migrate-from-zeabur route is registered in sitemap, SEO canonical, llms.tx
 		`llms.txt Zeabur line should state ${expectedPrice} once, got: ${zeaburLine}`,
 	);
 
-	const { MIGRATION_TOPOLOGIES, MIGRATION_TOPOLOGY_MAP, MIGRATION_TRUST_METRICS } = await import(
-		'./utils/migration.config.ts'
-	);
+	const { MIGRATION_TOPOLOGIES, MIGRATION_TOPOLOGY_MAP, MIGRATION_TRUST_METRICS, ZEABUR_WORKORDER_URL } =
+		await import('./utils/migration.config.ts');
+	assert.equal(ZEABUR_WORKORDER_URL, 'https://hzh.sealos.run/?openapp=system-workorder');
 	for (const topology of MIGRATION_TOPOLOGIES) {
 		assert.equal(MIGRATION_TOPOLOGY_MAP[topology.id].id, topology.id);
 		assert.equal(MIGRATION_TOPOLOGY_MAP[topology.id], topology);
 	}
 	assert.equal(MIGRATION_TRUST_METRICS.length, 4);
+
+	const faqCtaSource = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/migrate-from-zeabur/sections/FaqAndCtaSection.tsx'),
+		'utf8',
+	);
+	assert.ok(faqCtaSource.includes('ZEABUR_WORKORDER_URL'));
+	assert.ok(faqCtaSource.includes('工单协助'));
+	assert.equal(faqCtaSource.includes('预约人工协助'), false);
 
 	const sitemapEntries = buildSitemapEntries({
 		siteUrl: SITE_URL,

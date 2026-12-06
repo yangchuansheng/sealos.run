@@ -1,10 +1,9 @@
 import faqStyles from '@/app/[locale]/(landing)/use-cases/deepseek-harness/sections/FaqAccordion.module.css';
 import { ChevronDownIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
-import { Config } from '@/libs/config';
 import { ZEABUR_CREDIT_CNY } from '@/libs/pricing/migrate-from-zeabur';
 import { cn } from '@/libs/utils/styling';
-import { INDEPENDENT_DISCLAIMER, MIGRATION_FAQS } from '../utils/migration.config';
+import { INDEPENDENT_DISCLAIMER, MIGRATION_FAQS, ZEABUR_WORKORDER_URL } from '../utils/migration.config';
 
 export function FaqAndCtaSection() {
 	return (
@@ -82,12 +81,12 @@ export function FaqAndCtaSection() {
 
 							<div className='flex w-full shrink-0 flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center'>
 								<a
-									href={Config.components.navbar.contactButtonLink}
+									href={ZEABUR_WORKORDER_URL}
 									target='_blank'
 									rel='noopener noreferrer'
 									className='inline-flex h-11 items-center justify-center rounded-full border border-zinc-300/90 bg-white px-6 text-sm font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-zinc-400 hover:text-zinc-950'
 								>
-									预约人工协助
+									工单协助
 								</a>
 								<a
 									href='#download'

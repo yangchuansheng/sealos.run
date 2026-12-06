@@ -29,6 +29,7 @@ export const MIGRATION_META = {
 
 export const REWARD_BADGE_TEXT = `首登实名送 ¥${ZEABUR_CREDIT_CNY} · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · ${formatCny(liteBja.monthlyTotal)} 起/月`;
 export const INDEPENDENT_DISCLAIMER = '本页面为独立第三方云平台迁移方案，与 Zeabur 官方无隶属关系。';
+export const ZEABUR_WORKORDER_URL = 'https://hzh.sealos.run/?openapp=system-workorder';
 
 export type ZeaburTopologyId = 'shared' | 'dedicated' | 'byos';
 
@@ -214,7 +215,7 @@ export const MIGRATION_FAQS: readonly MigrationFaqItem[] = [
 	},
 	{
 		question: '项目服务很多，或者迁移遇到复杂问题，能找工程师协助吗？',
-		answer: '可以。如果涉及多服务拆分、大容量数据库低停机窗口迁移或私有化集群落地，点击下方「预约人工协助」提交服务规模，由 Sealos 工程师一对一协助规划切流方案。',
+		answer: '可以。如果涉及多服务拆分、大容量数据库低停机窗口迁移或私有化集群落地，点击下方「工单协助」提交工单并说明服务规模，由 Sealos 工程师一对一协助规划切流方案。',
 	},
 ] as const;
 
