@@ -189,17 +189,12 @@ test('ci.yml reads content/ directly and runs test:content without content-debug
 	assert.ok(steps.some((step) => step.run?.includes('pnpm test:content')));
 });
 
-test('build.yml targets v1 branch in-repo, sets sealos.cn GHCR image, and keeps Rybbit build args without external content clone', async () => {
-	const raw = await fs.readFile(path.join(repoRoot, '.github/workflows/build.yml'), 'utf8');
-	assert.equal(raw.includes('SITE_REPO_URL'), false);
-	assert.equal(raw.includes('SITE_REPO_TOKEN'), false);
-	assert.equal(raw.includes('is_default_branch'), false);
-	assert.ok(raw.includes('NEXT_PUBLIC_RYBBIT_HOST'));
-	assert.ok(raw.includes('NEXT_PUBLIC_RYBBIT_SITE_ID'));
-	assert.ok(raw.includes(['ghcr.io/$', '{{ github.repository_owner }}/sealos.cn'].join('')));
-
-	const parsed = loadYaml(raw) as WorkflowDoc;
-	assert.deepEqual(parsed.on?.push?.branches, ['v1']);
+test('build.yml is removed from this repository because production images build in labring/sealos-run-content', async () => {
+	await assert.rejects(
+		() => fs.access(path.join(repoRoot, '.github/workflows/build.yml')),
+		{ code: 'ENOENT' },
+		'build.yml must not exist in sealos.run; production images are built in labring/sealos-run-content',
+	);
 });
 
 test('sync-templates.yml and sync-github-metadata.yml run on schedule + workflow_dispatch, check out v1, format content/config, deduplicate open PRs, and target --base v1', async () => {

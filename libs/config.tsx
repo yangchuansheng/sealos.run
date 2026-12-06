@@ -145,6 +145,10 @@ export const Config = (() => {
 								textI18nKey: t('components.footer.menuItems.resources.links.deepseekHarness'),
 								url: '/use-cases/deepseek-harness',
 							},
+							{
+								textI18nKey: t('components.footer.menuItems.resources.links.migrateFromZeabur'),
+								url: '/use-cases/migrate-from-zeabur',
+							},
 						],
 					},
 					{

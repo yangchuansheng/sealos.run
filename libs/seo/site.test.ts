@@ -52,6 +52,7 @@ test('public SEO files do not hardcode https://sealos.run while preserving Baidu
 		'app/[locale]/(landing)/showcase/[id]/page.tsx',
 		'app/[locale]/(landing)/solutions/page.tsx',
 		'libs/seo/deepseek-harness.ts',
+		'libs/seo/migrate-from-zeabur.ts',
 		'libs/seo/llms.ts',
 	];
 
@@ -232,6 +233,7 @@ test('layout, landing, blog, and showcase metadata declare openGraph images and 
 		'app/[locale]/(landing)/solutions/page.tsx',
 		'app/[locale]/(landing)/use-cases/page.tsx',
 		'app/[locale]/(landing)/use-cases/deepseek-harness/page.tsx',
+		'app/[locale]/(landing)/use-cases/migrate-from-zeabur/page.tsx',
 	];
 
 	const findObjectProp = (source: ts.SourceFile, propName: string): ts.ObjectLiteralExpression | undefined => {

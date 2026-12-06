@@ -14,6 +14,7 @@ const STATIC_SITEMAP_ROUTES: ReadonlyArray<{
 	{ path: '/solutions', changeFrequency: 'monthly', priority: 0.8 },
 	{ path: '/use-cases', changeFrequency: 'weekly', priority: 0.8 },
 	{ path: '/use-cases/deepseek-harness', changeFrequency: 'weekly', priority: 0.9 },
+	{ path: '/use-cases/migrate-from-zeabur', changeFrequency: 'weekly', priority: 0.9 },
 	{ path: '/products/devbox', changeFrequency: 'monthly', priority: 0.8 },
 	{ path: '/products/database', changeFrequency: 'monthly', priority: 0.8 },
 	{ path: '/products/app-store', changeFrequency: 'monthly', priority: 0.8 },

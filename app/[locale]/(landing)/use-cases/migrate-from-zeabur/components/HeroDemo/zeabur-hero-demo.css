@@ -1,0 +1,9 @@
+/* Scoped overrides for the Zeabur migration hero demo on top of hero-demo.css. */
+.shd-host.zbr-host {
+	.shd-tab:not([data-out]) {
+		max-width: 220px;
+	}
+	.shd-chat__title {
+		width: auto;
+	}
+}

@@ -1,0 +1,194 @@
+'use client';
+
+import React from 'react';
+import downloadStyles from '@/app/[locale]/(landing)/downloads/sections/DownloadContent.module.css';
+import { CopyIcon } from '@/app/[locale]/(landing)/use-cases/deepseek-harness/components/CopyIcon';
+import { ChevronDownIcon } from '@/assets/icons';
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '@/libs/components/ui/dropdown-menu';
+import { Icon } from '@/libs/components/ui/icon';
+import { Link } from '@/libs/i18n/navigation';
+import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
+
+function renderHighlightedReward(text: string) {
+	const nodes: React.ReactNode[] = [];
+	const pattern = /¥\d+(?:\.\d+)?(?:\s*起\s*\/\s*月)?/g;
+	let lastIndex = 0;
+	for (const match of text.matchAll(pattern)) {
+		const start = match.index ?? 0;
+		const token = match[0];
+		if (start > lastIndex) {
+			nodes.push(text.slice(lastIndex, start));
+		}
+		nodes.push(
+			<strong
+				key={`${start}:${token}`}
+				className='font-semibold text-[#005bff] tabular-nums'
+			>
+				{token}
+			</strong>,
+		);
+		lastIndex = start + token.length;
+	}
+	if (lastIndex < text.length) {
+		nodes.push(text.slice(lastIndex));
+	}
+	return nodes;
+}
+
+function PlatformIcon({ platform }: { platform: 'mac' | 'windows' }) {
+	return platform === 'mac' ? (
+		<svg
+			aria-hidden='true'
+			viewBox='0 0 18 20'
+			width='17'
+			height='19'
+			fill='currentColor'
+		>
+			<path d='M13.2 3.2C14 2.3 14.3 1.2 14.2 0c-1.1.1-2.3.8-3 1.6-.7.8-1.2 1.9-1.1 3 1.2.1 2.3-.5 3.1-1.4ZM16.7 14.6c-.4 1-1 2-1.7 3-1 1.3-1.9 2.4-3.2 2.4-1.2 0-1.6-.8-3.1-.8s-2 .8-3.2.8C4.2 20 3.3 18.9 2.4 17.6.2 14.5-.7 8.8 1.6 6.3c1-1.1 2.3-1.7 3.7-1.7 1.2 0 2.3.8 3.1.8s2.2-1 3.7-.8c1.3 0 2.7.7 3.5 1.8-3.1 1.9-2.6 6.2 1.1 8.2Z' />
+		</svg>
+	) : (
+		<svg
+			aria-hidden='true'
+			viewBox='0 0 18 18'
+			width='16'
+			height='16'
+			fill='currentColor'
+		>
+			<path d='M0 2.5 7.5 1.4v7H0Zm8.5-1.2L18 0v8.4H8.5ZM0 9.5h7.5v7.1L0 15.5Zm8.5 0H18V18l-9.5-1.3Z' />
+		</svg>
+	);
+}
+
+function RewardIcon() {
+	return (
+		<svg
+			aria-hidden='true'
+			viewBox='0 0 16 16'
+			width='14'
+			height='14'
+			fill='none'
+			stroke='currentColor'
+			strokeWidth='1.5'
+			strokeLinecap='round'
+			strokeLinejoin='round'
+		>
+			<rect
+				x='2'
+				y='5.5'
+				width='12'
+				height='3'
+				rx='0.75'
+			/>
+			<path d='M3.25 8.5V13a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V8.5' />
+			<path d='M8 5.5V14' />
+			<path d='M8 5.5H5.5a1.5 1.5 0 1 1 0-3C7.25 2.5 8 5.5 8 5.5Z' />
+			<path d='M8 5.5h2.5a1.5 1.5 0 1 0 0-3C8.75 2.5 8 5.5 8 5.5Z' />
+		</svg>
+	);
+}
+
+export interface HeroActionClientProps {
+	downloads: DesktopDownloads;
+	inviteHandoffHref: string | null;
+	rewardLine: string;
+}
+
+export function HeroActionClient({ downloads, inviteHandoffHref, rewardLine }: HeroActionClientProps) {
+	const [macMenuOpen, setMacMenuOpen] = React.useState(false);
+	const macUrl = downloads.macArm64 ?? downloads.macX64;
+
+	return (
+		<div className={downloadStyles['downloadControls']}>
+			<div className={downloadStyles['downloadButtons']}>
+				{inviteHandoffHref ? (
+					<Link href={inviteHandoffHref}>领取邀请礼并下载</Link>
+				) : macUrl || downloads.windows ? (
+					<>
+						{macUrl && (
+							<DropdownMenu
+								open={macMenuOpen}
+								onOpenChange={setMacMenuOpen}
+								modal={false}
+							>
+								<DropdownMenuTrigger asChild>
+									<button
+										type='button'
+										aria-label='Mac 版下载，选择芯片'
+									>
+										<PlatformIcon platform='mac' />
+										Mac 版下载
+										<Icon
+											src={ChevronDownIcon}
+											className='size-4'
+										/>
+									</button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent
+									align='start'
+									sideOffset={8}
+									className={downloadStyles['macDownloadMenu']}
+								>
+									{[
+										{ label: 'Apple 芯片', url: downloads.macArm64 },
+										{ label: 'Intel 芯片', url: downloads.macX64 },
+									].map(({ label, url }) => (
+										<DropdownMenuItem
+											key={label}
+											asChild
+											disabled={!url}
+											className={downloadStyles['macDownloadItem']}
+										>
+											<a
+												href={url}
+												download
+												data-desktop-download={url ? '' : undefined}
+											>
+												{label}
+												{!url && <span>暂不可用</span>}
+											</a>
+										</DropdownMenuItem>
+									))}
+								</DropdownMenuContent>
+							</DropdownMenu>
+						)}
+						{downloads.windows && (
+							<a
+								href={downloads.windows}
+								download
+								data-desktop-download=''
+								aria-label='Windows 版下载'
+							>
+								<PlatformIcon platform='windows' />
+								Windows 版下载
+							</a>
+						)}
+					</>
+				) : (
+					<Link href='/'>下载 Sealos Desktop</Link>
+				)}
+			</div>
+
+			<div className='mt-2.5 flex flex-wrap items-center justify-center gap-2.5'>
+				<p className='inline-flex items-center gap-1.5 rounded-full border border-[#005bff]/18 bg-white/90 px-3.5 py-1 text-[13px] leading-5 text-[#404040] shadow-[0_1px_2px_rgba(0,91,255,0.06)] backdrop-blur-xs'>
+					<span className='text-[#005bff]'>
+						<RewardIcon />
+					</span>
+					<span>{renderHighlightedReward(rewardLine)}</span>
+				</p>
+
+				<a
+					href='#migration-prompt'
+					className='inline-flex h-[30px] items-center gap-1.5 rounded-full border border-zinc-200/80 bg-white/80 px-3 text-xs font-medium text-zinc-600 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-zinc-300 hover:bg-white hover:text-zinc-900'
+				>
+					<CopyIcon className='size-3.5 text-zinc-400' />
+					<span>获取迁移 Prompt ↓</span>
+				</a>
+			</div>
+		</div>
+	);
+}

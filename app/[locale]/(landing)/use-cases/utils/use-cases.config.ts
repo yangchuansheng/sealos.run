@@ -1,13 +1,16 @@
 import { calculateTierCost, formatCny } from '@/libs/pricing/deepseek-harness';
+import { calculateZeaburTierCost } from '@/libs/pricing/migrate-from-zeabur';
 import { HUB_PATH, SITE_URL, USE_CASES_PATH } from '@/libs/seo/deepseek-harness';
+import { ZEABUR_MIGRATION_PATH } from '@/libs/seo/migrate-from-zeabur';
 
 const astrbotBasicBja = calculateTierCost('astrbot-basic', 'bja');
 const maibotCompanionBja = calculateTierCost('maibot-companion', 'bja');
+const zeaburLiteBja = calculateZeaburTierCost('lite', 'bja');
 
 export const USE_CASES_META = {
-	title: 'Sealos 热门使用场景 — AI 伴侣、开源 Agent 与轻应用 5 分钟上线 | Sealos',
+	title: 'Sealos 热门使用场景 — AI 伴侣、开源 Agent 与平滑迁云 5 分钟上线 | Sealos',
 	description:
-		'探索 Sealos Desktop 高频实战场景：DeepSeek 大肥鱼（AstrBot / MaiBot）24 小时云端托管、OpenClaw 云端部署、本地 HTML 轻应用一键公网分享与全栈带库上线。',
+		'探索 Sealos Desktop 高频实战场景：从 Zeabur 一句 Prompt 平滑迁入、DeepSeek 大肥鱼（AstrBot / MaiBot）24 小时云端托管、OpenClaw 云端部署与本地 HTML 轻应用公网分享。',
 	h1: '用 Sealos Desktop 5 分钟上线高频云端场景',
 	lead: '围绕 AI 伴侣、开源 Agent、个人工具与全栈带库项目，提供开箱即用的官方模板、自然语言同画布编排与按量付费托管方案。',
 } as const;
@@ -28,6 +31,17 @@ export interface UseCaseCardItem {
 }
 
 export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
+	{
+		id: 'migrate-from-zeabur',
+		badge: '云端迁移',
+		title: '从 Zeabur 迁入 Sealos：桌面端 Agent 一句 Prompt 平滑迁入',
+		description:
+			'支持共享集群、租用独立服务器与自有服务器平滑迁出：内置 BuildKit 重打私有镜像，内网隧道无损迁库并校验行数，先验临时 HTTPS 再切域名，无月租按秒计费。',
+		href: ZEABUR_MIGRATION_PATH,
+		ctaLabel: '查看 Zeabur 平滑迁移方案',
+		highlights: [`北京区低至 ${formatCny(zeaburLiteBja.monthlyTotal)} 起/月`, '首登实名领 ¥10', '支持新加坡免备案'],
+		featured: true,
+	},
 	{
 		id: 'deepseek-harness',
 		badge: '热门主推',

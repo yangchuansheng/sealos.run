@@ -1,0 +1,107 @@
+.wrapper {
+	container-type: inline-size;
+	overflow-x: auto;
+	max-inline-size: 100%;
+}
+
+.wrapper:focus-visible {
+	outline: 2px solid var(--brand);
+	outline-offset: 2px;
+}
+
+.table {
+	inline-size: 100%;
+	border-collapse: collapse;
+	border-spacing: 0;
+}
+
+.table thead th {
+	text-wrap: balance;
+}
+
+.mobileLabel {
+	display: none;
+}
+
+@container (width < 680px) {
+	.wrapper {
+		border: 0;
+		background: transparent;
+		box-shadow: none;
+	}
+
+	.table {
+		border: 0;
+		background: transparent;
+	}
+
+	.table,
+	.table tbody,
+	.table tr,
+	.table th,
+	.table td {
+		display: block;
+	}
+
+	/* Keep thead accessible to screen readers instead of display:none */
+	.table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.table tbody {
+		display: flex;
+		flex-direction: column;
+		gap: 0.875rem;
+	}
+
+	.table tr {
+		overflow: hidden;
+		border: 1px solid rgb(228 228 231 / 85%);
+		border-radius: 14px;
+		background: #ffffff;
+	}
+
+	.table tbody th {
+		border-right: 0;
+		border-bottom: 1px solid rgb(228 228 231 / 75%);
+		background: #fafafa;
+		padding: 0.75rem 1rem;
+		font-size: 0.875rem;
+	}
+
+	.table td {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		border-right: 0;
+		border-bottom: 1px solid rgb(228 228 231 / 65%);
+		padding: 0.75rem 1rem;
+	}
+
+	.table td:nth-child(2) {
+		border-left: 3px solid #005bff;
+		background: #f5f8ff;
+	}
+
+	.table td:last-child {
+		border-bottom: 0;
+	}
+
+	.mobileLabel {
+		display: block;
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: var(--muted-foreground);
+	}
+
+	.mobileLabelBrand {
+		color: var(--brand);
+		font-weight: 600;
+	}
+}

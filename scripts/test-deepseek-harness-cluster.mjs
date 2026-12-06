@@ -220,12 +220,15 @@ test('builds Hub 6-node JSON-LD @graph synchronized with visible steps and FAQs 
 	assert.equal(/sealox/i.test(serialized), false);
 });
 
-test('builds /use-cases index CollectionPage + BreadcrumbList JSON-LD with 4 real cards', () => {
-	assert.equal(USE_CASE_CARDS.length, 4);
-	assert.equal(USE_CASE_CARDS[1].href, '/products/app-store?q=openclaw#templates');
-	assert.equal(USE_CASE_CARDS[2].href, '/use-cases/deepseek-harness#maibot');
-	assert.equal(USE_CASE_CARDS[2].secondaryLink?.href, '/products/app-store?q=maibot#templates');
-	assert.equal(USE_CASE_CARDS[3].href, '/#download');
+test('builds /use-cases index CollectionPage + BreadcrumbList JSON-LD with 5 real cards', () => {
+	assert.equal(USE_CASE_CARDS.length, 5);
+	const byId = new Map(USE_CASE_CARDS.map((card) => [card.id, card]));
+	assert.equal(byId.get('migrate-from-zeabur')?.href, '/use-cases/migrate-from-zeabur');
+	assert.equal(byId.get('deepseek-harness')?.href, '/use-cases/deepseek-harness');
+	assert.equal(byId.get('openclaw')?.href, '/products/app-store?q=openclaw#templates');
+	assert.equal(byId.get('maibot')?.href, '/use-cases/deepseek-harness#maibot');
+	assert.equal(byId.get('maibot')?.secondaryLink?.href, '/products/app-store?q=maibot#templates');
+	assert.equal(byId.get('local-html-share')?.href, '/#download');
 	const graph = buildUseCasesIndexJsonLd()['@graph'];
 	assert.deepEqual(
 		graph.map((node) => node['@type']),
