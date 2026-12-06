@@ -14,6 +14,8 @@
 		"baidu:submit": "node scripts/submit-baidu-urls.mjs",
 		"typecheck": "tsc --noEmit",
 		"test:db": "node --test libs/db/*.test.ts",
+		"test:blog": "node --test libs/blog/*.test.ts",
+		"test:blog-migration": "node --test scripts/migrate-blog-mdx-to-feishu.test.ts",
 		"test:showcase": "node --test libs/showcase/*.test.ts",
 		"test:content": "node --test scripts/monorepo-migration.test.ts",
 		"test:acquisition": "node --test scripts/test-acquisition-handoff.mjs",

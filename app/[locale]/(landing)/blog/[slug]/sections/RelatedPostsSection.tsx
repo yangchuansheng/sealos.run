@@ -66,8 +66,13 @@ interface RelatedPostsSectionPropsWithTitle extends RelatedPostsSectionProps {
 	title: string;
 }
 
-export function RelatedPostsSection({ currentPost, locale, limit = 5, title }: RelatedPostsSectionPropsWithTitle) {
-	const allPosts = getAllPosts(locale);
+export async function RelatedPostsSection({
+	currentPost,
+	locale,
+	limit = 5,
+	title,
+}: RelatedPostsSectionPropsWithTitle) {
+	const allPosts = await getAllPosts(locale);
 	const relatedPosts = getRelatedPosts(currentPost, allPosts, limit);
 
 	if (relatedPosts.length === 0) {

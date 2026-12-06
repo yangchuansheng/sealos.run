@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { DefaultBlogCoverImage } from '@/assets';
-import { EyeIcon, FramedCalendarIcon } from '@/assets/icons';
+import { FramedCalendarIcon } from '@/assets/icons';
 import { formatDate } from '@/libs/blog/date-utils';
 import { getHotPosts } from '@/libs/blog/utils';
 import { Card } from '@/libs/components/ui/card';
@@ -9,8 +9,7 @@ import { Link } from '@/libs/i18n/navigation';
 import { getTranslations } from '@/libs/i18n/server';
 
 export default async function HotPostsSection({ locale }: { locale: string }) {
-	const t = await getTranslations('pages.blog.sections.hotPosts');
-	const hotPosts = getHotPosts(locale, 3);
+	const [t, hotPosts] = await Promise.all([getTranslations('pages.blog.sections.hotPosts'), getHotPosts(locale, 3)]);
 
 	return (
 		<section className='container pt-36 pb-18'>
@@ -28,6 +27,7 @@ export default async function HotPostsSection({ locale }: { locale: string }) {
 									src={post.thumbnail || DefaultBlogCoverImage}
 									alt={post.title}
 									fill
+									unoptimized
 									className='object-cover'
 								/>
 							</div>
@@ -41,13 +41,6 @@ export default async function HotPostsSection({ locale }: { locale: string }) {
 											className='text-brand size-4'
 										/>
 										<span>{formatDate(post.date, locale)}</span>
-									</div>
-									<div className='flex items-center gap-1'>
-										<Icon
-											src={EyeIcon}
-											className='text-brand size-4'
-										/>
-										<span>{t('views', { views: post.views })}</span>
 									</div>
 								</div>
 							</div>

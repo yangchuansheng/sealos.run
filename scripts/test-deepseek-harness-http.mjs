@@ -288,8 +288,15 @@ test('GET /llms.txt and GET /sitemap.xml expose /use-cases, Hub, and all 5 Spoke
 	const sitemapXml = await sitemapResponse.text();
 	assert.ok(sitemapXml.includes('<loc>https://sealos.cn/use-cases</loc>'));
 	assert.ok(sitemapXml.includes('<loc>https://sealos.cn/use-cases/deepseek-harness</loc>'));
+
+	const blogSitemapResponse = await fetch(`${baseUrl}/blog/sitemap.xml`);
+	assert.equal(blogSitemapResponse.status, 200);
+	const blogSitemapXml = await blogSitemapResponse.text();
 	for (const slug of SPOKE_SLUGS) {
-		assert.ok(sitemapXml.includes(`<loc>https://sealos.cn/blog/${slug}</loc>`), `sitemap.xml missing ${slug}`);
+		assert.ok(
+			blogSitemapXml.includes(`<loc>https://sealos.cn/blog/${slug}</loc>`),
+			`blog/sitemap.xml missing ${slug}`,
+		);
 	}
 });
 

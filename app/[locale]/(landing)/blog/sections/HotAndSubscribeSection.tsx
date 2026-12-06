@@ -7,8 +7,11 @@ import { Link } from '@/libs/i18n/navigation';
 import { getTranslations } from '@/libs/i18n/server';
 
 export default async function HotAndSubscribeSection({ locale }: { locale: string }) {
-	const t = await getTranslations('pages.blog.sections.hotAndSubscribe');
-	const recentPosts = getAllPosts(locale).slice(0, 3);
+	const [t, allPosts] = await Promise.all([
+		getTranslations('pages.blog.sections.hotAndSubscribe'),
+		getAllPosts(locale),
+	]);
+	const recentPosts = allPosts.slice(0, 3);
 
 	return (
 		<section className='container'>

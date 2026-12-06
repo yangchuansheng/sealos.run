@@ -113,6 +113,39 @@ export function parseValidSitemapDate(value: string | undefined): Date | undefin
 	return Number.isNaN(timestamp) ? undefined : new Date(timestamp);
 }
 
+export function buildBlogSitemapEntries(input: {
+	siteUrl: string;
+	defaultLocale?: string;
+	locales?: ReadonlyArray<string>;
+	blogPosts: ReadonlyArray<{ url: string; date?: string }>;
+}): MetadataRoute.Sitemap {
+	const defaultLocale = input.defaultLocale ?? 'zh';
+	const locales = input.locales && input.locales.length > 0 ? input.locales : [defaultLocale];
+	const entries: MetadataRoute.Sitemap = [];
+	const seen = new Set<string>();
+
+	for (const post of input.blogPosts) {
+		const path = normalizeRoutePath(post.url, defaultLocale);
+		if (isExcludedSitemapPath(path, locales)) {
+			continue;
+		}
+		const url = `${input.siteUrl}${path}`;
+		if (seen.has(url)) {
+			continue;
+		}
+		seen.add(url);
+		const lastModified = parseValidSitemapDate(post.date);
+		entries.push({
+			url,
+			...(lastModified ? { lastModified } : {}),
+			changeFrequency: 'monthly',
+			priority: 0.6,
+		});
+	}
+
+	return entries;
+}
+
 export function buildSitemapEntries(input: {
 	siteUrl: string;
 	defaultLocale?: string;

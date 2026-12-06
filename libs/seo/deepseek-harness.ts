@@ -1,4 +1,4 @@
-import { ORGANIZATION_SAME_AS, SITE_NAME, SITE_URL } from './site';
+import { ORGANIZATION_SAME_AS, SITE_NAME, SITE_URL } from './site.ts';
 
 export { ORGANIZATION_SAME_AS, SITE_NAME, SITE_URL };
 export const USE_CASES_PATH = '/use-cases';

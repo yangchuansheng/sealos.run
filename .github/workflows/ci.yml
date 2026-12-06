@@ -53,6 +53,19 @@ jobs:
       - name: Test acquisition handoff and Clarity consent
         run: pnpm test:acquisition
 
+      - name: Test shared PG pool and rate limiter
+        env:
+          TEST_DATABASE_URL: postgresql://showcase_test@127.0.0.1:5432/showcase_test
+        run: pnpm test:db
+
+      - name: Test Feishu blog backend, catalog cache, and code tokenizer
+        env:
+          TEST_DATABASE_URL: postgresql://showcase_test@127.0.0.1:5432/showcase_test
+        run: pnpm test:blog
+
+      - name: Test legacy Chinese blog MDX migration round-trip
+        run: pnpm test:blog-migration
+
       - name: Test showcase publication and voting
         env:
           SHOWCASE_TEST_DATABASE_URL: postgresql://showcase_test@127.0.0.1:5432/showcase_test

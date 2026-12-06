@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
-import { buildSitemapEntries, parseValidSitemapDate } from './sitemap.ts';
+import { pathToFileURL } from 'node:url';
+import { buildBlogSitemapEntries, buildSitemapEntries, parseValidSitemapDate } from './sitemap.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 
@@ -79,4 +80,83 @@ test('showcase sitemap keeps fail-loud throw and omits synthetic lastModified', 
 	const showcaseSitemap = await fs.readFile(path.join(repoRoot, 'app/showcase/sitemap.ts'), 'utf8');
 	assert.ok(showcaseSitemap.includes('throw new Error('));
 	assert.equal(showcaseSitemap.includes('lastModified'), false);
+});
+
+test('blog sitemap builds valid entries, stays isolated in /blog/sitemap.xml, and is declared in robots.ts', async () => {
+	const entries = buildBlogSitemapEntries({
+		siteUrl: 'https://sealos.cn',
+		blogPosts: [
+			{ url: '/blog/post-a', date: '2026-12-04' },
+			{ url: '/zh/blog/post-a', date: '2026-12-04' },
+			{ url: '/blog/bad-date', date: '2026-02-31' },
+			{ url: '/invite/NOPE', date: '2026-12-04' },
+		],
+	});
+	assert.deepEqual(
+		entries.map((e) => e.url),
+		['https://sealos.cn/blog/post-a', 'https://sealos.cn/blog/bad-date'],
+	);
+	assert.ok(entries[0]?.lastModified instanceof Date);
+	assert.equal(entries[1]?.lastModified, undefined);
+
+	const mainSitemap = await fs.readFile(path.join(repoRoot, 'app/sitemap.ts'), 'utf8');
+	assert.equal(mainSitemap.includes('getAllPosts'), false, 'main /sitemap.xml must not couple to dynamic blog S3');
+	assert.equal(mainSitemap.includes('force-dynamic'), false, 'main /sitemap.xml should remain static');
+
+	const blogSitemap = await fs.readFile(path.join(repoRoot, 'app/blog/sitemap.ts'), 'utf8');
+	assert.ok(blogSitemap.includes("export const dynamic = 'force-dynamic'"));
+	assert.ok(blogSitemap.includes('getAllPosts'));
+
+	const robotsTs = await fs.readFile(path.join(repoRoot, 'app/robots.ts'), 'utf8');
+	assert.ok(robotsTs.includes('/blog/sitemap.xml'));
+
+	const proxyTs = await fs.readFile(path.join(repoRoot, 'proxy.ts'), 'utf8');
+	assert.ok(proxyTs.includes('blog/sitemap[.]xml'), 'proxy.ts must exclude blog/sitemap.xml from i18n rewrite');
+});
+
+test('Baidu URL submission script collects sealos.cn URLs from both sitemaps, interleaves them fairly, and fails closed', async () => {
+	const scriptHref = pathToFileURL(path.join(repoRoot, 'scripts/submit-baidu-urls.mjs')).href;
+	const baiduModule = (await import(scriptHref)) as {
+		SITEMAP_URLS?: string[];
+		getAllSitemapUrls?: (sitemapUrls: string[], fetchImpl?: typeof fetch) => Promise<string[]>;
+	};
+	const sitemapUrls = baiduModule.SITEMAP_URLS;
+	const getAllSitemapUrls = baiduModule.getAllSitemapUrls;
+	assert.deepEqual(sitemapUrls, ['https://sealos.cn/sitemap.xml', 'https://sealos.cn/blog/sitemap.xml']);
+	assert.ok(sitemapUrls && typeof getAllSitemapUrls === 'function');
+
+	const fetched: string[] = [];
+	const urls = await getAllSitemapUrls(sitemapUrls, async (input) => {
+		const url = String(input);
+		fetched.push(url);
+		if (url.endsWith('/blog/sitemap.xml')) {
+			return new Response(
+				'<urlset><url><loc>https://sealos.cn/blog/post-a</loc></url><url><loc>https://sealos.cn/blog/post-b</loc></url><url><loc>https://sealos.cn/</loc></url></urlset>',
+				{ status: 200 },
+			);
+		}
+		return new Response(
+			'<urlset><url><loc>https://sealos.cn/</loc></url><url><loc>https://sealos.cn/docs</loc></url></urlset>',
+			{ status: 200 },
+		);
+	});
+	assert.deepEqual(fetched, ['https://sealos.cn/sitemap.xml', 'https://sealos.cn/blog/sitemap.xml']);
+	// Round-robin merge: a small BAIDU_SUBMIT_LIMIT quota reaches blog URLs instead of them being
+	// appended after all 492 main-sitemap URLs and deterministically sliced away.
+	assert.deepEqual(urls, [
+		'https://sealos.cn/',
+		'https://sealos.cn/blog/post-a',
+		'https://sealos.cn/docs',
+		'https://sealos.cn/blog/post-b',
+	]);
+
+	await assert.rejects(
+		() =>
+			getAllSitemapUrls(sitemapUrls, async (input) =>
+				String(input).endsWith('/blog/sitemap.xml')
+					? new Response('boom', { status: 500 })
+					: new Response('<urlset><url><loc>https://sealos.cn/</loc></url></urlset>', { status: 200 }),
+			),
+		/failed to fetch sitemap.*\/blog\/sitemap\.xml/,
+	);
 });

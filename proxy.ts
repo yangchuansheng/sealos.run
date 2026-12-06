@@ -11,6 +11,6 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
 	matcher: [
-		'/((?!api|_next/static|_next/image|appstore/icons/|appstore/screenshots/|appstore/assets/|appstore/og/|images/|icons/|favicon/|favicon.ico|logo.svg|sealos.svg|sealos-full.svg|robots.txt|sitemap.xml|showcase/sitemap[.]xml|llms.txt|rss.xml).*)',
+		'/((?!api|_next/static|_next/image|appstore/icons/|appstore/screenshots/|appstore/assets/|appstore/og/|images/|icons/|favicon/|favicon.ico|logo.svg|sealos.svg|sealos-full.svg|robots.txt|sitemap.xml|blog/sitemap[.]xml|showcase/sitemap[.]xml|llms.txt|rss.xml).*)',
 	],
 };

@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 
-const SITE_URL = 'https://sealos.run';
-const BAIDU_PUSH_SITE = 'sealos.run';
+// The sitemap generators emit https://sealos.cn <loc> values (libs/seo/site.ts SITE_URL), and
+// sealos.run 301-redirects here — so fetch, filter, and push must all use the sealos.cn identity
+// or the sealos.run host filter silently drops every URL.
+const SITE_URL = 'https://sealos.cn';
+const BAIDU_PUSH_SITE = 'sealos.cn';
 const BAIDU_PUSH_TOKEN = 's0WDXgyIGeCTyBzC';
 const BAIDU_PUSH_ENDPOINT = 'http://data.zz.baidu.com/urls';
-const SITEMAP_URL = `${SITE_URL}/sitemap.xml`;
+export const SITEMAP_URLS = [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/blog/sitemap.xml`];
 
 async function submitBaiduUrls() {
-	const urls = limitUrls(await getSitemapUrls(SITEMAP_URL), getSubmitLimit());
+	const urls = limitUrls(await getAllSitemapUrls(SITEMAP_URLS), getSubmitLimit());
 
 	if (urls.length === 0) {
-		throw new Error(`no urls found in sitemap: ${SITEMAP_URL}`);
+		throw new Error(`no urls found in sitemaps: ${SITEMAP_URLS.join(', ')}`);
 	}
 
 	const endpoint = new URL(BAIDU_PUSH_ENDPOINT);
@@ -44,8 +47,29 @@ async function submitBaiduUrls() {
 	};
 }
 
-async function getSitemapUrls(sitemapUrl) {
-	const response = await fetch(sitemapUrl, {
+// Merge per-sitemap URL lists round-robin so a BAIDU_SUBMIT_LIMIT quota is shared fairly and
+// blog URLs (appended last by the generators) are never deterministically starved.
+export async function getAllSitemapUrls(sitemapUrls, fetchImpl = fetch) {
+	const perSitemap = [];
+	for (const sitemapUrl of sitemapUrls) {
+		perSitemap.push(await getSitemapUrls(sitemapUrl, fetchImpl));
+	}
+	const merged = [];
+	for (let i = 0; ; i++) {
+		let exhausted = true;
+		for (const urls of perSitemap) {
+			if (i < urls.length) {
+				exhausted = false;
+				merged.push(urls[i]);
+			}
+		}
+		if (exhausted) break;
+	}
+	return [...new Set(merged)];
+}
+
+async function getSitemapUrls(sitemapUrl, fetchImpl = fetch) {
+	const response = await fetchImpl(sitemapUrl, {
 		headers: {
 			Accept: 'application/xml,text/xml,text/plain,*/*',
 		},

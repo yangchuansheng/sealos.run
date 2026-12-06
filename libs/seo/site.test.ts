@@ -67,7 +67,8 @@ test('public SEO files do not hardcode https://sealos.run while preserving Baidu
 	assert.ok(legalPages.includes('主站域名 sealos.cn'));
 
 	const baiduScript = await fs.readFile(path.join(repoRoot, 'scripts/submit-baidu-urls.mjs'), 'utf8');
-	assert.ok(baiduScript.includes("const SITE_URL = 'https://sealos.run';"));
+	assert.ok(baiduScript.includes("const SITE_URL = 'https://sealos.cn';"));
+	assert.ok(baiduScript.includes("const BAIDU_PUSH_SITE = 'sealos.cn';"));
 });
 
 test('serializeJsonLd escapes < to prevent </script> breakout while preserving valid JSON', () => {
@@ -283,6 +284,13 @@ test('layout, landing, blog, and showcase metadata declare openGraph images and 
 	assert.ok(showcaseDetail.includes("'@type': 'BreadcrumbList'"));
 	assert.ok(showcaseDetail.includes("type='application/ld+json'"));
 	assert.ok(showcaseDetail.includes('dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}'));
+
+	const blogDetail = await fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/page.tsx'), 'utf8');
+	assert.ok(blogDetail.includes("type='application/ld+json'"));
+	assert.ok(
+		blogDetail.includes('dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}'),
+		'blog detail JSON-LD must use serializeJsonLd(jsonLd) to prevent </script> breakout XSS',
+	);
 });
 
 test('blog MDX files contain no duplicate top-level H1 outside fenced code blocks and no mdx-components-test fixture', async () => {

@@ -2,12 +2,12 @@
 
 import { debounce } from 'radash';
 import React from 'react';
-import type { BlogCategory, BlogPost } from '@/libs/blog/types';
+import type { BlogCategory, PublicBlogPost } from '@/libs/blog/types';
 import { isRoutingLocale } from '@/libs/i18n/routing';
 
 interface UseCategoriesAndListProps {
 	initialCategories: BlogCategory[];
-	initialPosts: BlogPost[];
+	initialPosts: PublicBlogPost[];
 	locale: string;
 }
 
@@ -26,7 +26,7 @@ export function useCategoriesAndList({
 	const [selectedCategory, setSelectedCategory] = React.useState<string | null>(null);
 	const [isSearchOpen, setIsSearchOpen] = React.useState(false);
 	const [searchQuery, setSearchQuery] = React.useState('');
-	const [searchResults, setSearchResults] = React.useState<BlogPost[]>([]);
+	const [searchResults, setSearchResults] = React.useState<PublicBlogPost[]>([]);
 	const [isPending, startTransition] = React.useTransition();
 
 	const filteredPosts = React.useMemo(() => {
@@ -87,7 +87,7 @@ export function useCategoriesAndList({
 							const normalized = currentStrip(item.url);
 							return currentPosts.find((post) => post.url === normalized);
 						})
-						.filter((post): post is BlogPost => post !== undefined);
+						.filter((post): post is PublicBlogPost => post !== undefined);
 
 					setSearchResults(foundPosts);
 				} else {

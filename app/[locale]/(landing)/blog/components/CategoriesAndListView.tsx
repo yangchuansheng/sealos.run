@@ -2,9 +2,9 @@
 
 import Image from 'next/image';
 import { DefaultBlogCoverImage } from '@/assets';
-import { EyeIcon, FramedCalendarIcon, FramedClockIcon, PersonIcon, SearchIcon, XIcon } from '@/assets/icons';
+import { FramedCalendarIcon, FramedClockIcon, PersonIcon, SearchIcon, XIcon } from '@/assets/icons';
 import { formatDate } from '@/libs/blog/date-utils';
-import type { BlogCategory, BlogPost } from '@/libs/blog/types';
+import type { BlogCategory, PublicBlogPost } from '@/libs/blog/types';
 import { Icon } from '@/libs/components/ui/icon';
 import { useTranslations } from '@/libs/i18n/client';
 import { Link } from '@/libs/i18n/navigation';
@@ -13,7 +13,7 @@ import { useCategoriesAndList } from '../utils/useCategoriesAndList';
 
 interface CategoriesAndListViewProps {
 	initialCategories: BlogCategory[];
-	initialPosts: BlogPost[];
+	initialPosts: PublicBlogPost[];
 	locale: string;
 }
 
@@ -126,7 +126,7 @@ function PostList({
 	isSearching,
 	searchQuery,
 }: {
-	posts: BlogPost[];
+	posts: PublicBlogPost[];
 	locale: string;
 	isSearching: boolean;
 	searchQuery: string;
@@ -167,6 +167,7 @@ function PostList({
 									src={post.thumbnail || DefaultBlogCoverImage}
 									alt={post.title}
 									fill
+									unoptimized
 									className='object-cover'
 								/>
 							</div>
@@ -192,13 +193,6 @@ function PostList({
 										className='text-brand size-4'
 									/>
 									<span>{t('readingTime', { minutes: post.readingTime })}</span>
-								</div>
-								<div className='flex items-center gap-1.5'>
-									<Icon
-										src={EyeIcon}
-										className='text-brand size-4'
-									/>
-									<span>{t('views', { views: post.views })}</span>
 								</div>
 							</div>
 

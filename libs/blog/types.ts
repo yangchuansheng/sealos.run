@@ -17,6 +17,8 @@ export interface BlogPost {
 	slug: string;
 }
 
+export type PublicBlogPost = Omit<BlogPost, 'views'>;
+
 export interface BlogCategory {
 	name: string;
 	slug: string;
