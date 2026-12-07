@@ -28,6 +28,7 @@ operations/
 │   ├── topic_claim.py               # 按 P0>P1>P2 原子认领 briefed 选题（支持 --direction；锁忙=75，无可选题=2）
 │   ├── fetch_job.py                 # 实时从飞书拉取指定 Job 说明书正文
 │   ├── health_check.py              # 检查 sealos.cn/blog、sitemap 与飞书任务总表
+│   ├── seo_audit.py                 # 只读技术 SEO 巡检（H1 缓存/H2 hreflang与404/H3 体积/H5 Sitemap，0=零P0 / 10=有P0）
 │   ├── ops_inventory.py             # 只读全量巡检（退出码 0=正常 / 10=有待办 / 非0=异常）
 │   ├── report_archive.py            # 按 YYYY-MM 月份归档日报/站长分析/周报到飞书「运营报告归档」
 │   ├── blog_insights.py             # 拉取 GET /api/blog/insights 站内数据快照
@@ -61,8 +62,9 @@ python3 operations/scripts/topic_directions.py --direction DIR-001 --json
 python3 operations/scripts/topic_directions.py add-topic --direction DIR-001 --priority P0 --combos "n8n | 迁移教程" --title "..." --keyword "..." --intent "部署指南" --category "DevOps 实践" --slug "..." --evidence "..." --anti-cannibal "..."
 python3 operations/scripts/topic_claim.py --json
 
-# 5. 健康检查、全量巡检与按月归档报告
+# 5. 健康检查、技术 SEO 巡检、全量巡检与按月归档报告
 python3 operations/scripts/health_check.py
+python3 operations/scripts/seo_audit.py --markdown
 python3 operations/scripts/ops_inventory.py --touch-heartbeat
 python3 operations/scripts/report_archive.py --type daily --file /tmp/daily.md
 

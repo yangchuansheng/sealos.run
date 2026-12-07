@@ -314,15 +314,17 @@ class TestInitFeishuDb(unittest.TestCase):
                 self.assertIn(req_col, topic_field_names)
             self.assertEqual(client.records[(t_base, t_tbl)], [])
 
-            # 选题方向库 table inside same topics_base with 12 columns and 5 starter directions
+            # 选题方向库 table inside same topics_base with 12 columns and 9 starter directions
             d_tbl = ops["topics_base"]["directions_table_id"]
             self.assertTrue(d_tbl)
             dir_field_names = [f["name"] for f in client.fields[(t_base, d_tbl)]]
             self.assertEqual(dir_field_names[0], "方向编号")
             self.assertEqual(len(dir_field_names), 12)
             seeded_dirs = {r["fields"]["方向编号"]: r["fields"] for r in client.records[(t_base, d_tbl)]}
-            self.assertEqual(len(seeded_dirs), 5)
+            self.assertEqual(len(seeded_dirs), 9)
             self.assertEqual(seeded_dirs["DIR-001"]["优先级"], "P0")
+            self.assertEqual(seeded_dirs["DIR-006"]["优先级"], "P0")
+            self.assertEqual(seeded_dirs["DIR-008"]["优先级"], "P0")
 
             # Simulate user editing a direction and enabling search-daily before second run
             for r in client.records[(t_base, d_tbl)]:
@@ -347,7 +349,7 @@ class TestInitFeishuDb(unittest.TestCase):
             self.assertEqual(client.create_table_calls, tables_before)
             self.assertEqual(second["jobs_created"], 0)
             self.assertEqual(second["directions_created"], 0)
-            self.assertEqual(len(client.records[(t_base, d_tbl)]), 5)
+            self.assertEqual(len(client.records[(t_base, d_tbl)]), 9)
             recheck_dirs = {r["fields"]["方向编号"]: r["fields"] for r in client.records[(t_base, d_tbl)]}
             self.assertEqual(recheck_dirs["DIR-001"]["状态"], "暂停")
             self.assertEqual(len(client.records[(tasks_base, "tblM588xYVAHylTo")]), 8)

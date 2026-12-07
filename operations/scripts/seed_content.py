@@ -237,9 +237,9 @@ STARTER_DIRECTIONS: list[dict[str, Any]] = [
         "方向名称": "开源 AI 与 Agent 云端托管实战",
         "优先级": "P1",
         "状态": "活跃",
-        "实体词池": "Dify, n8n, FastGPT, Ollama, Open WebUI, LobeChat",
+        "实体词池": "Dify, n8n, FastGPT, Ollama, Open WebUI, LobeChat, DeepSeek, AstrBot, OpenClaw",
         "意图词池": "架构与成本实测, 常见报错排查",
-        "修饰与地区变体词": "24小时托管, 按量计费, 国内直连, 自托管",
+        "修饰与地区变体词": "24小时托管, 按量计费, 国内直连, 自托管, 私有化部署",
         "博客分类": "AI 实战",
         "目标载体与防互抢": "「{项目} 一键部署」由 /products/app-store/<slug> 承接；博客专写生产架构、真实成本实测与排障，强绑商店模板内链导权。",
         "必绑内链目标": "/products/app-store, /pricing/payg, /products/aiproxy",
@@ -251,13 +251,13 @@ STARTER_DIRECTIONS: list[dict[str, Any]] = [
         "方向名称": "PaaS 与面板竞品对比及迁移",
         "优先级": "P1",
         "状态": "活跃",
-        "实体词池": "Railway, Vercel, Render, Heroku, 宝塔面板, 阿里云轻量",
+        "实体词池": "Railway, Vercel, Render, Fly.io, Heroku, Coolify, Dokploy, 宝塔面板, 阿里云轻量",
         "意图词池": "对比与替代, 迁移实战",
-        "修饰与地区变体词": "按量计费, 免运维, 成本对比, 国内访问",
+        "修饰与地区变体词": "替代方案, 搬家, 託管, 按量计费, 免运维, 成本对比, 国内访问",
         "博客分类": "DevOps 实践",
         "目标载体与防互抢": "对比保持客观中立无贬损；突出按量计费与从 0 到大无需迁走的路径差异，不与 /pricing/payg 抢纯价格词。",
         "必绑内链目标": "/pricing/payg, /products/launchpad, /products/database",
-        "时效截止与备注": "所有费用对比须基于当下实测公开定价页，严禁编造或使用过期价格。",
+        "时效截止与备注": "所有费用对比须基于当下实测公开定价页，严禁编造或使用过期价格；兼顾简繁搜索习惯。",
         "进度总览": "",
     },
     {
@@ -272,6 +272,62 @@ STARTER_DIRECTIONS: list[dict[str, Any]] = [
         "目标载体与防互抢": "不与 /products/database 或现有 /blog/database-on-kubernetes 重复；聚焦内网隔离、凭据管理、备份恢复与资源配额实操。",
         "必绑内链目标": "/products/database, /docs/getting-started/create-database, /docs/guides/databases, /docs/billing/resource-quotas",
         "时效截止与备注": "同步覆盖官网博客「安全加固」「性能优化」0 篇分类空白。",
+        "进度总览": "",
+    },
+    {
+        "方向编号": "DIR-006",
+        "方向名称": "小程序 / App / 网页全栈后端云部署",
+        "优先级": "P0",
+        "状态": "活跃",
+        "实体词池": "微信小程序后端, App后端API, Next.js全栈应用, Uni-app与H5项目, Node.js与Python后端",
+        "意图词池": "快速上线与HTTPS配置, 低成本弹性扩容",
+        "修饰与地区变体词": "免配Nginx, 自动SSL证书, 域名绑定, 前后端分离, 个人开发者, 独立开发",
+        "博客分类": "DevOps 实践",
+        "目标载体与防互抢": "聚焦从代码到线上可用公网 HTTPS 服务的一体化路径；突出省去买服务器+配Nginx+续证书+配数据库全流程，不与通用 Docker 入门文档重复。",
+        "必绑内链目标": "/products/launchpad, /products/devbox, /products/database, /pricing/payg",
+        "时效截止与备注": "高意图全栈转化方向；面向独立开发者与小团队，强调开箱即用与按量计费。",
+        "进度总览": "",
+    },
+    {
+        "方向编号": "DIR-007",
+        "方向名称": "多工具组合栈一键云端托管",
+        "优先级": "P1",
+        "状态": "活跃",
+        "实体词池": "Dify+Postgres+Redis, n8n+Firecrawl, Next.js+Supabase, AstrBot+DeepSeek, FastGPT+向量库",
+        "意图词池": "组合架构实战, 成本与稳定性实测",
+        "修饰与地区变体词": "生产部署, 内网互通, 一键模板组合, 私有化部署",
+        "博客分类": "AI 实战",
+        "目标载体与防互抢": "单应用「一键部署」由 /products/app-store/<slug> 承接；本方向专打多组件串联的生产架构、内网直连与真实资源配额，强绑对应商店模板页导权。",
+        "必绑内链目标": "/products/app-store, /products/database, /products/aiproxy, /pricing/payg",
+        "时效截止与备注": "对应 SEO 100× 高客单价组合栈策略；每篇至少强绑 2–3 个商店模板与定价页内链。",
+        "进度总览": "",
+    },
+    {
+        "方向编号": "DIR-008",
+        "方向名称": "按量计费省钱对比与免运维实战",
+        "优先级": "P0",
+        "状态": "活跃",
+        "实体词池": "闲置包月ECS替代, 个人全栈低成本托管, 测试预览环境按需启停, 中小团队K8s降本免运维",
+        "意图词池": "账单对比与省钱方案, 免运维架构改造",
+        "修饰与地区变体词": "按量计费, 便宜云服务器, 闲置停机省钱, 不用雇专职运维, 成本账单拆解",
+        "博客分类": "性能优化",
+        "目标载体与防互抢": "客观引用公开官网计费规则做透明算账，严禁编造价格或贬损友商；不与 /pricing/payg 抢纯品牌定价词，聚焦包月闲置浪费与免运维成本决策对比。",
+        "必绑内链目标": "/pricing/payg, /docs/billing/resource-quotas, /products/launchpad, /products/devbox",
+        "时效截止与备注": "填补「性能优化」分类空白；主打真实透明的按量计费与省运维人力账本。",
+        "进度总览": "",
+    },
+    {
+        "方向编号": "DIR-009",
+        "方向名称": "云开发 DevBox、Desktop 与自动化运维实战",
+        "优先级": "P1",
+        "状态": "活跃",
+        "实体词池": "DevBox云端开发环境, Sealos Desktop客户端, AI Proxy多模型网关, 自动化CI/CD与回滚运维",
+        "意图词池": "实战上手与提效对比, 常见痛点解决",
+        "修饰与地区变体词": "云开发, 团队环境一致, AI Coding直连上线, 自动运维, 一键回滚, 监控告警",
+        "博客分类": "Kubernetes 教程",
+        "目标载体与防互抢": "聚焦开发者真实工作流痛点（本地环境配崩、代码写完上线难、多模型 Key 难管、无专职运维排障），自然引出产品能力，严禁写成功能说明书或使用「云操作系统」。",
+        "必绑内链目标": "/products/devbox, /products/aiproxy, /downloads, /docs/guides/app-management",
+        "时效截止与备注": "覆盖云开发、客户端提效、多模型网关与运维自动化核心产品线场景。",
         "进度总览": "",
     },
 ]
@@ -385,9 +441,10 @@ STARTER_JOBS: list[dict[str, Any]] = [
 
 ## 怎么做
 1. 打卡开始：`python3 operations/scripts/job_done.py --start blog-insights-daily`。
-2. 运行：`python3 operations/scripts/blog_insights.py`（自动从本机 `~/.sealos-blog-preview/prod-blog-secrets.txt` 或环境变量读取 `BLOG_DRAFT_KEYS`，调用 `GET https://sealos.cn/api/blog/insights`）。
-3. 核对生成的 `operations/data/insights/YYYY-MM-DD.json` 中文章总数、分类分布及 Top 浏览文章。
-4. 打卡完成：`python3 operations/scripts/job_done.py blog-insights-daily "已拉取 N 篇站内博客快照"`。
+2. 先跑只读技术 SEO 每日快照：`python3 operations/scripts/seo_audit.py --markdown`（落盘 `operations/data/seo-audit/YYYY-MM-DD.json`；退出码 `0` 表示零 P0，`10` 表示存在待工程 PR 修复的 P0 技术 SEO 项，`1` 表示站点或网络异常）。
+3. 运行：`python3 operations/scripts/blog_insights.py`（自动从本机 `~/.sealos-blog-preview/prod-blog-secrets.txt` 或环境变量读取 `BLOG_DRAFT_KEYS`，调用 `GET https://sealos.cn/api/blog/insights`）。
+4. 核对生成的 `operations/data/insights/YYYY-MM-DD.json` 中文章总数、分类分布及 Top 浏览文章。
+5. 打卡完成：`python3 operations/scripts/job_done.py blog-insights-daily "已拉取 N 篇站内博客快照；技术 SEO 巡检 P0=X 项"`。
 
 ## 完成标准
 - 当日 `operations/data/insights/YYYY-MM-DD.json` 存在且 JSON 合法，包含 `items` 数组。
@@ -649,7 +706,8 @@ STARTER_JOBS: list[dict[str, Any]] = [
 2. 收集当日真实事实（禁止估算或口头补全）：
    - 飞书 `每日执行清单` 当日全部槽位状态与执行证据；
    - `operations/data/insights/YYYY-MM-DD.json`（如有昨日快照则给出浏览增量 Top 变化，无昨日快照则如实说明「首日基准」）；
-   - 飞书 `选题与内容管线` 状态分布、当日新增/已发布/阻塞卡片明细，并运行 `python3 operations/scripts/topic_directions.py --sync-progress --json` 汇总各方向覆盖进度（做了多少 / 哪些做了 / 哪些没做 / 阻塞与临期预警）；
+   - 飞书 `选题与内容管线` 状态分布、当日新增/已发布/待人工二次复核/阻塞卡片明细，并运行 `python3 operations/scripts/topic_directions.py --sync-progress --json` 汇总各方向覆盖进度（做了多少 / 哪些做了 / 哪些没做 / 阻塞与临期预警）；
+   - 运行 `python3 operations/scripts/seo_audit.py --markdown`（或读取当日 `operations/data/seo-audit/YYYY-MM-DD.json`），将 H1–H5 技术 SEO 实测健康表（缓存头、hreflang、迁移 404、HTML 体积、图片 alt、Sitemap 规模与昨日变化）嵌入日报，并对照 M1/M3/M6 目标追踪进展；
    - `operations/data/health/latest.json` 与 `operations/data/ops-state.json` 熔断告警记录。
 3. 运行 `python3 operations/scripts/report_archive.py --type daily --file <日报.md>`（自动建/复用当月目录 `运营报告归档/YYYY-MM/`，写入 `YYYY-MM-DD 官网运营日报` 并更新月度目录；周报传 `--type weekly` 归档为 `YYYY-Www 官网运营周报`）。
 4. 打卡完成：`python3 operations/scripts/job_done.py daily-report "日报已归档 <日报飞书URL>"`。
@@ -705,6 +763,7 @@ def render_truth_docs(cfg: dict[str, Any]) -> dict[str, tuple[str, str]]:
 | 2026-12-07 | 外部搜索数据首期状态 | `search-daily` 预置说明书并默认 `暂停`，站内 `blog-insights-daily` 默认 `启用` |
 | 2026-12-07 | 选题方向库与 SEO 100× 规则 | `选题与内容管线` Base 新增 `选题方向库` 表实现「人定词池、AI 算覆盖与缺口」；支持定时自驱 + CC 对话定向找选题与 `P0` 插队；博客强绑定应用商店/文档内链与结构化表格/FAQ，严格继续禁用「云操作系统」 |
 | 2026-12-07 | 内容质量、无来源配图与实操二次复核门禁 | 写前须调研 3–5 篇高可信技术参考并交叉验真；配图按自有/代码图/AI图三分流且正文与图注严禁加图片来源；前期不碰测试环境与浏览器，实操文机械拦截自动发布并停在飞书 `待审核` 提示人工二次复核，审稿与复核摘要同步回写飞书 `审稿与复核记录` |
+| 2026-12-07 | SEO 100× 运营引擎全量开启与偏向性方向扩展 | 方向库扩至 9 大方向（含简繁迁移词、全栈/小程序/App 后端、多工具组合栈、按量计费省钱对比、DevBox/Desktop/AI Proxy 实战）；接入每日只读技术 SEO 审计（H1-H5 缓存/hreflang/迁移404/Sitemap）并启用 4 个 CC 桌面定时班次；官网 `app/` 技术 SEO 代码改造单开独立工程 PR |
 """
 
     facts_md = f"""# Sealos 事实真相
