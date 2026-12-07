@@ -1,0 +1,38 @@
+{
+	"tenant_base_url": "https://fael3z0zfze.feishu.cn",
+	"site_base_url": "https://sealos.cn",
+	"runtime_identity": "bot",
+	"bot_app_id": "cli_a95e23f056ba5cc2",
+	"ops_space": {
+		"space_id": "7659369499686112212",
+		"root_node_token": "HJsFwORW3iDq5RkbL9tcxOj3nff",
+		"root_doc_id": "G1A3dmTofoH2sxxNOokcdfEnn4b",
+		"positioning_node_token": "Xbkvwg6ZUiX7KKk1B37cGp8Enth",
+		"tasks_base": {
+			"node_token": "RLtQwW3mBiiIUOkz4xPc6Ccenjf",
+			"base_token": "WP0LbayJbar3wAsZ5M3cV9tInhY",
+			"jobs_table_id": "tblM588xYVAHylTo",
+			"checklist_table_id": "tbl2KCYcywIiw0L7"
+		},
+		"job_docs_folder_token": "GJkhwflbVihfnxk69g8cgFLUnNe",
+		"topics_base": {
+			"node_token": "BdbGwFllqircRRk2sngcfqp2nfe",
+			"base_token": "GEAnbAGI3aVLyIsu8uRca1hYnLh",
+			"table_id": "tbllrC1MngAsgj0f",
+			"directions_table_id": "tblaSYdKMdeV4ins"
+		},
+		"truth_folder_token": "FJN2wE65fiJrLEk5CzYcf4yDn8d",
+		"truth_docs": {
+			"decisions_token": "XgOjwd5N2ixpHrkNu7IcQHsTnFg",
+			"facts_token": "Juqfw58kgiKk6dkc8FIcgUiEnMg",
+			"stories_token": "WNTIwBHs5ixRGokSfKUcXyArnrd"
+		},
+		"reports_folder_token": "UesDwevL5ioVC2krtTQcAM9cnXg"
+	},
+	"blog_cms": {
+		"space_id": "7715293433165777940",
+		"archive_node_token": "X9kCwOYIRiXRSxkngwRcFKkWnve",
+		"index_base_token": "TXf0bJ601aulHqsWfducxnmancd",
+		"index_table_id": "tbl9SIEo9TQGTqqB"
+	}
+}

@@ -41,3 +41,10 @@ reference/
 skills-lock.json
 .codex/
 .omx/
+
+# operations runtime snapshots and drafts
+operations/data/
+operations/work/
+operations/scripts/__pycache__/
+operations/scripts/tests/__pycache__/
+
