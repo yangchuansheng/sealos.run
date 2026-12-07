@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 7,
+	"forks_count": 6,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -96,7 +96,7 @@
 	"pull_request_creation_policy": "all",
 	"topics": [],
 	"visibility": "public",
-	"forks": 7,
+	"forks": 6,
 	"open_issues": 7,
 	"watchers": 5,
 	"default_branch": "main",
@@ -108,7 +108,7 @@
 		"pull": true
 	},
 	"temp_clone_token": "",
-	"network_count": 7,
+	"network_count": 6,
 	"subscribers_count": 0,
 	"requested_repo": "yangchuansheng/eaglerxserver"
 }

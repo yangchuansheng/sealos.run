@@ -83,7 +83,7 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 67,
+	"forks_count": 68,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -102,7 +102,7 @@
 	"pull_request_creation_policy": "all",
 	"topics": [],
 	"visibility": "public",
-	"forks": 67,
+	"forks": 68,
 	"open_issues": 32,
 	"watchers": 259,
 	"default_branch": "master",
@@ -114,7 +114,7 @@
 		"pull": true
 	},
 	"temp_clone_token": "",
-	"network_count": 67,
+	"network_count": 68,
 	"subscribers_count": 5,
 	"requested_repo": "jacobsmile/tmodloader1.4"
 }

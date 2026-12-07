@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/AykutSarac/jsoncrack.com/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/AykutSarac/jsoncrack.com/deployments",
 	"created_at": "2022-01-30T15:25:18Z",
-	"updated_at": "2026-12-01T19:02:57Z",
+	"updated_at": "2026-12-07T10:25:39Z",
 	"pushed_at": "2026-11-25T08:35:55Z",
 	"git_url": "git://github.com/AykutSarac/jsoncrack.com.git",
 	"ssh_url": "git@github.com:AykutSarac/jsoncrack.com.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/AykutSarac/jsoncrack.com",
 	"homepage": "https://jsoncrack.com/",
 	"size": 42058,
-	"stargazers_count": 44636,
-	"watchers_count": 44636,
+	"stargazers_count": 44702,
+	"watchers_count": 44702,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -87,7 +87,7 @@
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 48,
+	"open_issues_count": 49,
 	"license": {
 		"key": "apache-2.0",
 		"name": "Apache License 2.0",
@@ -103,8 +103,8 @@
 	"topics": ["csv", "diagrams", "graph", "json", "nextjs", "react", "tool", "visualization", "yaml"],
 	"visibility": "public",
 	"forks": 3588,
-	"open_issues": 48,
-	"watchers": 44636,
+	"open_issues": 49,
+	"watchers": 44702,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
@@ -115,6 +115,6 @@
 	},
 	"temp_clone_token": "",
 	"network_count": 3588,
-	"subscribers_count": 226,
+	"subscribers_count": 225,
 	"requested_repo": "aykutsarac/jsoncrack.com"
 }

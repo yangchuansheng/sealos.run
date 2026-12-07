@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/mage-ai/mage-ai/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/mage-ai/mage-ai/deployments",
 	"created_at": "2022-05-16T22:11:39Z",
-	"updated_at": "2026-12-01T13:39:58Z",
+	"updated_at": "2026-12-05T01:50:04Z",
 	"pushed_at": "2026-11-20T19:11:15Z",
 	"git_url": "git://github.com/mage-ai/mage-ai.git",
 	"ssh_url": "git@github.com:mage-ai/mage-ai.git",
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 998,
+	"forks_count": 1001,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 638,
+	"open_issues_count": 642,
 	"license": {
 		"key": "apache-2.0",
 		"name": "Apache License 2.0",
@@ -121,8 +121,8 @@
 		"transformation"
 	],
 	"visibility": "public",
-	"forks": 998,
-	"open_issues": 638,
+	"forks": 1001,
+	"open_issues": 642,
 	"watchers": 8852,
 	"default_branch": "master",
 	"permissions": {
@@ -155,7 +155,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 998,
+	"network_count": 1001,
 	"subscribers_count": 61,
 	"requested_repo": "mage-ai/mage-ai"
 }

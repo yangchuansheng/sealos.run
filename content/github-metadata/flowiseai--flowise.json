@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/FlowiseAI/Flowise/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/FlowiseAI/Flowise/deployments",
 	"created_at": "2023-03-31T12:23:09Z",
-	"updated_at": "2026-12-01T19:06:01Z",
+	"updated_at": "2026-12-07T10:06:12Z",
 	"pushed_at": "2026-08-13T12:38:19Z",
 	"git_url": "git://github.com/FlowiseAI/Flowise.git",
 	"ssh_url": "git@github.com:FlowiseAI/Flowise.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/FlowiseAI/Flowise",
 	"homepage": "https://flowiseai.com",
 	"size": 82933,
-	"stargazers_count": 55610,
-	"watchers_count": 55610,
+	"stargazers_count": 55607,
+	"watchers_count": 55607,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 25096,
+	"forks_count": 25080,
 	"mirror_url": null,
 	"archived": true,
 	"disabled": false,
-	"open_issues_count": 1031,
+	"open_issues_count": 1029,
 	"license": {
 		"key": "other",
 		"name": "Other",
@@ -120,9 +120,9 @@
 		"workflow-automation"
 	],
 	"visibility": "public",
-	"forks": 25096,
-	"open_issues": 1031,
-	"watchers": 55610,
+	"forks": 25080,
+	"open_issues": 1029,
+	"watchers": 55607,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
@@ -154,7 +154,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 25096,
-	"subscribers_count": 390,
+	"network_count": 25080,
+	"subscribers_count": 391,
 	"requested_repo": "flowiseai/flowise"
 }
