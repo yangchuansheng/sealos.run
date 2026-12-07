@@ -1,7 +1,9 @@
 import 'server-only';
+import { revalidatePath } from 'next/cache';
 import type { PoolClient } from 'pg';
 import { getOptionalPool } from '@/libs/db/pool';
 import { purgeExpiredRateLimits } from '@/libs/db/rate-limit';
+import { notifySearchEnginesOnBlogPublish } from '@/libs/seo/search-push';
 import { invalidateBlogCache } from './catalog';
 import { FeishuBlogClient, readBlogFeishuConfig } from './feishu-client';
 import { type DrainResult, reconcileBlog, runDrainLoop } from './reconcile';
@@ -36,9 +38,26 @@ export type ViewsFlushOutcome =
 	| { status: 'unconfigured'; missing: string[] }
 	| { status: 'failed'; reason: string };
 
+function revalidateBlogPaths(publishedSlugs: ReadonlyArray<string>, hasOffline: boolean): void {
+	revalidatePath('/zh');
+	revalidatePath('/');
+	revalidatePath('/zh/blog');
+	revalidatePath('/blog');
+	for (const slug of publishedSlugs) {
+		const cleanSlug = slug.trim().replace(/^\/+|\/+$/g, '');
+		if (!cleanSlug) continue;
+		revalidatePath(`/zh/blog/${cleanSlug}`);
+		revalidatePath(`/blog/${cleanSlug}`);
+	}
+	if (hasOffline) {
+		revalidatePath('/[locale]/(landing)/blog/[slug]', 'page');
+	}
+}
+
 export async function drainBlogSync(opts: {
 	scheduled: boolean;
 	force?: boolean;
+	revalidate?: boolean;
 	onPublished?: (slugs: string[]) => void;
 }): Promise<BlogSyncOutcome> {
 	const pool = getOptionalPool('BLOG_DATABASE_URL');
@@ -57,10 +76,11 @@ export async function drainBlogSync(opts: {
 	let db: PoolClient | undefined;
 	let destroy = false;
 
+	let outcome: BlogSyncOutcome;
 	try {
 		db = await pool.connect();
 		const conn = db;
-		const outcome = await runDrainLoop({
+		outcome = await runDrainLoop({
 			scheduled: opts.scheduled,
 			tryLock: async () => {
 				const res = await conn.query('select pg_try_advisory_lock($1) as locked', [BLOG_SYNC_LOCK_ID]);
@@ -108,18 +128,37 @@ export async function drainBlogSync(opts: {
 					{ force: Boolean(opts.force) },
 				),
 		});
-
-		if (outcome.status === 'ok' && (outcome.publishedSlugs.length > 0 || outcome.offlineCount > 0)) {
-			opts.onPublished?.(outcome.publishedSlugs);
-		}
-		return outcome;
 	} catch (error) {
 		destroy = true;
 		console.error('[blog] sync failed unexpectedly', error);
-		return { status: 'failed', passes: 0, reason: error instanceof Error ? error.message : '博客同步数据库异常' };
+		return {
+			status: 'failed',
+			passes: 0,
+			reason: error instanceof Error ? error.message : '博客同步数据库异常',
+			publishedSlugs: [],
+			offlineCount: 0,
+		};
 	} finally {
 		db?.release(destroy);
 	}
+
+	const publishedSlugs = 'publishedSlugs' in outcome ? outcome.publishedSlugs : [];
+	const offlineCount = 'offlineCount' in outcome ? outcome.offlineCount : 0;
+
+	if (publishedSlugs.length > 0 || offlineCount > 0) {
+		opts.onPublished?.(publishedSlugs);
+		if (opts.revalidate) {
+			revalidateBlogPaths(publishedSlugs, offlineCount > 0);
+		}
+	}
+
+	if (publishedSlugs.length > 0) {
+		await notifySearchEnginesOnBlogPublish(publishedSlugs).catch((pushError) => {
+			console.warn('[blog] search engine push error after publish', pushError);
+		});
+	}
+
+	return outcome;
 }
 
 export async function runBlogViewsFlush(opts: { scheduled: boolean }): Promise<ViewsFlushOutcome> {

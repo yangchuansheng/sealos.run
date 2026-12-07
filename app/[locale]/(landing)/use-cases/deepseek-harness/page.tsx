@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { HUB_CANONICAL_URL, HUB_PATH, SITE_NAME, SITE_URL } from '@/libs/seo/deepseek-harness';
-import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL } from '@/libs/seo/site';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, serializeJsonLd } from '@/libs/seo/site';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { DafeiyuInteractiveHub } from './components/DafeiyuInteractiveHub';
 import { CostAndComparisonSection } from './sections/CostAndComparisonSection';
@@ -9,7 +9,7 @@ import { FaqAndCtaSection } from './sections/FaqAndCtaSection';
 import { HeroSection } from './sections/HeroSection';
 import { PainPointsSection } from './sections/PainPointsSection';
 import { buildDeepseekHarnessJsonLd, HUB_META } from './utils/cluster.config';
-import { buildInviteHandoffHref, buildShareCopyPayload, parseValidInviteCode } from './utils/invite';
+import { buildShareCopyPayload } from './utils/invite';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		alternates: {
 			canonical: HUB_PATH,
 			languages: {
+				'zh-CN': HUB_PATH,
 				zh: HUB_PATH,
 			},
 		},
@@ -55,22 +56,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 	};
 }
 
-export default async function DeepseekHarnessPage({
-	params,
-	searchParams,
-}: {
-	params: Promise<{ locale: string }>;
-	searchParams: Promise<{ invite?: string | string[] }>;
-}) {
-	const [{ locale }, resolvedSearchParams, downloads] = await Promise.all([
-		params,
-		searchParams,
-		getDesktopDownloads(),
-	]);
+export default async function DeepseekHarnessPage({ params }: { params: Promise<{ locale: string }> }) {
+	const [{ locale }, downloads] = await Promise.all([params, getDesktopDownloads()]);
 	const isZh = getPrimaryLocale(locale) === 'zh';
-	const validInviteCode = parseValidInviteCode(resolvedSearchParams.invite);
-	const inviteHandoffHref = buildInviteHandoffHref(validInviteCode ?? undefined);
-	const shareCopyPayload = buildShareCopyPayload(validInviteCode ?? undefined);
+	const shareCopyPayload = buildShareCopyPayload(undefined);
 	const jsonLd = buildDeepseekHarnessJsonLd();
 
 	return (
@@ -78,14 +67,14 @@ export default async function DeepseekHarnessPage({
 			{isZh && (
 				<script
 					type='application/ld+json'
-					// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data requires raw HTML injection
-					dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data serialized with serializeJsonLd
+					dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
 				/>
 			)}
 
 			<HeroSection
 				downloads={downloads}
-				inviteHandoffHref={inviteHandoffHref}
+				inviteHandoffHref={null}
 				shareCopyPayload={shareCopyPayload}
 			/>
 

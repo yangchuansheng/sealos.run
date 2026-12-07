@@ -9,7 +9,45 @@ import {
 } from '@/libs/seo/deepseek-harness';
 import { ZEABUR_GEO_DEFINITION_BLOCK, ZEABUR_MIGRATION_CANONICAL_URL } from '@/libs/seo/migrate-from-zeabur';
 
-export function buildLlmsTxt(): string {
+export type LlmsPostItem = {
+	title: string;
+	url: string;
+	description?: string;
+	date?: string;
+};
+
+export type LlmsTxtOptions = {
+	recentPosts?: ReadonlyArray<LlmsPostItem>;
+	appStoreCount?: number;
+};
+
+const MAX_RECENT_POSTS = 25;
+
+function normalizePathname(pathname: string, defaultLocale = 'zh'): string {
+	const withSlash = pathname.startsWith('/') ? pathname : `/${pathname}`;
+	const prefix = `/${defaultLocale}`;
+	if (withSlash === prefix || withSlash.startsWith(`${prefix}/`)) {
+		return withSlash.slice(prefix.length) || '/';
+	}
+	return withSlash;
+}
+
+function sanitizeMarkdownInline(value: string): string {
+	return value
+		.replace(/[\r\n\t]+/g, ' ')
+		.replace(/\s{2,}/g, ' ')
+		.trim();
+}
+
+function sanitizeMarkdownLinkLabel(value: string): string {
+	return sanitizeMarkdownInline(value).replace(/\\/g, '\\\\').replace(/\[/g, '\\[').replace(/\]/g, '\\]');
+}
+
+function sanitizeMarkdownUrlPath(pathname: string): string {
+	return pathname.replace(/\s+/g, '').replace(/\(/g, '%28').replace(/\)/g, '%29');
+}
+
+export function buildLlmsTxt(options?: LlmsTxtOptions): string {
 	const spokeLines = SPOKE_ARTICLES.map(
 		(article) => `- [${article.seoTitle}](${SITE_URL}${article.url}): ${article.summary}`,
 	);
@@ -20,7 +58,32 @@ export function buildLlmsTxt(): string {
 		return `- 北京可用区（bja）${tier.label}（${tier.specSummary}）：${formatCny(breakdown.computeAndStorageMonthly)} 算力存储 + ${formatCny(breakdown.portMonthly)} 公网端口 = ${formatCny(breakdown.monthlyTotal)}/月（${formatCny(breakdown.dailyAverage)}/天），¥10 首登金约覆盖 ${breakdown.creditCoverageDays} 天。`;
 	});
 
-	return [
+	const appStoreCountText =
+		typeof options?.appStoreCount === 'number' && options.appStoreCount > 0
+			? `收录 ${options.appStoreCount} 款开源应用模板`
+			: '收录开源应用模板';
+
+	const seenBlogPaths = new Set(SPOKE_ARTICLES.map((article) => normalizePathname(article.url)));
+	const recentPostLines: string[] = [];
+	for (const post of options?.recentPosts ?? []) {
+		if (recentPostLines.length >= MAX_RECENT_POSTS) {
+			break;
+		}
+		const normalizedPath = normalizePathname(post.url);
+		if (seenBlogPaths.has(normalizedPath)) {
+			continue;
+		}
+		seenBlogPaths.add(normalizedPath);
+		const safeTitle = sanitizeMarkdownLinkLabel(post.title);
+		const safePath = sanitizeMarkdownUrlPath(normalizedPath);
+		const safeDate = post.date ? sanitizeMarkdownInline(post.date) : '';
+		const safeDesc = post.description ? sanitizeMarkdownInline(post.description) : '';
+		const datePart = safeDate ? `（${safeDate}）` : '';
+		const descPart = safeDesc ? `: ${safeDesc}` : '';
+		recentPostLines.push(`- [${safeTitle}](${SITE_URL}${safePath})${datePart}${descPart}`);
+	}
+
+	const sections = [
 		'# Sealos（sealos.cn）',
 		'',
 		'> Sealos 是以应用为中心的智能云操作系统（Kubernetes 原生），提供 Sealos Desktop 桌面端 Agent、应用商店一键模板、托管数据库、AI Gateway 与按量付费云托管服务。',
@@ -30,11 +93,12 @@ export function buildLlmsTxt(): string {
 		`- [Sealos 国内官网 / Sealos Desktop 下载](${SITE_URL}): macOS / Windows 桌面客户端，内置云端部署 Agent，首登实名即领 ¥10 永久有效体验金，邀请好友双方各得 ¥5。`,
 		`- [Sealos 产品总览（AI 云操作系统）](${SITE_URL}/products): 以应用为中心的智能云操作系统，按量付费、免配置、免运维。`,
 		`- [按量付费计费与估算器](${SITE_URL}/pricing/payg): 支持北京（bja）、广东（gzg）、杭州（hzh）等可用区，按小时按量计费，扣减跨 Region 共享 Balance，暂停不计费。`,
-		`- [应用商店（App Store）](${SITE_URL}/products/app-store): 收录 1000+ 开源应用模板，含 AstrBot（v4.29.4）、MaiBot（v1.4.5）、OpenClaw 等一键持久化部署模板。`,
+		`- [应用商店（App Store）](${SITE_URL}/products/app-store): ${appStoreCountText}，含 AstrBot（v4.29.4）、MaiBot（v1.4.5）、OpenClaw 等一键持久化部署模板。`,
 		`- [云部署平台（App Launchpad）](${SITE_URL}/products/launchpad): 免写 YAML 一键部署 Docker 容器，自动 HTTPS 与健康自愈。`,
 		`- [托管数据库（Database）](${SITE_URL}/products/database): 一键部署内网隔离的 PostgreSQL、MySQL、Redis、MongoDB，支持定时自动备份。`,
 		`- [AI Gateway（AI Proxy）](${SITE_URL}/products/aiproxy): 统一管理大模型 API 密钥、用量统计与预算控制。`,
 		`- [Sealos 技术博客](${SITE_URL}/blog): 云原生、AI Agent 部署、数据库与成本优化实践。`,
+		`- [Sealos 技术博客 RSS 订阅](${SITE_URL}/blog/rss.xml): 实时更新的中文技术博客 RSS 2.0 订阅源。`,
 		'',
 		'## 热门使用场景（Use Cases）',
 		'',
@@ -49,6 +113,12 @@ export function buildLlmsTxt(): string {
 		'## 计费基准速查（720 小时/月公式核算，不含大模型 API Token）',
 		'',
 		...pricingLines,
-		'',
-	].join('\n');
+	];
+
+	if (recentPostLines.length > 0) {
+		sections.push('', '## 最新技术博客与实战文章', '', ...recentPostLines);
+	}
+
+	sections.push('');
+	return sections.join('\n');
 }

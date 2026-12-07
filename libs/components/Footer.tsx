@@ -1,4 +1,3 @@
-import { headers } from 'next/headers';
 import Image from 'next/image';
 import type React from 'react';
 import { FooterHexagonalPattern } from '@/assets';
@@ -8,25 +7,6 @@ import { cn } from '@/libs/utils/styling';
 import { Logo } from './Logo';
 
 const ICP_FILING = '粤ICP备2023048773号';
-
-function getIcpFiling(host: string | null) {
-	const hostname = host
-		?.split(',')[0]
-		?.trim()
-		.split(':')[0]
-		?.replace(/^www\./, '')
-		.toLowerCase();
-
-	switch (hostname) {
-		case 'sealos.run':
-		case 'sealos.cn':
-			return ICP_FILING;
-		case 'localhost':
-			return process.env.NODE_ENV === 'development' ? ICP_FILING : undefined;
-		default:
-			return undefined;
-	}
-}
 
 export interface MenuLink {
 	textI18nKey: string;
@@ -70,11 +50,10 @@ export async function Footer({
 }) {
 	const isInvite = variant === 'invite';
 	const t = await getTranslations();
-	const requestHeaders = await headers();
 
 	const footerTagline = t(config.taglineI18nKey);
 	const footerCopyright = t(config.copyrightI18nKey);
-	const icpFiling = getIcpFiling(requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host'));
+	const icpFiling = ICP_FILING;
 	const isExternalUrl = (url: string) => /^https?:\/\//.test(url);
 
 	// Match the header brand link's px-2 inset inside its px-4 container gutter.

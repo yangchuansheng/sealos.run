@@ -13,7 +13,7 @@ const metadataByLocale = {
 	zh: {
 		title: '低成本云服务器，0.5 核起按小时计费 - 应用部署成本计算器 - Sealos',
 		description:
-			'Sealos 按量计费云服务器，CPU 低至 ¥0.017/核·小时，0.5 核轻量配置即可起步，暂停不计费。在线计算器实时估算官网、SaaS、数据库与 AI 应用的部署成本，新用户注册即送 ¥100 代金券。',
+			'Sealos 按量计费云服务器，CPU 低至 ¥0.017/核·小时，0.5 核轻量配置即可起步，暂停不计费。在线计算器实时估算官网、SaaS、数据库与 AI 应用的部署成本，首登 Sealos Desktop 实名即领 ¥10 永久有效体验金。',
 		locale: 'zh_CN',
 	},
 } as const;
@@ -45,6 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		alternates: {
 			canonical: canonicalPath,
 			languages: {
+				'zh-CN': PAGE_PATH,
 				zh: PAGE_PATH,
 			},
 		},

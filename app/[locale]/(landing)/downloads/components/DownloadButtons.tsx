@@ -223,6 +223,16 @@ export function DownloadButtons({
 					</span>
 				</p>
 			)}
+			{showReward && (
+				<a
+					href='https://cloud.sealos.run/'
+					target='_blank'
+					rel='noopener noreferrer'
+					className={styles['webConsoleLink']}
+				>
+					无需安装客户端？直接进入网页端控制台 →
+				</a>
+			)}
 			{(!macUrl || !downloads.windows) && (
 				<p className={styles['downloadUnavailable']}>
 					{!macUrl && !downloads.windows

@@ -46,3 +46,17 @@ export const unitPricesByRegion: Record<RegionId, UnitPrices> = {
 		networkGiB: 0.000781,
 	},
 };
+
+export function formatCreditCoverage(creditCny: number, perHour: number): string {
+	if (!Number.isFinite(creditCny) || !Number.isFinite(perHour) || creditCny <= 0 || perHour <= 0) {
+		return '';
+	}
+	const totalHours = creditCny / perHour;
+	if (totalHours >= 24) {
+		return `${Math.floor(totalHours / 24)} 天`;
+	}
+	if (totalHours >= 1) {
+		return `${Math.floor(totalHours)} 小时`;
+	}
+	return '不足 1 小时';
+}

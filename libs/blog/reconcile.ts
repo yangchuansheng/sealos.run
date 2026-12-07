@@ -668,8 +668,8 @@ export type DrainResult =
 	| { status: 'busy'; passes: number }
 	| { status: 'skipped'; passes: number }
 	| { status: 'ok'; passes: number; publishedSlugs: string[]; failedCount: number; offlineCount: number }
-	| { status: 'blocked'; passes: number; reason: string }
-	| { status: 'failed'; passes: number; reason: string };
+	| { status: 'blocked'; passes: number; reason: string; publishedSlugs: string[]; offlineCount: number }
+	| { status: 'failed'; passes: number; reason: string; publishedSlugs: string[]; offlineCount: number };
 
 export async function runDrainLoop(deps: DrainLoopDeps): Promise<DrainResult> {
 	const maxPasses = deps.maxPasses ?? BLOG_DRAIN_MAX_PASSES;
@@ -720,16 +720,29 @@ export async function runDrainLoop(deps: DrainLoopDeps): Promise<DrainResult> {
 		}
 	}
 
+	const uniquePublishedSlugs = [...new Set(allPublishedSlugs)];
 	if (lastTerminal?.status === 'blocked') {
-		return { status: 'blocked', passes, reason: lastTerminal.reason };
+		return {
+			status: 'blocked',
+			passes,
+			reason: lastTerminal.reason,
+			publishedSlugs: uniquePublishedSlugs,
+			offlineCount: totalOffline,
+		};
 	}
 	if (lastTerminal?.status === 'failed') {
-		return { status: 'failed', passes, reason: lastTerminal.reason };
+		return {
+			status: 'failed',
+			passes,
+			reason: lastTerminal.reason,
+			publishedSlugs: uniquePublishedSlugs,
+			offlineCount: totalOffline,
+		};
 	}
 	return {
 		status: 'ok',
 		passes,
-		publishedSlugs: allPublishedSlugs,
+		publishedSlugs: uniquePublishedSlugs,
 		failedCount: totalFailed,
 		offlineCount: totalOffline,
 	};

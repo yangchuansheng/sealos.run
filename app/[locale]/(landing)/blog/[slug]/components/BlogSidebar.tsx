@@ -15,7 +15,7 @@ export async function BlogSidebar({ currentPost, locale }: BlogSidebarProps) {
 	const defaultResources = [
 		{
 			title: t('sidebar.resources.guide.title'),
-			url: 'https://sealos.io/docs',
+			url: '/docs/guides/app-management',
 			icon: (
 				<svg
 					className='size-4'
@@ -29,7 +29,7 @@ export async function BlogSidebar({ currentPost, locale }: BlogSidebarProps) {
 		},
 		{
 			title: t('sidebar.resources.bestPractices.title'),
-			url: 'https://sealos.io/docs',
+			url: '/docs/guides/kubernetes-resources',
 			icon: (
 				<svg
 					className='size-4'

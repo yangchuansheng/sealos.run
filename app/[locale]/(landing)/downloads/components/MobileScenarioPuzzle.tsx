@@ -1,4 +1,5 @@
-import Image from 'next/image';
+'use client';
+
 import { puzzleLogoColor } from '../assets';
 import styles from '../sections/DownloadContent.module.css';
 
@@ -16,6 +17,8 @@ const pieces = [
 	{ x: 298, y: 596, d: `M0 0 ${topCut} V278 Q298 298 278 298 H0 ${leftCut} Z` },
 ];
 
+const SHARED_GRADIENT_ID = 'download-mobile-puzzle-border';
+
 export function MobileScenarioPuzzle() {
 	return (
 		<>
@@ -25,6 +28,33 @@ export function MobileScenarioPuzzle() {
 				preserveAspectRatio='none'
 				aria-hidden='true'
 			>
+				<defs>
+					<linearGradient
+						id={SHARED_GRADIENT_ID}
+						x1='0'
+						y1='0'
+						x2='0.5'
+						y2='1'
+					>
+						<stop stopColor='#e5e5e5' />
+						<stop
+							offset='1'
+							stopColor='#005bff'
+						/>
+					</linearGradient>
+					{pieces.map(({ d, x, y }, index) => (
+						<clipPath
+							key={d}
+							id={`download-mobile-puzzle-clip-${index}`}
+							clipPathUnits='objectBoundingBox'
+						>
+							<path
+								d={d}
+								transform={`matrix(${1 / 596} 0 0 ${1 / 894} ${x / 596} ${y / 894})`}
+							/>
+						</clipPath>
+					))}
+				</defs>
 				{pieces.map(({ d, x, y }) => (
 					<path
 						key={d}
@@ -38,7 +68,6 @@ export function MobileScenarioPuzzle() {
 			</svg>
 			{pieces.map(({ d, x, y }, index) => {
 				const clipId = `download-mobile-puzzle-clip-${index}`;
-				const gradientId = `download-mobile-puzzle-border-${index}`;
 				return (
 					<span
 						key={d}
@@ -52,35 +81,11 @@ export function MobileScenarioPuzzle() {
 							preserveAspectRatio='none'
 							aria-hidden='true'
 						>
-							<defs>
-								<linearGradient
-									id={gradientId}
-									x1='0'
-									y1='0'
-									x2='0.5'
-									y2='1'
-								>
-									<stop stopColor='#e5e5e5' />
-									<stop
-										offset='1'
-										stopColor='#005bff'
-									/>
-								</linearGradient>
-								<clipPath
-									id={clipId}
-									clipPathUnits='objectBoundingBox'
-								>
-									<path
-										d={d}
-										transform={`matrix(${1 / 596} 0 0 ${1 / 894} ${x / 596} ${y / 894})`}
-									/>
-								</clipPath>
-							</defs>
 							<path
 								d={d}
 								transform={`translate(${x} ${y})`}
 								fill='white'
-								stroke={`url(#${gradientId})`}
+								stroke={`url(#${SHARED_GRADIENT_ID})`}
 								vectorEffect='non-scaling-stroke'
 							/>
 						</svg>
@@ -88,12 +93,13 @@ export function MobileScenarioPuzzle() {
 							className={styles['mobilePuzzleLogoClip']}
 							style={{ clipPath: `url(#${clipId})` }}
 						>
-							<Image
-								src={puzzleLogoColor}
+							<img
+								src={puzzleLogoColor.src}
 								alt=''
 								width={500}
 								height={500}
-								loading='eager'
+								loading='lazy'
+								decoding='async'
 								className={styles['puzzleLogo']}
 							/>
 						</span>

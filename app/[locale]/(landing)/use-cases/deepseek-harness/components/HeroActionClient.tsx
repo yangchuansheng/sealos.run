@@ -1,5 +1,6 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import React from 'react';
 import downloadStyles from '@/app/[locale]/(landing)/downloads/sections/DownloadContent.module.css';
 import { CheckIcon, ChevronDownIcon } from '@/assets/icons';
@@ -13,6 +14,7 @@ import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { copyToClipboard } from '../utils/clipboard';
+import { buildInviteHandoffHref, buildShareCopyPayload, parseValidInviteCode } from '../utils/invite';
 import { CopyIcon } from './CopyIcon';
 
 function renderHighlightedReward(text: string) {
@@ -98,7 +100,19 @@ export interface HeroActionClientProps {
 	inviteHandoffHref: string | null;
 	shareCopyPayload: string;
 	rewardLine: string;
+	inviteRewardLine?: string;
 	rewardHighlight?: boolean;
+}
+
+function InviteParamSync({ onCodeChange }: { onCodeChange: (code: string | null) => void }) {
+	const searchParams = useSearchParams();
+	const validCode = parseValidInviteCode(searchParams.get('invite') ?? undefined);
+
+	React.useEffect(() => {
+		onCodeChange(validCode);
+	}, [onCodeChange, validCode]);
+
+	return null;
 }
 
 export function HeroActionClient({
@@ -106,17 +120,22 @@ export function HeroActionClient({
 	inviteHandoffHref,
 	shareCopyPayload,
 	rewardLine,
+	inviteRewardLine,
 }: HeroActionClientProps) {
 	const [copied, setCopied] = React.useState(false);
 	const [macMenuOpen, setMacMenuOpen] = React.useState(false);
+	const [clientInviteCode, setClientInviteCode] = React.useState<string | null>(null);
 	const resetTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
 	React.useEffect(() => () => clearTimeout(resetTimer.current), []);
 
+	const activeInviteHref = clientInviteCode ? buildInviteHandoffHref(clientInviteCode) : inviteHandoffHref;
+	const activeShareCopyPayload = clientInviteCode ? buildShareCopyPayload(clientInviteCode) : shareCopyPayload;
+	const activeRewardLine = activeInviteHref && inviteRewardLine ? inviteRewardLine : rewardLine;
 	const macUrl = downloads.macArm64 ?? downloads.macX64;
 
 	const handleCopy = async () => {
-		const ok = await copyToClipboard(shareCopyPayload);
+		const ok = await copyToClipboard(activeShareCopyPayload);
 		if (!ok) return;
 		setCopied(true);
 		clearTimeout(resetTimer.current);
@@ -125,9 +144,12 @@ export function HeroActionClient({
 
 	return (
 		<div className={downloadStyles['downloadControls']}>
+			<React.Suspense fallback={null}>
+				<InviteParamSync onCodeChange={setClientInviteCode} />
+			</React.Suspense>
 			<div className={downloadStyles['downloadButtons']}>
-				{inviteHandoffHref ? (
-					<Link href={inviteHandoffHref}>领取邀请礼并下载</Link>
+				{activeInviteHref ? (
+					<Link href={activeInviteHref}>领取邀请礼并下载</Link>
 				) : macUrl || downloads.windows ? (
 					<>
 						{macUrl && (
@@ -199,7 +221,7 @@ export function HeroActionClient({
 					<span className='text-[#005bff]'>
 						<RewardIcon />
 					</span>
-					<span>{renderHighlightedReward(rewardLine)}</span>
+					<span>{renderHighlightedReward(activeRewardLine)}</span>
 				</p>
 
 				<button
@@ -218,7 +240,7 @@ export function HeroActionClient({
 						<CopyIcon className='size-3.5 text-zinc-400' />
 					)}
 					<span aria-live='polite'>
-						{inviteHandoffHref
+						{activeInviteHref
 							? copied
 								? '已复制邀请链接'
 								: '复制邀请链接'
@@ -227,6 +249,15 @@ export function HeroActionClient({
 								: '复制本页链接'}
 					</span>
 				</button>
+
+				<a
+					href='https://cloud.sealos.run/'
+					target='_blank'
+					rel='noopener noreferrer'
+					className='inline-flex h-[30px] items-center gap-1 rounded-full border border-zinc-200/80 bg-white/80 px-3 text-xs font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-[#005bff]/40 hover:bg-white hover:text-[#005bff]'
+				>
+					免安装 · 网页端直接部署 →
+				</a>
 			</div>
 		</div>
 	);

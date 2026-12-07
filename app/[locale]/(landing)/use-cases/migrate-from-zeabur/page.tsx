@@ -1,8 +1,4 @@
 import type { Metadata } from 'next';
-import {
-	buildInviteHandoffHref,
-	parseValidInviteCode,
-} from '@/app/[locale]/(landing)/use-cases/deepseek-harness/utils/invite';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import {
 	SITE_NAME,
@@ -36,6 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		alternates: {
 			canonical: ZEABUR_MIGRATION_PATH,
 			languages: {
+				'zh-CN': ZEABUR_MIGRATION_PATH,
 				zh: ZEABUR_MIGRATION_PATH,
 			},
 		},
@@ -69,21 +66,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 	};
 }
 
-export default async function MigrateFromZeaburPage({
-	params,
-	searchParams,
-}: {
-	params: Promise<{ locale: string }>;
-	searchParams: Promise<{ invite?: string | string[] }>;
-}) {
-	const [{ locale }, resolvedSearchParams, downloads] = await Promise.all([
-		params,
-		searchParams,
-		getDesktopDownloads(),
-	]);
+export default async function MigrateFromZeaburPage({ params }: { params: Promise<{ locale: string }> }) {
+	const [{ locale }, downloads] = await Promise.all([params, getDesktopDownloads()]);
 	const isZh = getPrimaryLocale(locale) === 'zh';
-	const validInviteCode = parseValidInviteCode(resolvedSearchParams.invite);
-	const inviteHandoffHref = buildInviteHandoffHref(validInviteCode ?? undefined);
 	const jsonLd = buildZeaburMigrationJsonLd();
 
 	return (
@@ -98,7 +83,7 @@ export default async function MigrateFromZeaburPage({
 
 			<HeroSection
 				downloads={downloads}
-				inviteHandoffHref={inviteHandoffHref}
+				inviteHandoffHref={null}
 			/>
 
 			<PromptGuideSection

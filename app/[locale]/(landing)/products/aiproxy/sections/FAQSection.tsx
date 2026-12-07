@@ -10,7 +10,7 @@ export const faqs = [
 				<a
 					href='https://sealos.io'
 					target='_blank'
-					rel='noopener noreferrer'
+					rel='nofollow noopener noreferrer'
 					className='text-brand underline underline-offset-2'
 				>
 					Sealos.io

@@ -1,7 +1,14 @@
 import { AlibabaCloudIcon, GoogleCloudIcon, TencentCloudIcon, VolcanoEngineIcon } from '@/assets/app-icons';
-import { GiB_BYTES, MiB_BYTES, type RegionId, type UnitPrices, unitPricesByRegion } from '@/libs/pricing/payg-prices';
+import {
+	formatCreditCoverage,
+	GiB_BYTES,
+	MiB_BYTES,
+	type RegionId,
+	type UnitPrices,
+	unitPricesByRegion,
+} from '@/libs/pricing/payg-prices';
 
-export { GiB_BYTES, MiB_BYTES, type RegionId, type UnitPrices, unitPricesByRegion };
+export { formatCreditCoverage, GiB_BYTES, MiB_BYTES, type RegionId, type UnitPrices, unitPricesByRegion };
 
 export interface RegionOption {
 	id: RegionId;
@@ -161,8 +168,7 @@ export const calculatorDefaults = {
 };
 
 export const newUserCredit = {
-	creditCny: 100,
-	validDays: 65,
+	creditCny: 10,
 };
 
 export const unitPriceTable = [

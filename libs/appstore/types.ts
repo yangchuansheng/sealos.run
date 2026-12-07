@@ -36,6 +36,11 @@ export type AppStoreTemplate = {
 	inputs: AppStoreTemplateInput[];
 };
 
+export type AppStoreListItem = Pick<
+	AppStoreTemplate,
+	'slug' | 'title' | 'description' | 'category' | 'github' | 'starsText' | 'versionText' | 'thumbnail'
+>;
+
 export type AppStoreTemplateDetail = {
 	template: AppStoreTemplate;
 	body: MDXContent;

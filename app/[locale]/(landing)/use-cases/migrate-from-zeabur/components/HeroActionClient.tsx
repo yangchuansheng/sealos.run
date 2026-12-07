@@ -1,8 +1,10 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import React from 'react';
 import downloadStyles from '@/app/[locale]/(landing)/downloads/sections/DownloadContent.module.css';
 import { CopyIcon } from '@/app/[locale]/(landing)/use-cases/deepseek-harness/components/CopyIcon';
+import { buildInviteHandoffHref } from '@/app/[locale]/(landing)/use-cases/deepseek-harness/utils/invite';
 import { ChevronDownIcon } from '@/assets/icons';
 import {
 	DropdownMenu,
@@ -98,15 +100,31 @@ export interface HeroActionClientProps {
 	rewardLine: string;
 }
 
+function InviteParamSync({ onHrefChange }: { onHrefChange: (href: string | null) => void }) {
+	const searchParams = useSearchParams();
+	const resolvedHref = buildInviteHandoffHref(searchParams.get('invite') ?? undefined);
+
+	React.useEffect(() => {
+		onHrefChange(resolvedHref);
+	}, [onHrefChange, resolvedHref]);
+
+	return null;
+}
+
 export function HeroActionClient({ downloads, inviteHandoffHref, rewardLine }: HeroActionClientProps) {
 	const [macMenuOpen, setMacMenuOpen] = React.useState(false);
+	const [clientInviteHref, setClientInviteHref] = React.useState<string | null>(null);
+	const activeInviteHref = clientInviteHref ?? inviteHandoffHref;
 	const macUrl = downloads.macArm64 ?? downloads.macX64;
 
 	return (
 		<div className={downloadStyles['downloadControls']}>
+			<React.Suspense fallback={null}>
+				<InviteParamSync onHrefChange={setClientInviteHref} />
+			</React.Suspense>
 			<div className={downloadStyles['downloadButtons']}>
-				{inviteHandoffHref ? (
-					<Link href={inviteHandoffHref}>领取邀请礼并下载</Link>
+				{activeInviteHref ? (
+					<Link href={activeInviteHref}>领取邀请礼并下载</Link>
 				) : macUrl || downloads.windows ? (
 					<>
 						{macUrl && (

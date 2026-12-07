@@ -6,6 +6,7 @@ export const routing = defineRouting({
 	defaultLocale: 'zh',
 	localePrefix: 'as-needed',
 	localeDetection: false,
+	localeCookie: false,
 });
 
 export function isRoutingLocale(locale: string | undefined | null): locale is (typeof routing.locales)[number] {

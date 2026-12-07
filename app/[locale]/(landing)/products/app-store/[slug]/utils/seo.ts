@@ -28,7 +28,7 @@ export function buildAppDetailMetadata(template: AppStoreTemplate, locale: strin
 		description,
 		alternates: {
 			canonical: canonicalPath,
-			languages: { zh: canonicalPath },
+			languages: { 'zh-CN': canonicalPath, zh: canonicalPath },
 		},
 		openGraph: {
 			type: 'website',

@@ -37,7 +37,7 @@ export function HeroSection({ contactFormConfig }: HeroSectionProps) {
 						<p className='text-lg'>基于 Sealos 云操作系统,为企业提供安全可控、开箱即用的私有云平台。</p>
 						<p className='text-lg'>一键部署 Kubernetes,让云原生触手可及</p>
 					</div>
-					<div className='mt-20 flex items-center sm:mt-28'>
+					<div className='mt-20 flex flex-wrap items-center justify-end gap-3 sm:mt-28'>
 						<LandingOutlineButton
 							href='#solutions-lead-dialog'
 							size='lg'
@@ -47,6 +47,14 @@ export function HeroSection({ contactFormConfig }: HeroSectionProps) {
 							}}
 						>
 							获取场景解决方案
+						</LandingOutlineButton>
+						<LandingOutlineButton
+							href='/docs/private-cloud'
+							size='lg'
+							borderStyle='dashed'
+							showIcon={false}
+						>
+							查看私有云文档
 						</LandingOutlineButton>
 					</div>
 				</div>

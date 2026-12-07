@@ -2,21 +2,43 @@
 
 import Fuse from 'fuse.js';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { debounce } from 'radash';
 import React from 'react';
-import type { AppStoreCategory, AppStoreTemplate } from '@/libs/appstore/types';
+import { type AppStoreListRow, unpackAppStoreTemplates } from '@/libs/appstore/helpers';
+import type { AppStoreCategory } from '@/libs/appstore/types';
 import { HeroBgImage } from '../assets';
-import { resolveAppStoreSearchTransition } from '../utils/search';
+import { buildAppStoreSearchUrl, resolveAppStoreSearchTransition } from '../utils/search';
 import { HeroSection } from './HeroSection';
 import { TemplatesSectionClient } from './TemplatesSectionClient';
 
+const APP_STORE_PATH = '/products/app-store';
+
+function AppStoreUrlQuerySync({ onUrlQueryChange }: { onUrlQueryChange: (query: string) => void }) {
+	const searchParams = useSearchParams();
+	const urlQuery = searchParams.get('q')?.trim() ?? '';
+
+	React.useEffect(() => {
+		onUrlQueryChange(urlQuery);
+	}, [urlQuery, onUrlQueryChange]);
+
+	return null;
+}
+
 type AppStoreSearchExperienceProps = {
-	templates: AppStoreTemplate[];
+	packedTemplates: AppStoreListRow[];
 	initialQuery?: string;
+	children?: React.ReactNode;
 };
 
-export function AppStoreSearchExperience({ templates, initialQuery = '' }: AppStoreSearchExperienceProps) {
-	const normalizedInitialQuery = initialQuery.trim();
+export function AppStoreSearchExperience({
+	packedTemplates,
+	initialQuery = '',
+	children,
+}: AppStoreSearchExperienceProps) {
+	const templates = React.useMemo(() => unpackAppStoreTemplates(packedTemplates), [packedTemplates]);
+	const [urlSyncedQuery, setUrlSyncedQuery] = React.useState(initialQuery.trim());
+	const normalizedInitialQuery = urlSyncedQuery;
 	const [query, setQuery] = React.useState(normalizedInitialQuery);
 	const [settledQuery, setSettledQuery] = React.useState(normalizedInitialQuery);
 	const [activeCategory, setActiveCategory] = React.useState<AppStoreCategory | null>(
@@ -39,12 +61,41 @@ export function AppStoreSearchExperience({ templates, initialQuery = '' }: AppSt
 			}),
 		[templates],
 	);
-	const runSettledSearch = React.useCallback((nextQuery: string) => {
-		startTransition(() => {
-			setSettledQuery(nextQuery);
-			setSearchVersion((current) => current + 1);
-		});
+	const lastWrittenUrlQueryRef = React.useRef<string | null>(null);
+	const hasMountedRef = React.useRef(false);
+	const prevInitialQueryRef = React.useRef(normalizedInitialQuery);
+
+	const syncUrlQuery = React.useCallback((nextQuery: string) => {
+		const trimmed = nextQuery.trim();
+		const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+		const nextUrl = buildAppStoreSearchUrl(window.location.href, trimmed);
+		lastWrittenUrlQueryRef.current = trimmed;
+		if (nextUrl !== currentUrl) {
+			window.history.replaceState(window.history.state, '', nextUrl);
+		}
 	}, []);
+
+	const handleUrlQueryChange = React.useCallback((nextUrlQuery: string) => {
+		if (lastWrittenUrlQueryRef.current !== null && lastWrittenUrlQueryRef.current === nextUrlQuery) {
+			lastWrittenUrlQueryRef.current = null;
+			prevInitialQueryRef.current = nextUrlQuery;
+			setUrlSyncedQuery(nextUrlQuery);
+			return;
+		}
+		lastWrittenUrlQueryRef.current = null;
+		setUrlSyncedQuery(nextUrlQuery);
+	}, []);
+
+	const runSettledSearch = React.useCallback(
+		(nextQuery: string) => {
+			syncUrlQuery(nextQuery);
+			startTransition(() => {
+				setSettledQuery(nextQuery);
+				setSearchVersion((current) => current + 1);
+			});
+		},
+		[syncUrlQuery],
+	);
 
 	const scrollToTemplates = React.useCallback(() => {
 		window.requestAnimationFrame(() => {
@@ -67,9 +118,6 @@ export function AppStoreSearchExperience({ templates, initialQuery = '' }: AppSt
 			debouncedSearchRef.current?.cancel();
 		};
 	}, [runSettledSearch]);
-
-	const hasMountedRef = React.useRef(false);
-	const prevInitialQueryRef = React.useRef(normalizedInitialQuery);
 
 	React.useEffect(() => {
 		const hasMounted = hasMountedRef.current;
@@ -131,18 +179,29 @@ export function AppStoreSearchExperience({ templates, initialQuery = '' }: AppSt
 		scrollToTemplates();
 	}, [query, runSettledSearch, scrollToTemplates]);
 
-	const handleCategoryChange = React.useCallback((category: AppStoreCategory) => {
-		debouncedSearchRef.current?.cancel();
-		setQuery('');
-		startTransition(() => {
-			setSettledQuery('');
-			setActiveCategory(category);
-			setSearchVersion((current) => current + 1);
-		});
-	}, []);
+	const handleCategoryChange = React.useCallback(
+		(category: AppStoreCategory) => {
+			debouncedSearchRef.current?.cancel();
+			syncUrlQuery('');
+			setQuery('');
+			startTransition(() => {
+				setSettledQuery('');
+				setActiveCategory(category);
+				setSearchVersion((current) => current + 1);
+			});
+		},
+		[syncUrlQuery],
+	);
+
+	const handleClearSearch = React.useCallback(() => {
+		handleCategoryChange('all');
+	}, [handleCategoryChange]);
 
 	return (
 		<>
+			<React.Suspense fallback={null}>
+				<AppStoreUrlQuerySync onUrlQueryChange={handleUrlQueryChange} />
+			</React.Suspense>
 			<section className='relative w-full overflow-hidden pt-64 pb-6'>
 				<div className='pointer-events-none absolute inset-x-0 top-0 -z-10 select-none'>
 					<Image
@@ -176,8 +235,8 @@ export function AppStoreSearchExperience({ templates, initialQuery = '' }: AppSt
 							</p>
 							<span className='hidden lg:inline'>|</span>
 							<p>
-								<span className='text-brand'>1000+</span>
-								<span> GitHub项目模板</span>
+								<span className='text-brand'>{templates.length}</span>
+								<span> 款 GitHub 开源项目模板</span>
 							</p>
 						</div>
 					</div>
@@ -186,10 +245,34 @@ export function AppStoreSearchExperience({ templates, initialQuery = '' }: AppSt
 						templates={searchedTemplates}
 						activeCategory={activeCategory}
 						onCategoryChange={handleCategoryChange}
+						onClearSearch={handleClearSearch}
 						searchQuery={settledQuery}
 						searchVersion={searchVersion}
 					/>
 				</div>
+			</section>
+
+			{children}
+
+			<section className='container mx-auto px-6 pb-12'>
+				<details className='border-border border-hairline rounded-xl bg-zinc-50 px-5 py-4'>
+					<summary className='text-foreground cursor-pointer text-sm font-medium select-none'>
+						全部应用目录（{templates.length}）
+					</summary>
+					<nav
+						aria-label='全部应用模板索引'
+						className='[&_a]:text-muted-foreground [&_a]:hover:text-brand mt-4 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 [&_a]:truncate [&_a]:text-xs [&_a]:transition-colors'
+					>
+						{templates.map((template) => (
+							<a
+								key={template.slug}
+								href={`${APP_STORE_PATH}/${template.slug}`}
+							>
+								{template.title}
+							</a>
+						))}
+					</nav>
+				</details>
 			</section>
 		</>
 	);

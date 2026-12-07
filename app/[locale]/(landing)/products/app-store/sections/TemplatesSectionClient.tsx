@@ -3,7 +3,7 @@
 import React from 'react';
 import { FlatArrowRightIcon } from '@/assets/icons';
 import { APPSTORE_CATEGORY_META } from '@/libs/appstore/constants';
-import type { AppStoreCategory, AppStoreTemplate } from '@/libs/appstore/types';
+import type { AppStoreCategory, AppStoreListItem } from '@/libs/appstore/types';
 import { Badge } from '@/libs/components/ui/badge';
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
@@ -50,7 +50,7 @@ const TemplateCard = React.memo(function TemplateCard({
 	data,
 	categoryName,
 }: {
-	data: AppStoreTemplate;
+	data: AppStoreListItem;
 	categoryName?: string;
 }) {
 	const detailHref = `/products/app-store/${data.slug}`;
@@ -224,9 +224,10 @@ const Pagination = React.memo(function Pagination({
 });
 
 type TemplatesSectionClientProps = {
-	templates: AppStoreTemplate[];
+	templates: AppStoreListItem[];
 	activeCategory?: AppStoreCategory | null;
 	onCategoryChange?: (category: AppStoreCategory) => void;
+	onClearSearch?: () => void;
 	searchQuery?: string;
 	searchVersion?: number;
 };
@@ -235,6 +236,7 @@ export const TemplatesSectionClient = React.memo(function TemplatesSectionClient
 	templates,
 	activeCategory: controlledActiveCategory,
 	onCategoryChange,
+	onClearSearch,
 	searchQuery = '',
 	searchVersion = 0,
 }: TemplatesSectionClientProps) {
@@ -307,8 +309,27 @@ export const TemplatesSectionClient = React.memo(function TemplatesSectionClient
 						))}
 					</div>
 				) : (
-					<div className='text-muted-foreground flex min-h-50 items-center justify-center text-center text-base'>
-						{searchQuery ? `未找到与 “${searchQuery}” 相关的应用` : '暂无应用'}
+					<div className='text-muted-foreground flex min-h-50 flex-col items-center justify-center gap-4 text-center text-base'>
+						<p>{searchQuery ? `未找到与 “${searchQuery}” 相关的应用` : '暂无应用'}</p>
+						<div className='flex flex-wrap items-center justify-center gap-3'>
+							{searchQuery && onClearSearch && (
+								<Button
+									type='button'
+									variant='outline'
+									size='sm'
+									onClick={onClearSearch}
+								>
+									清空搜索，查看全部应用
+								</Button>
+							)}
+							<Button
+								asChild
+								variant='outline'
+								size='sm'
+							>
+								<a href='#request'>提交想部署的开源项目</a>
+							</Button>
+						</div>
 					</div>
 				)}
 			</div>

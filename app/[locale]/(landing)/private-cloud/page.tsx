@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		description,
 		alternates: {
 			canonical: PAGE_PATH,
-			languages: { zh: PAGE_PATH },
+			languages: { 'zh-CN': PAGE_PATH, zh: PAGE_PATH },
 		},
 		openGraph: {
 			type: 'website',
@@ -124,7 +124,7 @@ export default async function PrivateCloudPage() {
 
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
 				<div className='container mx-auto px-6'>
-					<CTASection />
+					<CTASection contactFormConfig={contactFormConfig} />
 				</div>
 			</section>
 		</div>

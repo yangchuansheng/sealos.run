@@ -12,6 +12,7 @@ import {
 	PortIcon,
 	PricetagIcon,
 } from '@/assets/icons';
+import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { Icon } from '@/libs/components/ui/icon';
 import { NumberInput } from '@/libs/components/ui/number-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/libs/components/ui/select';
@@ -22,8 +23,10 @@ import {
 	appTypes,
 	calculatorDefaults,
 	cpuCoreOptions,
+	formatCreditCoverage,
 	GiB_BYTES,
 	memoryOptions,
+	newUserCredit,
 	type RegionId,
 	type RuntimeUnit,
 	regions,
@@ -113,9 +116,24 @@ function SliderWithLabels({
 			/>
 			<div className='text-muted-foreground flex w-full items-center gap-2 text-xs'>
 				<div className='flex flex-1 items-center justify-between'>
-					{labels.map((n) => (
-						<span key={n}>{n}</span>
-					))}
+					{labels.map((n, index) => {
+						const tickValue = Math.min(max, Math.max(min, min + index * step));
+						const active = value === tickValue;
+						return (
+							<button
+								key={n}
+								type='button'
+								onClick={() => onChange(tickValue)}
+								aria-pressed={active}
+								className={cn(
+									'cursor-pointer rounded px-1 py-0.5 transition-colors hover:text-zinc-900',
+									active && 'font-semibold text-zinc-900',
+								)}
+							>
+								{n}
+							</button>
+						);
+					})}
 				</div>
 				<span className='shrink-0'>{unit}</span>
 			</div>
@@ -245,6 +263,7 @@ export function CalculatorSection() {
 				storage: storagePerHour * unitHours,
 				port: portPerHour * unitHours,
 			},
+			perHour,
 			perDay,
 			total,
 		};
@@ -602,6 +621,34 @@ export function CalculatorSection() {
 											<span className='text-brand'>{totalCny.format(costs.total)}</span>
 										</div>
 									)}
+								</div>
+								{costs.perHour > 0 && (
+									<p className='text-muted-foreground text-sm'>
+										首登实名赠{' '}
+										<strong className='text-foreground'>¥{newUserCredit.creditCny}</strong>{' '}
+										永久体验金，按当前配置预计可运行{' '}
+										<strong className='text-brand'>
+											{formatCreditCoverage(newUserCredit.creditCny, costs.perHour)}
+										</strong>
+									</p>
+								)}
+								<div className='flex flex-wrap items-center gap-3 pt-1'>
+									<LandingOutlineButton
+										href='https://cloud.sealos.run/'
+										target='_blank'
+										rel='noopener noreferrer'
+										size='md'
+									>
+										按此配置立即部署
+									</LandingOutlineButton>
+									<LandingOutlineButton
+										href='/'
+										size='md'
+										borderStyle='dashed'
+										showIcon={false}
+									>
+										下载桌面端领 ¥{newUserCredit.creditCny}
+									</LandingOutlineButton>
 								</div>
 							</div>
 						</div>

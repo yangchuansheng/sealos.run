@@ -3,8 +3,19 @@
 import React from 'react';
 import { ChevronDownIcon, ChevronUpIcon, EyeIcon, FramedCodeIcon, SearchIcon, ToolIcon, XIcon } from '@/assets/icons';
 import { getAiproxyOwnerIcon } from '@/libs/aiproxy/icons';
-import type { AiproxyModel, AiproxyModelCapability } from '@/libs/aiproxy/types';
+import {
+	AIPROXY_INITIAL_VISIBLE_ROWS,
+	AIPROXY_LOAD_MORE_STEP,
+	type AiproxyModelRow,
+	getAiproxyCapabilityLabel,
+	getAiproxyModelTypeLabel,
+	getAiproxyOwnerLabel,
+	sliceVisibleModels,
+	unpackAiproxyModels,
+} from '@/libs/aiproxy/projection';
+import type { AiproxyModelCapability, AiproxyModelListItem } from '@/libs/aiproxy/types';
 import { Badge } from '@/libs/components/ui/badge';
+import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/libs/components/ui/select';
 import type { InlinedSvgData } from '@/libs/types';
@@ -59,11 +70,11 @@ function matchesModelName(modelName: string, query: string) {
 	return normalizedName.includes(normalizedQuery);
 }
 
-function getModelMetaTags(model: AiproxyModel) {
-	const tags: ModelMetaTag[] = model.capabilities.map((capability, index) => ({
+function getModelMetaTags(model: AiproxyModelListItem) {
+	const tags: ModelMetaTag[] = model.capabilities.map((capability) => ({
 		icon: CAPABILITY_ICONS[capability],
 		key: `${model.slug}-${capability}`,
-		label: model.capabilityLabels[index] ?? capability,
+		label: getAiproxyCapabilityLabel(capability),
 	}));
 
 	if (model.contextSize) {
@@ -175,27 +186,29 @@ function PriceSortButton({ direction, onClick }: { direction: SortDirection; onC
 	);
 }
 
-export function ModelsSection({ models }: { models: AiproxyModel[] }) {
+export function ModelsSection({ packedModels }: { packedModels: AiproxyModelRow[] }) {
+	const models = React.useMemo(() => unpackAiproxyModels(packedModels), [packedModels]);
 	const [isSearchOpen, setIsSearchOpen] = React.useState(false);
 	const [searchQuery, setSearchQuery] = React.useState('');
 	const [selectedOwner, setSelectedOwner] = React.useState('all');
 	const [selectedType, setSelectedType] = React.useState('all');
 	const [sortInput, setSortInput] = React.useState<SortDirection>(null);
 	const [sortOutput, setSortOutput] = React.useState<SortDirection>(null);
+	const [visibleCount, setVisibleCount] = React.useState(AIPROXY_INITIAL_VISIBLE_ROWS);
 
 	const ownerOptions = React.useMemo(() => {
-		return Array.from(new Map(models.map((model) => [model.ownerKey, model.ownerLabel])).entries()).map(
-			([value, label]) => ({ value, label }),
-		);
+		return Array.from(
+			new Map(models.map((model) => [model.ownerKey, getAiproxyOwnerLabel(model.ownerKey)])).entries(),
+		).map(([value, label]) => ({ value, label }));
 	}, [models]);
 
 	const typeOptions = React.useMemo(() => {
-		return Array.from(new Map(models.map((model) => [model.type, model.typeLabel])).entries()).map(
-			([value, label]) => ({
-				value,
-				label,
-			}),
-		);
+		return Array.from(
+			new Map(models.map((model) => [model.type, getAiproxyModelTypeLabel(model.type)])).entries(),
+		).map(([value, label]) => ({
+			value,
+			label,
+		}));
 	}, [models]);
 
 	const filteredModels = React.useMemo(() => {
@@ -220,6 +233,27 @@ export function ModelsSection({ models }: { models: AiproxyModel[] }) {
 		return sorted;
 	}, [models, searchQuery, selectedOwner, selectedType, sortInput, sortOutput]);
 
+	const {
+		items: visibleModels,
+		remainingCount,
+		nextBatchSize,
+	} = React.useMemo(() => sliceVisibleModels(filteredModels, visibleCount), [filteredModels, visibleCount]);
+
+	const handleOwnerChange = (value: string) => {
+		setSelectedOwner(value);
+		setVisibleCount(AIPROXY_INITIAL_VISIBLE_ROWS);
+	};
+
+	const handleTypeChange = (value: string) => {
+		setSelectedType(value);
+		setVisibleCount(AIPROXY_INITIAL_VISIBLE_ROWS);
+	};
+
+	const handleSearchChange = (value: string) => {
+		setSearchQuery(value);
+		setVisibleCount(AIPROXY_INITIAL_VISIBLE_ROWS);
+	};
+
 	return (
 		<div
 			id='models-section'
@@ -240,7 +274,7 @@ export function ModelsSection({ models }: { models: AiproxyModel[] }) {
 					<span className='shrink-0 text-base font-semibold'>系列/厂商</span>
 					<Select
 						value={selectedOwner}
-						onValueChange={setSelectedOwner}
+						onValueChange={handleOwnerChange}
 					>
 						<SelectTrigger className='w-40 min-w-0 flex-1 bg-white'>
 							<SelectValue placeholder='全部' />
@@ -269,7 +303,7 @@ export function ModelsSection({ models }: { models: AiproxyModel[] }) {
 					<span className='shrink-0 text-base font-semibold'>类型</span>
 					<Select
 						value={selectedType}
-						onValueChange={setSelectedType}
+						onValueChange={handleTypeChange}
 					>
 						<SelectTrigger className='w-40 min-w-0 flex-1 bg-white'>
 							<SelectValue placeholder='全部' />
@@ -295,9 +329,9 @@ export function ModelsSection({ models }: { models: AiproxyModel[] }) {
 						onOpen={() => setIsSearchOpen(true)}
 						onClose={() => {
 							setIsSearchOpen(false);
-							setSearchQuery('');
+							handleSearchChange('');
 						}}
-						onQueryChange={setSearchQuery}
+						onQueryChange={handleSearchChange}
 					/>
 				</div>
 			</div>
@@ -330,6 +364,7 @@ export function ModelsSection({ models }: { models: AiproxyModel[] }) {
 														return 'asc';
 													});
 													setSortOutput(null);
+													setVisibleCount(AIPROXY_INITIAL_VISIBLE_ROWS);
 												}}
 											/>
 										</div>
@@ -346,6 +381,7 @@ export function ModelsSection({ models }: { models: AiproxyModel[] }) {
 														return 'asc';
 													});
 													setSortInput(null);
+													setVisibleCount(AIPROXY_INITIAL_VISIBLE_ROWS);
 												}}
 											/>
 										</div>
@@ -367,73 +403,78 @@ export function ModelsSection({ models }: { models: AiproxyModel[] }) {
 									<col style={{ width: `${TABLE_COLUMNS[4]}px` }} />
 								</colgroup>
 								<tbody>
-									{filteredModels.map((model) => (
-										<tr
-											key={model.slug}
-											className='border-b border-zinc-100 align-middle last:border-b-0'
-											style={{ height: `${TABLE_ROW_HEIGHT}px` }}
-										>
-											<td className='px-4 py-3 align-middle'>
-												<div className='flex min-w-0 items-center gap-3'>
-													<OwnerIcon
-														ownerKey={model.ownerKey}
-														ownerLabel={model.ownerLabel}
-														className='size-8'
-													/>
-													<div className='flex min-w-0 flex-col justify-center gap-1'>
-														<div className='flex flex-col'>
-															<span className='truncate text-sm font-medium text-zinc-900'>
-																{model.name}
-															</span>
-														</div>
-														<div className='flex flex-wrap gap-1'>
-															<Badge
-																variant='outline'
-																size='sm'
-																className='text-muted-foreground border-zinc-400 px-2'
-															>
-																{model.ownerLabel}
-															</Badge>
-															{getModelMetaTags(model).map((tag) => (
+									{visibleModels.map((model) => {
+										const ownerLabel = getAiproxyOwnerLabel(model.ownerKey);
+										const typeLabel = getAiproxyModelTypeLabel(model.type);
+
+										return (
+											<tr
+												key={model.slug}
+												className='border-b border-zinc-100 align-middle last:border-b-0'
+												style={{ height: `${TABLE_ROW_HEIGHT}px` }}
+											>
+												<td className='px-4 py-3 align-middle'>
+													<div className='flex min-w-0 items-center gap-3'>
+														<OwnerIcon
+															ownerKey={model.ownerKey}
+															ownerLabel={ownerLabel}
+															className='size-8'
+														/>
+														<div className='flex min-w-0 flex-col justify-center gap-1'>
+															<div className='flex flex-col'>
+																<span className='truncate text-sm font-medium text-zinc-900'>
+																	{model.name}
+																</span>
+															</div>
+															<div className='flex flex-wrap gap-1'>
 																<Badge
-																	key={tag.key}
 																	variant='outline'
 																	size='sm'
 																	className='text-muted-foreground border-zinc-400 px-2'
 																>
-																	{tag.icon && (
-																		<Icon
-																			src={tag.icon}
-																			className='size-3'
-																		/>
-																	)}
-																	{tag.label}
+																	{ownerLabel}
 																</Badge>
-															))}
+																{getModelMetaTags(model).map((tag) => (
+																	<Badge
+																		key={tag.key}
+																		variant='outline'
+																		size='sm'
+																		className='text-muted-foreground border-zinc-400 px-2'
+																	>
+																		{tag.icon && (
+																			<Icon
+																				src={tag.icon}
+																				className='size-3'
+																			/>
+																		)}
+																		{tag.label}
+																	</Badge>
+																))}
+															</div>
 														</div>
 													</div>
-												</div>
-											</td>
-											<td className='px-4 py-3 align-middle'>
-												<Badge
-													variant='outline'
-													className='border-zinc-400 px-3 py-1 text-xs text-zinc-900'
-												>
-													<div className='bg-brand mr-1.5 size-1.5 rounded-full' />
-													{model.typeLabel}
-												</Badge>
-											</td>
-											<td className='px-4 py-3 align-middle text-sm text-zinc-600'>
-												{model.rpm}
-											</td>
-											<td className='px-4 py-3 align-middle text-sm text-zinc-600'>
-												{formatPrice(model.inputPrice)}
-											</td>
-											<td className='px-4 py-3 align-middle text-sm text-zinc-600'>
-												{formatPrice(model.outputPrice)}
-											</td>
-										</tr>
-									))}
+												</td>
+												<td className='px-4 py-3 align-middle'>
+													<Badge
+														variant='outline'
+														className='border-zinc-400 px-3 py-1 text-xs text-zinc-900'
+													>
+														<div className='bg-brand mr-1.5 size-1.5 rounded-full' />
+														{typeLabel}
+													</Badge>
+												</td>
+												<td className='px-4 py-3 align-middle text-sm text-zinc-600'>
+													{model.rpm}
+												</td>
+												<td className='px-4 py-3 align-middle text-sm text-zinc-600'>
+													{formatPrice(model.inputPrice)}
+												</td>
+												<td className='px-4 py-3 align-middle text-sm text-zinc-600'>
+													{formatPrice(model.outputPrice)}
+												</td>
+											</tr>
+										);
+									})}
 									{filteredModels.length === 0 && (
 										<tr>
 											<td
@@ -449,6 +490,32 @@ export function ModelsSection({ models }: { models: AiproxyModel[] }) {
 						</div>
 					</div>
 				</div>
+
+				{remainingCount > 0 && (
+					<div className='flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50 px-4 py-3 text-sm'>
+						<span className='text-muted-foreground'>
+							已显示 {visibleModels.length} / {filteredModels.length} 个模型
+						</span>
+						<div className='flex flex-wrap items-center gap-2'>
+							<Button
+								type='button'
+								variant='outline'
+								size='sm'
+								onClick={() => setVisibleCount((current) => current + AIPROXY_LOAD_MORE_STEP)}
+							>
+								加载更多（+{nextBatchSize}）
+							</Button>
+							<Button
+								type='button'
+								variant='ghost'
+								size='sm'
+								onClick={() => setVisibleCount(filteredModels.length)}
+							>
+								显示全部（{filteredModels.length}）
+							</Button>
+						</div>
+					</div>
+				)}
 			</div>
 		</div>
 	);

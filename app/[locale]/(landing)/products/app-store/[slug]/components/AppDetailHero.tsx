@@ -81,7 +81,7 @@ export function AppDetailHero({ template, deployUrl }: { template: AppStoreTempl
 						<div className='min-w-0 flex-1'>
 							<div className='flex flex-wrap items-center gap-3'>
 								<h1 className='text-foreground text-3xl font-semibold tracking-tight break-words sm:text-4xl'>
-									{template.title}
+									{template.title} 一键云端部署
 								</h1>
 								<Badge
 									className='bg-accent text-muted-foreground rounded-sm border-none'

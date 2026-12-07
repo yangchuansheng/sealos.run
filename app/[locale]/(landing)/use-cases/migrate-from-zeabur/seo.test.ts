@@ -140,8 +140,19 @@ test('migrate-from-zeabur route is registered in sitemap, SEO canonical, llms.tx
 	);
 	assert.ok(pageSource.includes('serializeJsonLd(jsonLd)'));
 	assert.ok(pageSource.includes('DEFAULT_OG_IMAGE'));
-	assert.ok(pageSource.includes('searchParams'));
-	assert.ok(pageSource.includes('buildInviteHandoffHref'));
+	assert.equal(pageSource.includes("dynamic = 'force-dynamic'"), false, 'migrate-from-zeabur page must stay ISR');
+	assert.equal(
+		pageSource.includes('searchParams'),
+		false,
+		'migrate-from-zeabur page must not read searchParams on server',
+	);
+
+	const heroActionSource = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/migrate-from-zeabur/components/HeroActionClient.tsx'),
+		'utf8',
+	);
+	assert.ok(heroActionSource.includes('useSearchParams'));
+	assert.ok(heroActionSource.includes('buildInviteHandoffHref'));
 
 	const promptSource = await fs.readFile(
 		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/migrate-from-zeabur/components/PromptGuideSection.tsx'),

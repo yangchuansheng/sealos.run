@@ -1,9 +1,10 @@
 import Image from 'next/image';
+import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { Badge } from '@/libs/components/ui/badge';
 import { HeroBgImage } from '../../assets';
 
 export function HeroSection() {
-	const highlights = ['超低单价', '即开即用', '暂停不计费'];
+	const highlights = ['超低单价', '即开即用', '暂停不计费', '首登实名赠 ¥10 体验金'];
 
 	return (
 		<div className='relative flex h-128 w-full flex-col justify-end gap-6 py-36'>
@@ -36,6 +37,25 @@ export function HeroSection() {
 							<span className='text-foreground'>{text}</span>
 						</Badge>
 					))}
+				</div>
+
+				<div className='flex flex-wrap items-center gap-3 pt-2'>
+					<LandingOutlineButton
+						href='https://cloud.sealos.run/'
+						target='_blank'
+						rel='noopener noreferrer'
+						size='md'
+					>
+						立即免费开始（网页端）
+					</LandingOutlineButton>
+					<LandingOutlineButton
+						href='/'
+						size='md'
+						borderStyle='dashed'
+						showIcon={false}
+					>
+						下载桌面端领 ¥10 体验金
+					</LandingOutlineButton>
 				</div>
 			</div>
 		</div>

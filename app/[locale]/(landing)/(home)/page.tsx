@@ -4,11 +4,13 @@ import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/l
 import { DownloadContent } from '../downloads/sections/DownloadContent';
 import { DafeiyuCampaignBanner } from './components/DafeiyuCampaignBanner';
 
-const TITLE = '下载 Sealos Desktop — 让 Agent 负责上线与运维';
+const TITLE = 'Sealos 云操作系统 — AI Agent 云端部署、应用商店与按量付费云服务';
 const DESCRIPTION =
-	'Sealos Desktop 是专注业务上线与持续运维的专用 Agent。连接本地代码与云端资源，用自然语言完成部署、依赖创建与故障排查。';
+	'Sealos 是以应用为中心的 Kubernetes 云操作系统，提供 Sealos Desktop 桌面端 Agent、网页端控制台、300+ 开源应用模板、托管数据库与按量付费云托管，首登实名即领 ¥10 体验金。';
 
 const geist = Geist({ subsets: ['latin'], display: 'swap' });
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
 	metadataBase: new URL(SITE_URL),
@@ -28,6 +30,10 @@ export const metadata: Metadata = {
 	],
 	alternates: {
 		canonical: '/',
+		languages: {
+			'zh-CN': '/',
+			zh: '/',
+		},
 	},
 	openGraph: {
 		type: 'website',

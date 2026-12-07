@@ -18,10 +18,10 @@ export function PainPointsSection() {
 					{PAIN_POINTS.map((item) => (
 						<li
 							key={item.id}
-							className='group relative flex flex-col pb-40'
+							className='relative flex flex-col pb-40'
 						>
 							<div className='relative z-20 -mb-40 flex flex-col'>
-								<div className='flex h-48 shrink-0 items-center justify-center px-5 pt-2 pb-1 transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-1'>
+								<div className='flex h-48 shrink-0 items-center justify-center px-5 pt-2 pb-1'>
 									<PainPointIsometricArt
 										id={item.id}
 										className='h-44 w-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.04)]'
@@ -36,7 +36,7 @@ export function PainPointsSection() {
 							</div>
 							<div
 								aria-hidden='true'
-								className='z-10 -mb-40 h-40 w-full shrink-0 rounded-2xl border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03),0_10px_24px_-14px_rgba(0,0,0,0.08)] transition-all duration-300 group-hover:border-zinc-300/90 group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.04),0_14px_28px_-14px_rgba(0,0,0,0.1)]'
+								className='z-10 -mb-40 h-40 w-full shrink-0 rounded-2xl border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03),0_10px_24px_-14px_rgba(0,0,0,0.08)]'
 							/>
 						</li>
 					))}

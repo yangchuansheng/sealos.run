@@ -71,6 +71,7 @@ export function HeroSection({ downloads, inviteHandoffHref, shareCopyPayload }: 
 				inviteHandoffHref={inviteHandoffHref}
 				shareCopyPayload={shareCopyPayload}
 				rewardLine={inviteHandoffHref ? INVITE_ACTIVE_TEXT : REWARD_BADGE_TEXT}
+				inviteRewardLine={INVITE_ACTIVE_TEXT}
 				rewardHighlight={Boolean(inviteHandoffHref)}
 			/>
 		</HeroStageClient>

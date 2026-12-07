@@ -25,6 +25,14 @@ export function HeroSection() {
 			</div>
 			<div className='flex flex-col gap-4 sm:flex-row'>
 				<LandingOutlineButton
+					href='https://cloud.sealos.run/?openapp=system-aiproxy'
+					target='_blank'
+					rel='noopener noreferrer'
+					size='lg'
+				>
+					免费获取 API Key
+				</LandingOutlineButton>
+				<LandingOutlineButton
 					href='#models-section'
 					size='lg'
 					borderStyle='dashed'

@@ -959,3 +959,79 @@ test('cached body image with a dead S3 URL is re-downloaded and re-uploaded inst
 	assert.equal(publishedSnapshots.length, 1);
 	assert.equal(publishedSnapshots[0]?.assets['tok_dead'], 'https://cdn.example.com/blog/images/tok_dead-fresh.png');
 });
+
+test('runDrainLoop preserves publishedSlugs and offlineCount from earlier passes when a later pass fails or blocks', async () => {
+	let passCount = 0;
+	let pendingSync = true;
+	const failedAfterPublish = await runDrainLoop({
+		scheduled: false,
+		maxPasses: 3,
+		tryLock: async () => true,
+		unlock: async () => {},
+		readSyncState: async () => ({
+			pendingSync,
+			lastReconcileAt: null,
+			lastViewsFlushAt: null,
+			alertKey: 'ok',
+		}),
+		clearPendingSync: async () => {
+			pendingSync = false;
+		},
+		recordReconcileCompleted: async () => {},
+		executePass: async () => {
+			passCount += 1;
+			if (passCount === 1) {
+				pendingSync = true;
+				return { status: 'ok', publishedSlugs: ['post-pass-1'], failedCount: 0, offlineCount: 1, idle: false };
+			}
+			return { status: 'failed', reason: 'feishu timeout on pass 2' };
+		},
+	});
+
+	assert.equal(failedAfterPublish.status, 'failed');
+	assert.equal(failedAfterPublish.passes, 2);
+	assert.deepEqual('publishedSlugs' in failedAfterPublish ? failedAfterPublish.publishedSlugs : undefined, [
+		'post-pass-1',
+	]);
+	assert.equal('offlineCount' in failedAfterPublish ? failedAfterPublish.offlineCount : undefined, 1);
+
+	let blockPassCount = 0;
+	let blockPending = true;
+	const blockedAfterPublish = await runDrainLoop({
+		scheduled: false,
+		maxPasses: 3,
+		tryLock: async () => true,
+		unlock: async () => {},
+		readSyncState: async () => ({
+			pendingSync: blockPending,
+			lastReconcileAt: null,
+			lastViewsFlushAt: null,
+			alertKey: 'ok',
+		}),
+		clearPendingSync: async () => {
+			blockPending = false;
+		},
+		recordReconcileCompleted: async () => {},
+		executePass: async () => {
+			blockPassCount += 1;
+			if (blockPassCount === 1) {
+				blockPending = true;
+				return {
+					status: 'ok',
+					publishedSlugs: ['post-a', 'post-b'],
+					failedCount: 0,
+					offlineCount: 2,
+					idle: false,
+				};
+			}
+			return { status: 'blocked', reason: 'zero-posts fuse' };
+		},
+	});
+
+	assert.equal(blockedAfterPublish.status, 'blocked');
+	assert.deepEqual('publishedSlugs' in blockedAfterPublish ? blockedAfterPublish.publishedSlugs : undefined, [
+		'post-a',
+		'post-b',
+	]);
+	assert.equal('offlineCount' in blockedAfterPublish ? blockedAfterPublish.offlineCount : undefined, 2);
+});

@@ -56,7 +56,10 @@ const SITEMAP_DATE_PATTERN =
  * dates like `2026-02-31` and timezone-ambiguous datetimes are rejected instead
  * of rolled forward or interpreted in server-local time.
  */
-export function parseValidSitemapDate(value: string | undefined): Date | undefined {
+export function parseValidSitemapDate(value: string | Date | undefined): Date | undefined {
+	if (value instanceof Date) {
+		return Number.isNaN(value.getTime()) ? undefined : value;
+	}
 	const trimmed = value?.trim();
 	if (!trimmed) {
 		return undefined;
@@ -151,7 +154,11 @@ export function buildSitemapEntries(input: {
 	siteUrl: string;
 	defaultLocale?: string;
 	locales?: ReadonlyArray<string>;
-	docsPages: ReadonlyArray<{ url: string }>;
+	docsPages: ReadonlyArray<{
+		url: string;
+		lastModified?: Date | string;
+		data?: { lastModified?: Date | string };
+	}>;
 	blogPosts: ReadonlyArray<{ url: string; date?: string }>;
 	appStoreTemplates: ReadonlyArray<{ slug: string; updatedAt?: string; url?: string }>;
 }): MetadataRoute.Sitemap {
@@ -184,9 +191,11 @@ export function buildSitemapEntries(input: {
 	}
 
 	for (const page of input.docsPages) {
+		const lastModified = parseValidSitemapDate(page.data?.lastModified ?? page.lastModified);
 		const path = normalizeRoutePath(page.url, defaultLocale);
 		const isRoot = path === '/docs';
 		pushUnique(path, {
+			...(lastModified ? { lastModified } : {}),
 			changeFrequency: isRoot ? 'weekly' : 'monthly',
 			priority: isRoot ? 0.8 : 0.7,
 		});

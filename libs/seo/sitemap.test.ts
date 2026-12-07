@@ -20,10 +20,16 @@ test('parseValidSitemapDate accepts valid ISO/calendar dates and rejects overflo
 	assert.equal(parseValidSitemapDate(''), undefined);
 });
 
-test('buildSitemapEntries includes legal routes, deduplicates /docs, strips default locale prefix, omits invalid/missing lastModified, and excludes /invite', () => {
+test('buildSitemapEntries includes legal routes, deduplicates /docs, strips default locale prefix, wires docs lastModified, omits invalid/missing lastModified, and excludes /invite', () => {
+	const docDate = new Date('2026-11-15T08:30:00.000Z');
 	const entries = buildSitemapEntries({
 		siteUrl: 'https://sealos.cn',
-		docsPages: [{ url: '/docs' }, { url: '/zh/docs/guides/devbox' }, { url: '/invite/ABC123' }],
+		docsPages: [
+			{ url: '/docs', data: { lastModified: docDate } },
+			{ url: '/zh/docs/guides/devbox', data: { lastModified: new Date('invalid') } },
+			{ url: '/docs/billing', lastModified: '2026-10-01' },
+			{ url: '/invite/ABC123' },
+		],
 		blogPosts: [
 			{ url: '/blog/valid-post', date: '2026-05-01' },
 			{ url: '/blog/bad-date-post', date: '2026-02-31' },
@@ -40,18 +46,29 @@ test('buildSitemapEntries includes legal routes, deduplicates /docs, strips defa
 	assert.ok(urls.includes('https://sealos.cn/legal/cookie-policy'));
 	assert.equal(urls.filter((u) => u === 'https://sealos.cn/docs').length, 1);
 	assert.ok(urls.includes('https://sealos.cn/docs/guides/devbox'));
+	assert.ok(urls.includes('https://sealos.cn/docs/billing'));
 	assert.equal(
 		urls.some((u) => u.includes('/zh/') || u.includes('/invite')),
 		false,
 	);
 
 	const home = entries.find((e) => e.url === 'https://sealos.cn/');
+	const docsRoot = entries.find((e) => e.url === 'https://sealos.cn/docs');
 	const doc = entries.find((e) => e.url === 'https://sealos.cn/docs/guides/devbox');
+	const billingDoc = entries.find((e) => e.url === 'https://sealos.cn/docs/billing');
 	const badBlog = entries.find((e) => e.url === 'https://sealos.cn/blog/bad-date-post');
 	const validBlog = entries.find((e) => e.url === 'https://sealos.cn/blog/valid-post');
 	const noDateApp = entries.find((e) => e.url === 'https://sealos.cn/products/app-store/no-date');
 	assert.equal(home?.lastModified, undefined);
+	assert.equal(
+		docsRoot?.lastModified instanceof Date ? docsRoot.lastModified.toISOString() : undefined,
+		docDate.toISOString(),
+	);
 	assert.equal(doc?.lastModified, undefined);
+	assert.equal(
+		billingDoc?.lastModified instanceof Date ? billingDoc.lastModified.toISOString().slice(0, 10) : undefined,
+		'2026-10-01',
+	);
 	assert.equal(badBlog?.lastModified, undefined);
 	assert.equal(noDateApp?.lastModified, undefined);
 	assert.ok(validBlog?.lastModified instanceof Date);
@@ -76,10 +93,22 @@ test('buildSitemapEntries includes legal routes, deduplicates /docs, strips defa
 	);
 });
 
-test('showcase sitemap keeps fail-loud throw and omits synthetic lastModified', async () => {
+test('showcase detail pages are noindex and excluded from showcase sitemap and robots.ts', async () => {
 	const showcaseSitemap = await fs.readFile(path.join(repoRoot, 'app/showcase/sitemap.ts'), 'utf8');
-	assert.ok(showcaseSitemap.includes('throw new Error('));
+	assert.ok(showcaseSitemap.includes('return []'), 'showcase sitemap should return empty list for noindex details');
 	assert.equal(showcaseSitemap.includes('lastModified'), false);
+
+	const robotsTs = await fs.readFile(path.join(repoRoot, 'app/robots.ts'), 'utf8');
+	assert.equal(robotsTs.includes('/showcase/sitemap.xml'), false, 'robots.ts must not advertise showcase sitemap');
+
+	const showcaseDetail = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/showcase/[id]/page.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		showcaseDetail.includes('index: false') && showcaseDetail.includes('follow: true'),
+		'showcase detail page must set robots noindex, follow',
+	);
 });
 
 test('blog sitemap builds valid entries, stays isolated in /blog/sitemap.xml, and is declared in robots.ts', async () => {
@@ -116,10 +145,33 @@ test('blog sitemap builds valid entries, stays isolated in /blog/sitemap.xml, an
 
 test('Baidu URL submission script collects sealos.cn URLs from both sitemaps, interleaves them fairly, and fails closed', async () => {
 	const scriptHref = pathToFileURL(path.join(repoRoot, 'scripts/submit-baidu-urls.mjs')).href;
+	const baiduSource = await fs.readFile(path.join(repoRoot, 'scripts/submit-baidu-urls.mjs'), 'utf8');
+	assert.equal(
+		/[?&]token=[A-Za-z0-9_-]{8,}/i.test(baiduSource),
+		false,
+		'Baidu push token must not be hardcoded in query strings',
+	);
+	assert.equal(
+		/BAIDU_PUSH_TOKEN\s*=\s*['"][^'"]+['"]/.test(baiduSource),
+		false,
+		'Baidu push token must not be hardcoded as a constant',
+	);
+	assert.equal(
+		/searchParams\.set\(\s*['"]token['"]\s*,\s*['"][^'"]+['"]\s*\)/.test(baiduSource),
+		false,
+		'Baidu push token must not be hardcoded as a string literal',
+	);
+	assert.ok(baiduSource.includes('env.BAIDU_PUSH_TOKEN'), 'Baidu push script must read BAIDU_PUSH_TOKEN from env');
+	assert.ok(baiduSource.includes('https://data.zz.baidu.com/urls'), 'Baidu push endpoint should use HTTPS');
+
 	const baiduModule = (await import(scriptHref)) as {
 		SITEMAP_URLS?: string[];
 		getAllSitemapUrls?: (sitemapUrls: string[], fetchImpl?: typeof fetch) => Promise<string[]>;
+		getBaiduPushToken?: (env?: Record<string, string | undefined>) => string;
 	};
+	assert.ok(typeof baiduModule.getBaiduPushToken === 'function', 'getBaiduPushToken must be exported');
+	assert.throws(() => baiduModule.getBaiduPushToken?.({}), /BAIDU_PUSH_TOKEN/);
+	assert.equal(baiduModule.getBaiduPushToken?.({ BAIDU_PUSH_TOKEN: ' tok-xyz ' }), 'tok-xyz');
 	const sitemapUrls = baiduModule.SITEMAP_URLS;
 	const getAllSitemapUrls = baiduModule.getAllSitemapUrls;
 	assert.deepEqual(sitemapUrls, ['https://sealos.cn/sitemap.xml', 'https://sealos.cn/blog/sitemap.xml']);

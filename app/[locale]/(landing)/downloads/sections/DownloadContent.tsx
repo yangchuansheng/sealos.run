@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import type React from 'react';
 import {
 	AppLaunchpadIcon,
@@ -21,19 +20,13 @@ import {
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { Badge } from '@/libs/components/ui/badge';
 import { Icon } from '@/libs/components/ui/icon';
+import { Link } from '@/libs/i18n/navigation';
 import { HUB_PATH } from '@/libs/seo/deepseek-harness';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
-import {
-	ctaN8n,
-	ctaNginx,
-	downloadAssets,
-	puzzleHoverStates,
-	puzzleLogo,
-	valueBadge,
-	valueCardPattern,
-} from '../assets';
+import { downloadAssets, puzzleHoverStates, puzzleLogo, valueCardPattern } from '../assets';
 import { DownloadButtons } from '../components/DownloadButtons';
+import { DownloadCtaBackdrop } from '../components/DownloadCtaBackdrop';
 import { FeatureItem } from '../components/FeatureItem';
 import { HeroDemo } from '../components/HeroDemo/HeroDemo';
 import { MarketplaceShowcase } from '../components/MarketplaceShowcase';
@@ -51,14 +44,6 @@ import {
 	workflows,
 } from '../utils/download.config';
 import styles from './DownloadContent.module.css';
-
-const ctaRows = ['top', 'middle', 'bottom'].map((id) => ({
-	id,
-	cards: Array.from({ length: 5 }, (_, column) => ({
-		id: `${id}-${column}`,
-		image: id === 'middle' && column === 1 ? ctaN8n : ctaNginx,
-	})),
-}));
 
 const featureIcons = [Number01Icon, Number02Icon, Number03Icon, Number04Icon, Number05Icon];
 
@@ -90,14 +75,12 @@ export async function DownloadContent() {
 				/>
 				<div className={styles['heroContent']}>
 					<h1 id='download-title'>
-						专注于你的代码上线
-						<br />
-						与后续运维的专用 Agent
+						Sealos 云操作系统
+						<br />让 AI Agent 接管上线与运维
 					</h1>
 					<p>
-						AI 写完代码如何上线？<strong>Sealos Agent</strong> 来帮你用<strong>自然语言</strong>
-						描述你的需求，
-						<strong>代码上线、依赖创建、持续运维</strong>，全部交给 Agent。
+						基于 Kubernetes 的智能云操作系统。用<strong>自然语言</strong>告诉 <strong>Sealos Agent</strong>
+						，<strong>代码上线、数据库与依赖创建、持续运维</strong>一站搞定。
 					</p>
 					<DownloadButtons
 						downloads={downloads}
@@ -113,24 +96,27 @@ export async function DownloadContent() {
 				<div className={styles['scenarios']}>
 					<MobileScenarioPuzzle />
 					{puzzleHoverStates.map((src, index) => (
-						<Image
+						<img
 							key={src.src}
-							src={src}
+							src={src.src}
 							alt=''
 							width={894}
 							height={597}
-							loading='eager'
+							loading='lazy'
+							decoding='async'
 							className={styles['puzzleHighlight']}
 							data-scenario={index + 1}
 							aria-hidden='true'
 						/>
 					))}
-					<Image
-						src={puzzleLogo}
+					<img
+						src={puzzleLogo.src}
 						alt=''
 						className={styles['puzzleLogo']}
 						width={500}
 						height={500}
+						loading='lazy'
+						decoding='async'
 						aria-hidden='true'
 					/>
 					{scenarios.map((text, index) => (
@@ -203,13 +189,13 @@ export async function DownloadContent() {
 							className={styles['desktopBenefit']}
 							key={item.title}
 						>
-							<Image
-								src={asset(item.image)}
-								alt=''
+							<img
+								src={asset(item.image).src}
+								alt={`${item.title}示意图`}
 								loading='lazy'
+								decoding='async'
 								width={406}
 								height={234}
-								unoptimized
 							/>
 							<h3>{item.title}</h3>
 							<p>{item.description}</p>
@@ -238,9 +224,10 @@ export async function DownloadContent() {
 								<span className={styles['featureDash']} />
 								<span className={styles['featureMarkers']}>
 									{[0, 1, 2].map((marker) => (
-										<Icon
+										<span
 											key={marker}
-											src={valueBadge}
+											className={styles['hexDot']}
+											aria-hidden='true'
 										/>
 									))}
 								</span>
@@ -259,14 +246,14 @@ export async function DownloadContent() {
 							{item.image === 'marketplace' ? (
 								<MarketplaceShowcase className={styles['featureMedia']} />
 							) : (
-								<Image
+								<img
 									className={styles['featureMedia']}
-									src={asset(item.image)}
+									src={asset(item.image).src}
 									alt={`${item.title}功能界面`}
 									width={asset(item.image).width}
 									height={asset(item.image).height}
-									unoptimized={item.image !== 'launch'}
 									loading='lazy'
+									decoding='async'
 								/>
 							)}
 						</FeatureItem>
@@ -361,10 +348,9 @@ export async function DownloadContent() {
 								aria-hidden
 							/>
 							<span className={styles['valueBadge']}>
-								<Icon
-									src={valueBadge}
-									className='size-2.5'
-									aria-hidden
+								<span
+									className={styles['hexDot']}
+									aria-hidden='true'
 								/>
 								资源成本省 50%+
 							</span>
@@ -411,10 +397,9 @@ export async function DownloadContent() {
 								aria-hidden
 							/>
 							<span className={styles['valueBadge']}>
-								<Icon
-									src={valueBadge}
-									className='size-2.5'
-									aria-hidden
+								<span
+									className={styles['hexDot']}
+									aria-hidden='true'
 								/>
 								人力成本省 1~3 个岗位
 							</span>
@@ -447,10 +432,9 @@ export async function DownloadContent() {
 								aria-hidden
 							/>
 							<span className={styles['valueBadge']}>
-								<Icon
-									src={valueBadge}
-									className='size-2.5'
-									aria-hidden
+								<span
+									className={styles['hexDot']}
+									aria-hidden='true'
 								/>
 								时间成本分钟级上线
 							</span>
@@ -482,9 +466,9 @@ export async function DownloadContent() {
 					{milestones.map((item) => (
 						<li key={item.stage}>
 							<span className={styles['stage']}>
-								<Icon
-									src={valueBadge}
-									aria-hidden
+								<span
+									className={styles['hexDot']}
+									aria-hidden='true'
 								/>
 								{item.stage}
 							</span>
@@ -498,27 +482,7 @@ export async function DownloadContent() {
 			</section>
 
 			<section className={styles['finalCta']}>
-				<div
-					className={styles['ctaBackdrop']}
-					aria-hidden='true'
-				>
-					{ctaRows.map((row) => (
-						<div
-							className={styles['ctaBackdropRow']}
-							key={row.id}
-						>
-							{row.cards.map((card) => (
-								<Image
-									src={card.image}
-									alt=''
-									width={317}
-									height={170}
-									key={card.id}
-								/>
-							))}
-						</div>
-					))}
-				</div>
+				<DownloadCtaBackdrop />
 				<div
 					className={styles['ctaVeil']}
 					aria-hidden='true'
@@ -531,6 +495,64 @@ export async function DownloadContent() {
 					enabled={appDownloadsEnabled}
 					showReward
 				/>
+			</section>
+
+			<section className={cn(styles['section'], styles['container'])}>
+				<div className='mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end'>
+					<div>
+						<h2 className='text-foreground text-2xl font-semibold sm:text-3xl'>实战方案与技术博客</h2>
+						<p className='text-muted-foreground mt-2 text-sm sm:text-base'>
+							从一键部署开源项目、平滑迁移业务到按量付费成本拆解，直达团队验证过的实战教程。
+						</p>
+					</div>
+					<Link
+						href='/blog'
+						className='text-brand shrink-0 text-sm font-medium hover:underline'
+					>
+						查看全部技术博客 →
+					</Link>
+				</div>
+				<div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+					{[
+						{
+							tag: '平滑迁移',
+							title: '从 Zeabur 迁移到 Sealos',
+							summary: '用桌面端 Agent 一句 Prompt 迁移容器与数据库，按量计费更省心。',
+							href: '/use-cases/migrate-from-zeabur',
+						},
+						{
+							tag: '开源模板',
+							title: '应用商店 300+ 项目一键部署',
+							summary: '覆盖 AI、数据库、自动化与开发工具，免写 YAML 几分钟上线。',
+							href: '/products/app-store',
+						},
+						{
+							tag: 'AI 实战',
+							title: 'DeepSeek AI 机器人 24 小时云端托管',
+							summary: '覆盖 OpenClaw、AstrBot、MaiBot 与 NapCat，免挂本地电脑持久化运行。',
+							href: '/use-cases/deepseek-harness',
+						},
+						{
+							tag: '成本测算',
+							title: '按量付费实时算价器',
+							summary: '按 CPU、内存与存储算清北京/广东/杭州区按小时账单，用多少付多少。',
+							href: '/pricing/payg',
+						},
+					].map((guide) => (
+						<Link
+							key={guide.href}
+							href={guide.href}
+							className='border-border hover:border-brand flex flex-col justify-between gap-3 rounded-xl border bg-white p-5 transition-colors'
+						>
+							<div className='flex flex-col gap-2'>
+								<span className='text-brand text-xs font-medium'>{guide.tag}</span>
+								<h3 className='text-foreground text-base font-semibold leading-snug'>{guide.title}</h3>
+								<p className='text-muted-foreground text-sm leading-relaxed'>{guide.summary}</p>
+							</div>
+							<span className='text-brand text-xs font-medium'>阅读详情 →</span>
+						</Link>
+					))}
+				</div>
 			</section>
 
 			<section className={cn(styles['section'], styles['container'], styles['faq'])}>

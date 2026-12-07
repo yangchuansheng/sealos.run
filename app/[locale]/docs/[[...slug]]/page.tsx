@@ -7,7 +7,12 @@ import { source } from '@/libs/docs/source';
 import { serializeJsonLd } from '@/libs/seo/site';
 import { getMDXComponents } from '@/mdx-components';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+	return [];
+}
 
 interface DocsParams {
 	params: Promise<{ slug?: string[]; locale: string }>;
@@ -53,10 +58,6 @@ export default async function Page(props: DocsParams) {
 			</DocsPage>
 		</>
 	);
-}
-
-export async function generateStaticParams() {
-	return source.generateParams('slug', 'locale');
 }
 
 export async function generateMetadata(props: DocsParams): Promise<Metadata> {

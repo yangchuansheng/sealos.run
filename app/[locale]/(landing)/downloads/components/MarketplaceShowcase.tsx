@@ -1,4 +1,5 @@
-import Image from 'next/image';
+'use client';
+
 import { cn } from '@/libs/utils/styling';
 import { marketplaceApps } from '../assets';
 import styles from './MarketplaceShowcase.module.css';
@@ -28,10 +29,13 @@ export function MarketplaceShowcase({ className }: { className?: string }) {
 									className={cn(styles['tile'], 'border-hairline')}
 									key={`${row.id}-${app.name}`}
 								>
-									<Image
-										src={app.image}
+									<img
+										src={app.image.src}
 										alt=''
-										sizes='24px'
+										width={24}
+										height={24}
+										loading='lazy'
+										decoding='async'
 									/>
 								</div>
 							),

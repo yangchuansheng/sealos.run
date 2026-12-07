@@ -39,3 +39,16 @@ export type AiproxyModel = {
 	capabilities: AiproxyModelCapability[];
 	capabilityLabels: string[];
 };
+
+export type AiproxyModelListItem = {
+	slug: string;
+	name: string;
+	ownerKey: string;
+	type: AiproxyModelType;
+	contextSize?: number;
+	maxOutputTokens?: number;
+	rpm: number;
+	inputPrice: number;
+	outputPrice: number;
+	capabilities: AiproxyModelCapability[];
+};

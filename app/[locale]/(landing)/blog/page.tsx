@@ -8,7 +8,7 @@ import HeroSection from './sections/HeroSection';
 import HotAndSubscribeSection from './sections/HotAndSubscribeSection';
 import HotPostsSection from './sections/HotPostsSection';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 const PAGE_PATH = '/blog';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		description,
 		alternates: {
 			canonical: PAGE_PATH,
-			languages: { zh: PAGE_PATH },
+			languages: { 'zh-CN': PAGE_PATH, zh: PAGE_PATH },
 		},
 		openGraph: {
 			type: 'website',

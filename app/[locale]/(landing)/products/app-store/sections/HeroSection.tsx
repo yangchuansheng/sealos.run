@@ -43,7 +43,7 @@ export const HeroSection = React.memo(function HeroSection({ query, onQueryChang
 
 			<form
 				onSubmit={handleSubmit}
-				className='bg-muted flex w-full max-w-4xl items-center justify-between py-2.5 pr-2 pl-5'
+				className='bg-muted flex w-full max-w-4xl items-center justify-between gap-2 py-2.5 pr-2 pl-5'
 			>
 				<Input
 					className='min-w-0 flex-1 border-0 bg-transparent px-0 py-0 text-base shadow-none focus-visible:border-transparent focus-visible:ring-0'
@@ -53,6 +53,16 @@ export const HeroSection = React.memo(function HeroSection({ query, onQueryChang
 					value={query}
 					onChange={(event) => onQueryChange(event.target.value)}
 				/>
+				{query.trim().length > 0 && (
+					<button
+						type='button'
+						aria-label='清空搜索'
+						onClick={() => onQueryChange('')}
+						className='text-muted-foreground hover:text-foreground inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm transition-colors hover:bg-white/80'
+					>
+						×
+					</button>
+				)}
 				<Button
 					type='submit'
 					variant='outline'

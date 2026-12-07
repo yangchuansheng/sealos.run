@@ -120,13 +120,39 @@ test('proxy checks IndexNow verification before next-intl routing', async () => 
 		compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
 	}).outputText;
 	const intlCalls: string[] = [];
-	const exportsObj: { default?: (req: { nextUrl: { pathname: string } }) => Response } = {};
+	const makeRequest = (rawPath: string) => {
+		const makeNextUrl = (url: URL) => ({
+			get pathname() {
+				return url.pathname;
+			},
+			set pathname(value: string) {
+				url.pathname = value;
+			},
+			get search() {
+				return url.search;
+			},
+			clone: () => makeNextUrl(new URL(url.toString())),
+			toString: () => url.toString(),
+		});
+		return { nextUrl: makeNextUrl(new URL(rawPath, 'https://sealos.cn')) };
+	};
+	const exportsObj: { default?: (req: ReturnType<typeof makeRequest>) => Response } = {};
 	const previousKey = process.env['INDEXNOW_KEY'];
 	process.env['INDEXNOW_KEY'] = 'indexnowkey1234';
 	try {
 		vm.runInNewContext(transpiled, {
 			exports: exportsObj,
 			require: (name: string) => {
+				if (name === 'next/server') {
+					return {
+						NextResponse: {
+							redirect: (url: URL | { toString: () => string }, status = 307) => {
+								const absolute = new URL(url.toString());
+								return new Response(null, { status, headers: { location: absolute.toString() } });
+							},
+						},
+					};
+				}
 				if (name === 'next-intl/middleware') {
 					return () => (req: { nextUrl: { pathname: string } }) => {
 						intlCalls.push(req.nextUrl.pathname);
@@ -138,13 +164,32 @@ test('proxy checks IndexNow verification before next-intl routing', async () => 
 				throw new Error(`Unexpected require: ${name}`);
 			},
 			process,
+			Response,
+			URL,
 		});
-		const matched = exportsObj.default?.({ nextUrl: { pathname: '/indexnowkey1234.txt' } });
+		const matched = exportsObj.default?.(makeRequest('/indexnowkey1234.txt'));
 		assert.equal(matched?.status, 200);
 		assert.equal(await matched?.text(), 'indexnowkey1234');
 		assert.deepEqual(intlCalls, []);
 
-		const unmatched = exportsObj.default?.({ nextUrl: { pathname: '/docs' } });
+		const zhRoot = exportsObj.default?.(makeRequest('/zh'));
+		assert.equal(zhRoot?.status, 301);
+		assert.equal(zhRoot?.headers.get('location'), 'https://sealos.cn/');
+
+		const zhTrailing = exportsObj.default?.(makeRequest('/zh/?a=1'));
+		assert.equal(zhTrailing?.status, 301);
+		assert.equal(zhTrailing?.headers.get('location'), 'https://sealos.cn/?a=1');
+
+		const zhSub = exportsObj.default?.(makeRequest('/zh/docs?q=devbox'));
+		assert.equal(zhSub?.status, 301);
+		assert.equal(zhSub?.headers.get('location'), 'https://sealos.cn/docs?q=devbox');
+
+		const zhOpenRedirect = exportsObj.default?.(makeRequest('/zh//evil.com'));
+		assert.equal(zhOpenRedirect?.status, 301);
+		assert.equal(zhOpenRedirect?.headers.get('location'), 'https://sealos.cn/evil.com');
+		assert.deepEqual(intlCalls, []);
+
+		const unmatched = exportsObj.default?.(makeRequest('/docs'));
 		assert.equal(unmatched?.status, 404);
 		assert.deepEqual(intlCalls, ['/docs']);
 	} finally {
@@ -185,7 +230,6 @@ test('child routes do not override root verification metadata and PII surfaces h
 		'app/[locale]/(landing)/showcase/components/ShowcaseLoginDialog.tsx',
 		'app/[locale]/(landing)/showcase/[id]/components/ProjectVotePanel.tsx',
 		'app/[locale]/(invite)/invite/[code]/sections/HeroSection.tsx',
-		'app/[locale]/(landing)/blog/sections/HotAndSubscribeSection.tsx',
 		'app/[locale]/(landing)/products/app-store/sections/RequestSection.tsx',
 	]) {
 		const content = await fs.readFile(path.join(repoRoot, piiFile), 'utf8');
@@ -365,4 +409,569 @@ test('Icon defaults alt to empty string and aria-hidden to true for decorative i
 	const explicitAriaFalse = exportsObj.Icon({ src: colorfulSrc, 'aria-hidden': false });
 	assert.equal(explicitAriaFalse.props['alt'], '');
 	assert.equal(explicitAriaFalse.props['aria-hidden'], false);
+});
+
+test('full-site ISR, 301 redirects, fail-closed RSS & dynamic llms.txt, and blog publish push contracts', async () => {
+	const rootLayout = await fs.readFile(path.join(repoRoot, 'app/[locale]/layout.tsx'), 'utf8');
+	assert.equal(rootLayout.includes("dynamic = 'force-dynamic'"), false, 'root layout must not force-dynamic');
+	assert.equal(rootLayout.includes('connection()'), false, 'root layout must not call connection()');
+	assert.ok(rootLayout.includes('export const revalidate ='), 'root layout must configure ISR revalidate');
+	assert.ok(
+		rootLayout.includes('generateStaticParams()'),
+		'root layout must export empty generateStaticParams for on-demand ISR',
+	);
+	assert.ok(rootLayout.includes('setRequestLocale('), 'root layout must call setRequestLocale for ISR');
+	assert.ok(rootLayout.includes('/blog/rss.xml'), 'root layout head should advertise /blog/rss.xml');
+
+	const routingSource = await fs.readFile(path.join(repoRoot, 'libs/i18n/routing.ts'), 'utf8');
+	assert.ok(
+		routingSource.includes('localeCookie: false'),
+		'routing must disable Set-Cookie so CDN can cache ISR pages',
+	);
+
+	const footer = await fs.readFile(path.join(repoRoot, 'libs/components/Footer.tsx'), 'utf8');
+	assert.equal(footer.includes("from 'next/headers'"), false, 'Footer must not read request headers()');
+	assert.ok(footer.includes('粤ICP备2023048773号'), 'Footer must render ICP filing statically');
+
+	for (const rel of [
+		'app/[locale]/docs/[[...slug]]/page.tsx',
+		'app/[locale]/(landing)/products/app-store/[slug]/page.tsx',
+		'app/[locale]/(landing)/blog/page.tsx',
+		'app/[locale]/(landing)/blog/[slug]/page.tsx',
+	]) {
+		const content = await fs.readFile(path.join(repoRoot, rel), 'utf8');
+		assert.equal(content.includes("dynamic = 'force-dynamic'"), false, `${rel} must not force-dynamic`);
+		assert.ok(content.includes('export const revalidate ='), `${rel} must configure ISR revalidate`);
+	}
+
+	for (const rel of [
+		'app/[locale]/docs/[[...slug]]/page.tsx',
+		'app/[locale]/(landing)/products/app-store/[slug]/page.tsx',
+		'app/[locale]/(landing)/blog/[slug]/page.tsx',
+	]) {
+		const content = await fs.readFile(path.join(repoRoot, rel), 'utf8');
+		assert.ok(
+			content.includes('export function generateStaticParams() {\n\treturn [];\n}'),
+			`${rel} must export empty generateStaticParams for runtime on-demand ISR without build-time prerender`,
+		);
+		assert.equal(
+			content.includes('generateParams('),
+			false,
+			`${rel} must not enumerate static params at build time`,
+		);
+	}
+
+	const appStorePage = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/page.tsx'),
+		'utf8',
+	);
+	assert.equal(appStorePage.includes('searchParams'), false, 'app-store page must not await searchParams on server');
+	assert.ok(appStorePage.includes('export const revalidate ='), 'app-store page must configure ISR revalidate');
+
+	for (const dynamicRel of [
+		'app/[locale]/(landing)/showcase/page.tsx',
+		'app/[locale]/(landing)/showcase/[id]/page.tsx',
+	]) {
+		const content = await fs.readFile(path.join(repoRoot, dynamicRel), 'utf8');
+		assert.ok(
+			content.includes("export const dynamic = 'force-dynamic';"),
+			`${dynamicRel} reads cookies and must opt into force-dynamic under [locale] ISR layout`,
+		);
+	}
+
+	for (const useCaseIsrRel of [
+		'app/[locale]/(landing)/use-cases/deepseek-harness/page.tsx',
+		'app/[locale]/(landing)/use-cases/migrate-from-zeabur/page.tsx',
+	]) {
+		const content = await fs.readFile(path.join(repoRoot, useCaseIsrRel), 'utf8');
+		assert.equal(
+			content.includes("dynamic = 'force-dynamic'"),
+			false,
+			`${useCaseIsrRel} must stay ISR-cacheable (handle ?invite= in client island)`,
+		);
+		assert.equal(content.includes('searchParams'), false, `${useCaseIsrRel} must not await searchParams on server`);
+	}
+
+	const blogCatalog = await fs.readFile(path.join(repoRoot, 'libs/blog/catalog.ts'), 'utf8');
+	assert.equal(
+		blogCatalog.includes("cache: 'no-store'"),
+		false,
+		'libs/blog/catalog.ts must not pass cache: no-store (breaks ISR blog routes)',
+	);
+
+	const proxySource = await fs.readFile(path.join(repoRoot, 'proxy.ts'), 'utf8');
+	assert.ok(proxySource.includes('blog/rss[.]xml'), 'proxy.ts must exclude /blog/rss.xml from i18n routing');
+
+	const nextConfig = await fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8');
+	for (const expectedRedirect of [
+		"source: '/rss.xml'",
+		"destination: '/blog/rss.xml'",
+		"source: '/pricing'",
+		"destination: '/pricing/payg'",
+		"source: '/templates'",
+		"source: '/app-store'",
+		"source: '/aiproxy'",
+		"source: '/devbox'",
+		"source: '/database'",
+		"source: '/oss'",
+		"source: '/launchpad'",
+		"source: '/docs/Intro'",
+		"source: '/en/:path*'",
+	]) {
+		assert.ok(nextConfig.includes(expectedRedirect), `next.config.ts missing redirect rule ${expectedRedirect}`);
+	}
+
+	const rssRoute = await fs.readFile(path.join(repoRoot, 'app/blog/rss.xml/route.ts'), 'utf8');
+	assert.ok(rssRoute.includes('buildBlogRssXml'));
+	assert.ok(rssRoute.includes('getAllPosts'));
+	assert.ok(rssRoute.includes('application/rss+xml'));
+	assert.ok(rssRoute.includes('status: 503'));
+	assert.ok(rssRoute.includes('no-store'));
+
+	const llmsRoute = await fs.readFile(path.join(repoRoot, 'app/llms.txt/route.ts'), 'utf8');
+	assert.ok(llmsRoute.includes("export const dynamic = 'force-dynamic'"));
+	assert.ok(llmsRoute.includes('getAllPosts'));
+	assert.ok(llmsRoute.includes('getAppStoreTemplates'));
+	assert.ok(llmsRoute.includes('status: 503'));
+	assert.ok(llmsRoute.includes('no-store'));
+
+	const blogSync = await fs.readFile(path.join(repoRoot, 'libs/blog/sync.ts'), 'utf8');
+	assert.ok(blogSync.includes('revalidatePath'));
+	assert.ok(
+		blogSync.includes('await notifySearchEnginesOnBlogPublish('),
+		'libs/blog/sync.ts must await notifySearchEnginesOnBlogPublish so after() tracks completion',
+	);
+	assert.equal(
+		blogSync.includes('void notifySearchEnginesOnBlogPublish('),
+		false,
+		'libs/blog/sync.ts must not detach notifySearchEnginesOnBlogPublish with void',
+	);
+	assert.ok(
+		blogSync.indexOf('db?.release(destroy)') < blogSync.indexOf('await notifySearchEnginesOnBlogPublish('),
+		'libs/blog/sync.ts should release the PG connection before awaiting outbound search-engine pushes',
+	);
+});
+
+test('IA blog navigation, zero sealos.io reverse leaks, conversion CTAs, pricing ¥10 unification, and dead subscribe removal', async () => {
+	const configSource = await fs.readFile(path.join(repoRoot, 'libs/config.tsx'), 'utf8');
+	assert.ok(configSource.includes("href: '/blog'"), 'Navbar must link to /blog');
+	assert.ok(configSource.includes("url: '/blog'"), 'Footer must link to /blog');
+	assert.ok(configSource.includes("url: '/blog/rss.xml'"), 'Footer RSS must link to /blog/rss.xml');
+	assert.equal(configSource.includes('sealos.io'), false, 'libs/config.tsx must not leak to sealos.io');
+
+	const zhMessages = JSON.parse(await fs.readFile(path.join(repoRoot, 'libs/i18n/messages/zh.json'), 'utf8')) as {
+		components: { navbar: { links: Record<string, string> } };
+	};
+	const enMessages = JSON.parse(await fs.readFile(path.join(repoRoot, 'libs/i18n/messages/en.json'), 'utf8')) as {
+		components: { navbar: { links: Record<string, string> } };
+	};
+	assert.equal(zhMessages.components.navbar.links['blog'], '博客', 'zh.json must define navbar blog label');
+	for (const key of Object.keys(zhMessages.components.navbar.links)) {
+		assert.ok(
+			typeof enMessages.components.navbar.links[key] === 'string' &&
+				enMessages.components.navbar.links[key].length > 0,
+			`en.json missing components.navbar.links.${key}`,
+		);
+	}
+
+	const blogSidebar = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/components/BlogSidebar.tsx'),
+		'utf8',
+	);
+	assert.equal(blogSidebar.includes('sealos.io'), false, 'BlogSidebar must not link to sealos.io');
+	assert.ok(blogSidebar.includes('/docs/guides/'), 'BlogSidebar must link to internal sealos.cn docs');
+
+	const aiproxyFaq = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/products/aiproxy/sections/FAQSection.tsx'),
+		'utf8',
+	);
+	assert.ok(aiproxyFaq.includes('nofollow'), 'AIProxy overseas sealos.io note must include nofollow');
+
+	const homePage = await fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/(home)/page.tsx'), 'utf8');
+	assert.ok(homePage.includes('云操作系统'), 'Homepage title/metadata must reflect Sealos Cloud OS positioning');
+	assert.ok(homePage.includes("'zh-CN'"), 'Homepage alternates must declare zh-CN hreflang');
+
+	const downloadButtons = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadButtons.tsx'),
+		'utf8',
+	);
+	assert.ok(downloadButtons.includes('https://cloud.sealos.run/'), 'DownloadButtons must expose Web Console CTA');
+
+	const downloadContent = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/downloads/sections/DownloadContent.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		downloadContent.includes("href='/blog'") || downloadContent.includes('href="/blog"'),
+		'Homepage must link to /blog',
+	);
+	assert.equal(
+		downloadContent.includes("href: '/blog/"),
+		false,
+		'Homepage cards must not hardcode dynamic Feishu-CMS /blog/<slug> paths that can 404 when taken offline',
+	);
+	assert.ok(
+		downloadContent.includes("href: '/use-cases/deepseek-harness'") &&
+			downloadContent.includes("href: '/pricing/payg'"),
+		'Homepage guide cards should link to permanent landing routes',
+	);
+	assert.equal(
+		downloadContent.includes("src={asset(item.image)}\n\t\t\t\t\t\t\t\talt=''"),
+		false,
+		'desktopBenefits images must have descriptive alt text',
+	);
+
+	const paygPage = await fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/pricing/payg/page.tsx'), 'utf8');
+	assert.equal(paygPage.includes('¥100'), false, 'pricing/payg metadata must not claim stale ¥100 credit');
+	assert.ok(paygPage.includes('¥10'), 'pricing/payg metadata must reflect ¥10 credit');
+
+	const paygConfig = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/pricing/payg/utils/payg.config.ts'),
+		'utf8',
+	);
+	assert.equal(paygConfig.includes('creditCny: 100'), false, 'payg.config.ts must not hardcode creditCny: 100');
+	assert.ok(paygConfig.includes('creditCny: 10'), 'payg.config.ts must set creditCny: 10');
+
+	for (const paygSection of [
+		'app/[locale]/(landing)/pricing/payg/sections/HeroSection.tsx',
+		'app/[locale]/(landing)/pricing/payg/sections/CalculatorSection.tsx',
+		'app/[locale]/(landing)/pricing/payg/sections/CTASection.tsx',
+	]) {
+		const content = await fs.readFile(path.join(repoRoot, paygSection), 'utf8');
+		assert.ok(
+			content.includes('https://cloud.sealos.run/'),
+			`${paygSection} must include Web Console conversion CTA`,
+		);
+	}
+
+	for (const aiproxySection of [
+		'app/[locale]/(landing)/products/aiproxy/sections/HeroSection.tsx',
+		'app/[locale]/(landing)/products/aiproxy/sections/CTASection.tsx',
+	]) {
+		const content = await fs.readFile(path.join(repoRoot, aiproxySection), 'utf8');
+		assert.ok(
+			content.includes('https://cloud.sealos.run/?openapp=system-aiproxy'),
+			`${aiproxySection} must include AIProxy console API Key CTA`,
+		);
+	}
+
+	const hotSection = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/blog/sections/HotAndSubscribeSection.tsx'),
+		'utf8',
+	);
+	assert.equal(hotSection.includes("type='email'"), false, 'Dead newsletter email input must be removed');
+	assert.equal(hotSection.includes('subscribeButtonText'), false, 'Dead newsletter subscribe button must be removed');
+});
+
+test('HTML weight compression contracts on /products/aiproxy and /products/app-store', async () => {
+	const aiproxyPage = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/products/aiproxy/page.tsx'),
+		'utf8',
+	);
+	assert.ok(aiproxyPage.includes('packAiproxyModels'), 'aiproxy page must pack models as compact tuples');
+	assert.ok(aiproxyPage.includes("'zh-CN'"), 'aiproxy page must declare zh-CN hreflang');
+
+	const modelsSection = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/products/aiproxy/sections/ModelsSection.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		modelsSection.includes('AIPROXY_INITIAL_VISIBLE_ROWS') &&
+			modelsSection.includes('sliceVisibleModels') &&
+			modelsSection.includes('unpackAiproxyModels'),
+		'ModelsSection must unpack compact tuples and paginate initial SSR rows while keeping full client filtering',
+	);
+
+	const appStorePage = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/page.tsx'),
+		'utf8',
+	);
+	assert.ok(appStorePage.includes('packAppStoreTemplates'), 'app-store page must pack templates as compact tuples');
+	assert.ok(appStorePage.includes('buildAppStoreItemListJsonLd'), 'app-store page must cap JSON-LD ItemList');
+	assert.ok(appStorePage.includes("'zh-CN'"), 'app-store page must declare zh-CN hreflang');
+	assert.equal(appStorePage.includes('1000+'), false, 'app-store page must not hardcode unverified 1000+');
+	assert.equal(
+		appStorePage.includes("from '@/libs/i18n/navigation'"),
+		false,
+		'app-store page must not import client Link for directory links',
+	);
+
+	const appStoreSearch = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/sections/AppStoreSearchExperience.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		appStoreSearch.includes('unpackAppStoreTemplates'),
+		'AppStoreSearchExperience must unpack compact template tuples',
+	);
+	assert.ok(
+		appStoreSearch.includes('全部应用目录'),
+		'AppStoreSearchExperience must render the SSR crawlable <details> directory from the same templates prop without duplicating RSC Flight payload',
+	);
+	assert.equal(
+		appStoreSearch.includes('1000+'),
+		false,
+		'AppStoreSearchExperience must not hardcode unverified 1000+',
+	);
+});
+
+test('100x multi-engine SEO P0 upgrades and code review fixes', async () => {
+	const layout = await fs.readFile(path.join(repoRoot, 'app/[locale]/layout.tsx'), 'utf8');
+	assert.ok(
+		layout.includes("name='applicable-device'") && layout.includes("content='pc,mobile'"),
+		'root layout must declare applicable-device=pc,mobile for Baidu mobile adaptation',
+	);
+
+	const nextConfig = await fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8');
+	for (const legacySource of [
+		"source: '/zh/docs/Intro'",
+		"source: '/en/docs/Intro'",
+		"source: '/docs/quick-start'",
+		"source: '/en/docs/quick-start'",
+		"source: '/zh/docs/quick-start'",
+	]) {
+		assert.ok(nextConfig.includes(legacySource), `next.config.ts missing 1-hop redirect ${legacySource}`);
+	}
+
+	const appDetailHero = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/[slug]/components/AppDetailHero.tsx'),
+		'utf8',
+	);
+	assert.ok(appDetailHero.includes('一键云端部署'), 'App Store detail H1 must include 一键云端部署');
+
+	const downloadContent = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/downloads/sections/DownloadContent.tsx'),
+		'utf8',
+	);
+	assert.ok(downloadContent.includes('Sealos 云操作系统'), 'Homepage H1 must reflect Sealos 云操作系统');
+	assert.equal(
+		downloadContent.includes('src={valueBadge}'),
+		false,
+		'DownloadContent should render CSS hex dots instead of repeating 22 valueBadge SVG data URIs',
+	);
+	assert.equal(
+		downloadContent.includes('src={card.image}'),
+		false,
+		'DownloadContent ctaRows should use plain <img> to keep homepage HTML under Baidu 256KB limit',
+	);
+
+	const marketplaceShowcase = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/MarketplaceShowcase.tsx'),
+		'utf8',
+	);
+	assert.equal(
+		marketplaceShowcase.includes("from 'next/image'"),
+		false,
+		'MarketplaceShowcase should use plain <img> instead of 45 Next <Image> srcSets',
+	);
+
+	const blogListPage = await fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/page.tsx'), 'utf8');
+	const blogPostPage = await fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/page.tsx'), 'utf8');
+	assert.ok(blogListPage.includes('export const revalidate = 30;'), 'blog list revalidate should be 30s');
+	assert.ok(blogPostPage.includes('export const revalidate = 30;'), 'blog post revalidate should be 30s');
+	assert.ok(blogListPage.includes("'zh-CN'"), 'blog list should declare zh-CN hreflang');
+	assert.ok(blogPostPage.includes("'zh-CN'"), 'blog post should declare zh-CN hreflang');
+
+	const blogSync = await fs.readFile(path.join(repoRoot, 'libs/blog/sync.ts'), 'utf8');
+	assert.ok(
+		blogSync.includes('revalidate?: boolean'),
+		'drainBlogSync must take explicit opt-in revalidate flag so background timers never call revalidatePath',
+	);
+	assert.ok(
+		blogSync.includes('if (opts.revalidate)'),
+		'libs/blog/sync.ts must gate revalidateBlogPaths behind explicit opts.revalidate',
+	);
+	assert.equal(
+		blogSync.includes('revalidatePath skipped outside request context'),
+		false,
+		'libs/blog/sync.ts must not rely on try/catch fallback around revalidatePath',
+	);
+	assert.ok(
+		blogSync.indexOf('db?.release(destroy)') < blogSync.lastIndexOf('revalidateBlogPaths('),
+		'libs/blog/sync.ts should run revalidateBlogPaths after releasing the PG connection',
+	);
+	assert.ok(
+		blogSync.includes("'publishedSlugs' in outcome"),
+		'libs/blog/sync.ts must still invalidate/push slugs published in earlier passes even if a later pass fails',
+	);
+
+	const publishHookRoute = await fs.readFile(path.join(repoRoot, 'app/api/blog/publish-hook/route.ts'), 'utf8');
+	const syncRoute = await fs.readFile(path.join(repoRoot, 'app/api/blog/sync/route.ts'), 'utf8');
+	assert.ok(publishHookRoute.includes('revalidate: true'), 'publish-hook route must opt into revalidate: true');
+	assert.ok(syncRoute.includes('revalidate: true'), 'sync route must opt into revalidate: true');
+
+	const envExample = await fs.readFile(path.join(repoRoot, '.env.example'), 'utf8');
+	assert.ok(envExample.includes('BAIDU_VERIFICATION='), '.env.example must document BAIDU_VERIFICATION');
+	assert.ok(envExample.includes('BAIDU_PUSH_TOKEN='), '.env.example must document BAIDU_PUSH_TOKEN');
+
+	const pkgJson = await fs.readFile(path.join(repoRoot, 'package.json'), 'utf8');
+	assert.ok(pkgJson.includes('"indexnow:submit"'), 'package.json must declare indexnow:submit script');
+});
+
+test('Clarity 5-page dead-click and quick-back fixes', async () => {
+	const paygCalculator = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/pricing/payg/sections/CalculatorSection.tsx'),
+		'utf8',
+	);
+	assert.equal(
+		paygCalculator.includes('labels.map((n) => (\n\t\t\t\t\t\t<span key={n}>{n}</span>'),
+		false,
+		'PAYG SliderWithLabels ticks must be clickable buttons instead of inert spans',
+	);
+	assert.ok(
+		paygCalculator.includes('onClick={() => onChange('),
+		'PAYG SliderWithLabels ticks must call onChange on click',
+	);
+	assert.equal(
+		paygCalculator.includes('Math.max(1, Math.floor(newUserCredit.creditCny / costs.perDay))'),
+		false,
+		'PAYG calculator must not floor credit coverage at 1 day for configs exceeding ¥10/day',
+	);
+	assert.ok(
+		paygCalculator.includes('formatCreditCoverage('),
+		'PAYG calculator should format credit coverage accurately via formatCreditCoverage',
+	);
+
+	const harnessHttpTest = await fs.readFile(path.join(repoRoot, 'scripts/test-deepseek-harness-http.mjs'), 'utf8');
+	assert.ok(
+		/fetch\(`\$\{baseUrl\}\/robots\.txt`\)/.test(harnessHttpTest),
+		'HTTP harness waitForServer must probe /robots.txt instead of /llms.txt (which returns 503 without blog S3)',
+	);
+
+	const appStoreSearch = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/sections/AppStoreSearchExperience.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		appStoreSearch.includes('buildAppStoreSearchUrl(') && appStoreSearch.includes('window.history.replaceState('),
+		'AppStoreSearchExperience must sync edited/cleared ?q= back to the URL via replaceState',
+	);
+
+	const privateCloudPage = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/private-cloud/page.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		privateCloudPage.includes('<CTASection contactFormConfig={contactFormConfig} />'),
+		'private-cloud page must pass contactFormConfig to CTASection',
+	);
+	assert.ok(privateCloudPage.includes("'zh-CN'"), 'private-cloud page must declare zh-CN hreflang');
+
+	const privateCloudHero = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/private-cloud/sections/HeroSection.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		privateCloudHero.includes("href='/docs/private-cloud'"),
+		'private-cloud HeroSection must link directly to private cloud docs',
+	);
+
+	const privateCloudCta = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/private-cloud/sections/CTASection.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		privateCloudCta.includes('SolutionsLeadDialog'),
+		'private-cloud CTASection must open SolutionsLeadDialog',
+	);
+	assert.ok(
+		privateCloudCta.includes("href='/docs/private-cloud/operations'"),
+		'private-cloud CTASection must link to private-cloud operations docs',
+	);
+	assert.ok(
+		privateCloudCta.includes('https://cloud.sealos.run/'),
+		'private-cloud CTASection must offer public cloud trial link',
+	);
+
+	const docsIndex = await fs.readFile(path.join(repoRoot, 'content/docs/index.zh.mdx'), 'utf8');
+	assert.equal(
+		docsIndex.includes('[参考资料](/docs/guides)'),
+		false,
+		'/docs index must not contain duplicate /docs/guides link',
+	);
+	assert.equal(
+		docsIndex.includes('## 文档范围'),
+		false,
+		'/docs index must remove unlinked dead-end 文档范围 bullet section',
+	);
+	for (const requiredLink of [
+		'/docs/getting-started/deploy-docker-image',
+		'/docs/getting-started/deploy-github-repo',
+		'/docs/getting-started/create-database',
+		'/docs/getting-started/create-object-storage',
+		'/products/app-store',
+		'https://cloud.sealos.run/',
+	]) {
+		assert.ok(docsIndex.includes(requiredLink), `/docs index missing actionable entry ${requiredLink}`);
+	}
+
+	const appStoreTrends = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/sections/TrendsSection.tsx'),
+		'utf8',
+	);
+	assert.equal(
+		appStoreTrends.includes('LandingOutlineButton'),
+		false,
+		'TrendRow must make the entire row one <Link> without nested anchor buttons',
+	);
+	assert.ok(
+		appStoreTrends.includes('<Link\n\t\t\thref={detailHref}'),
+		'TrendRow root element must be a <Link> so clicking anywhere on the row navigates',
+	);
+
+	const appStoreHero = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/sections/HeroSection.tsx'),
+		'utf8',
+	);
+	assert.ok(appStoreHero.includes("aria-label='清空搜索'"), 'App Store search bar must include clear button');
+
+	const appStoreTemplates = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/sections/TemplatesSectionClient.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		appStoreTemplates.includes('onClearSearch') && appStoreTemplates.includes("href='#request'"),
+		'App Store empty search state must offer clear-search action and #request link',
+	);
+
+	const appStoreCta = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/sections/CTASection.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		appStoreCta.includes('https://cloud.sealos.run/?openapp=system-template'),
+		'App Store CTASection must link directly to Sealos App Store console',
+	);
+	assert.ok(
+		appStoreCta.includes("href='/docs/guides/appstore'"),
+		'App Store CTASection must link to App Store guide docs',
+	);
+
+	const deepseekHeroAction = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/deepseek-harness/components/HeroActionClient.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		deepseekHeroAction.includes('https://cloud.sealos.run/'),
+		'DeepSeek Harness HeroActionClient must expose direct Web Console entry for mobile/web users',
+	);
+
+	const deepseekFaqCta = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/deepseek-harness/sections/FaqAndCtaSection.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		deepseekFaqCta.includes('https://cloud.sealos.run/'),
+		'DeepSeek Harness bottom CTA must expose direct Web Console entry alongside desktop download',
+	);
+
+	const deepseekPainPoints = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/deepseek-harness/sections/PainPointsSection.tsx'),
+		'utf8',
+	);
+	assert.equal(
+		deepseekPainPoints.includes('group-hover:-translate-y-1'),
+		false,
+		'Static PainPoints cards must not lift on hover like clickable cards',
+	);
 });

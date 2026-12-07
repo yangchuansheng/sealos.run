@@ -1,3 +1,5 @@
+'use client';
+
 import {
 	FlatArrowRightIcon,
 	Number01Icon,
@@ -9,8 +11,6 @@ import {
 	TrendIcon,
 } from '@/assets/icons';
 import type { AppStoreTrendItem } from '@/libs/appstore/types';
-import { getAppStoreTrends } from '@/libs/appstore/utils';
-import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { AppStoreIcon } from '../components/AppStoreIcon';
@@ -28,7 +28,10 @@ function TrendRow({ data }: { data: AppStoreTrendItem }) {
 	const detailHref = `/products/app-store/${data.slug}`;
 
 	return (
-		<div className='flex flex-col gap-4 border-b border-white p-6 last:border-b-0 sm:flex-row sm:items-center sm:justify-between md:gap-8 md:px-9 md:py-8'>
+		<Link
+			href={detailHref}
+			className='group flex flex-col gap-4 border-b border-white p-6 transition-colors last:border-b-0 hover:bg-white/70 sm:flex-row sm:items-center sm:justify-between md:gap-8 md:px-9 md:py-8'
+		>
 			<div className='flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center md:gap-8'>
 				<div className='flex items-center gap-4'>
 					<div className='text-brand size-6'>
@@ -39,10 +42,7 @@ function TrendRow({ data }: { data: AppStoreTrendItem }) {
 					</div>
 				</div>
 
-				<Link
-					href={detailHref}
-					className='group flex min-w-0 items-center gap-5'
-				>
+				<div className='flex min-w-0 items-center gap-5'>
 					<div className='flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-zinc-50'>
 						<AppStoreIcon
 							alt={data.title}
@@ -61,7 +61,7 @@ function TrendRow({ data }: { data: AppStoreTrendItem }) {
 							{data.description}
 						</p>
 					</div>
-				</Link>
+				</div>
 			</div>
 
 			<div className='flex shrink-0 items-center gap-3 md:gap-9'>
@@ -86,22 +86,20 @@ function TrendRow({ data }: { data: AppStoreTrendItem }) {
 					</div>
 				</div>
 
-				<LandingOutlineButton
-					href={detailHref}
-					size='md'
-					icon={FlatArrowRightIcon}
-					className='order-1 sm:order-2'
-				>
-					查看详情
-				</LandingOutlineButton>
+				<span className='border-border group-hover:border-brand group-hover:text-brand order-1 inline-flex h-10 shrink-0 items-center gap-2 rounded-full border bg-white px-4 text-sm font-medium text-zinc-900 transition-colors sm:order-2'>
+					<span>查看详情</span>
+					<Icon
+						src={FlatArrowRightIcon}
+						className='size-4 transition-transform group-hover:translate-x-0.5'
+						aria-hidden
+					/>
+				</span>
 			</div>
-		</div>
+		</Link>
 	);
 }
 
-export function TrendsSection({ locale }: { locale: string }) {
-	const trends = getAppStoreTrends(locale).slice(0, 5);
-
+export function TrendsSection({ trends }: { trends: AppStoreTrendItem[] }) {
 	return (
 		<div className='flex w-full flex-col items-start gap-9'>
 			<div className='flex items-center gap-4'>

@@ -1,6 +1,17 @@
 export const INDEXNOW_KEY_PATTERN = /^[A-Za-z0-9-]{8,128}$/;
 
-const RESERVED_ROOT_KEYS = new Set(['robots', 'llms', 'rss']);
+const RESERVED_ROOT_KEYS = new Set(['robots', 'llms', 'rss', 'sitemap', 'favicon']);
+
+export function isValidIndexNowKey(rawKey: string | undefined): boolean {
+	const key = rawKey?.trim();
+	if (!key || !INDEXNOW_KEY_PATTERN.test(key)) {
+		return false;
+	}
+	if (RESERVED_ROOT_KEYS.has(key.toLowerCase()) || key.startsWith('api')) {
+		return false;
+	}
+	return true;
+}
 
 /**
  * Resolve an IndexNow verification key only when the request pathname matches
@@ -8,10 +19,7 @@ const RESERVED_ROOT_KEYS = new Set(['robots', 'llms', 'rss']);
  */
 export function resolveIndexNowKey(pathname: string, rawKey: string | undefined): string | null {
 	const key = rawKey?.trim();
-	if (!key || !INDEXNOW_KEY_PATTERN.test(key)) {
-		return null;
-	}
-	if (RESERVED_ROOT_KEYS.has(key) || key.startsWith('api')) {
+	if (!key || !isValidIndexNowKey(key)) {
 		return null;
 	}
 	return pathname === `/${key}.txt` ? key : null;

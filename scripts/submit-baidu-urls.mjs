@@ -1,15 +1,27 @@
 #!/usr/bin/env node
 
+import { existsSync, realpathSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
 // The sitemap generators emit https://sealos.cn <loc> values (libs/seo/site.ts SITE_URL), and
 // sealos.run 301-redirects here — so fetch, filter, and push must all use the sealos.cn identity
 // or the sealos.run host filter silently drops every URL.
 const SITE_URL = 'https://sealos.cn';
 const BAIDU_PUSH_SITE = 'sealos.cn';
-const BAIDU_PUSH_TOKEN = 's0WDXgyIGeCTyBzC';
-const BAIDU_PUSH_ENDPOINT = 'http://data.zz.baidu.com/urls';
+const BAIDU_PUSH_ENDPOINT = 'https://data.zz.baidu.com/urls';
 export const SITEMAP_URLS = [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/blog/sitemap.xml`];
 
+export function getBaiduPushToken(env = process.env) {
+	const token = env.BAIDU_PUSH_TOKEN?.trim();
+	if (!token) {
+		throw new Error('BAIDU_PUSH_TOKEN environment variable is required to submit URLs to Baidu');
+	}
+	return token;
+}
+
 async function submitBaiduUrls() {
+	const token = getBaiduPushToken();
 	const urls = limitUrls(await getAllSitemapUrls(SITEMAP_URLS), getSubmitLimit());
 
 	if (urls.length === 0) {
@@ -18,7 +30,7 @@ async function submitBaiduUrls() {
 
 	const endpoint = new URL(BAIDU_PUSH_ENDPOINT);
 	endpoint.searchParams.set('site', BAIDU_PUSH_SITE);
-	endpoint.searchParams.set('token', BAIDU_PUSH_TOKEN);
+	endpoint.searchParams.set('token', token);
 
 	const response = await fetch(endpoint, {
 		method: 'POST',
@@ -118,7 +130,22 @@ function limitUrls(urls, limit) {
 	return urls.slice(0, limit);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+export function isDirectExecution(moduleUrl, argvPath = process.argv[1]) {
+	if (!argvPath) {
+		return false;
+	}
+	const resolvedArgv = path.resolve(argvPath);
+	if (pathToFileURL(resolvedArgv).href === moduleUrl) {
+		return true;
+	}
+	const resolvedModule = fileURLToPath(moduleUrl);
+	if (!existsSync(resolvedArgv) || !existsSync(resolvedModule)) {
+		return false;
+	}
+	return realpathSync(resolvedArgv) === realpathSync(resolvedModule);
+}
+
+if (isDirectExecution(import.meta.url, process.argv[1])) {
 	submitBaiduUrls()
 		.then(({ endpoint, result, submittedCount }) => {
 			console.log(`submitted ${submittedCount} urls to ${endpoint}`);

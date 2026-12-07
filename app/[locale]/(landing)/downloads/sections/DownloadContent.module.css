@@ -112,6 +112,20 @@
 .downloadButtons svg {
 	flex-shrink: 0;
 }
+.page .webConsoleLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-top: 2px;
+	font-size: 13px;
+	color: var(--download-muted);
+	text-decoration: underline;
+	text-underline-offset: 4px;
+	transition: color 150ms ease;
+}
+.page .webConsoleLink:hover {
+	color: var(--download-ink);
+}
 .page .downloadReward {
 	display: inline-flex;
 	align-items: center;
@@ -561,6 +575,14 @@
 .valueCardCopy > p + p {
 	margin-top: 24px;
 }
+.hexDot {
+	display: inline-block;
+	width: 9px;
+	height: 9px;
+	flex-shrink: 0;
+	background: currentColor;
+	clip-path: polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+}
 .valueBadge {
 	display: inline-flex;
 	align-items: center;
@@ -574,6 +596,10 @@
 	white-space: nowrap;
 	font-size: 16px;
 	line-height: 24px;
+}
+.valueBadge .hexDot {
+	width: 10px;
+	height: 10px;
 }
 .valueCardHeader > img,
 .valueBadge img {
@@ -666,7 +692,8 @@
 	border: 1px solid var(--border);
 	border-radius: 999px;
 }
-.stage img {
+.stage img,
+.stage .hexDot {
 	color: var(--download-ink);
 }
 .story li:nth-child(even) .stage {

@@ -58,6 +58,10 @@ test('buildAppDetailMetadata uses https://sealos.cn canonical, trims description
 	assert.equal(meta.metadataBase?.toString(), 'https://sealos.cn/');
 	assert.equal(meta.title, 'Dify 一键部署与使用指南 - Sealos 应用商店');
 	assert.equal(meta.alternates?.canonical, '/products/app-store/dify');
+	assert.deepEqual(meta.alternates?.languages, {
+		'zh-CN': '/products/app-store/dify',
+		zh: '/products/app-store/dify',
+	});
 	assert.ok((meta.description ?? '').length <= 160);
 	assert.deepEqual(meta.openGraph?.images, ['https://sealos.cn/appstore/og/dify.jpg']);
 	assert.equal(meta.openGraph?.url, 'https://sealos.cn/products/app-store/dify');

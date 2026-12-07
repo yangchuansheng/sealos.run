@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolveAppStoreSearchTransition } from './search.ts';
+import { buildAppStoreSearchUrl, resolveAppStoreSearchTransition } from './search.ts';
 
 test('resolveAppStoreSearchTransition syncs initial mount URL param, query changes, and clears state when q is removed', () => {
 	// Initial mount with empty initialQuery reads window URL ?q=
@@ -61,4 +61,20 @@ test('resolveAppStoreSearchTransition syncs initial mount URL param, query chang
 		}),
 		null,
 	);
+});
+
+test('buildAppStoreSearchUrl updates and clears ?q= while preserving unrelated query params and hash', () => {
+	assert.equal(
+		buildAppStoreSearchUrl('https://sealos.cn/products/app-store?q=astrbot&utm_source=bing#templates', '  maibot '),
+		'/products/app-store?q=maibot&utm_source=bing#templates',
+	);
+	assert.equal(
+		buildAppStoreSearchUrl('https://sealos.cn/products/app-store?q=astrbot&utm_source=bing#templates', ''),
+		'/products/app-store?utm_source=bing#templates',
+	);
+	assert.equal(
+		buildAppStoreSearchUrl('https://sealos.cn/products/app-store?q=astrbot', '   '),
+		'/products/app-store',
+	);
+	assert.equal(buildAppStoreSearchUrl('https://sealos.cn/products/app-store', 'dify'), '/products/app-store?q=dify');
 });

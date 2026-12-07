@@ -15,6 +15,7 @@ export async function POST(request: Request) {
 	const result = await drainBlogSync({
 		scheduled: false,
 		force: new URL(request.url).searchParams.get('force') === '1',
+		revalidate: true,
 		onPublished: () => invalidateBlogCache(),
 	});
 	const status = { ok: 200, skipped: 200, busy: 409, blocked: 409, failed: 502, unconfigured: 503 }[result.status];

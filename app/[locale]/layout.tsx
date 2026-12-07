@@ -1,8 +1,8 @@
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
-import { connection } from 'next/server';
 import { NextIntlClientProvider } from 'next-intl';
+import { setRequestLocale } from 'next-intl/server';
 import type React from 'react';
 import { AcquisitionObserver } from '@/libs/components/AcquisitionObserver';
 import { ClarityAnalytics } from '@/libs/components/ClarityAnalytics';
@@ -17,10 +17,17 @@ import './global.css';
 
 // [TODO] Should add a chinese font.
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
+export const dynamicParams = true;
 
-export async function generateMetadata(): Promise<Metadata> {
-	await connection();
+export function generateStaticParams() {
+	return [];
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+	const { locale } = await params;
+	const actualLocale = getPrimaryLocale(locale);
+	setRequestLocale(actualLocale);
 	const verification = readVerificationEnv(process.env);
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -60,9 +67,9 @@ type Props = {
 };
 
 export default async function RootLayout({ children, params }: Props) {
-	await connection();
 	const { locale } = await params;
 	const actualLocale = getPrimaryLocale(locale);
+	setRequestLocale(actualLocale);
 	const rybbitOrigin = getRybbitOrigin();
 	const clarityProjectId = readClarityProjectId(process.env);
 
@@ -106,6 +113,10 @@ export default async function RootLayout({ children, params }: Props) {
 				<meta
 					name='viewport'
 					content='width=device-width, initial-scale=1, shrink-to-fit=no'
+				/>
+				<meta
+					name='applicable-device'
+					content='pc,mobile'
 				/>
 				<meta
 					name='mobile-web-app-capable'
@@ -159,6 +170,12 @@ export default async function RootLayout({ children, params }: Props) {
 				<meta
 					httpEquiv='Content-Language'
 					content={actualLocale}
+				/>
+				<link
+					rel='alternate'
+					type='application/rss+xml'
+					title='Sealos 技术博客 RSS'
+					href={`${SITE_URL}/blog/rss.xml`}
 				/>
 			</head>
 			<body className='bg-background flex min-h-screen flex-col overflow-x-hidden'>

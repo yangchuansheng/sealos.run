@@ -23,7 +23,12 @@ import { RelatedAppsSection } from './components/RelatedAppsSection';
 import { WhyDeploySection } from './components/WhyDeploySection';
 import { buildAppDetailJsonLd, buildAppDetailMetadata } from './utils/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+	return [];
+}
 
 type PageProps = {
 	params: Promise<{

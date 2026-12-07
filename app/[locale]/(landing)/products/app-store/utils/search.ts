@@ -42,3 +42,14 @@ export function resolveAppStoreSearchTransition({
 
 	return null;
 }
+
+export function buildAppStoreSearchUrl(currentHref: string, nextQuery: string): string {
+	const url = new URL(currentHref, 'https://sealos.cn');
+	const trimmed = nextQuery.trim();
+	if (trimmed) {
+		url.searchParams.set('q', trimmed);
+	} else {
+		url.searchParams.delete('q');
+	}
+	return `${url.pathname}${url.search}${url.hash}`;
+}

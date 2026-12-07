@@ -18,6 +18,8 @@ import heroStyles from '../sections/HeroSection.module.css';
 import { ProjectGallery } from './components/ProjectGallery';
 import { ProjectVotePanel } from './components/ProjectVotePanel';
 
+export const dynamic = 'force-dynamic';
+
 type PageProps = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -47,6 +49,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 			title,
 			description: project.summary,
 			images: [twitterImage],
+		},
+		robots: {
+			index: false,
+			follow: true,
 		},
 	};
 }

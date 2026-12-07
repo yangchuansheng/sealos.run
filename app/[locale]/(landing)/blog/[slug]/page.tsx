@@ -23,7 +23,12 @@ function getImageSrc(src: string | StaticImageData | undefined): string {
 	return src.src;
 }
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+	return [];
+}
 
 export async function generateMetadata({
 	params,
@@ -56,6 +61,7 @@ export async function generateMetadata({
 		alternates: {
 			canonical: normalizedUrl,
 			languages: {
+				'zh-CN': normalizedUrl,
 				zh: normalizedUrl,
 			},
 		},

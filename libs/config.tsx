@@ -108,6 +108,10 @@ export const Config = (() => {
 						href: '/docs',
 					},
 					{
+						textI18nKey: t('components.navbar.links.blog'),
+						href: '/blog',
+					},
+					{
 						textI18nKey: t('components.navbar.links.private-cloud'),
 						href: '/private-cloud',
 					},
@@ -136,6 +140,10 @@ export const Config = (() => {
 							{
 								textI18nKey: t('components.footer.menuItems.resources.links.docs'),
 								url: '/docs',
+							},
+							{
+								textI18nKey: t('components.footer.menuItems.resources.links.blog'),
+								url: '/blog',
 							},
 							{
 								textI18nKey: t('components.footer.menuItems.resources.links.useCases'),
@@ -250,7 +258,7 @@ export const Config = (() => {
 						name: 'RSS',
 						brandColor: `#${siRss.hex}`,
 						icon: <SimpleIcon d={siRss.path} />,
-						url: 'https://sealos.io/rss.xml',
+						url: '/blog/rss.xml',
 					},
 				],
 			},

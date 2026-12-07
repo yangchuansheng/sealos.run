@@ -99,9 +99,11 @@ export function createBlogCatalogReader(deps: BlogCatalogReaderDeps = {}): BlogC
 			headers['if-none-match'] = etag;
 		}
 		try {
+			// Omit explicit no-store fetch caching because Next.js 16 treats it as a dynamic opt-out
+			// that disables ISR caching for blog routes; freshness is governed by this reader's 30s TTL + ETag cache
+			// alongside route-level `revalidate = 30` and on-demand `revalidatePath`.
 			return await fetchImpl(url, {
 				method: 'GET',
-				cache: 'no-store',
 				redirect: 'error',
 				headers,
 				signal: AbortSignal.timeout(BLOG_READ_TIMEOUT_MS),

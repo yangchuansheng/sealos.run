@@ -86,6 +86,14 @@ export function FaqAndCtaSection() {
 									更多场景
 								</Link>
 								<a
+									href='https://cloud.sealos.run/'
+									target='_blank'
+									rel='noopener noreferrer'
+									className='inline-flex h-11 items-center justify-center rounded-full border border-zinc-300/90 bg-white px-6 text-sm font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-[#005bff]/50 hover:text-[#005bff]'
+								>
+									网页端直接部署
+								</a>
+								<a
 									href='#download'
 									className='group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-sm font-medium text-white shadow-[0_2px_10px_-2px_rgba(0,0,0,0.28)] transition-all hover:bg-zinc-800'
 								>

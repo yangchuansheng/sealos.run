@@ -1,4 +1,4 @@
-import type { NextRequest } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import createNextIntlMiddleware from 'next-intl/middleware';
 import { routing } from '@/libs/i18n/routing';
 import { createIndexNowResponse } from '@/libs/seo/indexnow';
@@ -6,11 +6,24 @@ import { createIndexNowResponse } from '@/libs/seo/indexnow';
 const handleI18nRouting = createNextIntlMiddleware(routing);
 
 export default function proxy(request: NextRequest) {
-	return createIndexNowResponse(request.nextUrl.pathname, process.env['INDEXNOW_KEY']) ?? handleI18nRouting(request);
+	const indexNowResponse = createIndexNowResponse(request.nextUrl.pathname, process.env['INDEXNOW_KEY']);
+	if (indexNowResponse) {
+		return indexNowResponse;
+	}
+
+	const { pathname } = request.nextUrl;
+	if (pathname === '/zh' || pathname.startsWith('/zh/')) {
+		const stripped = pathname.slice(3).replace(/^\/+/, '');
+		const redirectUrl = request.nextUrl.clone();
+		redirectUrl.pathname = `/${stripped}`;
+		return NextResponse.redirect(redirectUrl, 301);
+	}
+
+	return handleI18nRouting(request);
 }
 
 export const config = {
 	matcher: [
-		'/((?!api|_next/static|_next/image|appstore/icons/|appstore/screenshots/|appstore/assets/|appstore/og/|images/|icons/|favicon/|favicon.ico|logo.svg|sealos.svg|sealos-full.svg|robots.txt|sitemap.xml|blog/sitemap[.]xml|showcase/sitemap[.]xml|llms.txt|rss.xml).*)',
+		'/((?!api|_next/static|_next/image|appstore/icons/|appstore/screenshots/|appstore/assets/|appstore/og/|images/|icons/|favicon/|favicon.ico|logo.svg|sealos.svg|sealos-full.svg|robots.txt|sitemap.xml|blog/sitemap[.]xml|blog/rss[.]xml|showcase/sitemap[.]xml|llms.txt|rss.xml).*)',
 	],
 };

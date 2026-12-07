@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { authenticateBearerSecret, isAllowedWebhookIp } from '@/libs/blog/auth';
 import { invalidateBlogCache } from '@/libs/blog/catalog';
 import { drainBlogSync } from '@/libs/blog/sync';
@@ -46,11 +46,16 @@ export async function POST(request: Request) {
 		return NextResponse.json({ error: 'unavailable' }, { status: 503 });
 	}
 
-	void drainBlogSync({
-		scheduled: false,
-		onPublished: () => invalidateBlogCache(),
-	}).catch((error) => {
-		console.error('[blog] publish-hook background drain failed', error);
+	after(async () => {
+		try {
+			await drainBlogSync({
+				scheduled: false,
+				revalidate: true,
+				onPublished: () => invalidateBlogCache(),
+			});
+		} catch (error) {
+			console.error('[blog] publish-hook background drain failed', error);
+		}
 	});
 
 	return NextResponse.json({ accepted: true }, { status: 202 });

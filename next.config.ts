@@ -75,6 +75,121 @@ const config: NextConfig = {
 				destination: '/products/app-store/lobehub',
 				statusCode: 301,
 			},
+			{
+				source: '/rss.xml',
+				destination: '/blog/rss.xml',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/rss.xml',
+				destination: '/blog/rss.xml',
+				statusCode: 301,
+			},
+			{
+				source: '/pricing',
+				destination: '/pricing/payg',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/pricing',
+				destination: '/pricing/payg',
+				statusCode: 301,
+			},
+			{
+				source: '/templates',
+				destination: '/products/app-store',
+				statusCode: 301,
+			},
+			{
+				source: '/templates/:path*',
+				destination: '/products/app-store/:path*',
+				statusCode: 301,
+			},
+			{
+				source: '/app-store',
+				destination: '/products/app-store',
+				statusCode: 301,
+			},
+			{
+				source: '/app-store/:path*',
+				destination: '/products/app-store/:path*',
+				statusCode: 301,
+			},
+			{
+				source: '/aiproxy',
+				destination: '/products/aiproxy',
+				statusCode: 301,
+			},
+			{
+				source: '/devbox',
+				destination: '/products/devbox',
+				statusCode: 301,
+			},
+			{
+				source: '/database',
+				destination: '/products/database',
+				statusCode: 301,
+			},
+			{
+				source: '/oss',
+				destination: '/products/oss',
+				statusCode: 301,
+			},
+			{
+				source: '/launchpad',
+				destination: '/products/launchpad',
+				statusCode: 301,
+			},
+			{
+				source: '/docs/Intro',
+				destination: '/docs',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/docs/Intro',
+				destination: '/docs',
+				statusCode: 301,
+			},
+			{
+				source: '/en/docs/Intro',
+				destination: '/docs',
+				statusCode: 301,
+			},
+			{
+				source: '/docs/quick-start',
+				destination: '/docs/getting-started/deploy-docker-image',
+				statusCode: 301,
+			},
+			{
+				source: '/en/docs/quick-start',
+				destination: '/docs/getting-started/deploy-docker-image',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/docs/quick-start',
+				destination: '/docs/getting-started/deploy-docker-image',
+				statusCode: 301,
+			},
+			{
+				source: '/en/pricing',
+				destination: '/pricing/payg',
+				statusCode: 301,
+			},
+			{
+				source: '/en/downloads',
+				destination: '/',
+				statusCode: 301,
+			},
+			{
+				source: '/en',
+				destination: '/',
+				statusCode: 301,
+			},
+			{
+				source: '/en/:path*',
+				destination: '/:path*',
+				statusCode: 301,
+			},
 		];
 	},
 	compiler: {

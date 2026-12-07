@@ -57,6 +57,11 @@ test('caches catalog for 30s, refreshes via If-None-Match 304, updates on new ET
 		ttlMs: 30_000,
 		fetch: async (_url, init) => {
 			calls += 1;
+			assert.notEqual(
+				init?.cache,
+				'no-store',
+				'catalog reader must not pass cache: no-store so ISR blog routes do not throw DYNAMIC_SERVER_USAGE',
+			);
 			const inm = new Headers(init?.headers).get('if-none-match');
 			seenIfNoneMatch.push(inm);
 			if (inm === serverEtag) {

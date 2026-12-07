@@ -25,6 +25,15 @@ export function CTASection({ docHref }: CTASectionProps) {
 			</div>
 			<div className='flex w-full flex-col gap-4 sm:w-auto sm:flex-row'>
 				<LandingOutlineButton
+					href='https://cloud.sealos.run/?openapp=system-aiproxy'
+					target='_blank'
+					rel='noopener noreferrer'
+					size='lg'
+					className='w-full sm:w-auto'
+				>
+					免费获取 API Key
+				</LandingOutlineButton>
+				<LandingOutlineButton
 					href={docHref}
 					size='lg'
 					borderStyle='dashed'

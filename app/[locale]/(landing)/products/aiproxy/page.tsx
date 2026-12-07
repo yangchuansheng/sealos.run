@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { FramedQuestionIcon, ModelIcon } from '@/assets/icons';
+import { packAiproxyModels } from '@/libs/aiproxy/projection';
 import { getAiproxyModels } from '@/libs/aiproxy/utils';
 import { Icon } from '@/libs/components/ui/icon';
 import { VerticalDashedLine } from '@/libs/components/VerticalDashedLine';
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		description,
 		alternates: {
 			canonical: PAGE_PATH,
-			languages: { zh: PAGE_PATH },
+			languages: { 'zh-CN': PAGE_PATH, zh: PAGE_PATH },
 		},
 		openGraph: {
 			type: 'website',
@@ -61,7 +62,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function AiproxyPage() {
-	const models = getAiproxyModels();
+	const packedModels = packAiproxyModels(getAiproxyModels());
 	const jsonLd = {
 		'@context': 'https://schema.org',
 		'@graph': [
@@ -150,7 +151,7 @@ export default async function AiproxyPage() {
 						className='size-full'
 					/>
 				</VerticalDashedLine>
-				<ModelsSection models={models} />
+				<ModelsSection packedModels={packedModels} />
 			</section>
 
 			<section className='relative container mx-auto'>

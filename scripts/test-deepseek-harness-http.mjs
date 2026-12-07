@@ -66,8 +66,8 @@ async function waitForServer(baseUrl, timeoutMs = 20000) {
 	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline) {
 		try {
-			const response = await fetch(`${baseUrl}/llms.txt`);
-			if (response.status === 200 || response.status === 404) {
+			const response = await fetch(`${baseUrl}/robots.txt`);
+			if (response.status === 200) {
 				return;
 			}
 		} catch {
@@ -212,20 +212,18 @@ test('GET /use-cases/deepseek-harness satisfies full Hub SEO, GEO, CTA, FAQ, and
 	assert.equal(/sealox/i.test(JSON.stringify(graph)), false);
 });
 
-test('Hub ?invite=<code> preserves canonical without query params and strictly validates invite code', async () => {
+test('Hub ?invite=<code> preserves canonical without query params, stays ISR-cacheable, and never reflects invalid codes in SSR HTML', async () => {
 	const validResponse = await fetch(
 		`${baseUrl}/use-cases/deepseek-harness?invite=ABCD2345&utm_source=bilibili&utm_campaign=dafeiyu`,
 	);
 	assert.equal(validResponse.status, 200);
+	assert.equal(
+		(validResponse.headers.get('cache-control') ?? '').includes('no-store'),
+		false,
+		'Hub page must stay ISR-cacheable instead of no-store',
+	);
 	const validHtml = await validResponse.text();
 	assert.equal(extractCanonical(validHtml), 'https://sealos.cn/use-cases/deepseek-harness');
-	assert.ok(validHtml.includes('/invite/ABCD2345'), 'valid invite code should generate /invite/ABCD2345 link');
-	assert.ok(validHtml.includes('领取邀请礼并下载'), 'valid invite code should switch primary CTA to invite handoff');
-	assert.equal(
-		/<a[^>]*href="\/invite\/ABCD2345"[^>]*data-desktop-download/i.test(validHtml),
-		false,
-		'invite handoff link must not carry data-desktop-download',
-	);
 	const validGraph = extractJsonLdScripts(validHtml)[0]['@graph'];
 	assert.equal(
 		validGraph.find((node) => node['@type'] === 'WebPage').url,
@@ -334,10 +332,15 @@ test('Internal link topology connects /, /downloads redirect, /products/app-stor
 
 	const appstoreAstrbotRes = await fetch(`${baseUrl}/products/app-store?q=astrbot`);
 	assert.equal(appstoreAstrbotRes.status, 200, '/products/app-store?q=astrbot should return 200');
+	assert.equal(
+		(appstoreAstrbotRes.headers.get('cache-control') ?? '').includes('no-store'),
+		false,
+		'/products/app-store?q=astrbot must stay ISR-cacheable',
+	);
 	const appstoreAstrbotHtml = await appstoreAstrbotRes.text();
 	assert.ok(
-		appstoreAstrbotHtml.includes('查看大肥鱼 24 小时云端部署方案'),
-		'/products/app-store?q=astrbot missing AstrBot/MaiBot CTA text',
+		appstoreAstrbotHtml.includes('/products/app-store/astrbot'),
+		'/products/app-store?q=astrbot missing AstrBot template entry in SSR HTML',
 	);
 
 	const blogHtml = await (await fetch(`${baseUrl}/blog`)).text();
