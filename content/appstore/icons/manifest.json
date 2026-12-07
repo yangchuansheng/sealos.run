@@ -1,13 +1,4 @@
 {
-	"3x-ui": {
-		"contentType": "image/png",
-		"file": "content/appstore/icons/3x-ui.png",
-		"localSource": "../../.local/templates/template/3x-ui/logo.png",
-		"path": "/appstore/icons/3x-ui.png",
-		"sha256": "49e3b849206af994ec21a57d18dda9a25e17eead3825904367b3c9d958e4476f",
-		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/3x-ui/logo.png",
-		"status": "copied"
-	},
 	"7daystodie": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/7daystodie.png",
@@ -20,19 +11,26 @@
 	"9router": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/9router.svg",
-		"localSource": "../../.local/templates/template/9router/logo.svg",
 		"path": "/appstore/icons/9router.svg",
 		"sha256": "5d2d3bece9e21c0caba4a6b2279f10ef162af7842d78e504e6139d62a0116814",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/9router/logo.svg",
-		"status": "copied"
+		"status": "downloaded"
 	},
 	"ace-step": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/ace-step.svg",
-		"localSource": "../../.local/templates/template/ace-step/logo.svg",
 		"path": "/appstore/icons/ace-step.svg",
 		"sha256": "bb0932c605f400e95531fd4846e6c508a518264aafda12aa3d41baaaabafc925",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/ace-step/logo.svg",
+		"status": "downloaded"
+	},
+	"activepieces": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/activepieces.png",
+		"localSource": "../../.local/templates/template/activepieces/logo.png",
+		"path": "/appstore/icons/activepieces.png",
+		"sha256": "f197674446b2590fa3253f26f8f5f52059b98f571e17d50805891294e1e77e3f",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/activepieces/logo.png",
 		"status": "copied"
 	},
 	"actual": {
@@ -78,6 +76,15 @@
 		"path": "/appstore/icons/airbyte.svg",
 		"sha256": "7da2f2d882326bf2bd2f72620a384bf5d097fcbafe7148f49a6ab0acf7f357aa",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/airbyte/logo.svg",
+		"status": "copied"
+	},
+	"alexandrie": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/alexandrie.png",
+		"localSource": "../../.local/templates/template/alexandrie/logo.png",
+		"path": "/appstore/icons/alexandrie.png",
+		"sha256": "0e926466542df7aa6df35f638a2bad3873c58ef1d6a3cf45d24f1210d519a002",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/alexandrie/logo.png",
 		"status": "copied"
 	},
 	"allinssl": {
@@ -227,11 +234,10 @@
 	"bentopdf": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/bentopdf.svg",
-		"localSource": "../../.local/templates/template/bentopdf/logo.svg",
 		"path": "/appstore/icons/bentopdf.svg",
 		"sha256": "6ac7f595eafa79836c352f1f5a210e5769e4ff85ecaadb4eb47b4a16a196e594",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/bentopdf/logo.svg",
-		"status": "copied"
+		"status": "downloaded"
 	},
 	"beszel": {
 		"contentType": "image/png",
@@ -413,6 +419,15 @@
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/chatwoot/logo.png",
 		"status": "copied"
 	},
+	"chhoto-url": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/chhoto-url.svg",
+		"localSource": "../../.local/templates/template/chhoto-url/logo.svg",
+		"path": "/appstore/icons/chhoto-url.svg",
+		"sha256": "b02fe101494e1821311f29fdc2cdf0f45d76c88efb65d133d566c6d46b092fb3",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/chhoto-url/logo.svg",
+		"status": "copied"
+	},
 	"chroma": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/chroma.png",
@@ -467,6 +482,15 @@
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/code-server/logo.png",
 		"status": "copied"
 	},
+	"codeg": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/codeg.png",
+		"localSource": "../../.local/templates/template/codeg/logo.png",
+		"path": "/appstore/icons/codeg.png",
+		"sha256": "c44255798ba96687457a95308ec854928dd0e227dcfd369ad6075da6cc18cb86",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/codeg/logo.png",
+		"status": "copied"
+	},
 	"copyparty": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/copyparty.png",
@@ -497,10 +521,11 @@
 	"crmeb": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/crmeb.png",
+		"localSource": "../../.local/templates/template/crmeb/logo.png",
 		"path": "/appstore/icons/crmeb.png",
 		"sha256": "0178aca06916706f5995b97696c6f325c45a708f908f9d74bebc10d687eaeafc",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/crmeb/logo.png",
-		"status": "downloaded"
+		"status": "copied"
 	},
 	"cronicle": {
 		"contentType": "image/png",
@@ -694,10 +719,11 @@
 	"edgequake": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/edgequake.svg",
+		"localSource": "../../.local/templates/template/edgequake/logo.svg",
 		"path": "/appstore/icons/edgequake.svg",
 		"sha256": "280abafe33df6ef3a14c6031f2daf43f980cbcb8bc104267686677450be89566",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/edgequake/logo.svg",
-		"status": "downloaded"
+		"status": "copied"
 	},
 	"elasticsearch": {
 		"contentType": "image/svg+xml",
@@ -733,6 +759,15 @@
 		"path": "/appstore/icons/erpnext.svg",
 		"sha256": "d39970a2375a902a28fe210bda6d5f221f55d1c26b7a9eb4d12dac14680f8008",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/erpnext/logo.svg",
+		"status": "copied"
+	},
+	"espial": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/espial.png",
+		"localSource": "../../.local/templates/template/espial/logo.png",
+		"path": "/appstore/icons/espial.png",
+		"sha256": "4cade3ce3e9662e8f6b949cd7d9bfffc4cf72a5a834e7bd3edfb6b268dbdd543",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/espial/logo.png",
 		"status": "copied"
 	},
 	"ever-gauzy": {
@@ -987,6 +1022,15 @@
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/gpt-academic/logo.png",
 		"status": "copied"
 	},
+	"gpt-load": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/gpt-load.svg",
+		"localSource": "../../.local/templates/template/gpt-load/logo.svg",
+		"path": "/appstore/icons/gpt-load.svg",
+		"sha256": "d8149fdcaa13f7c5837973396ac0784af1596abd15dfdea4588842d9ce19531e",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/gpt-load/logo.svg",
+		"status": "copied"
+	},
 	"grafana": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/grafana.svg",
@@ -1122,6 +1166,24 @@
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/homepage/logo.png",
 		"status": "copied"
 	},
+	"hoppscotch": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/hoppscotch.png",
+		"localSource": "../../.local/templates/template/hoppscotch/logo.png",
+		"path": "/appstore/icons/hoppscotch.png",
+		"sha256": "9dce297bc4f9b15e2573952c385a715fcc81d5c68ef7b8aaa74a957857929418",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/hoppscotch/logo.png",
+		"status": "copied"
+	},
+	"hortusfox-web": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/hortusfox-web.png",
+		"localSource": "../../.local/templates/template/hortusfox-web/logo.png",
+		"path": "/appstore/icons/hortusfox-web.png",
+		"sha256": "2bdd5a45b6cce3471a710954692871dd653952f2139746111f8269cd4a40f236",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/hortusfox-web/logo.png",
+		"status": "copied"
+	},
 	"huginn": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/huginn.png",
@@ -1156,6 +1218,15 @@
 		"path": "/appstore/icons/immich.png",
 		"sha256": "cfb94a69a75b6e056865395134130dd0dd33661bace903b48af2b0c013bcccd7",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/immich/logo.png",
+		"status": "copied"
+	},
+	"infisical": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/infisical.png",
+		"localSource": "../../.local/templates/template/infisical/logo.png",
+		"path": "/appstore/icons/infisical.png",
+		"sha256": "8403ae9d03c50b727bb8f3cfd36068416a7a9fc6d20bb02b89565e1da5062499",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/infisical/logo.png",
 		"status": "copied"
 	},
 	"influxdb": {
@@ -1318,6 +1389,15 @@
 		"path": "/appstore/icons/kuvasz.webp",
 		"sha256": "6585a0a9d7d2ac8636c2241e164243b1373834bc8b695a4acdd2da8d95bae572",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/kuvasz/logo.webp",
+		"status": "copied"
+	},
+	"ladder": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/ladder.png",
+		"localSource": "../../.local/templates/template/ladder/logo.png",
+		"path": "/appstore/icons/ladder.png",
+		"sha256": "2230f46627fe0d6a5bbd73a22a6d17940eb85c9bab5d49c4cb8f12f580e19a5f",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/ladder/logo.png",
 		"status": "copied"
 	},
 	"langbot": {
@@ -1635,6 +1715,24 @@
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/minio/logo.png",
 		"status": "copied"
 	},
+	"mirotalk": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/mirotalk.png",
+		"localSource": "../../.local/templates/template/mirotalk/logo.png",
+		"path": "/appstore/icons/mirotalk.png",
+		"sha256": "379ac75c6ef0b457cd25003e77c6823511c49db36e9322b2608dd5830122b532",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/mirotalk/logo.png",
+		"status": "copied"
+	},
+	"mission-control": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/mission-control.png",
+		"localSource": "../../.local/templates/template/mission-control/logo.png",
+		"path": "/appstore/icons/mission-control.png",
+		"sha256": "09067561927f7096dd416e398b74d6713cc444393c915af76d72eef8c0ce4da8",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/mission-control/logo.png",
+		"status": "copied"
+	},
 	"mlflow": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/mlflow.png",
@@ -1881,11 +1979,10 @@
 	"openagents": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/openagents.png",
-		"localSource": "../../.local/templates/template/openagents/logo.png",
 		"path": "/appstore/icons/openagents.png",
 		"sha256": "272568cd9fbd582ec373d3a4eb9dc7e778c9dcbcdd141119734765e9b05749f8",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/openagents/logo.png",
-		"status": "copied"
+		"status": "downloaded"
 	},
 	"opencart": {
 		"contentType": "image/png",
@@ -1912,6 +2009,15 @@
 		"path": "/appstore/icons/opendeepwiki.png",
 		"sha256": "8eac969156d13712d3a947ae5faff6c939f34b3ef5bd3060b5d8cc2fdee38617",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/OpenDeepWiki/logo.png",
+		"status": "copied"
+	},
+	"opengym": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/opengym.png",
+		"localSource": "../../.local/templates/template/opengym/logo.png",
+		"path": "/appstore/icons/opengym.png",
+		"sha256": "78b8117ca4d150177c8ee4a4d47b1538340bfd179d32265bcb277be54fba2a2c",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/opengym/logo.png",
 		"status": "copied"
 	},
 	"openhands": {
@@ -1941,13 +2047,13 @@
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/openobserve/logo.svg",
 		"status": "copied"
 	},
-	"openqq": {
-		"contentType": "image/svg+xml",
-		"file": "content/appstore/icons/openqq.svg",
-		"localSource": "../../.local/templates/template/openqq/logo.svg",
-		"path": "/appstore/icons/openqq.svg",
-		"sha256": "6e6a2b12744cc051c96140c07559be01ccc76d27d5f6e754f6bfa6527ab9f093",
-		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/openqq/logo.svg",
+	"opentodo": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/opentodo.png",
+		"localSource": "../../.local/templates/template/opentodo/logo.png",
+		"path": "/appstore/icons/opentodo.png",
+		"sha256": "24e0a62f96eac4d99b851387d0115285cdc5616705230b9fb68b798da4473c77",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/opentodo/logo.png",
 		"status": "copied"
 	},
 	"openviking": {
@@ -1957,6 +2063,15 @@
 		"path": "/appstore/icons/openviking.png",
 		"sha256": "90c76a2ecb967a7fdf4c5d0c2358f8bef63442c689b2f367b37f226adaf6f1d5",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/openviking/logo.png",
+		"status": "copied"
+	},
+	"openwa": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/openwa.png",
+		"localSource": "../../.local/templates/template/openwa/logo.png",
+		"path": "/appstore/icons/openwa.png",
+		"sha256": "ef767b0142b3f94ba7d4dc930720bd37705490a8d2f675bb62fed72b9e1973e3",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/openwa/logo.png",
 		"status": "copied"
 	},
 	"outline": {
@@ -2058,6 +2173,15 @@
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/papra/logo.png",
 		"status": "copied"
 	},
+	"passwordpusher": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/passwordpusher.png",
+		"localSource": "../../.local/templates/template/passwordpusher/logo.png",
+		"path": "/appstore/icons/passwordpusher.png",
+		"sha256": "cfb34966f378dc191e5d3c47a1f1183c898c3d5844b307c4ff35bc3442e23186",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/passwordpusher/logo.png",
+		"status": "copied"
+	},
 	"payload": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/payload.png",
@@ -2137,6 +2261,15 @@
 		"path": "/appstore/icons/pi-hole.png",
 		"sha256": "90b245ec53bb5ca16ed87a7f4835c7fcf939472568525a5905ffd631a2b0182f",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/pi-hole/logo.png",
+		"status": "copied"
+	},
+	"pitot": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/pitot.svg",
+		"localSource": "../../.local/templates/template/pitot/logo.svg",
+		"path": "/appstore/icons/pitot.svg",
+		"sha256": "15183999a67d65b3bfa92add9548eeea510d7915cf538be630c9a4d781ab20c8",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/pitot/logo.svg",
 		"status": "copied"
 	},
 	"plane": {
@@ -2268,6 +2401,15 @@
 		"path": "/appstore/icons/pterodactyl.svg",
 		"sha256": "424ab1aa0f0dfafc5a84febc9c9b8d56e4b8af7fd0f5efc02d5411b97d48f9cd",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/pterodactyl/logo.svg",
+		"status": "copied"
+	},
+	"pulse": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/pulse.png",
+		"localSource": "../../.local/templates/template/pulse/logo.png",
+		"path": "/appstore/icons/pulse.png",
+		"sha256": "3740168041ce24a3d2613c677d783461289eb8731b14a6ad5e9f79ad8c307739",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/pulse/logo.png",
 		"status": "copied"
 	},
 	"qdrant": {
@@ -2612,6 +2754,15 @@
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/teable/logo.png",
 		"status": "copied"
 	},
+	"temporal": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/temporal.svg",
+		"localSource": "../../.local/templates/template/temporal/logo.svg",
+		"path": "/appstore/icons/temporal.svg",
+		"sha256": "44c7bc2a29ceca307e211794834db2a5d26f998dc763630e3ba1f41520fa27fa",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/temporal/logo.svg",
+		"status": "copied"
+	},
 	"tentix": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/tentix.svg",
@@ -2628,6 +2779,15 @@
 		"path": "/appstore/icons/tianji.svg",
 		"sha256": "3ecce8ad6431a1e366816e07c1dc60d802a7d8fc81c69fbd0d9f27559c4c3933",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/tianji/logo.svg",
+		"status": "copied"
+	},
+	"tick-stock-panel": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/tick-stock-panel.png",
+		"localSource": "../../.local/templates/template/tick-stock-panel/logo.png",
+		"path": "/appstore/icons/tick-stock-panel.png",
+		"sha256": "579d68db949db4bcd726a5ba948f63f2468a84a01018f4a044938d7aa398db7a",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/tick-stock-panel/logo.png",
 		"status": "copied"
 	},
 	"tmodloader": {
@@ -2655,6 +2815,15 @@
 		"path": "/appstore/icons/tooljet.svg",
 		"sha256": "9c794cc506a0449bcd61f52780d3b54e3d0d45d532d1e77168eff1b35bda80f8",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/tooljet/logo.svg",
+		"status": "copied"
+	},
+	"traceway": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/traceway.png",
+		"localSource": "../../.local/templates/template/traceway/logo.png",
+		"path": "/appstore/icons/traceway.png",
+		"sha256": "b17f8efa3701bbdb51ad530e4781d76102a6387ed7bb9802f5c6cc698f3dcf66",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/traceway/logo.png",
 		"status": "copied"
 	},
 	"tradingagents": {
@@ -2907,6 +3076,15 @@
 		"path": "/appstore/icons/yourls.svg",
 		"sha256": "da81854b677df36c965d6d49e6d3a9fcc5016ece5a0f42781b9a2855bb1f8058",
 		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/yourls/logo.png",
+		"status": "copied"
+	},
+	"zennotes": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/zennotes.png",
+		"localSource": "../../.local/templates/template/zennotes/logo.png",
+		"path": "/appstore/icons/zennotes.png",
+		"sha256": "67c7c63f70733a1aca005904fb3295ac0540a2ac98ba2647954293ff500e8776",
+		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/zennotes/logo.png",
 		"status": "copied"
 	},
 	"zitadel": {
