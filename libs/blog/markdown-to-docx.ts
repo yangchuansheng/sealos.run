@@ -120,7 +120,7 @@ const HEADING_LINE = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
 const HR_LINE = /^(?:---+|\*\*\*+|___+)\s*$/;
 const IMAGE_LINE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)\s*$/;
 const LIST_LINE = /^(\s*)(?:([-*+])|(\d+)\.)\s+(.*)$/;
-const TABLE_SEP_LINE = /^\s*\|?\s*:?-{3,}:?(?:\s*\|\s*:?-{3,}:?)+\s*\|?\s*$/;
+const TABLE_SEP_LINE = /^\s*\|?\s*:?-{1,}:?(?:\s*\|\s*:?-{1,}:?)+\s*\|?\s*$/;
 
 function parseCalloutAttributes(attrStr: string): { calloutType: BlogCalloutType; title?: string } {
 	const typeMatch = attrStr.match(/type=["']([^"']+)["']/);

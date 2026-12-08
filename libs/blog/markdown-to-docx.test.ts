@@ -178,6 +178,57 @@ test('adjacent emphasis spans keep their styles without leaking literal asterisk
 	});
 });
 
+test('compiles GFM tables with 1-2 hyphen delimiter rows and alignment markers into Feishu table blocks', () => {
+	const md = [
+		'表前说明段落',
+		'| 方案 | 费用 | 优点 | 缺点 |',
+		'|-|-|-|-|',
+		'| Sealos | 按量 | 免运维 | 需联网 |',
+		'| 自建 | 固定 | 完全可控 | 运维重 |',
+		'',
+		'| A | B | C | D | E |',
+		'|-|-:|-:|:-:|:---|',
+		'| 1 | 2 | 3 | 4 | 5 |',
+	].join('\n');
+
+	const compiled = compileMarkdownToDocx(md);
+	const tables = compiled.descendants.filter((b) => b['block_type'] === 31);
+	assert.equal(tables.length, 2, 'both GFM tables must compile to Feishu table blocks (block_type=31)');
+	assert.deepEqual((tables[0]?.['table'] as { property?: unknown })?.property, {
+		row_size: 3,
+		column_size: 4,
+		header_row: true,
+	});
+	assert.deepEqual((tables[1]?.['table'] as { property?: unknown })?.property, {
+		row_size: 2,
+		column_size: 5,
+		header_row: true,
+	});
+
+	const blocks: RawDocxBlock[] = [
+		{ block_id: 'root', block_type: 1, children: compiled.childrenId },
+		...(compiled.descendants as unknown as RawDocxBlock[]),
+	];
+	const { nodes } = parseDocxBlocksToNodes(blocks, new Map());
+	assert.equal(nodes.length, 3);
+	assert.equal(nodes[0]?.type, 'paragraph');
+	assert.equal(nodes[1]?.type, 'table');
+	assert.equal(nodes[2]?.type, 'table');
+	if (nodes[1]?.type === 'table') {
+		assert.equal(nodes[1].hasHeaderRow, true);
+		assert.equal(nodes[1].rows.length, 3);
+		assert.equal(nodes[1].rows[0]?.cells.length, 4);
+		assert.deepEqual(nodes[1].rows[0]?.cells[0], [{ type: 'paragraph', spans: [{ text: '方案' }] }]);
+		assert.deepEqual(nodes[1].rows[2]?.cells[3], [{ type: 'paragraph', spans: [{ text: '运维重' }] }]);
+	}
+	if (nodes[2]?.type === 'table') {
+		assert.equal(nodes[2].hasHeaderRow, true);
+		assert.equal(nodes[2].rows.length, 2);
+		assert.equal(nodes[2].rows[0]?.cells.length, 5);
+		assert.deepEqual(nodes[2].rows[1]?.cells[4], [{ type: 'paragraph', spans: [{ text: '5' }] }]);
+	}
+});
+
 test('a pathological run of unmatched brackets compiles quickly without quadratic CPU', () => {
 	const md = `[${'['.repeat(100_000)}`;
 	const started = Date.now();
