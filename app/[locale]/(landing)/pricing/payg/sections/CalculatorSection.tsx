@@ -17,7 +17,9 @@ import { Icon } from '@/libs/components/ui/icon';
 import { NumberInput } from '@/libs/components/ui/number-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/libs/components/ui/select';
 import { Slider } from '@/libs/components/ui/slider';
+import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
+import { DownloadButtons } from '../../../downloads/components/DownloadButtons';
 import {
 	type AppTypeId,
 	appTypes,
@@ -216,7 +218,13 @@ function RegionVendorIcon({ icon, name }: { icon: StaticImageData; name: string 
 	);
 }
 
-export function CalculatorSection() {
+export function CalculatorSection({
+	downloads,
+	downloadsEnabled,
+}: {
+	downloads: DesktopDownloads;
+	downloadsEnabled: boolean;
+}) {
 	const preciseCny = useCnyFormatter(6);
 	const totalCny = useCnyFormatter(2);
 	const appTypePresetMap = React.useMemo(() => new Map(appTypes.map((appType) => [appType.id, appType])), []);
@@ -632,23 +640,34 @@ export function CalculatorSection() {
 										</strong>
 									</p>
 								)}
-								<div className='flex flex-wrap items-center gap-3 pt-1'>
-									<LandingOutlineButton
-										href='https://cloud.sealos.run/'
-										target='_blank'
-										rel='noopener noreferrer'
-										size='md'
-									>
-										按此配置立即部署
-									</LandingOutlineButton>
-									<LandingOutlineButton
-										href='/'
-										size='md'
-										borderStyle='dashed'
-										showIcon={false}
-									>
-										下载桌面端领 ¥{newUserCredit.creditCny}
-									</LandingOutlineButton>
+								<div className='flex flex-col items-start gap-3 pt-1'>
+									<DownloadButtons
+										downloads={downloads}
+										enabled={downloadsEnabled}
+										align='start'
+									/>
+									<div className='flex flex-wrap items-center gap-3'>
+										<LandingOutlineButton
+											href='https://cloud.sealos.run/'
+											target='_blank'
+											rel='noopener noreferrer'
+											size='md'
+										>
+											按此配置立即部署
+										</LandingOutlineButton>
+										<LandingOutlineButton
+											href='https://cloud.sealos.run/?openapp=system-template'
+											target='_blank'
+											rel='noopener noreferrer'
+											size='md'
+											borderStyle='dashed'
+											showIcon={false}
+											data-track='template_click'
+											data-template-slug='payg-calculator'
+										>
+											一键部署应用模板
+										</LandingOutlineButton>
+									</div>
 								</div>
 							</div>
 						</div>

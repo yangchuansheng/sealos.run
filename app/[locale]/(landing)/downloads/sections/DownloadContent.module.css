@@ -82,6 +82,12 @@
 	justify-content: center;
 	gap: 10px;
 }
+.downloadControlsStart {
+	align-items: flex-start;
+}
+.downloadControlsStart .downloadButtons {
+	justify-content: flex-start;
+}
 .downloadControls .downloadButtons :is(a, button) {
 	display: inline-flex;
 	align-items: center;

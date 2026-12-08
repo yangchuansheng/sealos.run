@@ -633,6 +633,8 @@ test('IA blog navigation, zero sealos.io reverse leaks, conversion CTAs, pricing
 	const paygPage = await fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/pricing/payg/page.tsx'), 'utf8');
 	assert.equal(paygPage.includes('¥100'), false, 'pricing/payg metadata must not claim stale ¥100 credit');
 	assert.ok(paygPage.includes('¥10'), 'pricing/payg metadata must reflect ¥10 credit');
+	assert.ok(paygPage.includes('getDesktopDownloads'), 'pricing/payg page must resolve desktop installer downloads');
+	assert.ok(paygPage.includes('export const revalidate = 300;'), 'pricing/payg page must declare ISR revalidation');
 
 	const paygConfig = await fs.readFile(
 		path.join(repoRoot, 'app/[locale]/(landing)/pricing/payg/utils/payg.config.ts'),
@@ -650,6 +652,15 @@ test('IA blog navigation, zero sealos.io reverse leaks, conversion CTAs, pricing
 		assert.ok(
 			content.includes('https://cloud.sealos.run/'),
 			`${paygSection} must include Web Console conversion CTA`,
+		);
+		assert.ok(
+			content.includes('<DownloadButtons'),
+			`${paygSection} must expose direct in-page desktop DownloadButtons`,
+		);
+		assert.ok(
+			content.includes('/products/app-store') ||
+				content.includes('https://cloud.sealos.run/?openapp=system-template'),
+			`${paygSection} must include template deployment conversion path`,
 		);
 	}
 

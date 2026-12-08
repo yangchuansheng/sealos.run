@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
+import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { appDownloadsEnabled } from '../../downloads/utils/download.config';
 import { CalculatorSection } from './sections/CalculatorSection';
 import { CTASection } from './sections/CTASection';
 import { FAQSection } from './sections/FAQSection';
@@ -8,6 +10,8 @@ import { HeroSection } from './sections/HeroSection';
 import { paygFaqs } from './utils/payg.faq';
 
 const PAGE_PATH = '/pricing/payg';
+
+export const revalidate = 300;
 
 const metadataByLocale = {
 	zh: {
@@ -80,7 +84,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function PaygPricingPage({ params }: { params: Promise<{ locale: string }> }) {
-	const { locale } = await params;
+	const [{ locale }, downloads] = await Promise.all([
+		params,
+		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
+	]);
 	const actualLocale = getPrimaryLocale(locale);
 	const shouldRenderSeoLocaleNotice = actualLocale !== 'zh';
 
@@ -99,11 +106,17 @@ export default async function PaygPricingPage({ params }: { params: Promise<{ lo
 				</div>
 			)}
 			<section className='container mx-auto px-6 pt-16 pb-6'>
-				<HeroSection />
+				<HeroSection
+					downloads={downloads}
+					downloadsEnabled={appDownloadsEnabled}
+				/>
 			</section>
 
 			<section>
-				<CalculatorSection />
+				<CalculatorSection
+					downloads={downloads}
+					downloadsEnabled={appDownloadsEnabled}
+				/>
 			</section>
 
 			<section className='container mx-auto px-6 py-16'>
@@ -112,7 +125,10 @@ export default async function PaygPricingPage({ params }: { params: Promise<{ lo
 
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
 				<div className='container mx-auto px-6'>
-					<CTASection />
+					<CTASection
+						downloads={downloads}
+						downloadsEnabled={appDownloadsEnabled}
+					/>
 				</div>
 			</section>
 		</div>

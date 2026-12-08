@@ -109,4 +109,20 @@ test('fumadocs i18n sets hideLocale default-locale, docs page renders JSON-LD, a
 	assert.ok(docsPage.includes("type='application/ld+json'"));
 	assert.ok(docsPage.includes('dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}'));
 	assert.equal(docsPage.includes('verification'), false);
+	assert.ok(docsPage.includes('getDesktopDownloads'));
+	assert.ok(docsPage.includes('<DocsConversionCta'));
+	assert.ok(docsPage.includes('<DocsTocCta'));
+
+	const docsCta = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/docs/components/DocsConversionCta.tsx'),
+		'utf8',
+	);
+	assert.ok(docsCta.includes('<DownloadButtons'), 'DocsConversionCta must render direct desktop DownloadButtons');
+	assert.ok(
+		docsCta.includes('https://cloud.sealos.run/?openapp=system-template'),
+		'DocsConversionCta must expose direct template center deployment CTA',
+	);
+	assert.ok(docsCta.includes("href='/products/app-store'"), 'DocsConversionCta must link to /products/app-store');
+	assert.ok(docsCta.includes("data-track='template_click'"), 'DocsConversionCta must emit template_click tracking');
+	assert.ok(docsCta.includes('download'), 'DocsTocCta must expose direct a[download] installer links');
 });

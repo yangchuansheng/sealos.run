@@ -69,12 +69,18 @@ export function DownloadButtons({
 	downloads,
 	enabled,
 	showReward = false,
+	align = 'center',
 }: {
 	downloads: DesktopDownloads;
 	enabled: boolean;
 	showReward?: boolean;
+	align?: 'center' | 'start';
 }) {
 	const macUrl = downloads.macArm64 ?? downloads.macX64;
+	const controlsClassName =
+		align === 'start'
+			? `${styles['downloadControls']} ${styles['downloadControlsStart']}`
+			: styles['downloadControls'];
 	const keyboardInteraction = React.useRef(false);
 	const [macMenuOpen, setMacMenuOpen] = React.useState(false);
 	const closeTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -87,7 +93,7 @@ export function DownloadButtons({
 	React.useEffect(() => () => clearTimeout(closeTimer.current), []);
 	if (!enabled) {
 		return (
-			<div className={styles['downloadControls']}>
+			<div className={controlsClassName}>
 				<Tooltip.Provider delayDuration={200}>
 					<div className={styles['downloadButtons']}>
 						{(['Mac', 'Windows'] as const).map((platform) => (
@@ -122,7 +128,7 @@ export function DownloadButtons({
 	}
 
 	return (
-		<div className={styles['downloadControls']}>
+		<div className={controlsClassName}>
 			<div className={styles['downloadButtons']}>
 				{macUrl && (
 					<DropdownMenu
