@@ -42,7 +42,10 @@ export function buildDocsMetadata(input: {
 		...(description ? { description } : {}),
 		alternates: {
 			canonical: canonicalPath,
-			languages: { zh: canonicalPath },
+			languages: {
+				'zh-CN': canonicalPath,
+				zh: canonicalPath,
+			},
 		},
 		openGraph: {
 			type: 'article',

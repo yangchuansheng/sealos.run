@@ -1,6 +1,6 @@
 ---
 title: "用户体系"
-description: "深度解析 Sealos 云操作系统的分层架构设计与核心组件实现。"
+description: "解析 Sealos 多租户用户体系设计，包括 User CRD、CockroachDB 跨可用区持久化、命名空间隔离与 Kubernetes RBAC 认证授权机制。"
 ---
 
 Sealos 采用多租户架构设计，通过在公有云环境中实现多个用户共享同一 Kubernetes 集群来最大化资源利用率。用户系统正是为实现这一目标而构建，在确保多租户资源隔离的前提下，通过简洁优雅的设计方案平衡了系统安全性与用户体验。

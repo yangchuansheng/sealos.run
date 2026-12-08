@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
+import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { parseAuthConfig, parsePhoneLoginConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { buildBoardPage } from '@/libs/showcase/board';
@@ -14,31 +15,68 @@ export const dynamic = 'force-dynamic';
 const title = 'Vibe Coding 作品馆 — 晒出你用 Sealos Desktop 上线的项目';
 const description = '别让代码停在本地。用 Sealos Desktop 把项目上线，提交作品并邀请朋友投票，前三名在作品馆置顶展示。';
 
-export const metadata: Metadata = {
-	metadataBase: new URL(SITE_URL),
-	title,
-	description,
-	alternates: { canonical: '/showcase' },
-	openGraph: {
-		siteName: SITE_NAME,
-		title,
-		description,
-		url: `${SITE_URL}/showcase`,
-		images: [DEFAULT_OG_IMAGE],
-		locale: 'zh_CN',
-		type: 'website',
-	},
-	twitter: {
-		card: 'summary_large_image',
-		site: '@Sealos_io',
-		title,
-		description,
-		images: [DEFAULT_OG_IMAGE_URL],
-	},
+const PAGE_SIZE = 10;
+type PageProps = {
+	params: Promise<{ locale: string }>;
+	searchParams: Promise<{ page?: string | string[]; q?: string | string[] }>;
 };
 
-const PAGE_SIZE = 10;
-type PageProps = { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> };
+function hasNonEmptyParam(value: string | string[] | undefined): boolean {
+	if (typeof value === 'string') {
+		return value.trim().length > 0;
+	}
+	if (Array.isArray(value)) {
+		return value.some((item) => item.trim().length > 0);
+	}
+	return false;
+}
+
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+	const [{ locale }, { page, q }] = await Promise.all([params, searchParams]);
+	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
+	const hasFilterOrPagination = hasNonEmptyParam(page) || hasNonEmptyParam(q);
+	const shouldIndex = isIndexableLocale && !hasFilterOrPagination;
+
+	return {
+		metadataBase: new URL(SITE_URL),
+		title,
+		description,
+		alternates: {
+			canonical: '/showcase',
+			languages: {
+				'zh-CN': '/showcase',
+				zh: '/showcase',
+			},
+		},
+		openGraph: {
+			siteName: SITE_NAME,
+			title,
+			description,
+			url: `${SITE_URL}/showcase`,
+			images: [DEFAULT_OG_IMAGE],
+			locale: 'zh_CN',
+			type: 'website',
+		},
+		twitter: {
+			card: 'summary_large_image',
+			site: '@Sealos_io',
+			title,
+			description,
+			images: [DEFAULT_OG_IMAGE_URL],
+		},
+		robots: {
+			index: shouldIndex,
+			follow: true,
+			googleBot: {
+				index: shouldIndex,
+				follow: true,
+				'max-image-preview': 'large',
+				'max-snippet': -1,
+				'max-video-preview': -1,
+			},
+		},
+	};
+}
 
 export default async function ShowcasePage({ searchParams }: PageProps) {
 	const { page, q } = await searchParams;

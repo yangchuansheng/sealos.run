@@ -201,6 +201,36 @@ const config: NextConfig = {
 				statusCode: 301,
 			},
 			{
+				source: '/self-hosting',
+				destination: '/private-cloud',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/self-hosting',
+				destination: '/private-cloud',
+				statusCode: 301,
+			},
+			{
+				source: '/en/self-hosting',
+				destination: '/private-cloud',
+				statusCode: 301,
+			},
+			{
+				source: '/docs/database',
+				destination: '/docs/guides/databases',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/docs/database',
+				destination: '/docs/guides/databases',
+				statusCode: 301,
+			},
+			{
+				source: '/en/docs/database',
+				destination: '/docs/guides/databases',
+				statusCode: 301,
+			},
+			{
 				source: '/en/pricing',
 				destination: '/pricing/payg',
 				statusCode: 301,

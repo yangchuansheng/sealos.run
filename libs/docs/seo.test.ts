@@ -27,7 +27,10 @@ test('buildDocsMetadata sets formatted title, canonical, openGraph images, twitt
 	assert.equal(meta.description, '云端开发环境');
 	assert.deepEqual(meta.alternates, {
 		canonical: '/docs/guides/devbox',
-		languages: { zh: '/docs/guides/devbox' },
+		languages: {
+			'zh-CN': '/docs/guides/devbox',
+			zh: '/docs/guides/devbox',
+		},
 	});
 	assert.equal('verification' in meta, false);
 	const og = meta.openGraph as Record<string, unknown>;

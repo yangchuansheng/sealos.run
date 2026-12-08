@@ -1229,3 +1229,125 @@ test('P0-1 blog crawlability and P0-2 (#86) database/aiproxy/payg/postgresql con
 		assert.ok(nextConfig.includes(expected), `next.config.ts missing 1-hop 301 redirect ${expected}`);
 	}
 });
+
+test('P1 (#88) GSC triage fixes: 404 link redirects, unique docs frontmatter, hreflang, and robots contracts', async () => {
+	const [
+		nextConfig,
+		installDoc,
+		installV1Doc,
+		devboxArchDoc,
+		userSystemDoc,
+		k8sQaDoc,
+		selfHostingFaqDoc,
+		docsSeo,
+		showcasePage,
+		blogPostPage,
+	] = await Promise.all([
+		fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'content/docs/advanced/self-hosting/install.zh.mdx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'content/docs/advanced/self-hosting/install-v1.zh.mdx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'content/docs/advanced/system-design/devbox-architecture.zh.mdx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'content/docs/advanced/system-design/user-system.zh.mdx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'content/docs/advanced/k8s/QA.zh.mdx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'content/docs/advanced/self-hosting/faq.zh.mdx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/docs/seo.ts'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/showcase/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/page.tsx'), 'utf8'),
+	]);
+
+	const enWildcardIdx = nextConfig.indexOf("source: '/en/:path*'");
+	assert.ok(enWildcardIdx > 0, 'next.config.ts must define /en/:path* catch-all redirect');
+	for (const expected of [
+		"source: '/self-hosting'",
+		"source: '/zh/self-hosting'",
+		"source: '/en/self-hosting'",
+		"source: '/docs/database'",
+		"source: '/zh/docs/database'",
+		"source: '/en/docs/database'",
+	]) {
+		const idx = nextConfig.indexOf(expected);
+		assert.ok(
+			idx > 0 && idx < enWildcardIdx,
+			`next.config.ts must declare 1-hop redirect ${expected} before /en/:path*`,
+		);
+	}
+
+	assert.equal(installDoc.includes('(/self-hosting)'), false, 'install.zh.mdx must not link to 404 /self-hosting');
+	assert.equal(
+		installV1Doc.includes('(/self-hosting)'),
+		false,
+		'install-v1.zh.mdx must not link to 404 /self-hosting',
+	);
+	assert.ok(installDoc.includes('(/private-cloud)'), 'install.zh.mdx must link to /private-cloud');
+	assert.ok(installV1Doc.includes('(/private-cloud)'), 'install-v1.zh.mdx must link to /private-cloud');
+	assert.equal(
+		installV1Doc.includes('了解如何使用 Sealos 一键部署 Kubernetes 集群，支持多种安装方式'),
+		false,
+		'install-v1.zh.mdx must not duplicate install.zh.mdx description',
+	);
+
+	assert.match(
+		devboxArchDoc,
+		/^description:\s*.+/m,
+		'devbox-architecture.zh.mdx must define frontmatter description',
+	);
+	assert.equal(
+		userSystemDoc.includes('深度解析 Sealos 云操作系统的分层架构设计与核心组件实现。'),
+		false,
+		'user-system.zh.mdx must not duplicate system-architecture.zh.mdx description',
+	);
+	assert.equal(k8sQaDoc.includes('title: "常见问题"'), false, 'k8s/QA.zh.mdx must have a distinct title');
+	assert.equal(
+		selfHostingFaqDoc.includes('title: "常见问题"'),
+		false,
+		'self-hosting/faq.zh.mdx must have a distinct title',
+	);
+
+	assert.ok(docsSeo.includes("'zh-CN': canonicalPath"), 'libs/docs/seo.ts must emit zh-CN hreflang');
+	assert.ok(
+		showcasePage.includes('export async function generateMetadata(') &&
+			showcasePage.includes("'zh-CN': '/showcase'") &&
+			showcasePage.includes('hasFilterOrPagination'),
+		'showcase/page.tsx must set zh-CN hreflang and noindex paginated/search query variants',
+	);
+	assert.ok(
+		blogPostPage.includes('getPrimaryLocale(locale)') && blogPostPage.includes('robots: {'),
+		'blog/[slug]/page.tsx must emit explicit robots metadata gated by locale',
+	);
+
+	// Corpus-wide invariant: every docs MDX page has a non-empty unique title and description
+	const docsRoot = path.join(repoRoot, 'content/docs');
+	const docEntries = await fs.readdir(docsRoot, { recursive: true });
+	const seenTitles = new Map<string, string>();
+	const seenDescriptions = new Map<string, string>();
+	for (const rel of docEntries) {
+		if (!rel.endsWith('.mdx')) continue;
+		const fullPath = path.join(docsRoot, rel);
+		const raw = await fs.readFile(fullPath, 'utf8');
+		const fmMatch = raw.match(/^---\n([\s\S]*?)\n---/);
+		assert.ok(fmMatch?.[1], `content/docs/${rel} is missing YAML frontmatter`);
+		const fm = fmMatch[1];
+		const title = fm
+			.match(/^title:\s*(.+)$/m)?.[1]
+			?.trim()
+			.replace(/^["']|["']$/g, '');
+		const description = fm
+			.match(/^description:\s*(.+)$/m)?.[1]
+			?.trim()
+			.replace(/^["']|["']$/g, '');
+		assert.ok(title && title.length > 0, `content/docs/${rel} is missing frontmatter title`);
+		assert.ok(description && description.length > 0, `content/docs/${rel} is missing frontmatter description`);
+		assert.equal(
+			seenTitles.has(title),
+			false,
+			`Duplicate docs title "${title}" in ${rel} and ${seenTitles.get(title)}`,
+		);
+		assert.equal(
+			seenDescriptions.has(description),
+			false,
+			`Duplicate docs description in ${rel} and ${seenDescriptions.get(description)}`,
+		);
+		seenTitles.set(title, rel);
+		seenDescriptions.set(description, rel);
+	}
+});

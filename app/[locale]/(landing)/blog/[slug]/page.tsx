@@ -10,6 +10,7 @@ import type { BlogPost } from '@/libs/blog/types';
 import { getPublishedPost, resolveBlogCategorySlug } from '@/libs/blog/utils';
 import { DesktopConversionCta } from '@/libs/components/DesktopConversionCta';
 import { Icon } from '@/libs/components/ui/icon';
+import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { getTranslations } from '@/libs/i18n/server';
 import { SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL, serializeJsonLd } from '@/libs/seo/site';
@@ -38,12 +39,15 @@ export async function generateMetadata({
 }: {
 	params: Promise<{ slug: string; locale: string }>;
 }): Promise<Metadata> {
-	const { slug } = await params;
+	const { slug, locale } = await params;
 	const post = await getPublishedPost(slug);
 	if (!post) {
-		return {};
+		return {
+			robots: { index: false, follow: false },
+		};
 	}
 
+	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
 	const normalizedUrl = `/blog/${post.slug}`;
 	const canonicalUrl = buildCanonicalBlogUrl(normalizedUrl);
 	const rawThumb = getImageSrc(post.thumbnail);
@@ -84,6 +88,17 @@ export async function generateMetadata({
 			title: post.title,
 			description: post.description,
 			images: [twitterImage],
+		},
+		robots: {
+			index: isIndexableLocale,
+			follow: true,
+			googleBot: {
+				index: isIndexableLocale,
+				follow: true,
+				'max-image-preview': 'large',
+				'max-snippet': -1,
+				'max-video-preview': -1,
+			},
 		},
 	};
 }
