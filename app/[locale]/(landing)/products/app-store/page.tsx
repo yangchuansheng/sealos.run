@@ -1,9 +1,21 @@
 import type { Metadata } from 'next';
-import { buildAppStoreItemListJsonLd, packAppStoreTemplates } from '@/libs/appstore/helpers';
+import {
+	APPSTORE_PAGE_SIZE,
+	buildAppStoreItemListJsonLd,
+	packAppStoreDirectory,
+	packAppStoreTemplates,
+} from '@/libs/appstore/helpers';
 import { getAppStoreTemplates, getAppStoreTrends } from '@/libs/appstore/utils';
 import { Config } from '@/libs/config';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
-import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL, serializeJsonLd } from '@/libs/seo/site';
+import {
+	DEFAULT_OG_IMAGE,
+	DEFAULT_OG_IMAGE_URL,
+	SEALOS_GLOBAL_URL,
+	SITE_NAME,
+	SITE_URL,
+	serializeJsonLd,
+} from '@/libs/seo/site';
 import { ReqBgImage } from './assets';
 import { AppStoreSearchExperience } from './sections/AppStoreSearchExperience';
 import { CTASection } from './sections/CTASection';
@@ -29,7 +41,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		description,
 		alternates: {
 			canonical: PAGE_PATH,
-			languages: { 'zh-CN': PAGE_PATH, zh: PAGE_PATH },
+			languages: {
+				'zh-CN': PAGE_PATH,
+				zh: PAGE_PATH,
+				en: `${SEALOS_GLOBAL_URL}${PAGE_PATH}/`,
+				'x-default': `${SEALOS_GLOBAL_URL}${PAGE_PATH}/`,
+			},
 		},
 		openGraph: {
 			type: 'website',
@@ -65,7 +82,8 @@ export default async function AppStorePage({ params }: { params: Promise<{ local
 	const { locale } = await params;
 	const templates = getAppStoreTemplates(locale);
 	const trends = getAppStoreTrends(locale).slice(0, 5);
-	const packedTemplates = packAppStoreTemplates(templates);
+	const initialPackedTemplates = packAppStoreTemplates(templates.slice(0, APPSTORE_PAGE_SIZE));
+	const directoryEntries = packAppStoreDirectory(templates);
 	const templateRequestFormConfig = Config.pages.appstore.templateRequestForm;
 	const jsonLd = {
 		'@context': 'https://schema.org',
@@ -140,7 +158,11 @@ export default async function AppStorePage({ params }: { params: Promise<{ local
 				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data requires raw HTML injection
 				dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
 			/>
-			<AppStoreSearchExperience packedTemplates={packedTemplates}>
+			<AppStoreSearchExperience
+				initialPackedTemplates={initialPackedTemplates}
+				directoryEntries={directoryEntries}
+				locale={locale}
+			>
 				<section className='container mx-auto px-6 py-16'>
 					<TrendsSection trends={trends} />
 				</section>

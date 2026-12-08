@@ -6,6 +6,7 @@ category: tool
 website: https://readeck.org/
 thumbnail: /appstore/icons/readeck.svg
 screenshot: /appstore/screenshots/readeck.webp
+updatedAt: 2026-12-02T06:01:18Z
 ---
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)

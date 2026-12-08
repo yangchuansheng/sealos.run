@@ -10,10 +10,16 @@ import { Input } from '@/libs/components/ui/input';
 type HeroSectionProps = {
 	query: string;
 	onQueryChange: (value: string) => void;
+	onQueryFocus?: () => void;
 	onSearch: () => void;
 };
 
-export const HeroSection = React.memo(function HeroSection({ query, onQueryChange, onSearch }: HeroSectionProps) {
+export const HeroSection = React.memo(function HeroSection({
+	query,
+	onQueryChange,
+	onQueryFocus,
+	onSearch,
+}: HeroSectionProps) {
 	function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		onSearch();
@@ -51,6 +57,7 @@ export const HeroSection = React.memo(function HeroSection({ query, onQueryChang
 					name='q'
 					aria-label='搜索应用'
 					value={query}
+					onFocus={onQueryFocus}
 					onChange={(event) => onQueryChange(event.target.value)}
 				/>
 				{query.trim().length > 0 && (

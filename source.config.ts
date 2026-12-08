@@ -85,6 +85,10 @@ export const appstore = defineDocs({
 			trendDeltaText: z.string().optional(),
 			thumbnail: z.string().optional(),
 			screenshot: z.string().optional(),
+			updatedAt: z
+				.union([z.string(), z.date()])
+				.transform((value) => (value instanceof Date ? value.toISOString() : value))
+				.optional(),
 			inputs: z.array(appstoreInputSchema).optional(),
 			rank: z.coerce.number().int().min(1).max(5).optional(),
 		}),

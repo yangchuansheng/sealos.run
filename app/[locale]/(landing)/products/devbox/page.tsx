@@ -3,7 +3,7 @@ import { ClockCounterIcon, CloudBoxIcon, CubesIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { VerticalDashedLine } from '@/libs/components/VerticalDashedLine';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
-import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SEALOS_GLOBAL_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { DEVBOX_CREATE_URL } from '@/libs/utils/console-links';
 import { StepsSectionLine } from './components/StepsSectionLine';
 import { CTASection } from './sections/CTASection';
@@ -28,7 +28,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		description,
 		alternates: {
 			canonical: PAGE_PATH,
-			languages: { zh: PAGE_PATH },
+			languages: {
+				'zh-CN': PAGE_PATH,
+				zh: PAGE_PATH,
+				en: `${SEALOS_GLOBAL_URL}${PAGE_PATH}/`,
+				'x-default': `${SEALOS_GLOBAL_URL}${PAGE_PATH}/`,
+			},
 		},
 		openGraph: {
 			type: 'website',

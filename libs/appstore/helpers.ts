@@ -1,6 +1,7 @@
 import type { AppStoreListItem, AppStoreTemplate, AppStoreTemplateCategory } from './types';
 
 export const APPSTORE_JSONLD_ITEM_LIMIT = 50;
+export const APPSTORE_PAGE_SIZE = 16;
 
 const GITHUB_URL_PREFIX = 'https://github.com/';
 const APPSTORE_ICON_PREFIX = '/appstore/icons/';
@@ -45,6 +46,8 @@ function expandThumbnail(value: string | undefined, slug: string): string | unde
 	return value;
 }
 
+export type AppStoreDirectoryRow = readonly [slug: string, title: string];
+
 export type AppStoreListRow = readonly [
 	slug: string,
 	title: string,
@@ -55,6 +58,12 @@ export type AppStoreListRow = readonly [
 	versionText?: string,
 	thumbnail?: string,
 ];
+
+export function packAppStoreDirectory(
+	templates: readonly Pick<AppStoreTemplate, 'slug' | 'title'>[],
+): AppStoreDirectoryRow[] {
+	return templates.map((template) => [template.slug, template.title] as const);
+}
 
 export function toAppStoreListItem(template: AppStoreTemplate): AppStoreListItem {
 	const item: AppStoreListItem = {

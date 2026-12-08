@@ -53,13 +53,18 @@ test('buildSitemapEntries includes legal routes, deduplicates /docs, strips defa
 	);
 
 	const home = entries.find((e) => e.url === 'https://sealos.cn/');
+	const legalPrivacy = entries.find((e) => e.url === 'https://sealos.cn/legal/privacy-policy');
 	const docsRoot = entries.find((e) => e.url === 'https://sealos.cn/docs');
 	const doc = entries.find((e) => e.url === 'https://sealos.cn/docs/guides/devbox');
 	const billingDoc = entries.find((e) => e.url === 'https://sealos.cn/docs/billing');
 	const badBlog = entries.find((e) => e.url === 'https://sealos.cn/blog/bad-date-post');
 	const validBlog = entries.find((e) => e.url === 'https://sealos.cn/blog/valid-post');
 	const noDateApp = entries.find((e) => e.url === 'https://sealos.cn/products/app-store/no-date');
-	assert.equal(home?.lastModified, undefined);
+	assert.ok(home?.lastModified instanceof Date, 'static homepage route must emit a stable lastModified Date');
+	assert.equal(
+		legalPrivacy?.lastModified instanceof Date ? legalPrivacy.lastModified.toISOString() : undefined,
+		'2026-12-03T06:44:42.000Z',
+	);
 	assert.equal(
 		docsRoot?.lastModified instanceof Date ? docsRoot.lastModified.toISOString() : undefined,
 		docDate.toISOString(),
@@ -93,10 +98,17 @@ test('buildSitemapEntries includes legal routes, deduplicates /docs, strips defa
 	);
 });
 
-test('showcase detail pages are noindex and excluded from showcase sitemap and robots.ts', async () => {
-	const showcaseSitemap = await fs.readFile(path.join(repoRoot, 'app/showcase/sitemap.ts'), 'utf8');
-	assert.ok(showcaseSitemap.includes('return []'), 'showcase sitemap should return empty list for noindex details');
-	assert.equal(showcaseSitemap.includes('lastModified'), false);
+test('showcase detail pages are noindex and /showcase/sitemap.xml returns 410 Gone', async () => {
+	await assert.rejects(() => fs.stat(path.join(repoRoot, 'app/showcase/sitemap.ts')));
+	const showcaseRoutePath = path.join(repoRoot, 'app/showcase/sitemap.xml/route.ts');
+	const showcaseRoute = await fs.readFile(showcaseRoutePath, 'utf8');
+	assert.ok(showcaseRoute.includes('status: 410'), 'retired /showcase/sitemap.xml must return HTTP 410 Gone');
+	const routeMod = (await import(pathToFileURL(showcaseRoutePath).href)) as {
+		GET: () => Response;
+		HEAD: () => Response;
+	};
+	assert.equal(routeMod.GET().status, 410);
+	assert.equal(routeMod.HEAD().status, 410);
 
 	const robotsTs = await fs.readFile(path.join(repoRoot, 'app/robots.ts'), 'utf8');
 	assert.equal(robotsTs.includes('/showcase/sitemap.xml'), false, 'robots.ts must not advertise showcase sitemap');
@@ -109,6 +121,14 @@ test('showcase detail pages are noindex and excluded from showcase sitemap and r
 		showcaseDetail.includes('index: false') && showcaseDetail.includes('follow: true'),
 		'showcase detail page must set robots noindex, follow',
 	);
+
+	// Non-GitHub appstore templates must declare explicit stable updatedAt frontmatter so main sitemap emits lastmod
+	for (const slug of ['btpanel', 'fireboom', 'glitchtip', 'kodcloud', 'readeck']) {
+		const content = await fs.readFile(path.join(repoRoot, `content/appstore/templates/${slug}.md`), 'utf8');
+		const match = /^updatedAt:\s*(\S+)/m.exec(content);
+		assert.ok(match?.[1], `${slug}.md must declare updatedAt frontmatter`);
+		assert.ok(parseValidSitemapDate(match[1]) instanceof Date, `${slug}.md updatedAt must be a valid sitemap date`);
+	}
 });
 
 test('blog sitemap builds valid entries, stays isolated in /blog/sitemap.xml, and is declared in robots.ts', async () => {

@@ -3,11 +3,13 @@ import test from 'node:test';
 import { APPSTORE_CATEGORY_LABELS, APPSTORE_CATEGORY_META } from './constants.ts';
 import {
 	APPSTORE_JSONLD_ITEM_LIMIT,
+	APPSTORE_PAGE_SIZE,
 	buildAppStoreItemListJsonLd,
 	buildTemplateDeployUrl,
 	getRelatedAppStoreTemplates,
 	isCanonicalSlug,
 	normalizeTemplateSlug,
+	packAppStoreDirectory,
 	packAppStoreTemplates,
 	stripAppstoreDirectoryPrefix,
 	toAppStoreListItem,
@@ -219,4 +221,13 @@ test('packAppStoreTemplates and unpackAppStoreTemplates round-trip cleanly and c
 		tupleBytes < objectBytes * 0.72,
 		`expected packed tuples (${tupleBytes}B) < 72% of objects (${objectBytes}B)`,
 	);
+
+	assert.equal(APPSTORE_PAGE_SIZE, 16);
+	assert.deepEqual(packAppStoreDirectory(templates), [
+		['dify', 'Dify'],
+		['sparse', 'Sparse App'],
+		['edge-app', 'Edge App'],
+		['alt-app', 'Alt App'],
+		['minimal', 'Minimal'],
+	]);
 });

@@ -2,32 +2,63 @@ import type { MetadataRoute } from 'next';
 
 const STATIC_SITEMAP_ROUTES: ReadonlyArray<{
 	path: string;
+	lastModified: string;
 	changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'];
 	priority: number;
 }> = [
-	{ path: '/', changeFrequency: 'weekly', priority: 1 },
-	{ path: '/products', changeFrequency: 'weekly', priority: 0.9 },
-	{ path: '/showcase', changeFrequency: 'daily', priority: 0.8 },
-	{ path: '/about-us', changeFrequency: 'monthly', priority: 0.7 },
-	{ path: '/pricing/payg', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/private-cloud', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/solutions', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/use-cases', changeFrequency: 'weekly', priority: 0.8 },
-	{ path: '/use-cases/deepseek-harness', changeFrequency: 'weekly', priority: 0.9 },
-	{ path: '/use-cases/migrate-from-zeabur', changeFrequency: 'weekly', priority: 0.9 },
-	{ path: '/use-cases/zeabur-alternative', changeFrequency: 'weekly', priority: 0.9 },
-	{ path: '/use-cases/remote-self-hosted', changeFrequency: 'weekly', priority: 0.8 },
-	{ path: '/use-cases/uu-remote-alternative', changeFrequency: 'weekly', priority: 0.8 },
-	{ path: '/products/devbox', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/products/database', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/products/app-store', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/products/aiproxy', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/products/oss', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/products/launchpad', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/blog', changeFrequency: 'daily', priority: 0.7 },
-	{ path: '/legal/terms-of-service', changeFrequency: 'yearly', priority: 0.3 },
-	{ path: '/legal/privacy-policy', changeFrequency: 'yearly', priority: 0.3 },
-	{ path: '/legal/cookie-policy', changeFrequency: 'yearly', priority: 0.3 },
+	{ path: '/', lastModified: '2026-12-08T11:50:00Z', changeFrequency: 'weekly', priority: 1 },
+	{ path: '/products', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'weekly', priority: 0.9 },
+	{ path: '/showcase', lastModified: '2026-12-07T23:57:42Z', changeFrequency: 'daily', priority: 0.8 },
+	{ path: '/about-us', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.7 },
+	{ path: '/pricing/payg', lastModified: '2026-12-08T03:44:36Z', changeFrequency: 'monthly', priority: 0.8 },
+	{ path: '/private-cloud', lastModified: '2026-12-07T23:57:42Z', changeFrequency: 'monthly', priority: 0.8 },
+	{ path: '/solutions', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.8 },
+	{ path: '/use-cases', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'weekly', priority: 0.8 },
+	{
+		path: '/use-cases/deepseek-harness',
+		lastModified: '2026-12-08T10:12:32Z',
+		changeFrequency: 'weekly',
+		priority: 0.9,
+	},
+	{
+		path: '/use-cases/migrate-from-zeabur',
+		lastModified: '2026-12-08T10:12:32Z',
+		changeFrequency: 'weekly',
+		priority: 0.9,
+	},
+	{
+		path: '/use-cases/zeabur-alternative',
+		lastModified: '2026-12-08T10:12:32Z',
+		changeFrequency: 'weekly',
+		priority: 0.9,
+	},
+	{
+		path: '/use-cases/remote-self-hosted',
+		lastModified: '2026-12-08T10:12:32Z',
+		changeFrequency: 'weekly',
+		priority: 0.8,
+	},
+	{
+		path: '/use-cases/uu-remote-alternative',
+		lastModified: '2026-12-08T10:12:32Z',
+		changeFrequency: 'weekly',
+		priority: 0.8,
+	},
+	{ path: '/products/devbox', lastModified: '2026-12-08T11:50:00Z', changeFrequency: 'monthly', priority: 0.8 },
+	{ path: '/products/database', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.8 },
+	{ path: '/products/app-store', lastModified: '2026-12-08T11:50:00Z', changeFrequency: 'monthly', priority: 0.8 },
+	{ path: '/products/aiproxy', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.8 },
+	{ path: '/products/oss', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.8 },
+	{ path: '/products/launchpad', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.8 },
+	{ path: '/blog', lastModified: '2026-12-08T11:50:00Z', changeFrequency: 'daily', priority: 0.7 },
+	{
+		path: '/legal/terms-of-service',
+		lastModified: '2026-12-03T06:44:42Z',
+		changeFrequency: 'yearly',
+		priority: 0.3,
+	},
+	{ path: '/legal/privacy-policy', lastModified: '2026-12-03T06:44:42Z', changeFrequency: 'yearly', priority: 0.3 },
+	{ path: '/legal/cookie-policy', lastModified: '2026-12-03T06:44:42Z', changeFrequency: 'yearly', priority: 0.3 },
 ];
 
 function normalizeRoutePath(pathname: string, defaultLocale = 'zh'): string {
@@ -185,8 +216,10 @@ export function buildSitemapEntries(input: {
 	for (const locale of locales) {
 		const prefix = locale === defaultLocale ? '' : `/${locale}`;
 		for (const route of STATIC_SITEMAP_ROUTES) {
+			const lastModified = parseValidSitemapDate(route.lastModified);
 			const localizedPath = prefix ? `${prefix}${route.path === '/' ? '' : route.path}` : route.path;
 			pushUnique(localizedPath, {
+				...(lastModified ? { lastModified } : {}),
 				changeFrequency: route.changeFrequency,
 				priority: route.priority,
 			});

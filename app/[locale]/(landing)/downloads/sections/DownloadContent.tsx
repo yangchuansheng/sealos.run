@@ -71,12 +71,12 @@ export async function DownloadContent() {
 				/>
 				<div className={styles['heroContent']}>
 					<h1 id='download-title'>
-						Sealos 云操作系统
+						Sealos 智能云平台
 						<br />让 AI Agent 接管上线与运维
 					</h1>
 					<p>
-						基于 Kubernetes 的智能云操作系统。用<strong>自然语言</strong>告诉 <strong>Sealos Agent</strong>
-						，<strong>代码上线、数据库与依赖创建、持续运维</strong>一站搞定。
+						用<strong>自然语言</strong>告诉 <strong>Sealos Agent</strong>，
+						<strong>代码上线、数据库与依赖创建、持续运维</strong>一站搞定。
 					</p>
 					<DownloadButtons
 						downloads={downloads}

@@ -62,7 +62,7 @@ function mergeTemplateGithubMetadata(template: AppStoreTemplate): AppStoreTempla
 		starsCount: githubStats.starsCount,
 		forksText: githubStats.forksText,
 		licenseText: githubStats.licenseText,
-		updatedAt: githubStats.updatedAt,
+		updatedAt: githubStats.updatedAt ?? template.updatedAt,
 	};
 }
 
@@ -83,6 +83,7 @@ function mapAppStoreTemplatePage(page: AppStorePage, locale: string): AppStoreTe
 		website: data.website,
 		youtube: data.youtube,
 		starsText: data.starsText,
+		updatedAt: data.updatedAt,
 		versionText: data.versionText,
 		trendDeltaText: data.trendDeltaText,
 		thumbnail: data.thumbnail,

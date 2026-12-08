@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { Geist } from 'next/font/google';
-import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SEALOS_GLOBAL_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { DownloadContent } from '../downloads/sections/DownloadContent';
 import { DafeiyuCampaignBanner } from './components/DafeiyuCampaignBanner';
 
-const TITLE = 'Sealos 云操作系统 — AI Agent 云端部署、应用商店与按量付费云服务';
+const TITLE = 'Sealos — AI Agent 云端部署、应用商店与按量付费云服务';
 const DESCRIPTION =
-	'Sealos 是以应用为中心的 Kubernetes 云操作系统，提供 Sealos Desktop 桌面端 Agent、网页端控制台、300+ 开源应用模板、托管数据库与按量付费云托管，首登实名即领 ¥10 体验金。';
+	'Sealos 是面向开发者的 AI 原生云平台，提供 Sealos Desktop 桌面端 Agent、网页端控制台、300+ 开源应用模板、托管数据库与按量付费云托管，首登实名即领 ¥10 体验金。';
 
 const geist = Geist({ subsets: ['latin'], display: 'swap' });
 
@@ -22,7 +22,6 @@ export const metadata: Metadata = {
 		'Sealos Agent',
 		'AI 代码上线',
 		'云端部署',
-		'云操作系统',
 		'Kubernetes',
 		'应用部署',
 		'数据库托管',
@@ -33,6 +32,8 @@ export const metadata: Metadata = {
 		languages: {
 			'zh-CN': '/',
 			zh: '/',
+			en: `${SEALOS_GLOBAL_URL}/`,
+			'x-default': `${SEALOS_GLOBAL_URL}/`,
 		},
 	},
 	openGraph: {

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { debounce } from 'radash';
 import React from 'react';
-import { type AppStoreListRow, unpackAppStoreTemplates } from '@/libs/appstore/helpers';
+import { type AppStoreDirectoryRow, type AppStoreListRow, unpackAppStoreTemplates } from '@/libs/appstore/helpers';
 import type { AppStoreCategory } from '@/libs/appstore/types';
 import { HeroBgImage } from '../assets';
 import { buildAppStoreSearchUrl, resolveAppStoreSearchTransition } from '../utils/search';
@@ -26,17 +26,72 @@ function AppStoreUrlQuerySync({ onUrlQueryChange }: { onUrlQueryChange: (query: 
 }
 
 type AppStoreSearchExperienceProps = {
-	packedTemplates: AppStoreListRow[];
+	initialPackedTemplates: AppStoreListRow[];
+	directoryEntries: AppStoreDirectoryRow[];
+	locale: string;
 	initialQuery?: string;
 	children?: React.ReactNode;
 };
 
 export function AppStoreSearchExperience({
-	packedTemplates,
+	initialPackedTemplates,
+	directoryEntries,
+	locale,
 	initialQuery = '',
 	children,
 }: AppStoreSearchExperienceProps) {
-	const templates = React.useMemo(() => unpackAppStoreTemplates(packedTemplates), [packedTemplates]);
+	const [fullPackedTemplates, setFullPackedTemplates] = React.useState<AppStoreListRow[] | null>(null);
+	const [isLoadingCatalog, setIsLoadingCatalog] = React.useState(false);
+	const [catalogError, setCatalogError] = React.useState<string | null>(null);
+	const inFlightCatalogRef = React.useRef<Promise<void> | null>(null);
+	const isMountedRef = React.useRef(true);
+
+	React.useEffect(() => {
+		isMountedRef.current = true;
+		return () => {
+			isMountedRef.current = false;
+		};
+	}, []);
+
+	const hasFullCatalog = fullPackedTemplates !== null || initialPackedTemplates.length >= directoryEntries.length;
+	const templates = React.useMemo(
+		() => unpackAppStoreTemplates(fullPackedTemplates ?? initialPackedTemplates),
+		[fullPackedTemplates, initialPackedTemplates],
+	);
+	const totalCount = directoryEntries.length;
+
+	const ensureFullCatalog = React.useCallback(() => {
+		if (hasFullCatalog || inFlightCatalogRef.current) {
+			return;
+		}
+		setIsLoadingCatalog(true);
+		setCatalogError(null);
+		const request = fetch(`/api/appstore/templates?locale=${encodeURIComponent(locale)}`)
+			.then(async (response) => {
+				if (!response.ok) {
+					throw new Error(`HTTP ${response.status}`);
+				}
+				const payload = (await response.json()) as { packedTemplates?: unknown };
+				if (!Array.isArray(payload?.packedTemplates)) {
+					throw new Error('Invalid app store catalog response');
+				}
+				if (isMountedRef.current) {
+					setFullPackedTemplates(payload.packedTemplates as AppStoreListRow[]);
+				}
+			})
+			.catch(() => {
+				if (isMountedRef.current) {
+					setCatalogError('应用列表加载失败，请重试');
+				}
+			})
+			.finally(() => {
+				inFlightCatalogRef.current = null;
+				if (isMountedRef.current) {
+					setIsLoadingCatalog(false);
+				}
+			});
+		inFlightCatalogRef.current = request;
+	}, [hasFullCatalog, locale]);
 	const [urlSyncedQuery, setUrlSyncedQuery] = React.useState(initialQuery.trim());
 	const normalizedInitialQuery = urlSyncedQuery;
 	const [query, setQuery] = React.useState(normalizedInitialQuery);
@@ -137,13 +192,16 @@ export function AppStoreSearchExperience({
 		}
 
 		debouncedSearchRef.current?.cancel();
+		if (transition.settledQuery) {
+			ensureFullCatalog();
+		}
 		setQuery(transition.query);
 		setSettledQuery(transition.settledQuery);
 		setActiveCategory(transition.activeCategory);
 		if (transition.bumpSearchVersion) {
 			setSearchVersion((current) => current + 1);
 		}
-	}, [normalizedInitialQuery]);
+	}, [normalizedInitialQuery, ensureFullCatalog]);
 
 	const searchedTemplates = React.useMemo(() => {
 		if (!settledQuery) return templates;
@@ -166,31 +224,38 @@ export function AppStoreSearchExperience({
 				return;
 			}
 
+			ensureFullCatalog();
 			debouncedSearchRef.current?.(trimmedValue);
 		},
-		[runSettledSearch],
+		[ensureFullCatalog, runSettledSearch],
 	);
 
 	const handleSearch = React.useCallback(() => {
 		debouncedSearchRef.current?.cancel();
 		const trimmedQuery = query.trim();
+		if (trimmedQuery) {
+			ensureFullCatalog();
+		}
 		runSettledSearch(trimmedQuery);
 		setActiveCategory(trimmedQuery ? null : 'all');
 		scrollToTemplates();
-	}, [query, runSettledSearch, scrollToTemplates]);
+	}, [ensureFullCatalog, query, runSettledSearch, scrollToTemplates]);
 
 	const handleCategoryChange = React.useCallback(
 		(category: AppStoreCategory) => {
 			debouncedSearchRef.current?.cancel();
 			syncUrlQuery('');
 			setQuery('');
+			if (category !== 'all') {
+				ensureFullCatalog();
+			}
 			startTransition(() => {
 				setSettledQuery('');
 				setActiveCategory(category);
 				setSearchVersion((current) => current + 1);
 			});
 		},
-		[syncUrlQuery],
+		[ensureFullCatalog, syncUrlQuery],
 	);
 
 	const handleClearSearch = React.useCallback(() => {
@@ -216,6 +281,7 @@ export function AppStoreSearchExperience({
 					<HeroSection
 						query={query}
 						onQueryChange={handleQueryChange}
+						onQueryFocus={ensureFullCatalog}
 						onSearch={handleSearch}
 					/>
 				</div>
@@ -235,7 +301,7 @@ export function AppStoreSearchExperience({
 							</p>
 							<span className='hidden lg:inline'>|</span>
 							<p>
-								<span className='text-brand'>{templates.length}</span>
+								<span className='text-brand'>{totalCount}</span>
 								<span> 款 GitHub 开源项目模板</span>
 							</p>
 						</div>
@@ -243,6 +309,12 @@ export function AppStoreSearchExperience({
 
 					<TemplatesSectionClient
 						templates={searchedTemplates}
+						totalCount={totalCount}
+						hasFullCatalog={hasFullCatalog}
+						isLoadingCatalog={isLoadingCatalog}
+						catalogError={catalogError}
+						onRequireFullCatalog={ensureFullCatalog}
+						onRetryCatalog={ensureFullCatalog}
 						activeCategory={activeCategory}
 						onCategoryChange={handleCategoryChange}
 						onClearSearch={handleClearSearch}
@@ -257,18 +329,18 @@ export function AppStoreSearchExperience({
 			<section className='container mx-auto px-6 pb-12'>
 				<details className='border-border border-hairline rounded-xl bg-zinc-50 px-5 py-4'>
 					<summary className='text-foreground cursor-pointer text-sm font-medium select-none'>
-						全部应用目录（{templates.length}）
+						全部应用目录（{totalCount}）
 					</summary>
 					<nav
 						aria-label='全部应用模板索引'
 						className='[&_a]:text-muted-foreground [&_a]:hover:text-brand mt-4 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 [&_a]:truncate [&_a]:text-xs [&_a]:transition-colors'
 					>
-						{templates.map((template) => (
+						{directoryEntries.map(([slug, title]) => (
 							<a
-								key={template.slug}
-								href={`${APP_STORE_PATH}/${template.slug}`}
+								key={slug}
+								href={`${APP_STORE_PATH}/${slug}`}
 							>
-								{template.title}
+								{title}
 							</a>
 						))}
 					</nav>

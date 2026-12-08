@@ -3,6 +3,7 @@
 import React from 'react';
 import { FlatArrowRightIcon } from '@/assets/icons';
 import { APPSTORE_CATEGORY_META } from '@/libs/appstore/constants';
+import { APPSTORE_PAGE_SIZE } from '@/libs/appstore/helpers';
 import type { AppStoreCategory, AppStoreListItem } from '@/libs/appstore/types';
 import { Badge } from '@/libs/components/ui/badge';
 import { Button } from '@/libs/components/ui/button';
@@ -17,7 +18,7 @@ const categoryLabelKeyMap = Object.fromEntries(
 	APPSTORE_CATEGORY_META.map((item) => [item.slug, item.labelKey]),
 ) as Record<AppStoreCategory, string | undefined>;
 
-const PAGE_SIZE = 16;
+const PAGE_SIZE = APPSTORE_PAGE_SIZE;
 
 const CategoryPill = React.memo(function CategoryPill({
 	active,
@@ -225,6 +226,12 @@ const Pagination = React.memo(function Pagination({
 
 type TemplatesSectionClientProps = {
 	templates: AppStoreListItem[];
+	totalCount?: number;
+	hasFullCatalog?: boolean;
+	isLoadingCatalog?: boolean;
+	catalogError?: string | null;
+	onRequireFullCatalog?: () => void;
+	onRetryCatalog?: () => void;
 	activeCategory?: AppStoreCategory | null;
 	onCategoryChange?: (category: AppStoreCategory) => void;
 	onClearSearch?: () => void;
@@ -234,6 +241,12 @@ type TemplatesSectionClientProps = {
 
 export const TemplatesSectionClient = React.memo(function TemplatesSectionClient({
 	templates,
+	totalCount,
+	hasFullCatalog = true,
+	isLoadingCatalog = false,
+	catalogError = null,
+	onRequireFullCatalog,
+	onRetryCatalog,
 	activeCategory: controlledActiveCategory,
 	onCategoryChange,
 	onClearSearch,
@@ -254,8 +267,13 @@ export const TemplatesSectionClient = React.memo(function TemplatesSectionClient
 	}, [templates, activeCategory]);
 
 	const [page, setPage] = React.useState(1);
-	const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+	const effectiveTotalCount =
+		!hasFullCatalog && activeCategory === 'all' && !searchQuery && typeof totalCount === 'number'
+			? totalCount
+			: filtered.length;
+	const pageCount = Math.max(1, Math.ceil(effectiveTotalCount / PAGE_SIZE));
 	const currentPage = Math.min(page, pageCount);
+	const needsFullCatalog = !hasFullCatalog && (activeCategory !== 'all' || Boolean(searchQuery) || currentPage > 1);
 
 	// Reset to first page whenever the result set changes (search / category switch).
 	// biome-ignore lint/correctness/useExhaustiveDependencies: searchVersion/activeCategory are the signals that the result set changed
@@ -268,10 +286,16 @@ export const TemplatesSectionClient = React.memo(function TemplatesSectionClient
 		[filtered, currentPage],
 	);
 
-	const goToPage = React.useCallback((next: number) => {
-		setPage(next);
-		scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-	}, []);
+	const goToPage = React.useCallback(
+		(next: number) => {
+			if (next > 1) {
+				onRequireFullCatalog?.();
+			}
+			setPage(next);
+			scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		},
+		[onRequireFullCatalog],
+	);
 
 	return (
 		<div className='flex w-full flex-col gap-12'>
@@ -294,7 +318,25 @@ export const TemplatesSectionClient = React.memo(function TemplatesSectionClient
 				ref={scrollRef}
 				className='w-full scroll-mt-24 bg-linear-to-b from-white to-zinc-50 px-5 py-10'
 			>
-				{filtered.length > 0 ? (
+				{needsFullCatalog && catalogError ? (
+					<div className='text-muted-foreground flex min-h-50 flex-col items-center justify-center gap-4 text-center text-base'>
+						<p>{catalogError}</p>
+						{onRetryCatalog && (
+							<Button
+								type='button'
+								variant='outline'
+								size='sm'
+								onClick={onRetryCatalog}
+							>
+								重试加载
+							</Button>
+						)}
+					</div>
+				) : needsFullCatalog && isLoadingCatalog ? (
+					<div className='text-muted-foreground flex min-h-50 items-center justify-center text-center text-base'>
+						<p>正在加载全部应用目录...</p>
+					</div>
+				) : filtered.length > 0 ? (
 					<div className='grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
 						{paged.map((template) => (
 							<TemplateCard

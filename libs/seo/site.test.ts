@@ -31,7 +31,7 @@ test('public SEO files do not hardcode https://sealos.run while preserving Baidu
 	const seoFiles = [
 		'app/robots.ts',
 		'app/sitemap.ts',
-		'app/showcase/sitemap.ts',
+		'app/showcase/sitemap.xml/route.ts',
 		'app/[locale]/(landing)/(home)/page.tsx',
 		'app/[locale]/(landing)/about-us/page.tsx',
 		'app/[locale]/(landing)/about-us/sections/ContactSection.tsx',
@@ -588,8 +588,16 @@ test('IA blog navigation, zero sealos.io reverse leaks, conversion CTAs, pricing
 	assert.ok(aiproxyFaq.includes('nofollow'), 'AIProxy overseas sealos.io note must include nofollow');
 
 	const homePage = await fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/(home)/page.tsx'), 'utf8');
-	assert.ok(homePage.includes('云操作系统'), 'Homepage title/metadata must reflect Sealos Cloud OS positioning');
+	assert.equal(
+		homePage.includes('云操作系统'),
+		false,
+		'Homepage title/metadata must not use outdated 云操作系统 wording',
+	);
 	assert.ok(homePage.includes("'zh-CN'"), 'Homepage alternates must declare zh-CN hreflang');
+	assert.ok(
+		homePage.includes('en: `${SEALOS_GLOBAL_URL}/`') && homePage.includes("'x-default': `${SEALOS_GLOBAL_URL}/`"),
+		'Homepage alternates must declare bidirectional en and x-default hreflang pointing to sealos.io',
+	);
 
 	const downloadButtons = await fs.readFile(
 		path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadButtons.tsx'),
@@ -707,8 +715,15 @@ test('HTML weight compression contracts on /products/aiproxy and /products/app-s
 		'utf8',
 	);
 	assert.ok(appStorePage.includes('packAppStoreTemplates'), 'app-store page must pack templates as compact tuples');
+	assert.ok(
+		appStorePage.includes('packAppStoreDirectory') && appStorePage.includes('APPSTORE_PAGE_SIZE'),
+		'app-store page must limit initial SSR payload to first page + compact directory entries',
+	);
 	assert.ok(appStorePage.includes('buildAppStoreItemListJsonLd'), 'app-store page must cap JSON-LD ItemList');
-	assert.ok(appStorePage.includes("'zh-CN'"), 'app-store page must declare zh-CN hreflang');
+	assert.ok(
+		appStorePage.includes("'zh-CN'") && appStorePage.includes("'x-default'"),
+		'app-store page must declare bidirectional zh-CN/en/x-default hreflang',
+	);
 	assert.equal(appStorePage.includes('1000+'), false, 'app-store page must not hardcode unverified 1000+');
 	assert.equal(
 		appStorePage.includes("from '@/libs/i18n/navigation'"),
@@ -725,8 +740,12 @@ test('HTML weight compression contracts on /products/aiproxy and /products/app-s
 		'AppStoreSearchExperience must unpack compact template tuples',
 	);
 	assert.ok(
+		appStoreSearch.includes('/api/appstore/templates'),
+		'AppStoreSearchExperience must hydrate full catalog on demand from /api/appstore/templates',
+	);
+	assert.ok(
 		appStoreSearch.includes('全部应用目录'),
-		'AppStoreSearchExperience must render the SSR crawlable <details> directory from the same templates prop without duplicating RSC Flight payload',
+		'AppStoreSearchExperience must render the SSR crawlable <details> directory from directoryEntries without duplicating full template payloads',
 	);
 	assert.equal(
 		appStoreSearch.includes('1000+'),
@@ -763,7 +782,12 @@ test('100x multi-engine SEO P0 upgrades and code review fixes', async () => {
 		path.join(repoRoot, 'app/[locale]/(landing)/downloads/sections/DownloadContent.tsx'),
 		'utf8',
 	);
-	assert.ok(downloadContent.includes('Sealos 云操作系统'), 'Homepage H1 must reflect Sealos 云操作系统');
+	assert.ok(downloadContent.includes('Sealos 智能云平台'), 'Homepage H1 must reflect Sealos 智能云平台');
+	assert.equal(
+		downloadContent.includes('云操作系统'),
+		false,
+		'Homepage H1/subtitle must not use outdated 云操作系统 wording',
+	);
 	assert.equal(
 		downloadContent.includes('src={valueBadge}'),
 		false,

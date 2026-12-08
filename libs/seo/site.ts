@@ -1,4 +1,5 @@
 export const SITE_URL = 'https://sealos.cn';
+export const SEALOS_GLOBAL_URL = 'https://sealos.io';
 export const SITE_DOMAIN = 'sealos.cn';
 export const SITE_NAME = 'Sealos';
 export const DEFAULT_OG_IMAGE_PATH = '/images/og-default.png';
