@@ -1,40 +1,18 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
-import { registerHooks } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { formatCny } from '../../../../../libs/pricing/migrate-from-zeabur.ts';
+import { formatCny } from '../../../../../libs/pricing/payg-prices.ts';
 import { calculateRemoteDesktopCost, getNetworkPricePerGiB } from '../../../../../libs/pricing/remote-desktop.ts';
 import { REMOTE_SELF_HOSTED_CANONICAL_URL } from '../../../../../libs/seo/ad-use-cases.ts';
 import { DEFAULT_OG_IMAGE, SITE_URL } from '../../../../../libs/seo/site.ts';
+import { registerTsxTestHooks } from '../../../../../scripts/register-tsx-hooks.ts';
+import { assertEstimatedTopicPricing } from '../_shared/pricing-test-helpers.ts';
 
-const repoRoot = path.resolve(import.meta.dirname, '../../../../..');
+test('remote-self-hosted derives prices from SSOT without hardcoded literals and satisfies SEO, disclaimer, and tracking contracts', async (t) => {
+	const tsxHooks = registerTsxTestHooks();
+	t.after(() => tsxHooks.deregister());
 
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith('@/')) {
-			const basePath = path.join(repoRoot, specifier.slice(2));
-			for (const candidate of [basePath, `${basePath}.ts`, `${basePath}.tsx`, path.join(basePath, 'index.ts')]) {
-				if (existsSync(candidate)) {
-					return nextResolve(pathToFileURL(candidate).href, context);
-				}
-			}
-		}
-		if ((specifier.startsWith('./') || specifier.startsWith('../')) && context.parentURL?.startsWith('file://')) {
-			const basePath = path.resolve(path.dirname(fileURLToPath(context.parentURL)), specifier);
-			for (const candidate of [basePath, `${basePath}.ts`, `${basePath}.tsx`, path.join(basePath, 'index.ts')]) {
-				if (existsSync(candidate)) {
-					return nextResolve(pathToFileURL(candidate).href, context);
-				}
-			}
-		}
-		return nextResolve(specifier, context);
-	},
-});
-
-test('remote-self-hosted derives prices from SSOT without hardcoded literals and satisfies SEO, disclaimer, and tracking contracts', async () => {
 	const {
 		REMOTE_SELF_HOSTED_META,
 		REMOTE_SELF_HOSTED_PAGE_CONFIG,
@@ -49,19 +27,13 @@ test('remote-self-hosted derives prices from SSOT without hardcoded literals and
 	assert.ok(REMOTE_SELF_HOSTED_META.description.includes(`预估 ${rustdeskPrice}/月起`));
 	assert.ok(REMOTE_SELF_HOSTED_PAGE_CONFIG.hero.rewardBadge.includes(`预估 ${rustdeskPrice}/月起`));
 	assert.ok(
-		REMOTE_SELF_HOSTED_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice === `${rustdeskPrice}/月起`),
-		'pricing card must show computed rustdesk monthly price with /月起 suffix',
-	);
-	assert.ok(
-		REMOTE_SELF_HOSTED_PAGE_CONFIG.pricing.cards.every((card) =>
-			card.breakdown.every((row) => !row.value.includes('/月') || row.value.includes('预估')),
+		REMOTE_SELF_HOSTED_PAGE_CONFIG.pricing.cards.some(
+			(card) =>
+				card.monthlyAmountCny === rustdeskBja.monthlyTotal && card.dailyAmountCny === rustdeskBja.dailyAverage,
 		),
-		'monthly pricing breakdown items must explicitly mark estimated prices',
+		'pricing card must show computed rustdesk monthly/daily amounts',
 	);
-	assert.ok(
-		REMOTE_SELF_HOSTED_PAGE_CONFIG.pricing.footnote?.includes('预估'),
-		'pricing footnote must clarify estimated billing',
-	);
+	assertEstimatedTopicPricing(REMOTE_SELF_HOSTED_PAGE_CONFIG.pricing, 'remote-self-hosted');
 	assert.ok(
 		REMOTE_SELF_HOSTED_PAGE_CONFIG.pricing.trafficNote?.includes(trafficPrice),
 		'pricing trafficNote must show computed GiB traffic rate',

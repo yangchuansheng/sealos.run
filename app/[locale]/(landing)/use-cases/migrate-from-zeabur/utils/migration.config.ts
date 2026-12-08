@@ -1,9 +1,9 @@
 import {
 	calculateZeaburTierCost,
-	formatCny,
 	ZEABUR_CREDIT_CNY,
 	ZEABUR_INVITE_BONUS_CNY,
 } from '@/libs/pricing/migrate-from-zeabur';
+import { formatEstimatedMonthlyPrice } from '@/libs/pricing/payg-prices';
 import {
 	ORGANIZATION_SAME_AS,
 	SITE_NAME,
@@ -15,10 +15,12 @@ import {
 
 const liteBja = calculateZeaburTierCost('lite', 'bja');
 const fullstackBja = calculateZeaburTierCost('fullstack', 'bja');
+const liteBjaEstimatedMonthly = formatEstimatedMonthlyPrice(liteBja.monthlyTotal);
+const fullstackBjaEstimatedMonthly = formatEstimatedMonthlyPrice(fullstackBja.monthlyTotal);
 
 export const MIGRATION_META = {
 	title: '从 Zeabur 迁移到 Sealos — 桌面端 Agent 一句 Prompt 平滑迁入 | Sealos',
-	description: `面向 2026 年底 Zeabur 停服的一站式平滑迁移方案：打开 Sealos Desktop，粘贴一句 Prompt，由内置 Agent 自动盘点服务、重打私有镜像、通过内网隧道无损迁库并生成临时 HTTPS 验证，无月租按秒计费，预估 ${formatCny(liteBja.monthlyTotal)}/月起，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金。`,
+	description: `面向 2026 年底 Zeabur 停服的一站式平滑迁移方案：打开 Sealos Desktop，粘贴一句 Prompt，由内置 Agent 自动盘点服务、重打私有镜像、通过内网隧道无损迁库并生成临时 HTTPS 验证，无月租按秒计费，${liteBjaEstimatedMonthly}，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金。`,
 	h1Lead: '从 Zeabur 迁入 Sealos',
 	h1Prefix: '仅需',
 	h1Brand: '一句 Prompt',
@@ -27,7 +29,7 @@ export const MIGRATION_META = {
 	dateModified: '2026-12-07',
 } as const;
 
-export const REWARD_BADGE_TEXT = `首登实名送 ¥${ZEABUR_CREDIT_CNY} · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · 预估 ${formatCny(liteBja.monthlyTotal)}/月起`;
+export const REWARD_BADGE_TEXT = `首登实名送 ¥${ZEABUR_CREDIT_CNY} · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · ${liteBjaEstimatedMonthly}`;
 export const INDEPENDENT_DISCLAIMER = '本页面为独立第三方云平台迁移方案，与 Zeabur 官方无隶属关系。';
 export const ZEABUR_WORKORDER_URL = 'https://hzh.sealos.run/?openapp=system-workorder';
 
@@ -158,7 +160,7 @@ export const MIGRATION_COMPARISON_ROWS: readonly MigrationComparisonRow[] = [
 	},
 	{
 		dimension: '计费与成本',
-		sealos: `无月租按秒计，预估 ${formatCny(liteBja.monthlyTotal)}/月起`,
+		sealos: `无月租按秒计，${liteBjaEstimatedMonthly}`,
 		zeabur: '$5/月起订阅制',
 		overseasPaas: '美元订阅 + 外币卡',
 		selfVps: '包月闲置照扣',
@@ -211,7 +213,7 @@ export const MIGRATION_FAQS: readonly MigrationFaqItem[] = [
 	},
 	{
 		question: '把业务从 Zeabur 迁到 Sealos 会不会更贵？',
-		answer: `不会。Sealos 无固定月租订阅费，严格按 CPU、内存与存储实际使用秒数计费，暂停服务即停止算力扣费；北京区轻量单应用预估 ${formatCny(liteBja.monthlyTotal)}/月起，全栈加数据库预估 ${formatCny(fullstackBja.monthlyTotal)}/月起，首登实名即送 ¥${ZEABUR_CREDIT_CNY} 体验金，邀好友双方各再得 ¥${ZEABUR_INVITE_BONUS_CNY}。`,
+		answer: `不会。Sealos 无固定月租订阅费，严格按 CPU、内存与存储实际使用秒数计费，暂停服务即停止算力扣费；北京区轻量单应用${liteBjaEstimatedMonthly}，全栈加数据库${fullstackBjaEstimatedMonthly}，首登实名即送 ¥${ZEABUR_CREDIT_CNY} 体验金，邀好友双方各再得 ¥${ZEABUR_INVITE_BONUS_CNY}。`,
 	},
 	{
 		question: '项目服务很多，或者迁移遇到复杂问题，能找工程师协助吗？',
@@ -293,7 +295,7 @@ export function buildZeaburMigrationJsonLd() {
 					'@type': 'Offer',
 					price: '0',
 					priceCurrency: 'CNY',
-					description: `免费下载，首登实名即送 ¥${ZEABUR_CREDIT_CNY} 体验金，邀好友双方各得 ¥${ZEABUR_INVITE_BONUS_CNY}，无月租按秒计费，预估 ${formatCny(liteBja.monthlyTotal)}/月起`,
+					description: `免费下载，首登实名即送 ¥${ZEABUR_CREDIT_CNY} 体验金，邀好友双方各得 ¥${ZEABUR_INVITE_BONUS_CNY}，无月租按秒计费，${liteBjaEstimatedMonthly}`,
 				},
 				publisher: { '@id': `${SITE_URL}/#organization` },
 			},

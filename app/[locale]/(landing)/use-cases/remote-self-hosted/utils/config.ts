@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { formatCny, ZEABUR_CREDIT_CNY, ZEABUR_INVITE_BONUS_CNY } from '@/libs/pricing/migrate-from-zeabur';
+import { ZEABUR_CREDIT_CNY, ZEABUR_INVITE_BONUS_CNY } from '@/libs/pricing/migrate-from-zeabur';
+import { formatCny } from '@/libs/pricing/payg-prices';
 import { calculateRemoteDesktopCost, getNetworkPricePerGiB } from '@/libs/pricing/remote-desktop';
 import {
 	ORGANIZATION_SAME_AS,
@@ -19,7 +20,6 @@ const RUSTDESK_TEMPLATE_URL = 'https://cloud.sealos.run/?openapp=system-template
 const REGION_ID = 'bja' as const;
 const rustdeskBja = calculateRemoteDesktopCost('rustdesk-relay', REGION_ID);
 const rustdeskMonthly = formatCny(rustdeskBja.monthlyTotal);
-const rustdeskDaily = formatCny(rustdeskBja.dailyAverage);
 const rustdeskComputeStorage = formatCny(rustdeskBja.computeAndStorageMonthly);
 const rustdeskPort = formatCny(rustdeskBja.portMonthly);
 const rustdeskPorts = rustdeskBja.preset.ports;
@@ -151,8 +151,8 @@ export const REMOTE_SELF_HOSTED_PAGE_CONFIG: TopicPageConfig = {
 				badge: '官方模板默认配置',
 				title: rustdeskBja.preset.label,
 				specSummary: rustdeskBja.preset.specSummary,
-				monthlyPrice: `${rustdeskMonthly}/月起`,
-				dailyPrice: rustdeskDaily,
+				monthlyAmountCny: rustdeskBja.monthlyTotal,
+				dailyAmountCny: rustdeskBja.dailyAverage,
 				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${rustdeskBja.creditCoverageDays} 天`,
 				highlighted: true,
 				breakdown: [

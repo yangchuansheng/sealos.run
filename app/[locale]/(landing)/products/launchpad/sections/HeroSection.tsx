@@ -1,13 +1,8 @@
 import Image from 'next/image';
 import { LaunchpadBoxImage } from '@/assets/app-boxes';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
-import {
-	calculateZeaburTierCost,
-	formatCny,
-	MONTHLY_HOURS,
-	ZEABUR_CREDIT_CNY,
-} from '@/libs/pricing/migrate-from-zeabur';
-import { unitPricesByRegion } from '@/libs/pricing/payg-prices';
+import { calculateZeaburTierCost, ZEABUR_CREDIT_CNY } from '@/libs/pricing/migrate-from-zeabur';
+import { formatCny, MONTHLY_HOURS, unitPricesByRegion } from '@/libs/pricing/payg-prices';
 import { Hero1Image, Hero2Image, Hero3Image, HeroBgImage } from '../assets';
 
 export function HeroSection() {

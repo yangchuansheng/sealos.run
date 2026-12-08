@@ -13,35 +13,10 @@ import {
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { renderHighlightedPriceText } from '../../_shared/highlight-price-text';
 import { copyToClipboard } from '../utils/clipboard';
 import { buildInviteHandoffHref, buildShareCopyPayload, parseValidInviteCode } from '../utils/invite';
 import { CopyIcon } from './CopyIcon';
-
-function renderHighlightedReward(text: string) {
-	const nodes: React.ReactNode[] = [];
-	const pattern = /¥\d+(?:\.\d+)?(?:\s*起\s*\/\s*月)?/g;
-	let lastIndex = 0;
-	for (const match of text.matchAll(pattern)) {
-		const start = match.index ?? 0;
-		const token = match[0];
-		if (start > lastIndex) {
-			nodes.push(text.slice(lastIndex, start));
-		}
-		nodes.push(
-			<strong
-				key={`${start}:${token}`}
-				className='font-semibold text-[#005bff] tabular-nums'
-			>
-				{token}
-			</strong>,
-		);
-		lastIndex = start + token.length;
-	}
-	if (lastIndex < text.length) {
-		nodes.push(text.slice(lastIndex));
-	}
-	return nodes;
-}
 
 function PlatformIcon({ platform }: { platform: 'mac' | 'windows' }) {
 	return platform === 'mac' ? (
@@ -221,7 +196,7 @@ export function HeroActionClient({
 					<span className='text-[#005bff]'>
 						<RewardIcon />
 					</span>
-					<span>{renderHighlightedReward(activeRewardLine)}</span>
+					<span>{renderHighlightedPriceText(activeRewardLine)}</span>
 				</p>
 
 				<button

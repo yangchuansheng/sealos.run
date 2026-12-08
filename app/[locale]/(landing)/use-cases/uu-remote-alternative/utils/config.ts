@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { formatCny, ZEABUR_CREDIT_CNY, ZEABUR_INVITE_BONUS_CNY } from '@/libs/pricing/migrate-from-zeabur';
+import { ZEABUR_CREDIT_CNY, ZEABUR_INVITE_BONUS_CNY } from '@/libs/pricing/migrate-from-zeabur';
+import { formatCny } from '@/libs/pricing/payg-prices';
 import { calculateRemoteDesktopCost, getNetworkPricePerGiB } from '@/libs/pricing/remote-desktop';
 import {
 	ORGANIZATION_SAME_AS,
@@ -21,14 +22,12 @@ const rustdeskBja = calculateRemoteDesktopCost('rustdesk-relay', REGION_ID);
 const crossdeskBja = calculateRemoteDesktopCost('crossdesk-server', REGION_ID);
 
 const rustdeskMonthly = formatCny(rustdeskBja.monthlyTotal);
-const rustdeskDaily = formatCny(rustdeskBja.dailyAverage);
 const rustdeskComputeStorage = formatCny(rustdeskBja.computeAndStorageMonthly);
 const rustdeskPort = formatCny(rustdeskBja.portMonthly);
 const rustdeskPorts = rustdeskBja.preset.ports;
 const rustdeskStorage = rustdeskBja.preset.storageLabel;
 
 const crossdeskMonthly = formatCny(crossdeskBja.monthlyTotal);
-const crossdeskDaily = formatCny(crossdeskBja.dailyAverage);
 const crossdeskComputeStorage = formatCny(crossdeskBja.computeAndStorageMonthly);
 const crossdeskPort = formatCny(crossdeskBja.portMonthly);
 const crossdeskPorts = crossdeskBja.preset.ports;
@@ -275,8 +274,8 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				badge: '单容器轻量算力',
 				title: rustdeskBja.preset.label,
 				specSummary: rustdeskBja.preset.specSummary,
-				monthlyPrice: `${rustdeskMonthly}/月起`,
-				dailyPrice: rustdeskDaily,
+				monthlyAmountCny: rustdeskBja.monthlyTotal,
+				dailyAmountCny: rustdeskBja.dailyAverage,
 				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${rustdeskBja.creditCoverageDays} 天`,
 				highlighted: true,
 				breakdown: [
@@ -294,8 +293,8 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				badge: '含 Coturn + Web 后台',
 				title: crossdeskBja.preset.label,
 				specSummary: crossdeskBja.preset.specSummary,
-				monthlyPrice: `${crossdeskMonthly}/月起`,
-				dailyPrice: crossdeskDaily,
+				monthlyAmountCny: crossdeskBja.monthlyTotal,
+				dailyAmountCny: crossdeskBja.dailyAverage,
 				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${crossdeskBja.creditCoverageDays} 天`,
 				breakdown: [
 					{

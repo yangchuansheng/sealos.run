@@ -1,39 +1,18 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
-import { registerHooks } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { calculateZeaburTierCost, formatCny } from '../../../../../libs/pricing/migrate-from-zeabur.ts';
+import { calculateZeaburTierCost } from '../../../../../libs/pricing/migrate-from-zeabur.ts';
+import { formatCny } from '../../../../../libs/pricing/payg-prices.ts';
 import { ZEABUR_ALTERNATIVE_CANONICAL_URL } from '../../../../../libs/seo/ad-use-cases.ts';
 import { DEFAULT_OG_IMAGE, SITE_URL } from '../../../../../libs/seo/site.ts';
+import { registerTsxTestHooks } from '../../../../../scripts/register-tsx-hooks.ts';
+import { assertEstimatedTopicPricing } from '../_shared/pricing-test-helpers.ts';
 
-const repoRoot = path.resolve(import.meta.dirname, '../../../../..');
+test('zeabur-alternative derives prices from SSOT without hardcoded literals and satisfies SEO, disclaimer, and tracking contracts', async (t) => {
+	const tsxHooks = registerTsxTestHooks();
+	t.after(() => tsxHooks.deregister());
 
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith('@/')) {
-			const basePath = path.join(repoRoot, specifier.slice(2));
-			for (const candidate of [basePath, `${basePath}.ts`, `${basePath}.tsx`, path.join(basePath, 'index.ts')]) {
-				if (existsSync(candidate)) {
-					return nextResolve(pathToFileURL(candidate).href, context);
-				}
-			}
-		}
-		if ((specifier.startsWith('./') || specifier.startsWith('../')) && context.parentURL?.startsWith('file://')) {
-			const basePath = path.resolve(path.dirname(fileURLToPath(context.parentURL)), specifier);
-			for (const candidate of [basePath, `${basePath}.ts`, `${basePath}.tsx`, path.join(basePath, 'index.ts')]) {
-				if (existsSync(candidate)) {
-					return nextResolve(pathToFileURL(candidate).href, context);
-				}
-			}
-		}
-		return nextResolve(specifier, context);
-	},
-});
-
-test('zeabur-alternative derives prices from SSOT without hardcoded literals and satisfies SEO, disclaimer, and tracking contracts', async () => {
 	const {
 		ZEABUR_ALTERNATIVE_META,
 		ZEABUR_ALTERNATIVE_PAGE_CONFIG,
@@ -44,28 +23,24 @@ test('zeabur-alternative derives prices from SSOT without hardcoded literals and
 	const liteBja = calculateZeaburTierCost('lite', 'bja');
 	const fullstackBja = calculateZeaburTierCost('fullstack', 'bja');
 	const litePrice = formatCny(liteBja.monthlyTotal);
-	const fullstackPrice = formatCny(fullstackBja.monthlyTotal);
 
 	assert.ok(ZEABUR_ALTERNATIVE_META.description.includes(`预估 ${litePrice}/月起`));
 	assert.ok(ZEABUR_ALTERNATIVE_PAGE_CONFIG.hero.rewardBadge.includes(`预估 ${litePrice}/月起`));
 	assert.ok(
-		ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice === `${litePrice}/月起`),
-		'pricing cards must show computed lite monthly price with /月起 suffix',
-	);
-	assert.ok(
-		ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice === `${fullstackPrice}/月起`),
-		'pricing cards must show computed fullstack monthly price with /月起 suffix',
-	);
-	assert.ok(
-		ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing.cards.every((card) =>
-			card.breakdown.every((row) => !row.value.includes('/月') || row.value.includes('预估')),
+		ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some(
+			(card) => card.monthlyAmountCny === liteBja.monthlyTotal && card.dailyAmountCny === liteBja.dailyAverage,
 		),
-		'monthly pricing breakdown items must explicitly mark estimated prices',
+		'pricing cards must show computed lite monthly/daily amounts',
 	);
 	assert.ok(
-		ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing.footnote?.includes('预估'),
-		'pricing footnote must clarify estimated billing',
+		ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some(
+			(card) =>
+				card.monthlyAmountCny === fullstackBja.monthlyTotal &&
+				card.dailyAmountCny === fullstackBja.dailyAverage,
+		),
+		'pricing cards must show computed fullstack monthly/daily amounts',
 	);
+	assertEstimatedTopicPricing(ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing, 'zeabur-alternative');
 
 	const configSource = await fs.readFile(path.join(import.meta.dirname, 'utils/config.ts'), 'utf8');
 	for (const forbiddenLiteral of ['5.95', '26.65', '0.20', '0.89', '300+']) {

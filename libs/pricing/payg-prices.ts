@@ -1,5 +1,7 @@
 export const GiB_BYTES = 1024 ** 3;
 export const MiB_BYTES = 1024 ** 2;
+export const MONTHLY_HOURS = 720;
+export const MONTHLY_DAYS = 30;
 
 export type RegionId = 'hzh' | 'bja' | 'gzg' | 'sgp';
 
@@ -47,6 +49,14 @@ export const unitPricesByRegion: Record<RegionId, UnitPrices> = {
 	},
 };
 
+export function formatCny(value: number): string {
+	return `¥${value.toFixed(2)}`;
+}
+
+export function formatEstimatedMonthlyPrice(value: number): string {
+	return `预估 ${formatCny(value)}/月起`;
+}
+
 export function formatCreditCoverage(creditCny: number, perHour: number): string {
 	if (!Number.isFinite(creditCny) || !Number.isFinite(perHour) || creditCny <= 0 || perHour <= 0) {
 		return '';
@@ -59,4 +69,79 @@ export function formatCreditCoverage(creditCny: number, perHour: number): string
 		return `${Math.floor(totalHours)} 小时`;
 	}
 	return '不足 1 小时';
+}
+
+export interface ComputeCostBenchmarkInput {
+	label: string;
+	monthlyPrice: number;
+	estimated?: boolean;
+}
+
+export interface ComputeCostComparisonItem {
+	label: string;
+	price: number;
+	estimated: boolean;
+	barWidthPct: number;
+}
+
+export interface ComputeCostComparison {
+	regionId: RegionId;
+	cpuCores: number;
+	memoryGiB: number;
+	sealosMonthly: number;
+	maxPrice: number;
+	minSavingsPercent: number | null;
+	items: readonly ComputeCostComparisonItem[];
+}
+
+export function buildComputeCostComparison(params: {
+	regionId: RegionId;
+	cpuCores: number;
+	memoryGiB: number;
+	sealosLabel: string;
+	benchmarks: readonly ComputeCostBenchmarkInput[];
+}): ComputeCostComparison {
+	const { regionId, cpuCores, memoryGiB, sealosLabel, benchmarks } = params;
+	if (!Number.isFinite(cpuCores) || cpuCores < 0 || !Number.isFinite(memoryGiB) || memoryGiB < 0) {
+		throw new RangeError('cpuCores and memoryGiB must be finite non-negative numbers');
+	}
+	if (benchmarks.length === 0) {
+		throw new RangeError('benchmarks must contain at least one comparison entry');
+	}
+	for (const benchmark of benchmarks) {
+		if (!Number.isFinite(benchmark.monthlyPrice) || benchmark.monthlyPrice <= 0) {
+			throw new RangeError(`benchmark "${benchmark.label}" monthlyPrice must be a finite positive number`);
+		}
+	}
+
+	const prices = unitPricesByRegion[regionId];
+	const sealosMonthly = Math.round(
+		MONTHLY_HOURS * (cpuCores * prices.cpuCoreHour + memoryGiB * prices.memoryGiBHour),
+	);
+	const minBenchmarkPrice = Math.min(...benchmarks.map((item) => item.monthlyPrice));
+	const maxPrice = Math.max(sealosMonthly, ...benchmarks.map((item) => item.monthlyPrice));
+	const rawSavingsPercent = Math.floor(((minBenchmarkPrice - sealosMonthly) / minBenchmarkPrice) * 100);
+	const minSavingsPercent = rawSavingsPercent > 0 ? rawSavingsPercent : null;
+
+	const toItem = (label: string, price: number, estimated: boolean): ComputeCostComparisonItem => ({
+		label,
+		price,
+		estimated,
+		barWidthPct: (price / maxPrice) * 100,
+	});
+
+	return {
+		regionId,
+		cpuCores,
+		memoryGiB,
+		sealosMonthly,
+		maxPrice,
+		minSavingsPercent,
+		items: [
+			...benchmarks.map((benchmark) =>
+				toItem(benchmark.label, benchmark.monthlyPrice, benchmark.estimated ?? false),
+			),
+			toItem(sealosLabel, sealosMonthly, true),
+		],
+	};
 }

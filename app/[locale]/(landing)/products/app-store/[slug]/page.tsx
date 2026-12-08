@@ -12,7 +12,8 @@ import { ProseImage } from '@/libs/components/prose';
 import { Icon } from '@/libs/components/ui/icon';
 import { Config } from '@/libs/config';
 import { Link } from '@/libs/i18n/navigation';
-import { formatCny, ZEABUR_CREDIT_CNY } from '@/libs/pricing/migrate-from-zeabur';
+import { ZEABUR_CREDIT_CNY } from '@/libs/pricing/migrate-from-zeabur';
+import { formatCny } from '@/libs/pricing/payg-prices';
 import { calculateRemoteDesktopCost, getNetworkPricePerGiB } from '@/libs/pricing/remote-desktop';
 import {
 	isRemoteDesktopTemplateSlug,

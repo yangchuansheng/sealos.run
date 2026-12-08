@@ -1,4 +1,4 @@
-import { type RegionId, unitPricesByRegion } from './payg-prices.ts';
+import { MONTHLY_DAYS, MONTHLY_HOURS, type RegionId, unitPricesByRegion } from './payg-prices.ts';
 
 export const MIGRATION_REGION_IDS = ['bja', 'gzg', 'hzh', 'sgp'] as const satisfies readonly RegionId[];
 export type MigrationRegionId = (typeof MIGRATION_REGION_IDS)[number];
@@ -10,8 +10,6 @@ export const MIGRATION_REGION_META: Record<MigrationRegionId, { shortLabel: stri
 	sgp: { shortLabel: '新加坡', detailLabel: '新加坡 · 谷歌云（免备案）' },
 };
 
-export const MONTHLY_HOURS = 720;
-export const MONTHLY_DAYS = 30;
 export const HOURS_PER_DAY = 24;
 export const ZEABUR_CREDIT_CNY = 10;
 export const ZEABUR_INVITE_BONUS_CNY = 5;
@@ -78,10 +76,6 @@ export interface FreeCoverageSummary {
 	totalHours: number;
 	exactDays: number;
 	totalMonths: number;
-}
-
-export function formatCny(value: number): string {
-	return `¥${value.toFixed(2)}`;
 }
 
 export function formatCoverageDuration(days: number, hours: number): string {

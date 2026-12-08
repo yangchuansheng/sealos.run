@@ -1,4 +1,10 @@
-import { type RegionId, unitPricesByRegion } from './payg-prices.ts';
+import {
+	formatEstimatedMonthlyPrice,
+	MONTHLY_DAYS,
+	MONTHLY_HOURS,
+	type RegionId,
+	unitPricesByRegion,
+} from './payg-prices.ts';
 
 export const DOMESTIC_REGION_IDS = ['bja', 'gzg', 'hzh'] as const satisfies readonly RegionId[];
 export type DomesticRegionId = (typeof DOMESTIC_REGION_IDS)[number];
@@ -9,8 +15,6 @@ export const DOMESTIC_REGION_META: Record<DomesticRegionId, { label: string; ven
 	hzh: { label: '杭州可用区', vendor: '阿里云' },
 };
 
-export const MONTHLY_HOURS = 720;
-export const MONTHLY_DAYS = 30;
 export const DAFEIYU_CREDIT_CNY = 10;
 export const DAFEIYU_INVITE_BONUS_CNY = 5;
 
@@ -83,10 +87,6 @@ export interface StudentFreeCoverage {
 	totalMonths: number;
 }
 
-export function formatCny(value: number): string {
-	return `¥${value.toFixed(2)}`;
-}
-
 export function calculateTierCost(tierId: DafeiyuTierId, regionId: DomesticRegionId): TierCostBreakdown {
 	const tier = DAFEIYU_TIERS.find((item) => item.id === tierId) ?? DAFEIYU_TIERS[0];
 	const prices = unitPricesByRegion[regionId];
@@ -111,6 +111,9 @@ export function calculateTierCost(tierId: DafeiyuTierId, regionId: DomesticRegio
 		creditCoverageDays,
 	};
 }
+
+export const ASTRBOT_BASIC_BJA_COST: TierCostBreakdown = calculateTierCost('astrbot-basic', 'bja');
+export const ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY = formatEstimatedMonthlyPrice(ASTRBOT_BASIC_BJA_COST.monthlyTotal);
 
 export function calculateStudentFreeCoverage(dailyAverage: number, invitedFriends: number): StudentFreeCoverage {
 	const safeFriends = Math.max(0, Math.floor(invitedFriends));

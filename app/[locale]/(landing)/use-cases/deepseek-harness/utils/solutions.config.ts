@@ -1,4 +1,10 @@
-import { calculateTierCost, type DafeiyuTierId, formatCny } from '@/libs/pricing/deepseek-harness';
+import {
+	ASTRBOT_BASIC_BJA_COST,
+	ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY,
+	calculateTierCost,
+	type DafeiyuTierId,
+} from '@/libs/pricing/deepseek-harness';
+import { formatEstimatedMonthlyPrice } from '@/libs/pricing/payg-prices';
 
 export type DafeiyuSolutionKey = 'astrbot' | 'dsh' | 'maibot';
 
@@ -99,7 +105,7 @@ export interface DafeiyuSolutionConfig {
 	prompts: readonly SolutionPromptItem[];
 }
 
-const astrbotBja = calculateTierCost('astrbot-basic', 'bja');
+const astrbotBja = ASTRBOT_BASIC_BJA_COST;
 const dshBja = calculateTierCost('dsh-standard', 'bja');
 const maibotBja = calculateTierCost('maibot-companion', 'bja');
 
@@ -167,7 +173,7 @@ export const DAFEIYU_SOLUTIONS: Record<DafeiyuSolutionKey, DafeiyuSolutionConfig
 		version: 'v4.29.4',
 		image: 'soulter/astrbot:v4.29.4',
 		spec: '0.1C / 512Mi / 1Gi',
-		monthlyBja: `预估 ${formatCny(astrbotBja.monthlyTotal)}/月起`,
+		monthlyBja: ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY,
 		creditDaysBja: astrbotBja.creditCoverageDays,
 		domain: 'https://astrbot-x8k2.sealosbja.site',
 		planCard: {
@@ -283,7 +289,7 @@ export const DAFEIYU_SOLUTIONS: Record<DafeiyuSolutionKey, DafeiyuSolutionConfig
 		version: 'v0.2.2-rc.5',
 		image: 'deepseek-harness:v0.2.2-rc.5',
 		spec: '0.3C / 1152Mi / 2Gi',
-		monthlyBja: `预估 ${formatCny(dshBja.monthlyTotal)}/月起`,
+		monthlyBja: formatEstimatedMonthlyPrice(dshBja.monthlyTotal),
 		creditDaysBja: dshBja.creditCoverageDays,
 		domain: 'https://dsh-m4p9.sealosbja.site',
 		planCard: {
@@ -385,7 +391,7 @@ export const DAFEIYU_SOLUTIONS: Record<DafeiyuSolutionKey, DafeiyuSolutionConfig
 		version: 'v1.4.5',
 		image: 'sengokuhaku/maibot:v1.4.5',
 		spec: '0.1C / 512Mi / 2Gi',
-		monthlyBja: `预估 ${formatCny(maibotBja.monthlyTotal)}/月起`,
+		monthlyBja: formatEstimatedMonthlyPrice(maibotBja.monthlyTotal),
 		creditDaysBja: maibotBja.creditCoverageDays,
 		domain: 'https://maibot-q9w1.sealosbja.site',
 		planCard: {

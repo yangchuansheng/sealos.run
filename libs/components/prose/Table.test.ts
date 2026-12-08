@@ -1,58 +1,34 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
-import path from 'node:path';
-import test from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { after, before, describe, test } from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import ts from 'typescript';
+import { registerTsxTestHooks } from '../../../scripts/register-tsx-hooks.ts';
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+describe('prose Table', () => {
+	let tsxHooks: ReturnType<typeof registerTsxTestHooks> | undefined;
 
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith('@/')) {
-			const basePath = path.join(repoRoot, specifier.slice(2));
-			for (const candidate of [basePath, `${basePath}.ts`, `${basePath}.tsx`, path.join(basePath, 'index.ts')]) {
-				if (existsSync(candidate)) {
-					return nextResolve(pathToFileURL(candidate).href, context);
-				}
-			}
-		}
-		return nextResolve(specifier, context);
-	},
-	load(url, context, nextLoad) {
-		if (url.startsWith('file://') && url.endsWith('.tsx')) {
-			const source = readFileSync(fileURLToPath(url), 'utf8');
-			const { outputText } = ts.transpileModule(source, {
-				fileName: fileURLToPath(url),
-				compilerOptions: {
-					jsx: ts.JsxEmit.ReactJSX,
-					module: ts.ModuleKind.ESNext,
-					target: ts.ScriptTarget.ES2022,
-				},
-			});
-			return { format: 'module', source: outputText, shortCircuit: true };
-		}
-		return nextLoad(url, context);
-	},
-});
+	before(() => {
+		tsxHooks = registerTsxTestHooks();
+	});
 
-const { Table } = await import('./Table.tsx');
+	after(() => {
+		tsxHooks?.deregister();
+	});
 
-test('prose Table wrapper enables horizontal scrolling instead of clipping wide Markdown tables', () => {
-	const html = renderToStaticMarkup(
-		React.createElement(
-			Table,
-			null,
+	test('prose Table wrapper enables horizontal scrolling instead of clipping wide Markdown tables', async () => {
+		const { Table } = await import('./Table.tsx');
+		const html = renderToStaticMarkup(
 			React.createElement(
-				'tbody',
+				Table,
 				null,
-				React.createElement('tr', null, React.createElement('td', null, 'cell')),
+				React.createElement(
+					'tbody',
+					null,
+					React.createElement('tr', null, React.createElement('td', null, 'cell')),
+				),
 			),
-		),
-	);
-	assert.ok(html.includes('overflow-x-auto'), `expected overflow-x-auto in: ${html}`);
-	assert.equal(html.includes('overflow-hidden'), false, `unexpected overflow-hidden in: ${html}`);
+		);
+		assert.ok(html.includes('overflow-x-auto'), `expected overflow-x-auto in: ${html}`);
+		assert.equal(html.includes('overflow-hidden'), false, `unexpected overflow-hidden in: ${html}`);
+	});
 });

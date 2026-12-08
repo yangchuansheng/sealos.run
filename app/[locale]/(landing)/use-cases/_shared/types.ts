@@ -121,8 +121,8 @@ export interface TopicPricingCard {
 	badge: string;
 	title: string;
 	specSummary: string;
-	monthlyPrice: string;
-	dailyPrice: string;
+	monthlyAmountCny: number;
+	dailyAmountCny: number;
 	creditCoverageText: string;
 	breakdown: readonly TopicPricingBreakdownLine[];
 	note?: string;

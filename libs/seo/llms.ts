@@ -1,5 +1,6 @@
-import { calculateTierCost, DAFEIYU_TIERS, formatCny } from '@/libs/pricing/deepseek-harness';
+import { ASTRBOT_BASIC_BJA_COST, calculateTierCost, DAFEIYU_TIERS } from '@/libs/pricing/deepseek-harness';
 import { calculateZeaburTierCost } from '@/libs/pricing/migrate-from-zeabur';
+import { formatCny } from '@/libs/pricing/payg-prices';
 import {
 	REMOTE_SELF_HOSTED_CANONICAL_URL,
 	REMOTE_SELF_HOSTED_GEO_BLOCK,
@@ -59,7 +60,7 @@ export function buildLlmsTxt(options?: LlmsTxtOptions): string {
 	const spokeLines = SPOKE_ARTICLES.map(
 		(article) => `- [${article.seoTitle}](${SITE_URL}${article.url}): ${article.summary}`,
 	);
-	const astrbotBasicBja = calculateTierCost('astrbot-basic', 'bja');
+	const astrbotBasicBja = ASTRBOT_BASIC_BJA_COST;
 	const zeaburLiteBja = calculateZeaburTierCost('lite', 'bja');
 	const pricingLines = DAFEIYU_TIERS.map((tier) => {
 		const breakdown = calculateTierCost(tier.id, 'bja');

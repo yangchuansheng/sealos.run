@@ -1,18 +1,15 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
-import { registerHooks } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
 	calculateFreeCoverage,
 	calculateZeaburTierCost,
-	formatCny,
 	formatCoverageDuration,
 	MIGRATION_REGION_IDS,
 	MIGRATION_TIERS,
 } from '../../../../../libs/pricing/migrate-from-zeabur.ts';
+import { formatCny } from '../../../../../libs/pricing/payg-prices.ts';
 import {
 	SITE_URL,
 	ZEABUR_GEO_DEFINITION_BLOCK,
@@ -20,30 +17,13 @@ import {
 	ZEABUR_MIGRATION_PATH,
 } from '../../../../../libs/seo/migrate-from-zeabur.ts';
 import { buildSitemapEntries } from '../../../../../libs/seo/sitemap.ts';
+import { registerTsxTestHooks } from '../../../../../scripts/register-tsx-hooks.ts';
+import {
+	assertCostEstimatorEstimatedLabels,
+	assertHeroRewardHighlightMatches,
+} from '../_shared/pricing-test-helpers.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '../../../../..');
-
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith('@/')) {
-			const basePath = path.join(repoRoot, specifier.slice(2));
-			for (const candidate of [basePath, `${basePath}.ts`, `${basePath}.tsx`, path.join(basePath, 'index.ts')]) {
-				if (existsSync(candidate)) {
-					return nextResolve(pathToFileURL(candidate).href, context);
-				}
-			}
-		}
-		if ((specifier.startsWith('./') || specifier.startsWith('../')) && context.parentURL?.startsWith('file://')) {
-			const basePath = path.resolve(path.dirname(fileURLToPath(context.parentURL)), specifier);
-			for (const candidate of [basePath, `${basePath}.ts`, `${basePath}.tsx`, path.join(basePath, 'index.ts')]) {
-				if (existsSync(candidate)) {
-					return nextResolve(pathToFileURL(candidate).href, context);
-				}
-			}
-		}
-		return nextResolve(specifier, context);
-	},
-});
 
 test('migrate-from-zeabur pricing formula matches libs/pricing/payg-prices.ts across tiers and regions', () => {
 	const liteBja = calculateZeaburTierCost('lite', 'bja');
@@ -91,12 +71,16 @@ test('sub-day credit coverage on cluster + sgp formats in hours instead of 0 day
 	assert.equal(formatCoverageDuration(oneFriendCoverage.totalDays, oneFriendCoverage.totalHours), '1 天');
 });
 
-test('migrate-from-zeabur route is registered in sitemap, SEO canonical, llms.txt without duplicate price, and page contracts', async () => {
+test('migrate-from-zeabur route is registered in sitemap, SEO canonical, llms.txt without duplicate price, and page contracts', async (t) => {
+	const tsxHooks = registerTsxTestHooks({ stubNavigation: true, stubSvg: true, stubCss: true });
+	t.after(() => tsxHooks.deregister());
+
 	assert.equal(ZEABUR_MIGRATION_PATH, '/use-cases/migrate-from-zeabur');
 	assert.equal(ZEABUR_MIGRATION_CANONICAL_URL, `${SITE_URL}/use-cases/migrate-from-zeabur`);
 
 	const liteBja = calculateZeaburTierCost('lite', 'bja');
 	const expectedPrice = formatCny(liteBja.monthlyTotal);
+	const expectedDaily = formatCny(liteBja.dailyAverage);
 	assert.ok(ZEABUR_GEO_DEFINITION_BLOCK.includes(`预估 ${expectedPrice}/月起`));
 
 	const { buildLlmsTxt } = await import('../../../../../libs/seo/llms.ts');
@@ -109,8 +93,13 @@ test('migrate-from-zeabur route is registered in sitemap, SEO canonical, llms.tx
 		`llms.txt Zeabur line should state ${expectedPrice} once, got: ${zeaburLine}`,
 	);
 
-	const { MIGRATION_TOPOLOGIES, MIGRATION_TOPOLOGY_MAP, MIGRATION_TRUST_METRICS, ZEABUR_WORKORDER_URL } =
-		await import('./utils/migration.config.ts');
+	const {
+		MIGRATION_TOPOLOGIES,
+		MIGRATION_TOPOLOGY_MAP,
+		MIGRATION_TRUST_METRICS,
+		REWARD_BADGE_TEXT,
+		ZEABUR_WORKORDER_URL,
+	} = await import('./utils/migration.config.ts');
 	assert.equal(ZEABUR_WORKORDER_URL, 'https://hzh.sealos.run/?openapp=system-workorder');
 	for (const topology of MIGRATION_TOPOLOGIES) {
 		assert.equal(MIGRATION_TOPOLOGY_MAP[topology.id].id, topology.id);
@@ -153,6 +142,13 @@ test('migrate-from-zeabur route is registered in sitemap, SEO canonical, llms.tx
 	);
 	assert.ok(heroActionSource.includes('useSearchParams'));
 	assert.ok(heroActionSource.includes('buildInviteHandoffHref'));
+	const { HeroActionClient } = await import('./components/HeroActionClient.tsx');
+	assertHeroRewardHighlightMatches(
+		HeroActionClient,
+		{ downloads: {}, inviteHandoffHref: null, rewardLine: REWARD_BADGE_TEXT },
+		[`${expectedPrice}/月起`],
+		'migrate-from-zeabur',
+	);
 
 	const promptSource = await fs.readFile(
 		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/migrate-from-zeabur/components/PromptGuideSection.tsx'),
@@ -175,15 +171,6 @@ test('migrate-from-zeabur route is registered in sitemap, SEO canonical, llms.tx
 	assert.ok(configSource.includes('https://zeabur.com/blogs/migrate-from-zeabur.md'));
 	assert.ok(configSource.includes('与 Zeabur 官方无隶属关系'));
 
-	const costEstimatorSource = await fs.readFile(
-		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/migrate-from-zeabur/components/CostEstimatorClient.tsx'),
-		'utf8',
-	);
-	assert.ok(
-		costEstimatorSource.includes('预估价') &&
-			/预估\s+<span data-cost-kpi-value='daily'>\{formatCny\(breakdown\.dailyAverage\)\}<\/span>\s*\/\s*天/.test(
-				costEstimatorSource,
-			),
-		'migrate-from-zeabur CostEstimatorClient must label monthly and daily prices as estimates',
-	);
+	const { CostEstimatorClient } = await import('./components/CostEstimatorClient.tsx');
+	assertCostEstimatorEstimatedLabels(CostEstimatorClient, expectedPrice, expectedDaily, 'migrate-from-zeabur');
 });

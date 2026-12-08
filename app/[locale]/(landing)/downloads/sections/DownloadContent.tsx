@@ -3,7 +3,6 @@ import {
 	AppLaunchpadIcon,
 	CheckOverFrameIcon,
 	ChevronDownIcon,
-	DeepseekIcon,
 	FramedClockIcon,
 	FramedPrivateIcon,
 	MonitorIcon,
@@ -14,20 +13,16 @@ import {
 	Number05Icon,
 	PricetagIcon,
 	ToolIcon,
-	TrendIcon,
 	TrendingDownIcon,
 } from '@/assets/icons';
-import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
-import { Badge } from '@/libs/components/ui/badge';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
-import { calculateTierCost, DAFEIYU_CREDIT_CNY, formatCny } from '@/libs/pricing/deepseek-harness';
-import { HUB_PATH } from '@/libs/seo/deepseek-harness';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
 import { downloadAssets, puzzleHoverStates, puzzleLogo, valueCardPattern } from '../assets';
 import { DownloadButtons } from '../components/DownloadButtons';
 import { DownloadCtaBackdrop } from '../components/DownloadCtaBackdrop';
+import { DownloadCostComparisonCard, DownloadDeepseekBanner } from '../components/DownloadPricingBlocks';
 import { FeatureItem } from '../components/FeatureItem';
 import { HeroDemo } from '../components/HeroDemo/HeroDemo';
 import { MarketplaceShowcase } from '../components/MarketplaceShowcase';
@@ -61,7 +56,6 @@ function SectionTitle({ title, children }: { title: React.ReactNode; children?: 
 
 export async function DownloadContent() {
 	const downloads = appDownloadsEnabled ? await getDesktopDownloads() : {};
-	const astrbotBasicBja = calculateTierCost('astrbot-basic', 'bja');
 	const valueIcons = [CheckOverFrameIcon, TrendingDownIcon, PricetagIcon, FramedClockIcon, FramedPrivateIcon];
 	const specialistIcons = [AppLaunchpadIcon, ToolIcon, MonitorIcon];
 	return (
@@ -140,49 +134,7 @@ export async function DownloadContent() {
 				</div>
 			</section>
 
-			<section className={cn(styles['section'], styles['container'])}>
-				<div className='border-brand flex flex-col justify-between gap-6 rounded-2xl border border-dashed bg-white p-6 shadow-xs lg:flex-row lg:items-center lg:p-8'>
-					<div className='flex items-start gap-4'>
-						<span className='bg-blue-50 text-brand hidden size-12 shrink-0 items-center justify-center rounded-xl sm:flex'>
-							<Icon
-								src={DeepseekIcon}
-								className='size-7'
-								aria-hidden
-							/>
-						</span>
-						<div className='flex flex-col gap-2'>
-							<div className='flex flex-wrap items-center gap-2'>
-								<Badge
-									variant='outline'
-									size='sm'
-								>
-									<span className='bg-brand size-1.5 shrink-0 rounded-full' />
-									<span>热门实战场景</span>
-								</Badge>
-								<span className='text-muted-foreground text-xs'>
-									首登实名领 ¥{DAFEIYU_CREDIT_CNY} · 预估 {formatCny(astrbotBasicBja.dailyAverage)}
-									/天起
-								</span>
-							</div>
-							<h2 className='text-foreground text-xl font-semibold sm:text-2xl'>
-								24 小时云端养大肥鱼（DeepSeek Harness / AstrBot）
-							</h2>
-							<p className='text-muted-foreground max-w-2xl text-sm leading-relaxed'>
-								下载桌面端后一键拉起官方 AstrBot（v4.29.4）、DeepSeek Harness 或
-								MaiBot（v1.4.5）持久化模板，由内置 Agent 辅助装插件与挂载托管 PostgreSQL，关掉电脑照样
-								24 小时在线不失忆。
-							</p>
-						</div>
-					</div>
-
-					<LandingOutlineButton
-						href={HUB_PATH}
-						size='md'
-					>
-						查看大肥鱼云端部署方案
-					</LandingOutlineButton>
-				</div>
-			</section>
+			<DownloadDeepseekBanner />
 
 			<section className={cn(styles['section'], styles['container'])}>
 				<SectionTitle title='为什么是桌面端？'>
@@ -345,55 +297,7 @@ export async function DownloadContent() {
 					})}
 				</div>
 				<div className={styles['costCards']}>
-					<article className={styles['valueCard']}>
-						<div className={styles['valueCardHeader']}>
-							<Icon
-								src={TrendIcon}
-								className='size-8'
-								aria-hidden
-							/>
-							<span className={styles['valueBadge']}>
-								<span
-									className={styles['hexDot']}
-									aria-hidden='true'
-								/>
-								资源成本省 50%+
-							</span>
-						</div>
-						<div className={styles['valueCardCopy']}>
-							<h3>资源成本</h3>
-							<p>
-								以 4 核 16G 为例：某云厂商 A 约 ¥720/月，某云厂商 B 包月 ¥487/月，而 Sealos
-								按量计费预估仅需 <strong>¥262/月</strong>，比云厂商包月便宜约 50%。
-							</p>
-						</div>
-						<div className={styles['priceComparison']}>
-							{[
-								{ label: '某云厂商 A · 包月', price: 720, estimated: false },
-								{ label: '某云厂商 B · 包月', price: 487, estimated: false },
-								{ label: 'Sealos · 按量计费', price: 262, estimated: true },
-							].map(({ label, price, estimated }) => (
-								<div key={label}>
-									<div className={styles['priceLabel']}>
-										<span>{label}</span>
-										<span>{estimated ? `预估 ¥${price} / 月` : `¥${price} / 月`}</span>
-									</div>
-									<div
-										className={styles['priceTrack']}
-										aria-hidden='true'
-									>
-										<span style={{ width: `${(price / 720) * 100}%` }} />
-									</div>
-								</div>
-							))}
-						</div>
-						<p>完全容器架构，可选更小规格并设置弹性伸缩，成本再降一半。</p>
-						<Icon
-							src={valueCardPattern}
-							className={styles['valueCardPattern']}
-							aria-hidden
-						/>
-					</article>
+					<DownloadCostComparisonCard />
 					<article className={styles['valueCard']}>
 						<div className={styles['valueCardHeader']}>
 							<Icon

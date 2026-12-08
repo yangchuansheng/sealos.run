@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import {
 	calculateZeaburTierCost,
-	formatCny,
 	ZEABUR_CREDIT_CNY,
 	ZEABUR_INVITE_BONUS_CNY,
 } from '@/libs/pricing/migrate-from-zeabur';
+import { formatCny } from '@/libs/pricing/payg-prices';
 import {
 	ORGANIZATION_SAME_AS,
 	SITE_NAME,
@@ -25,10 +25,8 @@ const liteBja = calculateZeaburTierCost('lite', 'bja');
 const fullstackBja = calculateZeaburTierCost('fullstack', 'bja');
 
 const liteMonthly = formatCny(liteBja.monthlyTotal);
-const liteDaily = formatCny(liteBja.dailyAverage);
 
 const fullstackMonthly = formatCny(fullstackBja.monthlyTotal);
-const fullstackDaily = formatCny(fullstackBja.dailyAverage);
 
 export const ZEABUR_ALTERNATIVE_META = {
 	title: '寻找 Zeabur 替代平台？按项目架构选型与试跑指南 | Sealos',
@@ -210,8 +208,8 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				badge: '轻量起步',
 				title: liteBja.tier.shortLabel,
 				specSummary: liteBja.tier.specChips.join(' · '),
-				monthlyPrice: `${liteMonthly}/月起`,
-				dailyPrice: liteDaily,
+				monthlyAmountCny: liteBja.monthlyTotal,
+				dailyAmountCny: liteBja.dailyAverage,
 				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${liteBja.creditCoverageDays} 天`,
 				highlighted: true,
 				breakdown: [
@@ -226,8 +224,8 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				badge: '全栈带库',
 				title: fullstackBja.tier.shortLabel,
 				specSummary: fullstackBja.tier.specChips.join(' · '),
-				monthlyPrice: `${fullstackMonthly}/月起`,
-				dailyPrice: fullstackDaily,
+				monthlyAmountCny: fullstackBja.monthlyTotal,
+				dailyAmountCny: fullstackBja.dailyAverage,
 				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${fullstackBja.creditCoverageDays} 天`,
 				breakdown: [
 					{ label: '应用 + 托管数据库与持久卷', value: `预估 ${fullstackMonthly}/月` },

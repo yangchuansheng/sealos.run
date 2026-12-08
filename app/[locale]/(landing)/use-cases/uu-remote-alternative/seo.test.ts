@@ -1,40 +1,18 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
-import { registerHooks } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { formatCny } from '../../../../../libs/pricing/migrate-from-zeabur.ts';
+import { formatCny } from '../../../../../libs/pricing/payg-prices.ts';
 import { calculateRemoteDesktopCost, getNetworkPricePerGiB } from '../../../../../libs/pricing/remote-desktop.ts';
 import { UU_REMOTE_ALTERNATIVE_CANONICAL_URL } from '../../../../../libs/seo/ad-use-cases.ts';
 import { DEFAULT_OG_IMAGE, SITE_URL } from '../../../../../libs/seo/site.ts';
+import { registerTsxTestHooks } from '../../../../../scripts/register-tsx-hooks.ts';
+import { assertEstimatedTopicPricing } from '../_shared/pricing-test-helpers.ts';
 
-const repoRoot = path.resolve(import.meta.dirname, '../../../../..');
+test('uu-remote-alternative derives prices from SSOT without hardcoded literals and satisfies SEO, disclaimer, and comparison contracts', async (t) => {
+	const tsxHooks = registerTsxTestHooks();
+	t.after(() => tsxHooks.deregister());
 
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith('@/')) {
-			const basePath = path.join(repoRoot, specifier.slice(2));
-			for (const candidate of [basePath, `${basePath}.ts`, `${basePath}.tsx`, path.join(basePath, 'index.ts')]) {
-				if (existsSync(candidate)) {
-					return nextResolve(pathToFileURL(candidate).href, context);
-				}
-			}
-		}
-		if ((specifier.startsWith('./') || specifier.startsWith('../')) && context.parentURL?.startsWith('file://')) {
-			const basePath = path.resolve(path.dirname(fileURLToPath(context.parentURL)), specifier);
-			for (const candidate of [basePath, `${basePath}.ts`, `${basePath}.tsx`, path.join(basePath, 'index.ts')]) {
-				if (existsSync(candidate)) {
-					return nextResolve(pathToFileURL(candidate).href, context);
-				}
-			}
-		}
-		return nextResolve(specifier, context);
-	},
-});
-
-test('uu-remote-alternative derives prices from SSOT without hardcoded literals and satisfies SEO, disclaimer, and comparison contracts', async () => {
 	const {
 		UU_REMOTE_ALTERNATIVE_META,
 		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG,
@@ -44,8 +22,6 @@ test('uu-remote-alternative derives prices from SSOT without hardcoded literals 
 
 	const rustdeskBja = calculateRemoteDesktopCost('rustdesk-relay', 'bja');
 	const crossdeskBja = calculateRemoteDesktopCost('crossdesk-server', 'bja');
-	const rustdeskPrice = formatCny(rustdeskBja.monthlyTotal);
-	const crossdeskPrice = formatCny(crossdeskBja.monthlyTotal);
 	const trafficPrice = formatCny(getNetworkPricePerGiB('bja'));
 
 	const minMonthly = formatCny(Math.min(rustdeskBja.monthlyTotal, crossdeskBja.monthlyTotal));
@@ -58,23 +34,21 @@ test('uu-remote-alternative derives prices from SSOT without hardcoded literals 
 	assert.ok(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.hero.rewardBadge.includes(`预估 ${minMonthly}–${maxMonthly}/月起`));
 	assert.ok(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.hero.rewardBadge.includes(`含 ${expectedPortsRange} 端口`));
 	assert.ok(
-		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice === `${rustdeskPrice}/月起`),
-		'pricing cards must show computed rustdesk monthly price with /月起 suffix',
-	);
-	assert.ok(
-		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice === `${crossdeskPrice}/月起`),
-		'pricing cards must show computed crossdesk monthly price with /月起 suffix',
-	);
-	assert.ok(
-		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.cards.every((card) =>
-			card.breakdown.every((row) => !row.value.includes('/月') || row.value.includes('预估')),
+		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some(
+			(card) =>
+				card.monthlyAmountCny === rustdeskBja.monthlyTotal && card.dailyAmountCny === rustdeskBja.dailyAverage,
 		),
-		'monthly pricing breakdown items must explicitly mark estimated prices',
+		'pricing cards must show computed rustdesk monthly/daily amounts',
 	);
 	assert.ok(
-		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.footnote?.includes('预估'),
-		'pricing footnote must clarify estimated billing',
+		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some(
+			(card) =>
+				card.monthlyAmountCny === crossdeskBja.monthlyTotal &&
+				card.dailyAmountCny === crossdeskBja.dailyAverage,
+		),
+		'pricing cards must show computed crossdesk monthly/daily amounts',
 	);
+	assertEstimatedTopicPricing(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing, 'uu-remote-alternative');
 	assert.ok(
 		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.trafficNote?.includes(trafficPrice),
 		'pricing trafficNote must show computed GiB traffic rate',

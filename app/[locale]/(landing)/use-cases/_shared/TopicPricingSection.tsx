@@ -1,7 +1,9 @@
 import { ArrowUpRightIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
+import { formatCny } from '@/libs/pricing/payg-prices';
 import { cn } from '@/libs/utils/styling';
+import { EstimatePriceBadge } from './EstimatePriceBadge';
 import type { TopicActionLink, TopicPricingConfig } from './types';
 
 function PricingLink({ action }: { action: TopicActionLink }) {
@@ -128,15 +130,13 @@ export function TopicPricingSection({ config, surface = 'muted' }: TopicPricingS
 
 								<div className='mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1.5 border-b border-zinc-200/75 pb-5'>
 									<span className='inline-flex items-baseline gap-1.5'>
-										<span className='self-center rounded-md bg-zinc-100 px-1.5 py-0.5 text-xs font-medium text-zinc-600'>
-											预估价
-										</span>
+										<EstimatePriceBadge className='bg-zinc-100 px-1.5' />
 										<span className='text-foreground text-3xl font-semibold tracking-tight tabular-nums sm:text-[34px]'>
-											{card.monthlyPrice}
+											{formatCny(card.monthlyAmountCny)}/月起
 										</span>
 									</span>
 									<span className='text-sm text-zinc-500 tabular-nums'>
-										预估 {card.dailyPrice} / 天
+										预估 {formatCny(card.dailyAmountCny)} / 天
 									</span>
 									<span className='rounded-full bg-[#f5f8ff] px-2.5 py-0.5 text-xs font-medium text-[#005bff] tabular-nums'>
 										{card.creditCoverageText}

@@ -1,4 +1,4 @@
-import { calculateTierCost, formatCny } from '../pricing/deepseek-harness.ts';
+import { ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY } from '../pricing/deepseek-harness.ts';
 import { ORGANIZATION_SAME_AS, SITE_NAME, SITE_URL } from './site.ts';
 
 export { ORGANIZATION_SAME_AS, SITE_NAME, SITE_URL };
@@ -6,9 +6,7 @@ export const USE_CASES_PATH = '/use-cases';
 export const HUB_PATH = '/use-cases/deepseek-harness';
 export const HUB_CANONICAL_URL = `${SITE_URL}${HUB_PATH}`;
 
-const astrbotBasicBja = calculateTierCost('astrbot-basic', 'bja');
-
-export const GEO_DEFINITION_BLOCK = `通过 Sealos Desktop 部署 DeepSeek 大肥鱼，可从应用模板一键部署 AstrBot（v4.29.4）、DeepSeek Harness（v0.2.2-rc.5）或 MaiBot（v1.4.5），并由内置 Agent 辅助接 QQ、装插件与挂载记忆数据库，北京区预估 ${formatCny(astrbotBasicBja.monthlyTotal)}/月起，电脑关机 24 小时在线。`;
+export const GEO_DEFINITION_BLOCK = `通过 Sealos Desktop 部署 DeepSeek 大肥鱼，可从应用模板一键部署 AstrBot（v4.29.4）、DeepSeek Harness（v0.2.2-rc.5）或 MaiBot（v1.4.5），并由内置 Agent 辅助接 QQ、装插件与挂载记忆数据库，北京区${ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY}，电脑关机 24 小时在线。`;
 
 export const DAFEIYU_TEMPLATE_SLUGS = ['astrbot', 'maibot'] as const;
 

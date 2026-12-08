@@ -1,11 +1,5 @@
-import {
-	HOURS_PER_DAY,
-	MIGRATION_REGION_META,
-	MONTHLY_DAYS,
-	MONTHLY_HOURS,
-	ZEABUR_CREDIT_CNY,
-} from './migrate-from-zeabur.ts';
-import { type RegionId, unitPricesByRegion } from './payg-prices.ts';
+import { HOURS_PER_DAY, MIGRATION_REGION_META, ZEABUR_CREDIT_CNY } from './migrate-from-zeabur.ts';
+import { MONTHLY_DAYS, MONTHLY_HOURS, type RegionId, unitPricesByRegion } from './payg-prices.ts';
 
 export type RemoteDesktopPresetId = 'rustdesk-relay' | 'crossdesk-server';
 

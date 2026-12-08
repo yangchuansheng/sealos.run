@@ -1,12 +1,7 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
-import {
-	calculateZeaburTierCost,
-	formatCny,
-	MONTHLY_HOURS,
-	ZEABUR_CREDIT_CNY,
-} from '@/libs/pricing/migrate-from-zeabur';
-import { unitPricesByRegion } from '@/libs/pricing/payg-prices';
+import { calculateZeaburTierCost, ZEABUR_CREDIT_CNY } from '@/libs/pricing/migrate-from-zeabur';
+import { formatEstimatedMonthlyPrice, MONTHLY_HOURS, unitPricesByRegion } from '@/libs/pricing/payg-prices';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { ComparisonSection } from './sections/ComparisonSection';
 import { CTASection } from './sections/CTASection';
@@ -88,9 +83,14 @@ export default async function LaunchpadPage() {
 				description: '一键部署 Docker 容器应用的云平台，支持自动 HTTPS、弹性伸缩、健康自愈与按量计费。',
 				offers: {
 					'@type': 'Offer',
-					price: launchpadStartingMonthly.toFixed(2),
 					priceCurrency: 'CNY',
-					description: `按量计费，北京区轻量容器（含 1 个公网端口）预估 ${formatCny(launchpadStartingMonthly)}/月起，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金`,
+					priceSpecification: {
+						'@type': 'UnitPriceSpecification',
+						minPrice: launchpadStartingMonthly.toFixed(2),
+						priceCurrency: 'CNY',
+						unitCode: 'MON',
+					},
+					description: `按量计费，北京区轻量容器（含 1 个公网端口）${formatEstimatedMonthlyPrice(launchpadStartingMonthly)}，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金`,
 				},
 			},
 			{

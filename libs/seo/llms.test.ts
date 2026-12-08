@@ -1,36 +1,12 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { registerHooks } from 'node:module';
-import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { registerTsxTestHooks } from '../../scripts/register-tsx-hooks.ts';
 import { SPOKE_ARTICLES } from './deepseek-harness.ts';
 
-const repoRoot = path.resolve(import.meta.dirname, '../..');
+test('buildLlmsTxt supports 0-arg compatibility and enriches output with live blog posts and accurate template count', async (t) => {
+	const tsxHooks = registerTsxTestHooks();
+	t.after(() => tsxHooks.deregister());
 
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith('@/')) {
-			const basePath = path.join(repoRoot, specifier.slice(2));
-			for (const candidate of [basePath, `${basePath}.ts`, `${basePath}.tsx`, path.join(basePath, 'index.ts')]) {
-				if (existsSync(candidate)) {
-					return nextResolve(pathToFileURL(candidate).href, context);
-				}
-			}
-		}
-		if ((specifier.startsWith('./') || specifier.startsWith('../')) && context.parentURL?.startsWith('file://')) {
-			const basePath = path.resolve(path.dirname(fileURLToPath(context.parentURL)), specifier);
-			for (const candidate of [basePath, `${basePath}.ts`, `${basePath}.tsx`, path.join(basePath, 'index.ts')]) {
-				if (existsSync(candidate)) {
-					return nextResolve(pathToFileURL(candidate).href, context);
-				}
-			}
-		}
-		return nextResolve(specifier, context);
-	},
-});
-
-test('buildLlmsTxt supports 0-arg compatibility and enriches output with live blog posts and accurate template count', async () => {
 	const { buildLlmsTxt } = await import('./llms.ts');
 
 	const staticText = buildLlmsTxt();

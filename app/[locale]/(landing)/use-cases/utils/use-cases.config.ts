@@ -1,5 +1,6 @@
-import { calculateTierCost, formatCny } from '@/libs/pricing/deepseek-harness';
+import { calculateTierCost } from '@/libs/pricing/deepseek-harness';
 import { calculateZeaburTierCost, ZEABUR_CREDIT_CNY } from '@/libs/pricing/migrate-from-zeabur';
+import { formatCny } from '@/libs/pricing/payg-prices';
 import { calculateRemoteDesktopCost, getNetworkPricePerGiB } from '@/libs/pricing/remote-desktop';
 import { REMOTE_SELF_HOSTED_PATH, UU_REMOTE_ALTERNATIVE_PATH, ZEABUR_ALTERNATIVE_PATH } from '@/libs/seo/ad-use-cases';
 import { HUB_PATH, SITE_URL, USE_CASES_PATH } from '@/libs/seo/deepseek-harness';

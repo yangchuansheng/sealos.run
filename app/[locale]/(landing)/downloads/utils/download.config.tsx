@@ -1,5 +1,21 @@
+import { buildComputeCostComparison } from '@/libs/pricing/payg-prices';
+
 // Set to true and redeploy once app downloads are ready on October 24.
 export const appDownloadsEnabled = true;
+
+export const DOWNLOAD_4C16G_VENDOR_A_MONTHLY = 720;
+export const DOWNLOAD_4C16G_VENDOR_B_MONTHLY = 487;
+
+export const DOWNLOAD_4C16G_COST_COMPARISON = buildComputeCostComparison({
+	regionId: 'hzh',
+	cpuCores: 4,
+	memoryGiB: 16,
+	sealosLabel: 'Sealos · 按量计费',
+	benchmarks: [
+		{ label: '某云厂商 A · 包月', monthlyPrice: DOWNLOAD_4C16G_VENDOR_A_MONTHLY },
+		{ label: '某云厂商 B · 包月', monthlyPrice: DOWNLOAD_4C16G_VENDOR_B_MONTHLY },
+	],
+});
 
 export const scenarios = [
 	'当你用 Vibe Coding 写完一段代码，想让它跑到线上的时候。',

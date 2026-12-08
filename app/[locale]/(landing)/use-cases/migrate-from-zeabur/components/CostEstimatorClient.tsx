@@ -5,18 +5,18 @@ import { Link } from '@/libs/i18n/navigation';
 import {
 	calculateFreeCoverage,
 	calculateZeaburTierCost,
-	formatCny,
 	formatCoverageDuration,
 	MIGRATION_REGION_IDS,
 	MIGRATION_REGION_META,
 	MIGRATION_TIERS,
 	type MigrationRegionId,
-	MONTHLY_DAYS,
 	ZEABUR_CREDIT_CNY,
 	ZEABUR_INVITE_BONUS_CNY,
 	type ZeaburTierId,
 } from '@/libs/pricing/migrate-from-zeabur';
+import { formatCny, MONTHLY_DAYS } from '@/libs/pricing/payg-prices';
 import { cn } from '@/libs/utils/styling';
+import { EstimatePriceBadge } from '../../_shared/EstimatePriceBadge';
 
 const LITE_BJA_MONTHLY = formatCny(calculateZeaburTierCost('lite', 'bja').monthlyTotal);
 
@@ -135,9 +135,7 @@ export function CostEstimatorClient() {
 								</div>
 
 								<div className='mt-5 flex flex-wrap items-baseline gap-2'>
-									<span className='self-center rounded-md bg-zinc-200/75 px-2 py-0.5 text-xs font-medium text-zinc-600'>
-										预估价
-									</span>
+									<EstimatePriceBadge />
 									<span
 										data-cost-kpi-value='monthly'
 										className='text-foreground text-[44px] leading-none font-semibold tracking-tight tabular-nums sm:text-[48px]'

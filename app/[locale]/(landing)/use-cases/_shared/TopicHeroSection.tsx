@@ -1,36 +1,10 @@
-import type React from 'react';
 import { ArrowUpRightIcon, CheckIcon, ChevronRightIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { USE_CASES_PATH } from '@/libs/seo/migrate-from-zeabur';
+import { renderHighlightedPriceText } from './highlight-price-text';
 import { TopicArchitectureCard } from './TopicArchitectureCard';
 import type { TopicActionLink, TopicHeroConfig } from './types';
-
-function renderHighlightedPrices(text: string) {
-	const nodes: React.ReactNode[] = [];
-	const pattern = /¥\d+(?:\.\d+)?(?:[–-]¥\d+(?:\.\d+)?)?(?:\s*起)?(?:\s*\/\s*(?:月|天|GiB)(?:\s*起)?)?/g;
-	let lastIndex = 0;
-	for (const match of text.matchAll(pattern)) {
-		const start = match.index ?? 0;
-		const token = match[0];
-		if (start > lastIndex) {
-			nodes.push(text.slice(lastIndex, start));
-		}
-		nodes.push(
-			<strong
-				key={`${start}:${token}`}
-				className='font-semibold text-[#005bff] tabular-nums'
-			>
-				{token}
-			</strong>,
-		);
-		lastIndex = start + token.length;
-	}
-	if (lastIndex < text.length) {
-		nodes.push(text.slice(lastIndex));
-	}
-	return nodes;
-}
 
 function HeroActionButton({ action, variant }: { action: TopicActionLink; variant: 'primary' | 'secondary' }) {
 	const isExternal = action.external ?? /^https?:\/\//i.test(action.href);
@@ -182,7 +156,9 @@ export function TopicHeroSection({ config }: TopicHeroSectionProps) {
 								aria-hidden='true'
 								className='mt-1.5 size-1.5 shrink-0 rounded-full bg-[#005bff] sm:mt-0'
 							/>
-							<span className='min-w-0 break-words'>{renderHighlightedPrices(config.rewardBadge)}</span>
+							<span className='min-w-0 break-words'>
+								{renderHighlightedPriceText(config.rewardBadge)}
+							</span>
 						</p>
 
 						<ul className='mt-5 flex flex-wrap gap-2'>
