@@ -108,10 +108,6 @@ export const Config = (() => {
 						href: '/docs',
 					},
 					{
-						textI18nKey: t('components.navbar.links.blog'),
-						href: '/blog',
-					},
-					{
 						textI18nKey: t('components.navbar.links.private-cloud'),
 						href: '/private-cloud',
 					},

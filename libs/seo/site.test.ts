@@ -554,7 +554,7 @@ test('full-site ISR, 301 redirects, fail-closed RSS & dynamic llms.txt, and blog
 
 test('IA blog navigation, zero sealos.io reverse leaks, conversion CTAs, pricing ¥10 unification, and dead subscribe removal', async () => {
 	const configSource = await fs.readFile(path.join(repoRoot, 'libs/config.tsx'), 'utf8');
-	assert.ok(configSource.includes("href: '/blog'"), 'Navbar must link to /blog');
+	assert.equal(configSource.includes("href: '/blog'"), false, 'Navbar must not link to /blog');
 	assert.ok(configSource.includes("url: '/blog'"), 'Footer must link to /blog');
 	assert.ok(configSource.includes("url: '/blog/rss.xml'"), 'Footer RSS must link to /blog/rss.xml');
 	assert.equal(configSource.includes('sealos.io'), false, 'libs/config.tsx must not leak to sealos.io');
