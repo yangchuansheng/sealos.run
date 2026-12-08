@@ -595,7 +595,16 @@ test('IA blog navigation, zero sealos.io reverse leaks, conversion CTAs, pricing
 		path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadButtons.tsx'),
 		'utf8',
 	);
-	assert.ok(downloadButtons.includes('https://cloud.sealos.run/'), 'DownloadButtons must expose Web Console CTA');
+	assert.equal(
+		downloadButtons.includes('https://cloud.sealos.run/'),
+		false,
+		'DownloadButtons must not render the Web Console link',
+	);
+	assert.equal(
+		downloadButtons.includes('无需安装客户端？直接进入网页端控制台'),
+		false,
+		'DownloadButtons must not render the Web Console prompt copy',
+	);
 
 	const downloadContent = await fs.readFile(
 		path.join(repoRoot, 'app/[locale]/(landing)/downloads/sections/DownloadContent.tsx'),

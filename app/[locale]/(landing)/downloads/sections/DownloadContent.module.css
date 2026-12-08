@@ -112,20 +112,6 @@
 .downloadButtons svg {
 	flex-shrink: 0;
 }
-.page .webConsoleLink {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	margin-top: 2px;
-	font-size: 13px;
-	color: var(--download-muted);
-	text-decoration: underline;
-	text-underline-offset: 4px;
-	transition: color 150ms ease;
-}
-.page .webConsoleLink:hover {
-	color: var(--download-ink);
-}
 .page .downloadReward {
 	display: inline-flex;
 	align-items: center;
