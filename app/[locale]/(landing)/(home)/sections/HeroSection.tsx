@@ -1,7 +1,9 @@
 import type { StaticImageData } from 'next/image';
+import { DownloadButtons } from '@/app/[locale]/(landing)/downloads/components/DownloadButtons';
 import { AlibabaCloudIcon, GoogleCloudIcon, TencentCloudIcon, VolcanoEngineIcon } from '@/assets/app-icons';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { Icon } from '@/libs/components/ui/icon';
+import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { HeroBg } from '../components/HeroBg';
 
 const cloudProviders: Array<{ name: string; icon: StaticImageData }> = [
@@ -23,16 +25,26 @@ const cloudProviders: Array<{ name: string; icon: StaticImageData }> = [
 	},
 ];
 
-export function HeroSection() {
+export function HeroSection({
+	downloads,
+	enabled,
+	webConsoleHref,
+	consoleTrackLabel,
+}: {
+	downloads: DesktopDownloads;
+	enabled: boolean;
+	webConsoleHref: string;
+	consoleTrackLabel: string;
+}) {
 	return (
 		<div className='relative flex flex-col justify-between'>
 			<HeroBg />
 
-			<div className='container flex flex-col justify-between gap-6 px-6 lg:flex-row'>
+			<div className='container flex flex-col justify-between gap-6 px-6 lg:flex-row lg:items-end'>
 				<div className='relative z-10 flex flex-1 flex-col gap-3'>
 					<div className='flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-center sm:gap-6'>
 						<p className='text-2xl leading-none font-semibold md:text-3xl xl:text-4xl'>Sealos AIOS</p>
-						<div className='flex items-center gap-4'>
+						<div className='flex flex-wrap items-center gap-4'>
 							{cloudProviders.map((provider) => (
 								<span
 									key={provider.name}
@@ -52,12 +64,22 @@ export function HeroSection() {
 					</h1>
 				</div>
 
-				<div className='relative flex flex-wrap items-center gap-5'>
+				<div className='relative z-10 flex flex-col items-start gap-3'>
+					<DownloadButtons
+						downloads={downloads}
+						enabled={enabled}
+						align='start'
+					/>
 					<LandingOutlineButton
-						href='/'
-						size='lg'
+						href={webConsoleHref}
+						target='_blank'
+						rel='noopener noreferrer'
+						size='md'
+						borderStyle='dashed'
+						data-track='console_click'
+						data-track-label={consoleTrackLabel}
 					>
-						立即下载
+						免费体验控制台
 					</LandingOutlineButton>
 				</div>
 			</div>

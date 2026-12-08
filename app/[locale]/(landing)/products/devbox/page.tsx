@@ -4,6 +4,7 @@ import { Icon } from '@/libs/components/ui/icon';
 import { VerticalDashedLine } from '@/libs/components/VerticalDashedLine';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
+import { DEVBOX_CREATE_URL } from '@/libs/utils/console-links';
 import { StepsSectionLine } from './components/StepsSectionLine';
 import { CTASection } from './sections/CTASection';
 import { FAQSection, faqs } from './sections/FAQSection';
@@ -13,7 +14,6 @@ import { StepsSection } from './sections/StepsSection';
 
 const PAGE_PATH = '/products/devbox';
 const DEVBOX_DOC_HREF = '/docs/guides/devbox';
-const DEVBOX_CREATE_HREF = 'https://cloud.sealos.run/';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
@@ -135,7 +135,10 @@ export default async function DevBoxPage() {
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
 			<section className='container mx-auto px-6 pt-16 pb-6'>
-				<HeroSection />
+				<HeroSection
+					createHref={DEVBOX_CREATE_URL}
+					docHref={DEVBOX_DOC_HREF}
+				/>
 			</section>
 
 			<section className='relative container mx-auto px-6 pt-16 pb-30'>
@@ -188,9 +191,9 @@ export default async function DevBoxPage() {
 			</section>
 
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
-				<div className='container mx-auto px-20'>
+				<div className='container mx-auto px-6 lg:px-20'>
 					<CTASection
-						createHref={DEVBOX_CREATE_HREF}
+						createHref={DEVBOX_CREATE_URL}
 						docHref={DEVBOX_DOC_HREF}
 					/>
 				</div>

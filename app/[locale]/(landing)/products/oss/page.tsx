@@ -152,7 +152,7 @@ export default async function OssPage() {
 			</section>
 
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
-				<div className='container mx-auto px-20'>
+				<div className='container mx-auto px-6 lg:px-20'>
 					<CTASection
 						createHref={OSS_CREATE_HREF}
 						docHref={OSS_DOC_HREF}

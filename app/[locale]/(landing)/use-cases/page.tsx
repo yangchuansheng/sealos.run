@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import { DownloadButtons } from '@/app/[locale]/(landing)/downloads/components/DownloadButtons';
+import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { HeroBgImage } from '@/app/[locale]/(landing)/pricing/assets';
 import { ChevronRightIcon } from '@/assets/icons';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
@@ -9,8 +11,11 @@ import { Link } from '@/libs/i18n/navigation';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { HUB_PATH, SITE_NAME, SITE_URL, USE_CASES_PATH } from '@/libs/seo/deepseek-harness';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL } from '@/libs/seo/site';
+import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
 import { buildUseCasesIndexJsonLd, USE_CASE_CARDS, USE_CASES_META } from './utils/use-cases.config';
+
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
@@ -57,7 +62,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function UseCasesPage({ params }: { params: Promise<{ locale: string }> }) {
-	const { locale } = await params;
+	const [{ locale }, downloads] = await Promise.all([
+		params,
+		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
+	]);
 	const isZh = getPrimaryLocale(locale) === 'zh';
 	const jsonLd = buildUseCasesIndexJsonLd();
 
@@ -203,19 +211,18 @@ export default async function UseCasesPage({ params }: { params: Promise<{ local
 								用自然语言把 <span className='text-brand'>AI 伴侣与全栈项目</span> 5 分钟送上云端
 							</h2>
 						</div>
-						<div className='flex flex-wrap items-center gap-3'>
+						<div className='flex flex-col items-start gap-3'>
+							<DownloadButtons
+								downloads={downloads}
+								enabled={appDownloadsEnabled}
+								align='start'
+							/>
 							<LandingOutlineButton
 								href={HUB_PATH}
-								size='lg'
-							>
-								查看大肥鱼部署方案
-							</LandingOutlineButton>
-							<LandingOutlineButton
-								href='/'
-								size='lg'
+								size='md'
 								borderStyle='dashed'
 							>
-								下载桌面端
+								查看大肥鱼部署方案
 							</LandingOutlineButton>
 						</div>
 					</div>

@@ -1,7 +1,7 @@
 import { create, insert, search } from '@orama/orama';
 import { stopwords as englishStopwords } from '@orama/stopwords/english';
 import { stopwords as mandarinStopwords } from '@orama/stopwords/mandarin';
-import { createTokenizer } from '@orama/tokenizers/mandarin';
+import { createCaseInsensitiveMandarinTokenizer } from '../search/mandarin-tokenizer.ts';
 import { resolveKnownBlogCategory } from './schema.ts';
 
 const combinedStopwords = [...mandarinStopwords, ...englishStopwords];
@@ -54,7 +54,7 @@ async function createBlogOramaDb(posts: readonly BlogSearchCatalogEntry[]) {
 			categorySlug: 'string',
 		},
 		components: {
-			tokenizer: await createTokenizer({
+			tokenizer: createCaseInsensitiveMandarinTokenizer({
 				language: 'mandarin',
 				stopWords: combinedStopwords,
 			}),

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_URL } from '@/libs/seo/site';
+import { DATABASE_CREATE_URL } from '@/libs/utils/console-links';
 import { CapsSection } from './sections/CapsSection';
 import { CTASection } from './sections/CTASection';
 import { DatabasesSection } from './sections/DatabasesSection';
@@ -8,7 +9,6 @@ import { FAQSection, faqs } from './sections/FAQSection';
 import { HeroSection } from './sections/HeroSection';
 
 const PAGE_PATH = '/products/database';
-const DATABASE_CREATE_HREF = 'https://hzh.sealos.run/?openapp=system-dbprovider%3F%2Fdb%2Fedit%3F';
 const DATABASE_DOC_HREF = '/docs/getting-started/create-database';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -131,11 +131,11 @@ export default async function DatabasePage() {
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
 			<section className='container mx-auto px-6 pt-16 pb-6'>
-				<HeroSection createHref={DATABASE_CREATE_HREF} />
+				<HeroSection createHref={DATABASE_CREATE_URL} />
 			</section>
 
 			<section className='container mx-auto px-6 py-16'>
-				<DatabasesSection createHref={DATABASE_CREATE_HREF} />
+				<DatabasesSection createHref={DATABASE_CREATE_URL} />
 			</section>
 
 			<section className='container mx-auto px-6 py-16'>
@@ -147,9 +147,9 @@ export default async function DatabasePage() {
 			</section>
 
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
-				<div className='container mx-auto px-20'>
+				<div className='container mx-auto px-6 lg:px-20'>
 					<CTASection
-						createHref={DATABASE_CREATE_HREF}
+						createHref={DATABASE_CREATE_URL}
 						docHref={DATABASE_DOC_HREF}
 					/>
 				</div>

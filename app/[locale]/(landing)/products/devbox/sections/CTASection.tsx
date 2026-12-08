@@ -28,8 +28,12 @@ export function CTASection({ createHref, docHref }: CTASectionProps) {
 				</LandingOutlineButton>
 				<LandingOutlineButton
 					href={createHref}
+					target='_blank'
+					rel='noopener noreferrer'
 					size='lg'
 					className='w-full sm:w-auto'
+					data-track='console_click'
+					data-track-label='devbox_bottom_create'
 				>
 					立即体验
 				</LandingOutlineButton>

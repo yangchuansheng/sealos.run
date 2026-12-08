@@ -22,7 +22,7 @@ const ALLOWED_CUSTOM_EVENTS = new Set<string>([
 	'console_click',
 	'migration_prompt_copy',
 ]);
-const ALLOWED_CLICK_TRACK_EVENTS = new Set<string>(['cta_click', 'template_click']);
+const ALLOWED_CLICK_TRACK_EVENTS = new Set<string>(['cta_click', 'template_click', 'console_click']);
 const RESERVED_RYBBIT_KEYS = new Set<string>([
 	'visitor_id',
 	'surface',
@@ -305,6 +305,7 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 
 			const page = parseUrl(window.location.href);
 			const dest = origHref ? parseUrl(origHref, window.location.href) : undefined;
+			const isConsoleHref = Boolean(origHref && isOfficialConsoleUrl(origHref));
 			// Next.js <Link> calls e.preventDefault() in React's earlier delegated document bubble handler for
 			// unmodified same-origin same-frame navigations; allow [data-track] for those SPA navigations while
 			// still ignoring canceled external/console links and canceled non-anchor clicks.
@@ -316,7 +317,7 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 					page &&
 					page.origin !== 'null' &&
 					dest.origin === page.origin &&
-					!isOfficialConsoleUrl(origHref) &&
+					!isConsoleHref &&
 					!event.metaKey &&
 					!event.ctrlKey &&
 					!event.shiftKey &&
@@ -327,6 +328,14 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 
 			let tracked = false;
 			const trackedEl = event.target instanceof Element ? event.target.closest('[data-track]') : null;
+			const trackedLabel =
+				trackedEl && typeof trackedEl.getAttribute === 'function'
+					? safeTrackValue(trackedEl.getAttribute('data-track-label'))
+					: undefined;
+			const anchorLabel =
+				anchor && typeof anchor.getAttribute === 'function'
+					? safeTrackValue(anchor.getAttribute('data-track-label'))
+					: undefined;
 			if (trackedEl && typeof trackedEl.getAttribute === 'function') {
 				const trackName = trackedEl.getAttribute('data-track');
 				if (trackName && ALLOWED_CLICK_TRACK_EVENTS.has(trackName)) {
@@ -335,24 +344,34 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 							template_slug: trackedEl.getAttribute('data-template-slug') ?? undefined,
 							destination_host: dest?.hostname,
 						});
+						tracked = true;
+					} else if (trackName === 'console_click') {
+						emit('console_click', {
+							destination_host: dest?.hostname,
+							destination_path: dest?.pathname,
+							openapp: dest?.searchParams.get('openapp') ?? undefined,
+							cta_label: trackedLabel ?? anchorLabel,
+						});
+						tracked = true;
 					} else {
 						emit('cta_click', {
-							cta_label: trackedEl.getAttribute('data-track-label') ?? undefined,
+							cta_label: trackedLabel,
 							destination_path: dest?.pathname,
 						});
+						tracked = true;
 					}
-					tracked = true;
 				}
 			}
 
 			if (!isAuxClick && event.defaultPrevented) return;
-			if (!anchor || !origHref || !isOfficialConsoleUrl(origHref)) return;
+			if (!anchor || !origHref || !isConsoleHref) return;
 
 			if (!tracked) {
 				emit('console_click', {
 					destination_host: dest?.hostname,
 					destination_path: dest?.pathname,
 					openapp: dest?.searchParams.get('openapp') ?? undefined,
+					cta_label: trackedLabel ?? anchorLabel,
 				});
 			}
 

@@ -105,7 +105,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
 	};
 
 	return (
-		<main className='min-h-screen'>
+		<div className='min-h-screen'>
 			<script
 				type='application/ld+json'
 				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data requires raw HTML injection
@@ -117,6 +117,6 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
 			<HotPostsSection locale={locale} />
 			<CategoriesAndListSection locale={locale} />
 			<CTABannerSection />
-		</main>
+		</div>
 	);
 }

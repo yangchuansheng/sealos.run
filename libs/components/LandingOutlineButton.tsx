@@ -74,9 +74,10 @@ const iconSizeMap = {
 	lg: 'size-6',
 } as const;
 
-export interface LandingOutlineButtonProps {
+export interface LandingOutlineButtonProps
+	extends Omit<React.ComponentProps<'button'>, 'children' | 'onClick' | 'type'> {
 	children: React.ReactNode;
-	href: string;
+	href?: string;
 	size?: VariantProps<typeof landingOutlineButtonVariants>['size'];
 	borderStyle?: VariantProps<typeof landingOutlineButtonVariants>['borderStyle'];
 	icon?: StaticImageData;
@@ -84,7 +85,8 @@ export interface LandingOutlineButtonProps {
 	iconContainerClassName?: string;
 	iconColor?: string;
 	className?: string;
-	onClick?: React.ComponentProps<typeof Link>['onClick'];
+	type?: React.ComponentProps<'button'>['type'];
+	onClick?: React.MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>;
 	target?: React.ComponentProps<typeof Link>['target'];
 	rel?: React.ComponentProps<typeof Link>['rel'];
 	'data-track'?: string;
@@ -102,14 +104,51 @@ export function LandingOutlineButton({
 	iconContainerClassName,
 	iconColor,
 	className,
+	type = 'button',
 	onClick,
 	target,
 	rel,
 	'data-track': dataTrack,
 	'data-track-label': dataTrackLabel,
 	'data-template-slug': dataTemplateSlug,
+	...buttonProps
 }: LandingOutlineButtonProps) {
 	const displayIcon = icon ?? FlatArrowRightIcon;
+	const content = (
+		<>
+			<span className='w-full text-center'>{children}</span>
+			{showIcon && (
+				<div
+					className={cn(iconContainerVariants({ size }), iconContainerClassName)}
+					style={iconColor ? { color: iconColor } : undefined}
+				>
+					<div className={iconSizeMap[size ?? 'md']}>
+						<Icon
+							src={displayIcon}
+							className='size-full'
+						/>
+					</div>
+				</div>
+			)}
+		</>
+	);
+
+	if (!href) {
+		return (
+			<Button
+				type={type}
+				variant='ghost'
+				className={cn(landingOutlineButtonVariants({ size, borderStyle, showIcon }), className)}
+				onClick={onClick as React.MouseEventHandler<HTMLButtonElement> | undefined}
+				data-track={dataTrack}
+				data-track-label={dataTrackLabel}
+				data-template-slug={dataTemplateSlug}
+				{...buttonProps}
+			>
+				{content}
+			</Button>
+		);
+	}
 
 	return (
 		<Button
@@ -119,27 +158,14 @@ export function LandingOutlineButton({
 		>
 			<Link
 				href={href}
-				onClick={onClick}
+				onClick={onClick as React.MouseEventHandler<HTMLAnchorElement> | undefined}
 				target={target}
 				rel={rel}
 				data-track={dataTrack}
 				data-track-label={dataTrackLabel}
 				data-template-slug={dataTemplateSlug}
 			>
-				<span className='w-full text-center'>{children}</span>
-				{showIcon && (
-					<div
-						className={cn(iconContainerVariants({ size }), iconContainerClassName)}
-						style={iconColor ? { color: iconColor } : undefined}
-					>
-						<div className={iconSizeMap[size ?? 'md']}>
-							<Icon
-								src={displayIcon}
-								className='size-full'
-							/>
-						</div>
-					</div>
-				)}
+				{content}
 			</Link>
 		</Button>
 	);

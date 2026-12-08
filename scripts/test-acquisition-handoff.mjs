@@ -1695,9 +1695,10 @@ function funnelObserverHarness(prepare = () => {}, { clarityEnabled = false } = 
 		},
 	};
 	class MockElement {
-		constructor(attrs = {}) {
+		constructor(attrs = {}, parentElement = null) {
 			this.attrs = { ...attrs };
 			this.dataset = {};
+			this.parentElement = parentElement;
 		}
 		getAttribute(name) {
 			return name in this.attrs ? this.attrs[name] : null;
@@ -1723,7 +1724,10 @@ function funnelObserverHarness(prepare = () => {}, { clarityEnabled = false } = 
 			return false;
 		}
 		closest(selector) {
-			return this.matches(selector) ? this : null;
+			for (let cur = this; cur; cur = cur.parentElement) {
+				if (cur.matches(selector)) return cur;
+			}
+			return null;
 		}
 	}
 	class MockAnchor extends MockElement {
@@ -1905,6 +1909,47 @@ test('declarative data-track attributes emit template_click and cta_click, and u
 	assert.equal(h.rybbitCalls[2].properties.destination_host, 'cloud.sealos.run');
 	assert.equal(h.rybbitCalls[2].properties.destination_path, '/');
 	assert.equal(h.rybbitCalls[2].properties.openapp, 'system-dbprovider');
+	assert.equal('cta_label' in h.rybbitCalls[2].properties, false);
+
+	// Official console links explicitly marked data-track='cta_click' (e.g. Navbar, Launchpad, Zeabur workorder)
+	// preserve cta_click so existing Rybbit cta_click funnels do not break.
+	const labeledCtaConsoleAnchor = new h.MockAnchor('https://cloud.sealos.run/?openapp=system-applaunchpad', {
+		'data-track': 'cta_click',
+		'data-track-label': 'launchpad_create',
+		target: '_blank',
+	});
+	h.clickElement(labeledCtaConsoleAnchor);
+	assert.equal(h.rybbitCalls.length, 4);
+	assert.equal(h.rybbitCalls[3].name, 'cta_click');
+	assert.equal(h.rybbitCalls[3].properties.cta_label, 'launchpad_create');
+	assert.equal(h.rybbitCalls[3].properties.destination_path, '/');
+
+	// Official console links explicitly marked data-track='console_click' emit console_click with cta_label.
+	const labeledConsoleAnchor = new h.MockAnchor('https://cloud.sealos.run/?openapp=system-devbox', {
+		'data-track': 'console_click',
+		'data-track-label': 'devbox_hero_create',
+		target: '_blank',
+	});
+	h.clickElement(labeledConsoleAnchor);
+	assert.equal(h.rybbitCalls.length, 5);
+	assert.equal(h.rybbitCalls[4].name, 'console_click');
+	assert.equal(h.rybbitCalls[4].properties.cta_label, 'devbox_hero_create');
+	assert.equal(h.rybbitCalls[4].properties.destination_host, 'cloud.sealos.run');
+	assert.equal(h.rybbitCalls[4].properties.openapp, 'system-devbox');
+
+	// Empty data-track-label='' on a nested [data-track] child falls back to the enclosing console anchor's label.
+	const nestedEmptyLabelAnchor = new h.MockAnchor('https://cloud.sealos.run/?openapp=system-devbox', {
+		'data-track-label': 'anchor_fallback_label',
+		target: '_blank',
+	});
+	const nestedChild = new h.MockElement(
+		{ 'data-track': 'console_click', 'data-track-label': '' },
+		nestedEmptyLabelAnchor,
+	);
+	h.clickElement(nestedChild);
+	assert.equal(h.rybbitCalls.length, 6);
+	assert.equal(h.rybbitCalls[5].name, 'console_click');
+	assert.equal(h.rybbitCalls[5].properties.cta_label, 'anchor_fallback_label');
 	h.cleanup();
 });
 

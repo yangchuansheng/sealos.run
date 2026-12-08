@@ -11,10 +11,16 @@ import {
 	SpringbootIcon,
 	UbuntuIcon,
 } from '@/assets/app-icons';
+import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { Icon } from '@/libs/components/ui/icon';
 import { HeroBgImage } from '../assets';
 
-export function HeroSection() {
+type HeroSectionProps = {
+	createHref: string;
+	docHref: string;
+};
+
+export function HeroSection({ createHref, docHref }: HeroSectionProps) {
 	const languages = [
 		{ name: 'Claude Code', icon: ClaudeCodeIcon },
 		{ name: 'Python', icon: PythonIcon },
@@ -39,7 +45,7 @@ export function HeroSection() {
 				/>
 			</div>
 
-			<div className='relative flex min-h-192 flex-col gap-12 lg:flex-row'>
+			<div className='relative flex min-h-80 flex-col gap-12 lg:min-h-192 lg:flex-row'>
 				{/* Text Content */}
 				<div className='flex flex-1 flex-col gap-6'>
 					<h1 className='text-4xl font-semibold lg:text-5xl'>
@@ -48,6 +54,28 @@ export function HeroSection() {
 					</h1>
 					<div className='text-muted-foreground gap-2 text-lg'>
 						「内置所有语言框架」 「云端环境隔离」 「自动构建镜像」 「一键发布上线」
+					</div>
+					<div className='flex flex-wrap items-center gap-4 pt-2'>
+						<LandingOutlineButton
+							href={createHref}
+							target='_blank'
+							rel='noopener noreferrer'
+							size='lg'
+							data-track='console_click'
+							data-track-label='devbox_hero_create'
+						>
+							立即创建 DevBox
+						</LandingOutlineButton>
+						<LandingOutlineButton
+							href={docHref}
+							size='lg'
+							borderStyle='dashed'
+							showIcon={false}
+							data-track='cta_click'
+							data-track-label='devbox_hero_docs'
+						>
+							查看文档
+						</LandingOutlineButton>
 					</div>
 				</div>
 			</div>

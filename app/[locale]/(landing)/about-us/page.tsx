@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
+import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { AppsSection } from './sections/AppsSection';
 import { CertsSection } from './sections/CertsSection';
 import { ContactSection } from './sections/ContactSection';
@@ -10,6 +12,7 @@ import { HeroSection } from './sections/HeroSection';
 import { MilestoneSection } from './sections/MilestoneSection';
 
 const PAGE_PATH = '/about-us';
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
@@ -57,6 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function AboutUsPage() {
+	const downloads = appDownloadsEnabled ? await getDesktopDownloads() : {};
 	const jsonLd = {
 		'@context': 'https://schema.org',
 		'@graph': [
@@ -138,7 +142,10 @@ export default async function AboutUsPage() {
 
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
 				<div className='container mx-auto px-6'>
-					<CTASection />
+					<CTASection
+						downloads={downloads}
+						enabled={appDownloadsEnabled}
+					/>
 				</div>
 			</section>
 		</div>

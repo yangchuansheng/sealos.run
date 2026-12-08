@@ -132,7 +132,10 @@ export default async function SolutionsPage() {
 
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
 				<div className='container mx-auto px-6'>
-					<CTASection />
+					<CTASection
+						contactFormConfig={contactFormConfig}
+						webConsoleHref={Config.components.navbar.webConsoleLink}
+					/>
 				</div>
 			</section>
 		</div>

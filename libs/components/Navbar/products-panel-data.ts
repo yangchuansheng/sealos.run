@@ -41,6 +41,7 @@ import {
 	ObjectStorageIcon,
 	RocketIcon,
 } from '@/assets/icons';
+import { DATABASE_CREATE_URL, DEVBOX_CREATE_URL, OSS_CREATE_URL } from '@/libs/utils/console-links';
 import type {
 	NavMenuItem,
 	ProductIconFeatureItem,
@@ -48,9 +49,7 @@ import type {
 	StorageFeatureItem,
 } from './products-panel.types';
 
-const DATABASE_CREATE_URL = 'https://cloud.sealos.run/?openapp=system-dbprovider%3F%2Fdb%2Fedit%3F';
-const DEVBOX_CREATE_URL = 'https://cloud.sealos.run/?openapp=system-devbox';
-const OSS_CREATE_URL = 'https://cloud.sealos.run/?openapp=system-objectstorage%3F%2FbucketConfig%3F';
+export { DATABASE_CREATE_URL, DEVBOX_CREATE_URL, OSS_CREATE_URL };
 
 export const NAV_MENU_ITEMS_BASE: NavMenuItem[] = [
 	{

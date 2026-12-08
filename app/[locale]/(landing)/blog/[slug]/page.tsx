@@ -1,16 +1,19 @@
 import type { Metadata } from 'next';
 import type { StaticImageData } from 'next/image';
 import { notFound } from 'next/navigation';
+import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { DefaultBlogCoverImage } from '@/assets';
 import { FramedCalendarIcon, FramedClockIcon, PersonIcon } from '@/assets/icons';
 import { formatDate } from '@/libs/blog/date-utils';
 import { buildBlogPostJsonLd, buildCanonicalBlogUrl } from '@/libs/blog/seo';
 import type { BlogPost } from '@/libs/blog/types';
 import { getPublishedPost, resolveBlogCategorySlug } from '@/libs/blog/utils';
+import { DesktopConversionCta } from '@/libs/components/DesktopConversionCta';
 import { Icon } from '@/libs/components/ui/icon';
 import { getTranslations } from '@/libs/i18n/server';
 import { SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL, serializeJsonLd } from '@/libs/seo/site';
+import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { BlogSidebar } from './components/BlogSidebar';
 import { BlogViewTracker } from './components/BlogViewTracker';
 import { DafeiyuClusterBanner } from './components/DafeiyuClusterBanner';
@@ -92,7 +95,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 		notFound();
 	}
 
-	const t = await getTranslations({ locale });
+	const isDafeiyuSpoke = SPOKE_ARTICLES.some((article) => article.slug === post.slug);
+	const [t, downloads] = await Promise.all([
+		getTranslations({ locale }),
+		!isDafeiyuSpoke && appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
+	]);
 	const normalizedUrl = `/blog/${post.slug}`;
 	const currentPost: BlogPost = {
 		title: post.title,
@@ -110,7 +117,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 		url: normalizedUrl,
 		slug: post.slug,
 	};
-	const isDafeiyuSpoke = SPOKE_ARTICLES.some((article) => article.slug === currentPost.slug);
 	const jsonLd = buildBlogPostJsonLd({
 		title: currentPost.title,
 		description: currentPost.description,
@@ -122,19 +128,19 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 	});
 
 	return (
-		<main className='flex min-h-screen justify-center'>
+		<div className='flex min-h-screen justify-center'>
 			<script
 				type='application/ld+json'
 				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data requires raw HTML injection
 				dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
 			/>
 			<BlogViewTracker slug={currentPost.slug} />
-			<div className='grid grid-cols-1 py-14 xl:grid-cols-[20rem_56rem] xl:gap-8 2xl:grid-cols-[20rem_56rem_20rem] 2xl:gap-16'>
+			<div className='grid w-full grid-cols-1 px-4 py-14 sm:px-6 xl:w-auto xl:grid-cols-[20rem_56rem] xl:gap-8 xl:px-0 2xl:grid-cols-[20rem_56rem_20rem] 2xl:gap-16'>
 				<div className='hidden pl-4 xl:block'>
 					<TableOfContents />
 				</div>
 
-				<article>
+				<article className='min-w-0'>
 					<header className='mb-14 flex flex-col gap-6'>
 						<h1 className='text-foreground text-3xl leading-none font-medium'>{post.title}</h1>
 
@@ -199,10 +205,29 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 						<FeishuBlogRenderer blocks={post.blocks} />
 					</div>
 
-					{isDafeiyuSpoke && (
+					{isDafeiyuSpoke ? (
 						<DafeiyuClusterBanner
 							variant='bottom'
 							currentSlug={currentPost.slug}
+						/>
+					) : (
+						<DesktopConversionCta
+							ariaLabel='在 Sealos 上体验本文方案'
+							className='mt-14'
+							title='下载 Sealos Desktop，或一键部署 300+ 开源应用模板'
+							description={
+								<>
+									下载桌面端首登实名即赠{' '}
+									<strong className='text-foreground font-semibold'>¥10</strong>{' '}
+									永久体验金，按需付费、暂停不计费；也可以直接从应用商店一键拉起数据库、AI
+									与常用开发服务。
+								</>
+							}
+							downloads={downloads}
+							enabled={appDownloadsEnabled}
+							templateSlug='blog-post-bottom-cta'
+							appStoreTrackLabel='blog_post_bottom_appstore'
+							appStoreButtonText='浏览应用商店模板'
 						/>
 					)}
 				</article>
@@ -214,6 +239,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 					/>
 				</div>
 			</div>
-		</main>
+		</div>
 	);
 }

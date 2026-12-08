@@ -12,6 +12,7 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
+	DialogTrigger,
 } from '@/libs/components/ui/dialog';
 import { Icon } from '@/libs/components/ui/icon';
 import { Input } from '@/libs/components/ui/input';
@@ -71,6 +72,7 @@ type SolutionsLeadDialogProps = {
 	formVersion: string;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	trigger?: React.ReactNode;
 };
 
 type FormFieldName = keyof ContactFormValues;
@@ -138,7 +140,7 @@ function buildRequestBody(values: ContactFormValues, formVersion: string) {
 	};
 }
 
-export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange }: SolutionsLeadDialogProps) {
+export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange, trigger }: SolutionsLeadDialogProps) {
 	const [values, setValues] = React.useState<ContactFormValues>(initialValues);
 	const [errors, setErrors] = React.useState<FormErrors>({});
 	const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -242,6 +244,7 @@ export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange 
 			open={open}
 			onOpenChange={handleOpenChange}
 		>
+			{trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
 			<DialogContent
 				id='solutions-lead-dialog'
 				className='max-h-[calc(100svh-2rem)] w-full max-w-2xl overflow-y-auto p-6 shadow-lg sm:p-7'

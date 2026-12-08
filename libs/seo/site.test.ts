@@ -995,3 +995,117 @@ test('Clarity 5-page dead-click and quick-back fixes', async () => {
 		'Static PainPoints cards must not lift on hover like clickable cards',
 	);
 });
+
+test('P1 blog, product, solutions, about-us, and use-cases CRO & mobile layout contracts', async () => {
+	const [
+		blogPage,
+		blogPostPage,
+		sharedConversionCta,
+		consoleLinks,
+		blogBanner,
+		productsPage,
+		productsHero,
+		productsCta,
+		solutionsPage,
+		solutionsCta,
+		aboutCta,
+		devboxPage,
+		devboxHero,
+		databasePage,
+		useCasesPage,
+		...productPages
+	] = await Promise.all([
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/components/DesktopConversionCta.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/utils/console-links.ts'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/sections/CTABannerSection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/(home)/sections/HeroSection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/(home)/sections/CTASection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/solutions/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/solutions/sections/CTASection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/about-us/sections/CTASection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/devbox/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/devbox/sections/HeroSection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/database/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/use-cases/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/oss/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/aiproxy/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/launchpad/page.tsx'), 'utf8'),
+	]);
+
+	assert.equal(blogPage.includes('<main'), false, '/blog page must not nest <main> inside LandingLayout');
+
+	assert.equal(blogPostPage.includes('<main'), false, '/blog/[slug] page must not nest <main> inside LandingLayout');
+	assert.ok(blogPostPage.includes('px-4'), '/blog/[slug] must include mobile horizontal padding');
+	assert.ok(
+		blogPostPage.includes('<DesktopConversionCta'),
+		'/blog/[slug] must render shared DesktopConversionCta for non-Dafeiyu posts',
+	);
+	assert.ok(
+		sharedConversionCta.includes('<DownloadButtons') && sharedConversionCta.includes('TEMPLATE_CENTER_URL'),
+		'DesktopConversionCta must render DownloadButtons and template deploy CTA',
+	);
+	assert.ok(
+		consoleLinks.includes('https://cloud.sealos.run/?openapp=system-template'),
+		'shared console-links must define template deploy CTA URL',
+	);
+
+	assert.ok(blogBanner.includes('<DownloadButtons'), '/blog CTABannerSection must render direct DownloadButtons');
+	assert.ok(blogBanner.includes('renderRich('), '/blog CTABannerSection must render rich <brand> tag');
+	assert.ok(blogBanner.includes('px-6 lg:px-20'), '/blog CTABannerSection must use responsive mobile padding');
+
+	assert.ok(productsHero.includes('<DownloadButtons'), '/products HeroSection must render direct DownloadButtons');
+	assert.ok(productsCta.includes('<DownloadButtons'), '/products CTASection must render direct DownloadButtons');
+	assert.ok(
+		productsPage.includes('Config.components.navbar.webConsoleLink'),
+		'/products page must pass webConsoleLink from Config',
+	);
+
+	assert.ok(
+		solutionsPage.includes('contactFormConfig={contactFormConfig}') &&
+			solutionsPage.includes('webConsoleHref={Config.components.navbar.webConsoleLink}'),
+		'/solutions page must pass contactFormConfig and webConsoleHref to CTASection',
+	);
+	assert.ok(
+		solutionsCta.includes('SolutionsLeadDialog') && solutionsCta.includes('trigger={'),
+		'/solutions CTASection must wire SolutionsLeadDialog with DialogTrigger',
+	);
+	assert.equal(
+		solutionsCta.includes('#solutions-lead-dialog'),
+		false,
+		'/solutions CTASection must not use a hash link for the dialog trigger',
+	);
+	assert.ok(solutionsCta.includes('href={webConsoleHref}'), '/solutions CTASection must offer public cloud CTA');
+
+	assert.ok(aboutCta.includes('<DownloadButtons'), '/about-us CTASection must render DownloadButtons');
+	assert.ok(
+		aboutCta.includes('Config.components.navbar.webConsoleLink'),
+		'/about-us CTASection must link to cloud console via Config',
+	);
+
+	assert.ok(
+		devboxPage.includes('DEVBOX_CREATE_URL') &&
+			consoleLinks.includes('https://cloud.sealos.run/?openapp=system-devbox'),
+		'/products/devbox must deep-link to ?openapp=system-devbox via shared constant',
+	);
+	assert.ok(devboxHero.includes('LandingOutlineButton'), '/products/devbox HeroSection must include action buttons');
+
+	assert.ok(
+		databasePage.includes('DATABASE_CREATE_URL') &&
+			consoleLinks.includes('https://cloud.sealos.run/?openapp=system-dbprovider%3F%2Fdb%2Fedit%3F'),
+		'/products/database must use cloud.sealos.run host via shared constant',
+	);
+	assert.equal(databasePage.includes('hzh.sealos.run'), false, '/products/database must not use hzh.sealos.run');
+
+	for (const source of [devboxPage, databasePage, ...productPages]) {
+		assert.equal(
+			source.includes("className='container mx-auto px-20'"),
+			false,
+			'product pages must use responsive mobile padding instead of fixed px-20',
+		);
+	}
+
+	assert.ok(useCasesPage.includes('<DownloadButtons'), '/use-cases must render direct DownloadButtons');
+});
