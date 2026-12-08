@@ -12,6 +12,13 @@ import { ProseImage } from '@/libs/components/prose';
 import { Icon } from '@/libs/components/ui/icon';
 import { Config } from '@/libs/config';
 import { Link } from '@/libs/i18n/navigation';
+import { formatCny, ZEABUR_CREDIT_CNY } from '@/libs/pricing/migrate-from-zeabur';
+import { calculateRemoteDesktopCost, getNetworkPricePerGiB } from '@/libs/pricing/remote-desktop';
+import {
+	isRemoteDesktopTemplateSlug,
+	REMOTE_SELF_HOSTED_PATH,
+	UU_REMOTE_ALTERNATIVE_PATH,
+} from '@/libs/seo/ad-use-cases';
 import { HUB_PATH, isDafeiyuTemplateSlug } from '@/libs/seo/deepseek-harness';
 import { serializeJsonLd } from '@/libs/seo/site';
 import { getMDXComponents } from '@/mdx-components';
@@ -101,6 +108,79 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 						</Link>
 					</div>
 				)}
+
+				{isRemoteDesktopTemplateSlug(template.slug) &&
+					(() => {
+						const trafficRate = formatCny(getNetworkPricePerGiB('bja'));
+						const isRustDesk = template.slug === 'rustdesk';
+						const cost = isRustDesk
+							? calculateRemoteDesktopCost('rustdesk-relay', 'bja')
+							: calculateRemoteDesktopCost('crossdesk-server', 'bja');
+						const monthlyPrice = formatCny(cost.monthlyTotal);
+
+						return (
+							<div className='border-border border-hairline mt-8 flex flex-col gap-3 rounded-xl border bg-blue-50/60 px-5 py-4 lg:flex-row lg:items-center lg:justify-between'>
+								<div className='flex flex-col gap-1'>
+									<p className='text-foreground text-sm font-medium'>
+										{isRustDesk
+											? '模板包含：hbbs 会合 + hbbr 中继 + 持久卷密钥'
+											: '模板包含：WSS 信令 + Coturn 中继 + Web 管理后台（浏览器远控需先准备受控设备）'}
+									</p>
+									<p className='text-muted-foreground text-xs leading-relaxed sm:text-sm'>
+										{cost.regionLabel}按上限含 {cost.preset.ports} 端口约 {monthlyPrice}
+										/月起（首登实名送 ¥{ZEABUR_CREDIT_CNY} 体验金，中继流量 {trafficRate}
+										/GiB 另计）
+									</p>
+								</div>
+								<div className='flex flex-wrap items-center gap-x-4 gap-y-2 shrink-0'>
+									{isRustDesk ? (
+										<>
+											<Link
+												href={REMOTE_SELF_HOSTED_PATH}
+												data-track='cta_click'
+												data-track-label='appstore_rustdesk_guide'
+												className='text-brand inline-flex items-center gap-1 text-sm font-medium hover:underline'
+											>
+												<span>查看开源远控自建步骤</span>
+												<Icon
+													src={FlatArrowRightIcon}
+													className='size-4'
+													aria-hidden
+												/>
+											</Link>
+											<Link
+												href={UU_REMOTE_ALTERNATIVE_PATH}
+												data-track='cta_click'
+												data-track-label='appstore_rustdesk_compare'
+												className='text-brand inline-flex items-center gap-1 text-sm font-medium hover:underline'
+											>
+												<span>对比 CrossDesk</span>
+												<Icon
+													src={FlatArrowRightIcon}
+													className='size-4'
+													aria-hidden
+												/>
+											</Link>
+										</>
+									) : (
+										<Link
+											href={UU_REMOTE_ALTERNATIVE_PATH}
+											data-track='cta_click'
+											data-track-label='appstore_crossdesk_compare'
+											className='text-brand inline-flex items-center gap-1 text-sm font-medium hover:underline'
+										>
+											<span>对比 RustDesk 与 CrossDesk</span>
+											<Icon
+												src={FlatArrowRightIcon}
+												className='size-4'
+												aria-hidden
+											/>
+										</Link>
+									)}
+								</div>
+							</div>
+						);
+					})()}
 
 				<div className='mt-10 grid items-start gap-8 lg:grid-cols-3 lg:gap-10'>
 					<article className='min-w-0 lg:col-span-2'>

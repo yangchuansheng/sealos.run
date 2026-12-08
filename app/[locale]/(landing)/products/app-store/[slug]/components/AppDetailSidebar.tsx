@@ -25,6 +25,8 @@ export function AppDetailSidebar({ template, deployUrl }: { template: AppStoreTe
 						href={deployUrl}
 						target='_blank'
 						rel='noopener noreferrer'
+						data-track='template_click'
+						data-template-slug={template.templateName}
 					>
 						<span>立即在 Sealos 部署</span>
 						<Icon

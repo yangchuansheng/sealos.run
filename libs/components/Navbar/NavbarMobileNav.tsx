@@ -292,6 +292,8 @@ export function NavbarMobileNav({
 														href={webConsoleHref}
 														target='_blank'
 														rel='noopener noreferrer'
+														data-track='cta_click'
+														data-track-label='navbar_mobile_console'
 														onClick={() => setOpen(false)}
 													>
 														<span>{webConsoleLabel}</span>

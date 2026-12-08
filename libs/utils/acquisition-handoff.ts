@@ -9,6 +9,9 @@ export type AcquisitionSource = {
 	source: string;
 	medium?: string;
 	campaign?: string;
+	term?: string;
+	content?: string;
+	msclkid?: string;
 };
 export type AcquisitionContext = {
 	version: 1;
@@ -271,9 +274,62 @@ function bounded(value: string | null, max = 100): string | undefined {
 		? value
 		: undefined;
 }
+export const OFFICIAL_CONSOLE_HOSTS = [
+	'cloud.sealos.run',
+	'hzh.sealos.run',
+	'bja.sealos.run',
+	'gzg.sealos.run',
+	'sgp.sealos.run',
+] as const;
+
+const ISO_DATE_TOKEN =
+	/^(?:19|20)\d{2}(?:(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])|([-/.])(?:0[1-9]|1[0-2])\1(?:0[1-9]|[12]\d|3[01]))$/;
+
+const VERSION_TAG_TOKEN = /(^|[^\p{L}\d])[\p{L}]+\d{1,2}(?=$|[^\p{L}\d])/gu;
+
+function hasPhoneOrLongDigits(value: string): boolean {
+	// Separate short letter-prefixed tags (e.g. `v1`, `ad2`) so `v1-20261207` does not merge into a 9-digit run.
+	const normalized = value.replace(VERSION_TAG_TOKEN, '$1 ');
+	const pattern = /\+?\d(?:[\s._/,+-]*\d)*/g;
+	for (let match = pattern.exec(normalized); match !== null; match = pattern.exec(normalized)) {
+		const token = match[0];
+		const digitCount = token.replace(/\D/g, '').length;
+		if (digitCount < 7) continue;
+		// Allow explicit YYYYMMDD / YYYY-MM-DD creative date tags (no leading +),
+		// while rejecting phone numbers (mobile, landline, international) and 7+ digit numeric IDs.
+		if (digitCount === 8 && !token.startsWith('+') && ISO_DATE_TOKEN.test(token)) continue;
+		return true;
+	}
+	return false;
+}
+
 function label(value: string | null): string | undefined {
 	const safe = bounded(value);
 	return safe && /^[\p{L}\p{N} _.-]+$/u.test(safe) && !/\d{7,}/.test(safe) ? safe : undefined;
+}
+function adParam(value: string | null): string | undefined {
+	const safe = bounded(value, 100);
+	return safe &&
+		/^[\p{L}\p{N} _.:/+,-]+$/u.test(safe) &&
+		!safe.includes('://') &&
+		!safe.includes('//') &&
+		!hasPhoneOrLongDigits(safe)
+		? safe
+		: undefined;
+}
+function clickId(value: string | null): string | undefined {
+	return value && /^[A-Za-z0-9_-]{8,128}$/.test(value) ? value : undefined;
+}
+function withOptionalAdFields(
+	base: AcquisitionSource,
+	term: string | undefined,
+	content: string | undefined,
+	msclkid: string | undefined,
+): AcquisitionSource {
+	if (term) base.term = term;
+	if (content) base.content = content;
+	if (msclkid) base.msclkid = msclkid;
+	return base;
 }
 function referrerHostname(value: string): string | undefined {
 	try {
@@ -285,29 +341,96 @@ function referrerHostname(value: string): string | undefined {
 		return undefined;
 	}
 }
+function hasControlChars(value: string): boolean {
+	return Array.from(value).some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
+}
+export function isOfficialConsoleUrl(value: string): boolean {
+	if (hasControlChars(value)) return false;
+	try {
+		const url = new URL(value);
+		return (
+			url.protocol === 'https:' &&
+			!url.username &&
+			!url.password &&
+			!url.port &&
+			(OFFICIAL_CONSOLE_HOSTS as readonly string[]).includes(url.hostname)
+		);
+	} catch {
+		return false;
+	}
+}
+export function isAllowedHandoffTarget(value: string): boolean {
+	if (hasControlChars(value)) return false;
+	return isDesktopInstallerUrl(value) || isOfficialConsoleUrl(value);
+}
+export function decorateConsoleUrl(targetUrl: string, source?: AcquisitionSource): string {
+	if (!source || !isOfficialConsoleUrl(targetUrl)) return targetUrl;
+	const url = new URL(targetUrl);
+	let changed = false;
+	const setIfMissing = (key: string, value?: string) => {
+		if (value && !url.searchParams.has(key)) {
+			url.searchParams.set(key, value);
+			changed = true;
+		}
+	};
+	if (source.source && source.source !== 'direct') setIfMissing('utm_source', label(source.source));
+	setIfMissing('utm_medium', label(source.medium ?? null));
+	setIfMissing('utm_campaign', label(source.campaign ?? null));
+	setIfMissing('utm_term', adParam(source.term ?? null));
+	setIfMissing('utm_content', adParam(source.content ?? null));
+	setIfMissing('msclkid', clickId(source.msclkid ?? null));
+	return changed ? url.toString() : targetUrl;
+}
 export function resolveAcquisitionSource(runtime: Pick<AcquisitionRuntime, 'href' | 'referrer'>): AcquisitionSource {
 	const url = new URL(runtime.href);
 	const referrer = referrerHostname(runtime.referrer);
-	return {
-		source:
-			label(url.searchParams.get('utm_source')) || (referrer && referrer !== url.hostname ? referrer : 'direct'),
-		medium: label(url.searchParams.get('utm_medium')),
-		campaign: label(url.searchParams.get('utm_campaign')),
-	};
+	return withOptionalAdFields(
+		{
+			source:
+				label(url.searchParams.get('utm_source')) ||
+				(referrer && referrer !== url.hostname ? referrer : 'direct'),
+			medium: label(url.searchParams.get('utm_medium')),
+			campaign: label(url.searchParams.get('utm_campaign')),
+		},
+		adParam(url.searchParams.get('utm_term')),
+		adParam(url.searchParams.get('utm_content')),
+		clickId(url.searchParams.get('msclkid')),
+	);
 }
 
 function captureSource(runtime: AcquisitionRuntime): AcquisitionSource {
 	return resolveAcquisitionSource(runtime);
 }
-function storedSource(value: unknown): AcquisitionSource | undefined {
+function coreCookieSource(
+	source?: AcquisitionSource,
+): Pick<AcquisitionSource, 'source' | 'medium' | 'campaign'> | undefined {
+	if (!source) return undefined;
+	const core: Pick<AcquisitionSource, 'source' | 'medium' | 'campaign'> = { source: source.source };
+	if (source.medium) core.medium = source.medium;
+	if (source.campaign) core.campaign = source.campaign;
+	return core;
+}
+function storedCookieSource(value: unknown): Pick<AcquisitionSource, 'source' | 'medium' | 'campaign'> | undefined {
 	const record = object(value);
 	const source = typeof record?.['source'] === 'string' ? label(record['source']) : undefined;
 	if (!source) return undefined;
-	return {
-		source,
-		medium: typeof record?.['medium'] === 'string' ? label(record['medium']) : undefined,
-		campaign: typeof record?.['campaign'] === 'string' ? label(record['campaign']) : undefined,
-	};
+	const core: Pick<AcquisitionSource, 'source' | 'medium' | 'campaign'> = { source };
+	const medium = typeof record?.['medium'] === 'string' ? label(record['medium']) : undefined;
+	const campaign = typeof record?.['campaign'] === 'string' ? label(record['campaign']) : undefined;
+	if (medium) core.medium = medium;
+	if (campaign) core.campaign = campaign;
+	return core;
+}
+function storedSource(value: unknown): AcquisitionSource | undefined {
+	const core = storedCookieSource(value);
+	if (!core) return undefined;
+	const record = object(value);
+	return withOptionalAdFields(
+		core,
+		typeof record?.['term'] === 'string' ? adParam(record['term']) : undefined,
+		typeof record?.['content'] === 'string' ? adParam(record['content']) : undefined,
+		typeof record?.['msclkid'] === 'string' ? clickId(record['msclkid']) : undefined,
+	);
 }
 function base64url(value: string): string {
 	return btoa(Array.from(new TextEncoder().encode(value), (byte) => String.fromCharCode(byte)).join(''))
@@ -354,8 +477,15 @@ function officialDomain(href: string, domains: readonly string[] = OFFICIAL_DOMA
 }
 export function encodeAcquisitionCookie(context: AcquisitionContext): string {
 	if (!context.visitor_id) return '';
-	const payload = { ...context };
-	if (new TextEncoder().encode(JSON.stringify(payload)).length > 1800) delete payload.source;
+	const cookieSource = coreCookieSource(context.source);
+	const payload: AcquisitionContext = {
+		...context,
+		...(cookieSource ? { source: cookieSource } : {}),
+	};
+	if (!cookieSource) delete payload.source;
+	if (new TextEncoder().encode(JSON.stringify(payload)).length > 1800) {
+		delete payload.source;
+	}
 	return base64url(JSON.stringify(payload));
 }
 export function acquisitionCookieHeader(value: string): string {
@@ -372,12 +502,12 @@ function writeSharedCookie(runtime: AcquisitionRuntime, context?: AcquisitionCon
 }
 export const ACQUISITION_HANDOFF_URL = 'https://sealos.run/api/acquisition/handoff';
 /**
- * Route a sealos.cn download through sealos.run so the response can write the
- * shared acquisition Cookie before redirecting to the installer. Returns
- * undefined when the click should keep the ordinary direct link.
+ * Route a sealos.cn download or official console navigation through sealos.run
+ * so the response can write the shared acquisition Cookie before redirecting.
+ * Returns undefined when the click should keep the ordinary direct link.
  */
-export function buildAcquisitionHandoffUrl(context: AcquisitionContext, installerUrl: string): string | undefined {
-	if (!isDesktopInstallerUrl(installerUrl)) return undefined;
+export function buildAcquisitionHandoffUrl(context: AcquisitionContext, targetUrl: string): string | undefined {
+	if (!isAllowedHandoffTarget(targetUrl)) return undefined;
 	const params = new URLSearchParams();
 	if (context.visitor_id) {
 		params.set('vid', context.visitor_id);
@@ -391,13 +521,13 @@ export function buildAcquisitionHandoffUrl(context: AcquisitionContext, installe
 	} else {
 		return undefined;
 	}
-	params.set('to', installerUrl);
+	params.set('to', targetUrl);
 	return `${ACQUISITION_HANDOFF_URL}?${params.toString()}`;
 }
 /**
  * Validate a handoff request and decide the redirect. The shared Cookie is
  * only written when the request reaches this service on the sealos.run host;
- * on any other host the installer redirect still applies without a Cookie.
+ * on any other host the redirect still applies without a Cookie.
  */
 export function resolveAcquisitionHandoff(
 	requestUrl: string,
@@ -410,10 +540,10 @@ export function resolveAcquisitionHandoff(
 		return { status: 400 };
 	}
 	const to = url.searchParams.get('to') ?? '';
-	if (!isDesktopInstallerUrl(to)) return { status: 400 };
-	if (host !== 'sealos.run') return { status: 302, location: to };
-	if (url.searchParams.get('clear') === '1')
-		return { status: 302, location: to, setCookie: acquisitionCookieHeader('') };
+	if (!isAllowedHandoffTarget(to)) return { status: 400 };
+	const location = new URL(to).toString();
+	if (host !== 'sealos.run') return { status: 302, location };
+	if (url.searchParams.get('clear') === '1') return { status: 302, location, setCookie: acquisitionCookieHeader('') };
 	const visitor = url.searchParams.get('vid');
 	if (visitor && UUID.test(visitor)) {
 		const context: AcquisitionContext = {
@@ -429,19 +559,27 @@ export function resolveAcquisitionHandoff(
 		};
 		const source = label(url.searchParams.get('source'));
 		if (source) {
+			const medium = label(url.searchParams.get('medium'));
+			const campaign = label(url.searchParams.get('campaign'));
 			context.source = {
 				source,
-				medium: label(url.searchParams.get('medium')),
-				campaign: label(url.searchParams.get('campaign')),
+				...(medium ? { medium } : {}),
+				...(campaign ? { campaign } : {}),
 			};
 		}
 		return {
 			status: 302,
-			location: to,
+			location,
 			setCookie: acquisitionCookieHeader(encodeAcquisitionCookie(context)),
 		};
 	}
-	return { status: 302, location: to };
+	return { status: 302, location };
+}
+function sameCoreSource(
+	a: Pick<AcquisitionSource, 'source' | 'medium' | 'campaign'> | undefined,
+	b: Pick<AcquisitionSource, 'source' | 'medium' | 'campaign'>,
+): boolean {
+	return Boolean(a && a.source === b.source && a.medium === b.medium && a.campaign === b.campaign);
 }
 export function readAcquisitionContext(runtime: AcquisitionRuntime): AcquisitionContext {
 	const consent = readAcquisitionConsent(runtime);
@@ -464,11 +602,28 @@ export function readAcquisitionContext(runtime: AcquisitionRuntime): Acquisition
 		if (visitor !== localVisitor) runtime.storage.setItem(VISITOR_KEY, visitor);
 		context.visitor_id = visitor;
 		const previous = object(readJson(runtime, SOURCE_KEY));
-		// The shared Cookie names the current journey across root/www origins.
-		context.source =
-			storedSource(shared?.['source']) ||
-			(visitor === localVisitor ? storedSource(previous?.['first_touch']) : undefined) ||
-			captureSource(runtime);
+		const sharedSource = storedCookieSource(shared?.['source']);
+		const localSource = visitor === localVisitor ? storedSource(previous?.['first_touch']) : undefined;
+		// The shared Cookie names the current 3-field journey across root/www origins;
+		// keep or capture origin-local ad params (term/content/msclkid) only when they belong to the same journey.
+		if (sharedSource) {
+			const base = sameCoreSource(localSource, sharedSource) ? localSource : undefined;
+			if (base && (base.term || base.content || base.msclkid)) {
+				context.source = base;
+			} else {
+				const captured = captureSource(runtime);
+				context.source = sameCoreSource(captured, sharedSource)
+					? withOptionalAdFields(
+							{ ...sharedSource },
+							base?.term ?? captured.term,
+							base?.content ?? captured.content,
+							base?.msclkid ?? captured.msclkid,
+						)
+					: (base ?? sharedSource);
+			}
+		} else {
+			context.source = localSource || captureSource(runtime);
+		}
 		runtime.storage.setItem(SOURCE_KEY, JSON.stringify({ version: 1, first_touch: context.source }));
 	} catch {
 		/* Without durable storage, do not invent a persistent visitor. */

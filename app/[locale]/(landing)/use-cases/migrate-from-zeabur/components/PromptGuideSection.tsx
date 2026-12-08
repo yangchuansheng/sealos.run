@@ -5,6 +5,7 @@ import { CopyIcon } from '@/app/[locale]/(landing)/use-cases/deepseek-harness/co
 import { copyToClipboard } from '@/app/[locale]/(landing)/use-cases/deepseek-harness/utils/clipboard';
 import { CheckIcon, Number01Icon, Number02Icon, Number03Icon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
+import { dispatchAcquisitionEvent } from '@/libs/utils/acquisition-events';
 import { cn } from '@/libs/utils/styling';
 import type { MigrationStepItem, ZeaburTopologyId, ZeaburTopologyPrompt } from '../utils/migration.config';
 
@@ -63,6 +64,7 @@ export function PromptGuideSection({ topologies, steps }: PromptGuideSectionProp
 		}
 
 		setCopyState({ status: 'copied', topologyId: targetId });
+		dispatchAcquisitionEvent('migration_prompt_copy', { deployment_type: targetId });
 		resetTimer.current = setTimeout(() => {
 			setCopyState((prev) =>
 				prev.status === 'copied' && prev.topologyId === targetId ? { status: 'idle' } : prev,

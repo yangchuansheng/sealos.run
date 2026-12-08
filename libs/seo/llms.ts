@@ -1,6 +1,14 @@
 import { calculateTierCost, DAFEIYU_TIERS, formatCny } from '@/libs/pricing/deepseek-harness';
 import { calculateZeaburTierCost } from '@/libs/pricing/migrate-from-zeabur';
 import {
+	REMOTE_SELF_HOSTED_CANONICAL_URL,
+	REMOTE_SELF_HOSTED_GEO_BLOCK,
+	UU_REMOTE_ALTERNATIVE_CANONICAL_URL,
+	UU_REMOTE_ALTERNATIVE_GEO_BLOCK,
+	ZEABUR_ALTERNATIVE_CANONICAL_URL,
+	ZEABUR_ALTERNATIVE_GEO_BLOCK,
+} from '@/libs/seo/ad-use-cases';
+import {
 	GEO_DEFINITION_BLOCK,
 	HUB_CANONICAL_URL,
 	SITE_URL,
@@ -104,6 +112,9 @@ export function buildLlmsTxt(options?: LlmsTxtOptions): string {
 		'',
 		`- [使用场景索引](${SITE_URL}${USE_CASES_PATH}): 汇总从 Zeabur 迁入 Sealos、DeepSeek 大肥鱼（AstrBot / MaiBot）、OpenClaw 云端托管与本地 HTML 轻应用公网分享等实战方案。`,
 		`- [从 Zeabur 迁移到 Sealos（桌面端 Agent 一句 Prompt 平滑迁入）](${ZEABUR_MIGRATION_CANONICAL_URL}): ${ZEABUR_GEO_DEFINITION_BLOCK} 按量公式核算约 ${formatCny(zeaburLiteBja.dailyAverage)}/天，与 Zeabur 官方无隶属关系。`,
+		`- [Zeabur 替代平台选型](${ZEABUR_ALTERNATIVE_CANONICAL_URL}): ${ZEABUR_ALTERNATIVE_GEO_BLOCK}`,
+		`- [开源远程桌面自建](${REMOTE_SELF_HOSTED_CANONICAL_URL}): ${REMOTE_SELF_HOSTED_GEO_BLOCK}`,
+		`- [UU 远程开源替代选型](${UU_REMOTE_ALTERNATIVE_CANONICAL_URL}): ${UU_REMOTE_ALTERNATIVE_GEO_BLOCK}`,
 		`- [DeepSeek 大肥鱼 & DeepSeek Harness 云端部署指南（Hub）](${HUB_CANONICAL_URL}): ${GEO_DEFINITION_BLOCK} 北京区（bja）AstrBot 基础常驻公式核算约 ${formatCny(astrbotBasicBja.monthlyTotal)}/月（${formatCny(astrbotBasicBja.dailyAverage)}/天，含算力+存储 ${formatCny(astrbotBasicBja.computeAndStorageMonthly)} 与公网端口 ${formatCny(astrbotBasicBja.portMonthly)}），独立于 DeepSeek 官方。`,
 		'',
 		'## DeepSeek 大肥鱼专题深读（5 篇实战指南）',

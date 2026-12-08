@@ -84,12 +84,16 @@ export function FaqAndCtaSection() {
 									href={ZEABUR_WORKORDER_URL}
 									target='_blank'
 									rel='noopener noreferrer'
+									data-track='cta_click'
+									data-track-label='zeabur_workorder'
 									className='inline-flex h-11 items-center justify-center rounded-full border border-zinc-300/90 bg-white px-6 text-sm font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-zinc-400 hover:text-zinc-950'
 								>
 									工单协助
 								</a>
 								<a
 									href='#download'
+									data-track='cta_click'
+									data-track-label='zeabur_bottom_download'
 									className='group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-sm font-medium text-white shadow-[0_2px_10px_-2px_rgba(0,0,0,0.28)] transition-all hover:bg-zinc-800'
 								>
 									<span>下载 Sealos Desktop</span>

@@ -1,15 +1,79 @@
 'use client';
 
 import React from 'react';
+import type { AcquisitionTrackDetail } from '@/libs/utils/acquisition-events';
 import {
+	type AcquisitionContext,
 	buildAcquisitionHandoffUrl,
 	createBrowserAcquisitionRuntime,
+	decorateConsoleUrl,
+	isOfficialConsoleUrl,
 	readAcquisitionContext,
 	readClarityConsent,
 	readSyncedClarityConsent,
 	resolveAcquisitionSource,
 	subscribeAcquisitionConsent,
 } from '@/libs/utils/acquisition-handoff';
+
+const TRACK_EVENT_NAME = 'sealos:track';
+const ALLOWED_CUSTOM_EVENTS = new Set<string>([
+	'cta_click',
+	'template_click',
+	'console_click',
+	'migration_prompt_copy',
+]);
+const ALLOWED_CLICK_TRACK_EVENTS = new Set<string>(['cta_click', 'template_click']);
+const RESERVED_RYBBIT_KEYS = new Set<string>([
+	'visitor_id',
+	'surface',
+	'source',
+	'medium',
+	'campaign',
+	'term',
+	'content',
+	'page_path',
+	'msclkid',
+]);
+
+function safeTrackValue(value: unknown, max = 160): string | undefined {
+	if (typeof value !== 'string' || !value || value.length > max) return undefined;
+	return Array.from(value).some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127) ? undefined : value;
+}
+
+function parseUrl(href: string, base?: string): URL | undefined {
+	try {
+		return base ? new URL(href, base) : new URL(href);
+	} catch {
+		return undefined;
+	}
+}
+
+function isSameFrameTarget(target: string | null | undefined): boolean {
+	const normalized = (target ?? '').trim().toLowerCase();
+	return normalized === '' || normalized === '_self';
+}
+
+function buildRybbitProperties(context: AcquisitionContext, extra?: Record<string, unknown>): Record<string, string> {
+	const properties: Record<string, string> = {
+		visitor_id: context.visitor_id ?? '',
+		surface: 'website',
+		source: context.source?.source || 'direct',
+	};
+	const page = parseUrl(window.location.href);
+	if (page?.pathname) properties['page_path'] = page.pathname;
+	if (context.source?.medium) properties['medium'] = context.source.medium;
+	if (context.source?.campaign) properties['campaign'] = context.source.campaign;
+	if (context.source?.term) properties['term'] = context.source.term;
+	if (context.source?.content) properties['content'] = context.source.content;
+	if (extra) {
+		for (const [key, value] of Object.entries(extra)) {
+			if (RESERVED_RYBBIT_KEYS.has(key)) continue;
+			const clean = safeTrackValue(value);
+			if (clean) properties[key] = clean;
+		}
+	}
+	return properties;
+}
 
 export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled?: boolean } = {}) {
 	const observations = React.useRef<{
@@ -63,18 +127,14 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 			}
 		};
 
-		const emit = (name: string) => {
+		const emit = (name: string, extra?: Record<string, unknown>) => {
 			const runtime = createBrowserAcquisitionRuntime();
 			const context = readAcquisitionContext(runtime);
 
 			if (context.visitor_id && state.rybbitPending.length < 32) {
 				state.rybbitPending.push({
 					name,
-					properties: {
-						visitor_id: context.visitor_id,
-						surface: 'website',
-						source: context.source?.source || 'direct',
-					},
+					properties: buildRybbitProperties(context, extra),
 				});
 			}
 
@@ -107,11 +167,7 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 				state.observedVisitor = context.visitor_id;
 				state.rybbitPending.push({
 					name: 'acquisition_visit',
-					properties: {
-						visitor_id: context.visitor_id,
-						surface: 'website',
-						source: context.source?.source || 'direct',
-					},
+					properties: buildRybbitProperties(context),
 				});
 				shouldEmitVisit = true;
 			}
@@ -141,49 +197,210 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 			}
 		};
 
-		const click = (event: MouseEvent) => {
-			const target =
-				event.target instanceof Element ? event.target.closest('a[download], a[data-desktop-download]') : null;
-			if (!target) return;
-			emit('download_click');
-			if (
-				event.button !== 0 ||
-				event.metaKey ||
-				event.ctrlKey ||
-				event.shiftKey ||
-				event.altKey ||
-				event.defaultPrevented ||
-				!(target instanceof HTMLAnchorElement)
-			)
-				return;
-			let page: URL;
-			try {
-				page = new URL(window.location.href);
-			} catch {
+		const onCustomTrack = (event: Event) => {
+			const detail = (event as CustomEvent<AcquisitionTrackDetail>).detail;
+			if (!detail || typeof detail !== 'object' || typeof detail.name !== 'string') return;
+			if (!ALLOWED_CUSTOM_EVENTS.has(detail.name)) return;
+			const properties =
+				detail.properties && typeof detail.properties === 'object' && !Array.isArray(detail.properties)
+					? (detail.properties as Record<string, unknown>)
+					: undefined;
+			emit(detail.name, properties);
+		};
+
+		const pendingRestores = new Map<
+			HTMLAnchorElement,
+			{
+				origHref: string;
+				appliedHref: string;
+				timer: ReturnType<typeof setTimeout>;
+			}
+		>();
+
+		const restoreAnchorHref = (anchor: HTMLAnchorElement) => {
+			const entry = pendingRestores.get(anchor);
+			if (!entry) return;
+			pendingRestores.delete(anchor);
+			clearTimeout(entry.timer);
+			if (anchor.href === entry.appliedHref) {
+				anchor.href = entry.origHref;
+			}
+			if (anchor.dataset?.['sealosOrigHref'] !== undefined) {
+				delete anchor.dataset['sealosOrigHref'];
+			}
+		};
+
+		const restoreAllAnchorHrefs = () => {
+			for (const anchor of Array.from(pendingRestores.keys())) {
+				restoreAnchorHref(anchor);
+			}
+		};
+
+		const swapAnchorHrefTemporarily = (anchor: HTMLAnchorElement, origHref: string, finalHref: string) => {
+			const existing = pendingRestores.get(anchor);
+			if (existing) {
+				clearTimeout(existing.timer);
+			}
+			if (anchor.dataset) {
+				anchor.dataset['sealosOrigHref'] = origHref;
+			}
+			anchor.href = finalHref;
+			const appliedHref = anchor.href;
+			const timer = setTimeout(() => restoreAnchorHref(anchor), 0);
+			pendingRestores.set(anchor, { origHref, appliedHref, timer });
+		};
+
+		const handlePointerActivation = (event: MouseEvent) => {
+			const isAuxClick = event.type === 'auxclick';
+			if (isAuxClick) {
+				if (event.button !== 1 || event.defaultPrevented || event.altKey) return;
+			} else if (event.button !== 0 || event.altKey) {
 				return;
 			}
-			if (page.protocol !== 'https:' || !['sealos.cn', 'www.sealos.cn'].includes(page.hostname) || page.port)
+
+			const downloadTarget =
+				!isAuxClick && event.target instanceof Element
+					? event.target.closest('a[download], a[data-desktop-download]')
+					: null;
+			if (downloadTarget) {
+				if (event.defaultPrevented) return;
+				emit('download_click');
+				if (event.metaKey || event.ctrlKey || event.shiftKey || !(downloadTarget instanceof HTMLAnchorElement))
+					return;
+				const page = parseUrl(window.location.href);
+				if (
+					!page ||
+					page.protocol !== 'https:' ||
+					!['sealos.cn', 'www.sealos.cn'].includes(page.hostname) ||
+					page.port
+				)
+					return;
+				// sealos.cn 页面无法写入 Domain=sealos.run 的关联 Cookie，普通左键下载改经 sealos.run 中转以交接访客。
+				const handoff = buildAcquisitionHandoffUrl(
+					readAcquisitionContext(createBrowserAcquisitionRuntime()),
+					downloadTarget.href,
+				);
+				if (!handoff) return;
+				event.preventDefault();
+				window.location.assign(handoff);
 				return;
-			// sealos.cn 页面无法写入 Domain=sealos.run 的关联 Cookie，普通左键下载改经 sealos.run 中转以交接访客。
-			const handoff = buildAcquisitionHandoffUrl(
-				readAcquisitionContext(createBrowserAcquisitionRuntime()),
-				target.href,
+			}
+
+			const anchorEl = event.target instanceof Element ? event.target.closest('a[href]') : null;
+			const anchor = anchorEl instanceof HTMLAnchorElement ? anchorEl : null;
+			if (isAuxClick) {
+				if (!anchor || anchor.closest('a[download], a[data-desktop-download]')) return;
+			}
+
+			let origHref: string | undefined;
+			if (anchor) {
+				const pending = pendingRestores.get(anchor);
+				if (pending && anchor.href === pending.appliedHref) {
+					origHref = pending.origHref;
+				} else {
+					if (pending) restoreAnchorHref(anchor);
+					origHref = anchor.href;
+				}
+			}
+
+			const page = parseUrl(window.location.href);
+			const dest = origHref ? parseUrl(origHref, window.location.href) : undefined;
+			// Next.js <Link> calls e.preventDefault() in React's earlier delegated document bubble handler for
+			// unmodified same-origin same-frame navigations; allow [data-track] for those SPA navigations while
+			// still ignoring canceled external/console links and canceled non-anchor clicks.
+			const isLocalSpaNavigation = Boolean(
+				!isAuxClick &&
+					anchor &&
+					origHref &&
+					dest &&
+					page &&
+					page.origin !== 'null' &&
+					dest.origin === page.origin &&
+					!isOfficialConsoleUrl(origHref) &&
+					!event.metaKey &&
+					!event.ctrlKey &&
+					!event.shiftKey &&
+					isSameFrameTarget(anchor.target),
 			);
-			if (!handoff) return;
+
+			if (!isAuxClick && event.defaultPrevented && !isLocalSpaNavigation) return;
+
+			let tracked = false;
+			const trackedEl = event.target instanceof Element ? event.target.closest('[data-track]') : null;
+			if (trackedEl && typeof trackedEl.getAttribute === 'function') {
+				const trackName = trackedEl.getAttribute('data-track');
+				if (trackName && ALLOWED_CLICK_TRACK_EVENTS.has(trackName)) {
+					if (trackName === 'template_click') {
+						emit('template_click', {
+							template_slug: trackedEl.getAttribute('data-template-slug') ?? undefined,
+							destination_host: dest?.hostname,
+						});
+					} else {
+						emit('cta_click', {
+							cta_label: trackedEl.getAttribute('data-track-label') ?? undefined,
+							destination_path: dest?.pathname,
+						});
+					}
+					tracked = true;
+				}
+			}
+
+			if (!isAuxClick && event.defaultPrevented) return;
+			if (!anchor || !origHref || !isOfficialConsoleUrl(origHref)) return;
+
+			if (!tracked) {
+				emit('console_click', {
+					destination_host: dest?.hostname,
+					destination_path: dest?.pathname,
+					openapp: dest?.searchParams.get('openapp') ?? undefined,
+				});
+			}
+
+			if (!page || page.protocol !== 'https:' || page.port) return;
+			const isCnOrigin = ['sealos.cn', 'www.sealos.cn'].includes(page.hostname);
+			const isRunOrigin = ['sealos.run', 'www.sealos.run'].includes(page.hostname);
+			if (!isCnOrigin && !isRunOrigin) return;
+
+			const context = readAcquisitionContext(createBrowserAcquisitionRuntime());
+			const decorated =
+				context.consent.analytics_storage === 'granted'
+					? decorateConsoleUrl(origHref, context.source)
+					: origHref;
+			const finalHref = isCnOrigin ? (buildAcquisitionHandoffUrl(context, decorated) ?? decorated) : decorated;
+			if (finalHref === origHref) return;
+
+			const opensNewContext =
+				isAuxClick || event.metaKey || event.ctrlKey || event.shiftKey || !isSameFrameTarget(anchor.target);
+			if (opensNewContext) {
+				swapAnchorHrefTemporarily(anchor, origHref, finalHref);
+				return;
+			}
+
 			event.preventDefault();
-			window.location.assign(handoff);
+			window.location.assign(finalHref);
 		};
 
 		visit();
 		const unsubscribeConsent = subscribeAcquisitionConsent(visit);
 		window.addEventListener('sealos:analytics-ready', visit);
 		window.addEventListener('sealos:clarity-ready', visit);
-		document.addEventListener('click', click, true);
+		window.addEventListener(TRACK_EVENT_NAME, onCustomTrack);
+		window.addEventListener('blur', restoreAllAnchorHrefs);
+		document.addEventListener('visibilitychange', restoreAllAnchorHrefs);
+		document.addEventListener('contextmenu', restoreAllAnchorHrefs, true);
+		document.addEventListener('click', handlePointerActivation);
+		document.addEventListener('auxclick', handlePointerActivation);
 		return () => {
+			restoreAllAnchorHrefs();
 			unsubscribeConsent();
 			window.removeEventListener('sealos:analytics-ready', visit);
 			window.removeEventListener('sealos:clarity-ready', visit);
-			document.removeEventListener('click', click, true);
+			window.removeEventListener(TRACK_EVENT_NAME, onCustomTrack);
+			window.removeEventListener('blur', restoreAllAnchorHrefs);
+			document.removeEventListener('visibilitychange', restoreAllAnchorHrefs);
+			document.removeEventListener('contextmenu', restoreAllAnchorHrefs, true);
+			document.removeEventListener('click', handlePointerActivation);
+			document.removeEventListener('auxclick', handlePointerActivation);
 		};
 	}, [clarityEnabled]);
 

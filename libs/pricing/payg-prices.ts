@@ -12,7 +12,7 @@ export interface UnitPrices {
 	storageGiBHour: number;
 	/** ¥ per port-hour */
 	portHour: number;
-	/** ¥ per GiB traffic */
+	/** ¥ per MiB traffic (legacy field name kept for compatibility; multiply by 1024 for ¥/GiB) */
 	networkGiB: number;
 }
 

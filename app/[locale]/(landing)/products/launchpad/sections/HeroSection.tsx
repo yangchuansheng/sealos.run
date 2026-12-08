@@ -1,9 +1,20 @@
 import Image from 'next/image';
 import { LaunchpadBoxImage } from '@/assets/app-boxes';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
+import {
+	calculateZeaburTierCost,
+	formatCny,
+	MONTHLY_HOURS,
+	ZEABUR_CREDIT_CNY,
+} from '@/libs/pricing/migrate-from-zeabur';
+import { unitPricesByRegion } from '@/libs/pricing/payg-prices';
 import { Hero1Image, Hero2Image, Hero3Image, HeroBgImage } from '../assets';
 
 export function HeroSection() {
+	const liteWithPortMonthly =
+		calculateZeaburTierCost('lite', 'bja').monthlyTotal + MONTHLY_HOURS * unitPricesByRegion.bja.portHour;
+	const liteMonthlyPrice = formatCny(liteWithPortMonthly);
+
 	return (
 		<div className='flex flex-col items-center gap-8 py-12'>
 			<div className='absolute top-0 -z-10 h-96 w-full opacity-60'>
@@ -24,17 +35,49 @@ export function HeroSection() {
 					/>
 					<h1 className='text-4xl font-semibold sm:text-5xl'>Docker 应用部署</h1>
 				</div>
-				<p className='text-muted-foreground text-center text-base sm:text-lg'>
-					无需编写 YAML，图形化配置即可一键部署 Docker 容器应用，支持自动 HTTPS、弹性伸缩与按量计费，
-					适合网站、API、微服务和内部工具快速上线。
+				<p className='text-muted-foreground max-w-3xl text-center text-base sm:text-lg'>
+					无需编写 YAML，填镜像地址、端口、环境变量与持久存储即可上线；先用临时访问地址验证再绑正式域名，
+					支持自动 HTTPS、弹性伸缩与按量计费。
 				</p>
 			</div>
-			<LandingOutlineButton
-				href='https://cloud.sealos.run/?openapp=system-applaunchpad%3F%2Fapp%2Fedit%3F'
-				size='lg'
-			>
-				立即创建
-			</LandingOutlineButton>
+			<div className='flex flex-col items-center gap-4'>
+				<div className='flex flex-wrap items-center justify-center gap-4'>
+					<LandingOutlineButton
+						href='https://cloud.sealos.run/?openapp=system-applaunchpad%3F%2Fapp%2Fedit%3F'
+						size='lg'
+						data-track='cta_click'
+						data-track-label='launchpad_create'
+					>
+						立即创建
+					</LandingOutlineButton>
+					<LandingOutlineButton
+						href='/docs/getting-started/deploy-docker-image'
+						size='lg'
+						borderStyle='dashed'
+						data-track='cta_click'
+						data-track-label='launchpad_guide'
+					>
+						查看镜像部署指南
+					</LandingOutlineButton>
+				</div>
+				<p className='inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-zinc-200/85 bg-white/90 px-4 py-1.5 text-center text-xs font-medium text-zinc-600 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:rounded-full sm:text-sm'>
+					<span className='text-brand font-semibold'>首登实名送 ¥{ZEABUR_CREDIT_CNY} 体验金</span>
+					<span
+						aria-hidden='true'
+						className='text-zinc-300'
+					>
+						·
+					</span>
+					<span>轻量容器（含 1 个公网端口）{liteMonthlyPrice} 起/月</span>
+					<span
+						aria-hidden='true'
+						className='text-zinc-300'
+					>
+						·
+					</span>
+					<span>无固定月租</span>
+				</p>
+			</div>
 			<div
 				className='relative mt-12 w-full'
 				style={{

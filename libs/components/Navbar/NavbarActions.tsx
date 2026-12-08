@@ -68,6 +68,8 @@ export function NavbarActions({
 								href={webConsoleHref}
 								target='_blank'
 								rel='noopener noreferrer'
+								data-track='cta_click'
+								data-track-label='navbar_console'
 							>
 								<span>{webConsoleLabel}</span>
 								<Icon

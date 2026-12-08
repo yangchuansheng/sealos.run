@@ -26,6 +26,8 @@ export function CTASection() {
 					className='w-full sm:w-auto'
 					iconContainerClassName='bg-transparent group-hover:bg-transparent text-foreground group-hover:text-brand'
 					icon={PlayIcon}
+					data-track='cta_click'
+					data-track-label='launchpad_docs'
 				>
 					查看文档
 				</LandingOutlineButton>
@@ -34,6 +36,8 @@ export function CTASection() {
 					size='lg'
 					borderStyle='solid'
 					className='w-full sm:w-auto'
+					data-track='cta_click'
+					data-track-label='launchpad_create'
 				>
 					前往创建
 				</LandingOutlineButton>

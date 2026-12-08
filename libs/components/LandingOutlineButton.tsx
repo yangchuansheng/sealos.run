@@ -87,6 +87,9 @@ export interface LandingOutlineButtonProps {
 	onClick?: React.ComponentProps<typeof Link>['onClick'];
 	target?: React.ComponentProps<typeof Link>['target'];
 	rel?: React.ComponentProps<typeof Link>['rel'];
+	'data-track'?: string;
+	'data-track-label'?: string;
+	'data-template-slug'?: string;
 }
 
 export function LandingOutlineButton({
@@ -102,6 +105,9 @@ export function LandingOutlineButton({
 	onClick,
 	target,
 	rel,
+	'data-track': dataTrack,
+	'data-track-label': dataTrackLabel,
+	'data-template-slug': dataTemplateSlug,
 }: LandingOutlineButtonProps) {
 	const displayIcon = icon ?? FlatArrowRightIcon;
 
@@ -116,6 +122,9 @@ export function LandingOutlineButton({
 				onClick={onClick}
 				target={target}
 				rel={rel}
+				data-track={dataTrack}
+				data-track-label={dataTrackLabel}
+				data-template-slug={dataTemplateSlug}
 			>
 				<span className='w-full text-center'>{children}</span>
 				{showIcon && (

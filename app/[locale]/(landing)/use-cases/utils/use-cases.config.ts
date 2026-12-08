@@ -1,16 +1,21 @@
 import { calculateTierCost, formatCny } from '@/libs/pricing/deepseek-harness';
-import { calculateZeaburTierCost } from '@/libs/pricing/migrate-from-zeabur';
+import { calculateZeaburTierCost, ZEABUR_CREDIT_CNY } from '@/libs/pricing/migrate-from-zeabur';
+import { calculateRemoteDesktopCost, getNetworkPricePerGiB } from '@/libs/pricing/remote-desktop';
+import { REMOTE_SELF_HOSTED_PATH, UU_REMOTE_ALTERNATIVE_PATH, ZEABUR_ALTERNATIVE_PATH } from '@/libs/seo/ad-use-cases';
 import { HUB_PATH, SITE_URL, USE_CASES_PATH } from '@/libs/seo/deepseek-harness';
 import { ZEABUR_MIGRATION_PATH } from '@/libs/seo/migrate-from-zeabur';
 
 const astrbotBasicBja = calculateTierCost('astrbot-basic', 'bja');
 const maibotCompanionBja = calculateTierCost('maibot-companion', 'bja');
 const zeaburLiteBja = calculateZeaburTierCost('lite', 'bja');
+const rustdeskBja = calculateRemoteDesktopCost('rustdesk-relay', 'bja');
+const crossdeskBja = calculateRemoteDesktopCost('crossdesk-server', 'bja');
+const trafficGiBBja = getNetworkPricePerGiB('bja');
 
 export const USE_CASES_META = {
 	title: 'Sealos 热门使用场景 — AI 伴侣、开源 Agent 与平滑迁云 5 分钟上线 | Sealos',
 	description:
-		'探索 Sealos Desktop 高频实战场景：从 Zeabur 一句 Prompt 平滑迁入、DeepSeek 大肥鱼（AstrBot / MaiBot）24 小时云端托管、OpenClaw 云端部署与本地 HTML 轻应用公网分享。',
+		'探索 Sealos Desktop 高频实战场景：从 Zeabur 平滑迁移与替代选型、开源远程桌面（RustDesk / CrossDesk）一键自建、DeepSeek 大肥鱼（AstrBot / MaiBot）24 小时云端托管与本地 HTML 轻应用公网分享。',
 	h1: '用 Sealos Desktop 5 分钟上线高频云端场景',
 	lead: '围绕 AI 伴侣、开源 Agent、个人工具与全栈带库项目，提供开箱即用的官方模板、自然语言同画布编排与按量付费托管方案。',
 } as const;
@@ -39,8 +44,53 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 			'支持共享集群、租用独立服务器与自有服务器平滑迁出：内置 BuildKit 重打私有镜像，内网隧道无损迁库并校验行数，先验临时 HTTPS 再切域名，无月租按秒计费。',
 		href: ZEABUR_MIGRATION_PATH,
 		ctaLabel: '查看 Zeabur 平滑迁移方案',
-		highlights: [`北京区低至 ${formatCny(zeaburLiteBja.monthlyTotal)} 起/月`, '首登实名领 ¥10', '支持新加坡免备案'],
+		highlights: [
+			`北京区低至 ${formatCny(zeaburLiteBja.monthlyTotal)} 起/月`,
+			`首登实名领 ¥${ZEABUR_CREDIT_CNY}`,
+			'支持新加坡免备案',
+		],
 		featured: true,
+	},
+	{
+		id: 'zeabur-alternative',
+		badge: '选型对比',
+		title: 'Zeabur 替代平台选型',
+		description: `按源码、Docker 镜像、托管数据库与新加坡免备案节点逐项对照 Sealos 承接能力，轻量 ${formatCny(zeaburLiteBja.monthlyTotal)}/月起先试跑再迁。`,
+		href: ZEABUR_ALTERNATIVE_PATH,
+		ctaLabel: '查看 Zeabur 替代选型指南',
+		highlights: [
+			`轻量 ${formatCny(zeaburLiteBja.monthlyTotal)}/月起`,
+			`首登实名送 ¥${ZEABUR_CREDIT_CNY}`,
+			'支持新加坡免备案',
+		],
+		featured: true,
+	},
+	{
+		id: 'remote-self-hosted',
+		badge: '远程桌面',
+		title: '开源远程桌面自建',
+		description:
+			'在 Sealos 一键部署 RustDesk 会合与中继服务端，自动持久化密钥并分配 TCP 网关端口，5 分钟连上自有设备。',
+		href: REMOTE_SELF_HOSTED_PATH,
+		ctaLabel: '查看 RustDesk 自建指南',
+		highlights: [
+			`含 ${rustdeskBja.preset.ports} 端口约 ${formatCny(rustdeskBja.monthlyTotal)}/月起`,
+			`中继流量 ${formatCny(trafficGiBBja)}/GiB`,
+			'密钥持久化不丢失',
+		],
+	},
+	{
+		id: 'uu-remote-alternative',
+		badge: '方案对比',
+		title: 'UU 远程开源替代选型',
+		description: '从架构、Web 管理后台、端口与按量费用全面对比 RustDesk 与 CrossDesk 两条开源自建路径。',
+		href: UU_REMOTE_ALTERNATIVE_PATH,
+		ctaLabel: '对比 RustDesk 与 CrossDesk',
+		highlights: [
+			`RustDesk ${formatCny(rustdeskBja.monthlyTotal)}/月起`,
+			`CrossDesk ${formatCny(crossdeskBja.monthlyTotal)}/月起`,
+			'两台设备先领体验金实测',
+		],
 	},
 	{
 		id: 'deepseek-harness',

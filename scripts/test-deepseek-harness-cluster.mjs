@@ -220,10 +220,13 @@ test('builds Hub 6-node JSON-LD @graph synchronized with visible steps and FAQs 
 	assert.equal(/sealox/i.test(serialized), false);
 });
 
-test('builds /use-cases index CollectionPage + BreadcrumbList JSON-LD with 5 real cards', () => {
-	assert.equal(USE_CASE_CARDS.length, 5);
+test('builds /use-cases index CollectionPage + BreadcrumbList JSON-LD with 8 real cards', () => {
+	assert.equal(USE_CASE_CARDS.length, 8);
 	const byId = new Map(USE_CASE_CARDS.map((card) => [card.id, card]));
 	assert.equal(byId.get('migrate-from-zeabur')?.href, '/use-cases/migrate-from-zeabur');
+	assert.equal(byId.get('zeabur-alternative')?.href, '/use-cases/zeabur-alternative');
+	assert.equal(byId.get('remote-self-hosted')?.href, '/use-cases/remote-self-hosted');
+	assert.equal(byId.get('uu-remote-alternative')?.href, '/use-cases/uu-remote-alternative');
 	assert.equal(byId.get('deepseek-harness')?.href, '/use-cases/deepseek-harness');
 	assert.equal(byId.get('openclaw')?.href, '/products/app-store?q=openclaw#templates');
 	assert.equal(byId.get('maibot')?.href, '/use-cases/deepseek-harness#maibot');

@@ -124,6 +124,8 @@ export function AppDetailHero({ template, deployUrl }: { template: AppStoreTempl
 								href={deployUrl}
 								target='_blank'
 								rel='noopener noreferrer'
+								data-track='template_click'
+								data-template-slug={template.templateName}
 							>
 								<span>在 Sealos 一键部署</span>
 								<Icon

@@ -1015,21 +1015,48 @@ test('observer sends a plain sealos.cn installer click through the sealos.run ha
 	h.cleanup();
 });
 
-test('observer never intercepts modified clicks, other pages, or non-installer links', () => {
+test('observer never intercepts modified clicks, other pages, or non-installer links, and ignores canceled or non-primary download clicks', () => {
 	const h = observerHarness();
 	h.consent(true);
 	h.ready();
-	for (const { page, href, options } of [
-		{ page: 'https://sealos.cn/downloads', href: INSTALLER, options: { metaKey: true } },
-		{ page: 'https://sealos.cn/downloads', href: INSTALLER, options: { ctrlKey: true } },
-		{ page: 'https://sealos.cn/downloads', href: INSTALLER, options: { shiftKey: true } },
-		{ page: 'https://www.sealos.cn/downloads', href: INSTALLER, options: { button: 1 } },
-		{ page: 'https://sealos.cn/downloads', href: INSTALLER, options: { prevent: true } },
-		{ page: 'https://sealos.cn/downloads', href: `${INSTALLER}?x=1`, options: {} },
-		{ page: 'https://sealos.cn/downloads', href: 'https://example.com/page', options: {} },
-		{ page: 'http://localhost:3000/downloads', href: INSTALLER, options: {} },
-		{ page: 'https://sealos.run/downloads', href: INSTALLER, options: {} },
-		{ page: 'https://sealos.cn:8443/downloads', href: INSTALLER, options: {} },
+	for (const { page, href, options, expectedEvents } of [
+		{
+			page: 'https://sealos.cn/downloads',
+			href: INSTALLER,
+			options: { metaKey: true },
+			expectedEvents: ['download_click'],
+		},
+		{
+			page: 'https://sealos.cn/downloads',
+			href: INSTALLER,
+			options: { ctrlKey: true },
+			expectedEvents: ['download_click'],
+		},
+		{
+			page: 'https://sealos.cn/downloads',
+			href: INSTALLER,
+			options: { shiftKey: true },
+			expectedEvents: ['download_click'],
+		},
+		{ page: 'https://www.sealos.cn/downloads', href: INSTALLER, options: { button: 1 }, expectedEvents: [] },
+		{ page: 'https://www.sealos.cn/downloads', href: INSTALLER, options: { button: 2 }, expectedEvents: [] },
+		{ page: 'https://sealos.cn/downloads', href: INSTALLER, options: { altKey: true }, expectedEvents: [] },
+		{ page: 'https://sealos.cn/downloads', href: INSTALLER, options: { prevent: true }, expectedEvents: [] },
+		{
+			page: 'https://sealos.cn/downloads',
+			href: `${INSTALLER}?x=1`,
+			options: {},
+			expectedEvents: ['download_click'],
+		},
+		{
+			page: 'https://sealos.cn/downloads',
+			href: 'https://example.com/page',
+			options: {},
+			expectedEvents: ['download_click'],
+		},
+		{ page: 'http://localhost:3000/downloads', href: INSTALLER, options: {}, expectedEvents: ['download_click'] },
+		{ page: 'https://sealos.run/downloads', href: INSTALLER, options: {}, expectedEvents: ['download_click'] },
+		{ page: 'https://sealos.cn:8443/downloads', href: INSTALLER, options: {}, expectedEvents: ['download_click'] },
 	]) {
 		h.page(page);
 		h.runtime.href = page;
@@ -1039,8 +1066,8 @@ test('observer never intercepts modified clicks, other pages, or non-installer l
 		assert.equal(h.assigned.length, 0, page);
 		assert.deepEqual(
 			h.calls.map((entry) => entry.name),
-			['download_click'],
-			`${page} ${href}`,
+			expectedEvents,
+			`${page} ${href} ${JSON.stringify(options)}`,
 		);
 	}
 	h.cleanup();
@@ -1335,4 +1362,925 @@ test('AcquisitionObserver handles visitor_id rotation for Clarity and waits for 
 		if (previousWindow === undefined) delete globalThis.window;
 		else globalThis.window = previousWindow;
 	}
+});
+
+test('captures and sanitizes utm_term, utm_content, and msclkid while preserving legacy shape when absent', () => {
+	const legacy = browser();
+	granted(legacy.runtime);
+	const legacyFirst = api.readAcquisitionContext(legacy.runtime);
+	assert.deepEqual(legacyFirst.source, { source: 'campaign', medium: 'cpc', campaign: 'launch' });
+
+	const { runtime } = browser();
+	granted(runtime);
+	runtime.href =
+		'https://sealos.cn/use-cases/zeabur-alternative?utm_source=bing&utm_medium=cpc&utm_campaign=zeabur&utm_term=docker+%E9%83%A8%E7%BD%B2/2026&utm_content=zeabur-alt-20261207&msclkid=AbCd1234_ef-5678';
+	const first = api.readAcquisitionContext(runtime);
+	assert.deepEqual(first.source, {
+		source: 'bing',
+		medium: 'cpc',
+		campaign: 'zeabur',
+		term: 'docker 部署/2026',
+		content: 'zeabur-alt-20261207',
+		msclkid: 'AbCd1234_ef-5678',
+	});
+	runtime.href = 'https://sealos.cn/use-cases/migrate-from-zeabur';
+	const next = api.readAcquisitionContext(runtime);
+	assert.deepEqual(next.source, first.source);
+
+	for (const query of [
+		'utm_source=bing&utm_term=13812345678',
+		'utm_source=bing&utm_term=%2B86%20138%201234%205678',
+		'utm_source=bing&utm_term=138-1234-5678',
+		'utm_source=bing&utm_term=138%201234%205678',
+		'utm_source=bing&utm_term=138.1234.5678',
+		'utm_source=bing&utm_term=138_1234_5678',
+		'utm_source=bing&utm_term=0086-138-1234-5678',
+		'utm_source=bing&utm_content=tel:138-1234-5678',
+		'utm_source=bing&utm_term=010-12345678',
+		'utm_source=bing&utm_term=1234567890',
+		'utm_source=bing&utm_content=812345678901',
+		'utm_source=bing&utm_term=%2B1-555-123-4567',
+		'utm_source=bing&utm_term=555-1234',
+		'utm_source=bing&utm_term=user@example.com',
+		'utm_source=bing&utm_content=https://evil.test/x',
+		'utm_source=bing&utm_content=bad%0Aline',
+		'utm_source=bing&msclkid=short',
+		'utm_source=bing&msclkid=bad@id123456',
+	]) {
+		const check = browser();
+		granted(check.runtime);
+		check.runtime.href = `https://sealos.cn/use-cases/zeabur-alternative?${query}`;
+		const source = api.readAcquisitionContext(check.runtime).source;
+		assert.equal(source.term, undefined, query);
+		assert.equal(source.content, undefined, query);
+		assert.equal(source.msclkid, undefined, query);
+	}
+
+	const isoDateTag = browser();
+	granted(isoDateTag.runtime);
+	isoDateTag.runtime.href = 'https://sealos.cn/use-cases/zeabur-alternative?utm_source=bing&utm_content=2026-12-07';
+	assert.equal(api.readAcquisitionContext(isoDateTag.runtime).source.content, '2026-12-07');
+});
+
+test('acquisition-handoff client source avoids regex lookbehinds for Safari < 16.4 compatibility', async () => {
+	const handoffSource = await readFile('libs/utils/acquisition-handoff.ts', 'utf8');
+	assert.equal(/\(\?<[=!]/.test(handoffSource), false, 'acquisition-handoff.ts must not use regex lookbehinds');
+});
+
+test('readAcquisitionContext merges landing URL ad params when a matching 3-field shared cookie exists without localStorage', () => {
+	const { runtime, cookies } = browser();
+	granted(runtime);
+	const sharedCookie = encode({
+		version: 1,
+		realm: 'china',
+		visitor_id: HANDOFF_VISITOR,
+		consent: {
+			analytics_storage: 'granted',
+			ad_storage: 'unspecified',
+			ad_user_data: 'unspecified',
+			ad_personalization: 'unspecified',
+		},
+		source: { source: 'bing', medium: 'cpc', campaign: 'zeabur' },
+	});
+	runtime.cookie = `${api.ACQUISITION_COOKIE}=${sharedCookie}`;
+	runtime.href =
+		'https://sealos.run/use-cases/zeabur-alternative?utm_source=bing&utm_medium=cpc&utm_campaign=zeabur&utm_term=kw&utm_content=ad1&msclkid=AbCd1234_ef-5678';
+
+	const context = api.readAcquisitionContext(runtime);
+	assert.equal(context.visitor_id, HANDOFF_VISITOR);
+	assert.deepEqual(context.source, {
+		source: 'bing',
+		medium: 'cpc',
+		campaign: 'zeabur',
+		term: 'kw',
+		content: 'ad1',
+		msclkid: 'AbCd1234_ef-5678',
+	});
+	// Shared cookie must remain 3-field.
+	assert.deepEqual(payload(cookies).source, { source: 'bing', medium: 'cpc', campaign: 'zeabur' });
+
+	// Subsequent page without UTM params retains origin-local ad params from first_touch.
+	runtime.href = 'https://sealos.run/pricing/payg';
+	const next = api.readAcquisitionContext(runtime);
+	assert.deepEqual(next.source, context.source);
+
+	// Different campaign on URL must NOT inject unrelated term/content/msclkid into shared cookie's journey.
+	const mismatch = browser();
+	granted(mismatch.runtime);
+	mismatch.runtime.cookie = `${api.ACQUISITION_COOKIE}=${sharedCookie}`;
+	mismatch.runtime.href =
+		'https://sealos.run/use-cases/zeabur-alternative?utm_source=google&utm_medium=cpc&utm_campaign=other&utm_term=unrelated&msclkid=AbCd1234_ef-5678';
+	const mismatchContext = api.readAcquisitionContext(mismatch.runtime);
+	assert.deepEqual(mismatchContext.source, { source: 'bing', medium: 'cpc', campaign: 'zeabur' });
+});
+
+test('encodeAcquisitionCookie omits term, content, and msclkid from Domain=sealos.run cookie while keeping origin-local ad params intact', () => {
+	const context = {
+		version: 1,
+		realm: 'china',
+		visitor_id: HANDOFF_VISITOR,
+		source: {
+			source: 'bing',
+			medium: 'cpc',
+			campaign: 'zeabur',
+			term: 'Zeabur 替代',
+			content: 'zeabur-alt-20261207',
+			msclkid: 'AbCd1234_ef-5678',
+		},
+		consent: {
+			analytics_storage: 'granted',
+			ad_storage: 'unspecified',
+			ad_user_data: 'unspecified',
+			ad_personalization: 'unspecified',
+		},
+	};
+	const encoded = api.encodeAcquisitionCookie(context);
+	const rawJson = Buffer.from(encoded, 'base64url').toString('utf8');
+	assert.ok(Buffer.byteLength(rawJson, 'utf8') <= 1800);
+	const parsed = JSON.parse(rawJson);
+	assert.equal(parsed.visitor_id, HANDOFF_VISITOR);
+	assert.equal(parsed.consent.analytics_storage, 'granted');
+	assert.deepEqual(parsed.source, { source: 'bing', medium: 'cpc', campaign: 'zeabur' });
+	assert.equal('term' in parsed.source, false);
+	assert.equal('content' in parsed.source, false);
+	assert.equal('msclkid' in parsed.source, false);
+	// Caller context must not be mutated.
+	assert.equal(context.source.term, 'Zeabur 替代');
+	assert.equal(context.source.content, 'zeabur-alt-20261207');
+	assert.equal(context.source.msclkid, 'AbCd1234_ef-5678');
+
+	// On sealos.run, repeated reads keep ad fields in origin-local storage while cookie stays 3-field.
+	const { runtime, cookies } = browser();
+	granted(runtime);
+	runtime.href =
+		'https://sealos.run/use-cases/zeabur-alternative?utm_source=bing&utm_medium=cpc&utm_campaign=zeabur&utm_term=Zeabur+%E6%9B%BF%E4%BB%A3&utm_content=v1&msclkid=AbCd1234_ef-5678';
+	const first = api.readAcquisitionContext(runtime);
+	assert.equal(first.source.term, 'Zeabur 替代');
+	assert.equal(first.source.msclkid, 'AbCd1234_ef-5678');
+	const savedCookie = payload(cookies);
+	assert.deepEqual(savedCookie.source, { source: 'bing', medium: 'cpc', campaign: 'zeabur' });
+
+	runtime.href = 'https://sealos.run/pricing/payg';
+	const second = api.readAcquisitionContext(runtime);
+	assert.deepEqual(second.source, first.source);
+	assert.deepEqual(payload(cookies).source, { source: 'bing', medium: 'cpc', campaign: 'zeabur' });
+});
+
+test('isOfficialConsoleUrl and isAllowedHandoffTarget enforce exact HTTPS host whitelist', () => {
+	for (const url of [
+		'https://cloud.sealos.run/',
+		'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Drustdesk',
+		'https://hzh.sealos.run/?openapp=system-workorder',
+		'https://bja.sealos.run/',
+		'https://gzg.sealos.run/',
+		'https://sgp.sealos.run/',
+	]) {
+		assert.equal(api.isOfficialConsoleUrl(url), true, url);
+		assert.equal(api.isAllowedHandoffTarget(url), true, url);
+	}
+	assert.equal(api.isAllowedHandoffTarget(INSTALLER), true);
+	for (const url of [
+		'https://tenant.sealos.run/',
+		'https://cloud.sealos.run:8443/',
+		'https://user:pass@cloud.sealos.run/',
+		'http://cloud.sealos.run/',
+		'https://cloud.sealos.run.evil.test/',
+		'javascript:alert(1)',
+	]) {
+		assert.equal(api.isOfficialConsoleUrl(url), false, url);
+		assert.equal(api.isAllowedHandoffTarget(url), false, url);
+	}
+});
+
+test('decorateConsoleUrl appends attribution params without clobbering openapp or non-console URLs', () => {
+	const decorated = api.decorateConsoleUrl(
+		'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Drustdesk',
+		{
+			source: 'bing',
+			medium: 'cpc',
+			campaign: 'rustdesk',
+			term: 'RustDesk 自建',
+			content: 'zeabur-alt-20261207',
+			msclkid: 'AbCd1234_ef-5678',
+		},
+	);
+	const parsed = new URL(decorated);
+	assert.equal(parsed.searchParams.get('openapp'), 'system-template?templateName=rustdesk');
+	assert.equal(parsed.searchParams.get('utm_source'), 'bing');
+	assert.equal(parsed.searchParams.get('utm_medium'), 'cpc');
+	assert.equal(parsed.searchParams.get('utm_campaign'), 'rustdesk');
+	assert.equal(parsed.searchParams.get('utm_term'), 'RustDesk 自建');
+	assert.equal(parsed.searchParams.get('utm_content'), 'zeabur-alt-20261207');
+	assert.equal(parsed.searchParams.get('msclkid'), 'AbCd1234_ef-5678');
+
+	const directUrl = 'https://cloud.sealos.run/?openapp=system-applaunchpad';
+	assert.equal(api.decorateConsoleUrl(directUrl, { source: 'direct' }), directUrl);
+
+	const existing = api.decorateConsoleUrl('https://cloud.sealos.run/?utm_source=existing', {
+		source: 'bing',
+		medium: 'cpc',
+	});
+	assert.equal(new URL(existing).searchParams.get('utm_source'), 'existing');
+	assert.equal(new URL(existing).searchParams.get('utm_medium'), 'cpc');
+
+	const external = 'https://example.com/?a=1';
+	assert.equal(api.decorateConsoleUrl(external, { source: 'bing' }), external);
+});
+
+test('buildAcquisitionHandoffUrl and resolveAcquisitionHandoff round-trip console URLs with 3-field cookie and decorated Location', () => {
+	const context = {
+		version: 1,
+		realm: 'china',
+		visitor_id: HANDOFF_VISITOR,
+		source: {
+			source: 'bing',
+			medium: 'cpc',
+			campaign: 'rustdesk',
+			term: 'RustDesk 自建',
+			content: 'zeabur-alt-20261207',
+			msclkid: 'AbCd1234_ef-5678',
+		},
+		consent: {
+			analytics_storage: 'granted',
+			ad_storage: 'unspecified',
+			ad_user_data: 'unspecified',
+			ad_personalization: 'unspecified',
+		},
+	};
+	const consoleUrl = api.decorateConsoleUrl(
+		'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Drustdesk',
+		context.source,
+	);
+	const handoff = api.buildAcquisitionHandoffUrl(context, consoleUrl);
+	assert.ok(handoff?.startsWith(`${api.ACQUISITION_HANDOFF_URL}?`));
+	const handoffParams = new URL(handoff).searchParams;
+	assert.equal(handoffParams.get('term'), null);
+	assert.equal(handoffParams.get('content'), null);
+	assert.equal(handoffParams.get('msclkid'), null);
+
+	const resolved = api.resolveAcquisitionHandoff(handoff, 'sealos.run');
+	assert.equal(resolved.status, 302);
+	assert.equal(resolved.location, consoleUrl);
+	const cookiePayload = decodeSetCookie(resolved.setCookie);
+	assert.equal(cookiePayload.visitor_id, HANDOFF_VISITOR);
+	assert.deepEqual(cookiePayload.source, { source: 'bing', medium: 'cpc', campaign: 'rustdesk' });
+	assert.equal('term' in cookiePayload.source, false);
+	assert.equal('content' in cookiePayload.source, false);
+	assert.equal('msclkid' in cookiePayload.source, false);
+	assert.equal('platform_ids' in cookiePayload, false);
+	assert.equal('sea_attr' in cookiePayload, false);
+
+	// Even if a caller manually passes term/content/msclkid on the handoff query, the shared cookie strips them.
+	const spoofed = api.resolveAcquisitionHandoff(
+		handoffUrl({
+			vid: HANDOFF_VISITOR,
+			source: 'bing',
+			medium: 'cpc',
+			campaign: 'rustdesk',
+			term: 'secret keyword',
+			content: 'ad1',
+			msclkid: 'AbCd1234_ef-5678',
+			to: consoleUrl,
+		}),
+		'sealos.run',
+	);
+	assert.equal(spoofed.status, 302);
+	assert.deepEqual(decodeSetCookie(spoofed.setCookie).source, {
+		source: 'bing',
+		medium: 'cpc',
+		campaign: 'rustdesk',
+	});
+
+	const otherHost = api.resolveAcquisitionHandoff(handoff, 'sealos.cn');
+	assert.deepEqual(otherHost, { status: 302, location: consoleUrl });
+});
+
+test('handoff rejects spoofed console subdomains, credentials, ports, and non-HTTPS targets with 400', () => {
+	for (const to of [
+		'https://tenant.sealos.run/',
+		'https://cloud.sealos.run:8443/',
+		'https://user:pass@cloud.sealos.run/',
+		'http://cloud.sealos.run/',
+		'https://cloud.sealos.run.evil.test/',
+	]) {
+		assert.deepEqual(
+			api.resolveAcquisitionHandoff(handoffUrl({ vid: HANDOFF_VISITOR, to }), 'sealos.run'),
+			{ status: 400 },
+			to,
+		);
+	}
+});
+
+function funnelObserverHarness(prepare = () => {}, { clarityEnabled = false } = {}) {
+	const { runtime, cookies } = browser();
+	prepare(runtime);
+	const target = new EventTarget();
+	const doc = new EventTarget();
+	const docListeners = [];
+	const origDocAdd = doc.addEventListener.bind(doc);
+	doc.addEventListener = (type, listener, options) => {
+		docListeners.push({ type, options });
+		return origDocAdd(type, listener, options);
+	};
+	const rybbitCalls = [];
+	const clarityCalls = [];
+	const assigned = [];
+	const timeouts = new Map();
+	let nextTimerId = 1;
+	let cleanup;
+	const react = {
+		useRef: (current) => ({ current }),
+		useEffect: (effect) => {
+			cleanup = effect();
+		},
+	};
+	class MockElement {
+		constructor(attrs = {}) {
+			this.attrs = { ...attrs };
+			this.dataset = {};
+		}
+		getAttribute(name) {
+			return name in this.attrs ? this.attrs[name] : null;
+		}
+		matches(selector) {
+			for (const part of selector.split(',').map((s) => s.trim())) {
+				if (part === 'a[download]' && this instanceof MockAnchor && 'download' in this.attrs) return true;
+				if (
+					part === 'a[data-desktop-download]' &&
+					this instanceof MockAnchor &&
+					'data-desktop-download' in this.attrs
+				)
+					return true;
+				if (part === '[data-track]' && 'data-track' in this.attrs) return true;
+				if (
+					part === 'a[href]' &&
+					this instanceof MockAnchor &&
+					typeof this.href === 'string' &&
+					this.href.length > 0
+				)
+					return true;
+			}
+			return false;
+		}
+		closest(selector) {
+			return this.matches(selector) ? this : null;
+		}
+	}
+	class MockAnchor extends MockElement {
+		constructor(href, attrs = {}) {
+			super(attrs);
+			this.href = href;
+			this.target = attrs.target ?? '';
+		}
+	}
+	target.location = {
+		href: runtime.href,
+		assign: (url) => assigned.push(url),
+	};
+	target.dataLayer = runtime.consentUpdates;
+	const scheduleTimeout = (fn) => {
+		const id = nextTimerId++;
+		timeouts.set(id, fn);
+		return id;
+	};
+	const cancelTimeout = (id) => {
+		timeouts.delete(id);
+	};
+	target.setTimeout = scheduleTimeout;
+	target.clearTimeout = cancelTimeout;
+	const exports = {};
+	const componentCode = ts.transpileModule(observerSource, {
+		compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+	}).outputText;
+	vm.runInNewContext(componentCode, {
+		exports,
+		require: (name) =>
+			name === 'react'
+				? react
+				: {
+						...api,
+						createBrowserAcquisitionRuntime: () => runtime,
+						subscribeAcquisitionConsent: (listener) => {
+							target.addEventListener('sealos_consent_update', listener);
+							return () => target.removeEventListener('sealos_consent_update', listener);
+						},
+					},
+		window: target,
+		document: doc,
+		Element: MockElement,
+		HTMLAnchorElement: MockAnchor,
+		URL,
+		CustomEvent,
+		setTimeout: scheduleTimeout,
+		clearTimeout: cancelTimeout,
+	});
+	exports.AcquisitionObserver({ clarityEnabled });
+	return {
+		runtime,
+		cookies,
+		window: target,
+		document: doc,
+		docListeners,
+		rybbitCalls,
+		clarityCalls,
+		assigned,
+		timeouts,
+		MockElement,
+		MockAnchor,
+		flushTimeouts: () => {
+			for (const [id, fn] of Array.from(timeouts.entries())) {
+				timeouts.delete(id);
+				fn();
+			}
+		},
+		consent: (allowed) => {
+			api.setAcquisitionAnalyticsConsent(runtime, allowed);
+			target.dispatchEvent(new Event('sealos_consent_update'));
+		},
+		ready: () => {
+			target.rybbit = { event: (name, properties) => rybbitCalls.push({ name, properties }) };
+			target.clarity = (...args) => clarityCalls.push(args);
+			target.dispatchEvent(new Event('sealos:analytics-ready'));
+			target.dispatchEvent(new Event('sealos:clarity-ready'));
+		},
+		clickElement: (el, options = {}) => {
+			const event = Object.defineProperty(new Event('click', { cancelable: true }), 'target', {
+				value: el,
+			});
+			Object.assign(
+				event,
+				{ button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false },
+				options,
+			);
+			if (options.prevent) event.preventDefault();
+			doc.dispatchEvent(event);
+			return event;
+		},
+		auxclickElement: (el, options = {}) => {
+			const event = Object.defineProperty(new Event('auxclick', { cancelable: true }), 'target', {
+				value: el,
+			});
+			Object.assign(
+				event,
+				{ button: 1, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false },
+				options,
+			);
+			if (options.prevent) event.preventDefault();
+			doc.dispatchEvent(event);
+			return event;
+		},
+		cleanup: () => cleanup?.(),
+	};
+}
+
+test('Rybbit events include page_path and campaign/term/content while omitting msclkid and keeping Clarity contract unchanged', () => {
+	const h = funnelObserverHarness(
+		(runtime) => {
+			runtime.analyticsEnabled = true;
+			runtime.href =
+				'https://sealos.cn/use-cases/zeabur-alternative?utm_source=bing&utm_medium=cpc&utm_campaign=zeabur&utm_term=Zeabur+%E6%9B%BF%E4%BB%A3&utm_content=v1-20261207&msclkid=AbCd1234_ef-5678&secret=leak';
+		},
+		{ clarityEnabled: true },
+	);
+	h.ready();
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].name, 'acquisition_visit');
+	const props = h.rybbitCalls[0].properties;
+	assert.equal(props.visitor_id, api.readAcquisitionContext(h.runtime).visitor_id);
+	assert.equal(props.surface, 'website');
+	assert.equal(props.source, 'bing');
+	assert.equal(props.medium, 'cpc');
+	assert.equal(props.campaign, 'zeabur');
+	assert.equal(props.term, 'Zeabur 替代');
+	assert.equal(props.content, 'v1-20261207');
+	assert.equal(props.page_path, '/use-cases/zeabur-alternative');
+	assert.equal('msclkid' in props, false);
+	assert.equal('secret' in props, false);
+	assert.deepEqual(h.clarityCalls, [
+		['set', 'surface', 'website'],
+		['set', 'source', 'bing'],
+		['event', 'acquisition_visit'],
+	]);
+	h.cleanup();
+});
+
+test('declarative data-track attributes emit template_click and cta_click, and unmarked official console links auto-emit console_click', () => {
+	const h = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href = 'https://sealos.cn/use-cases/remote-self-hosted?utm_source=bing&utm_campaign=remote';
+	});
+	h.ready();
+	h.rybbitCalls.length = 0;
+
+	const templateAnchor = new h.MockAnchor(
+		'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Drustdesk',
+		{
+			'data-track': 'template_click',
+			'data-template-slug': 'rustdesk',
+			target: '_blank',
+		},
+	);
+	h.clickElement(templateAnchor);
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].name, 'template_click');
+	assert.equal(h.rybbitCalls[0].properties.template_slug, 'rustdesk');
+	assert.equal(h.rybbitCalls[0].properties.destination_host, 'cloud.sealos.run');
+
+	const ctaAnchor = new h.MockAnchor('/use-cases/migrate-from-zeabur', {
+		'data-track': 'cta_click',
+		'data-track-label': 'zeabur_to_migrate',
+	});
+	h.clickElement(ctaAnchor);
+	assert.equal(h.rybbitCalls.length, 2);
+	assert.equal(h.rybbitCalls[1].name, 'cta_click');
+	assert.equal(h.rybbitCalls[1].properties.cta_label, 'zeabur_to_migrate');
+	assert.equal(h.rybbitCalls[1].properties.destination_path, '/use-cases/migrate-from-zeabur');
+
+	const consoleAnchor = new h.MockAnchor('https://cloud.sealos.run/?openapp=system-dbprovider', {
+		target: '_blank',
+	});
+	h.clickElement(consoleAnchor);
+	assert.equal(h.rybbitCalls.length, 3);
+	assert.equal(h.rybbitCalls[2].name, 'console_click');
+	assert.equal(h.rybbitCalls[2].properties.destination_host, 'cloud.sealos.run');
+	assert.equal(h.rybbitCalls[2].properties.destination_path, '/');
+	assert.equal(h.rybbitCalls[2].properties.openapp, 'system-dbprovider');
+	h.cleanup();
+});
+
+test('sealos.cn _blank official console click swaps href for native tab open, survives rapid double-click without double-wrapping, and restores after macrotask', () => {
+	const h = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href = 'https://sealos.cn/use-cases/remote-self-hosted?utm_source=bing&msclkid=AbCd1234_ef-5678';
+	});
+	h.ready();
+	const origHref = 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Drustdesk';
+	const anchor = new h.MockAnchor(origHref, { target: '_blank' });
+
+	const firstEvent = h.clickElement(anchor);
+	const secondEvent = h.clickElement(anchor);
+	assert.equal(firstEvent.defaultPrevented, false);
+	assert.equal(secondEvent.defaultPrevented, false);
+	assert.ok(anchor.href.startsWith(`${api.ACQUISITION_HANDOFF_URL}?`));
+	const handoff = new URL(anchor.href);
+	const innerTo = handoff.searchParams.get('to');
+	assert.ok(innerTo?.startsWith('https://cloud.sealos.run/'));
+	assert.equal(innerTo?.includes('/api/acquisition/handoff'), false);
+	assert.equal(new URL(innerTo).searchParams.get('openapp'), 'system-template?templateName=rustdesk');
+	assert.equal(new URL(innerTo).searchParams.get('msclkid'), 'AbCd1234_ef-5678');
+	assert.equal(anchor.dataset.sealosOrigHref, origHref);
+
+	h.flushTimeouts();
+	assert.equal(anchor.href, origHref);
+	assert.equal(anchor.dataset.sealosOrigHref, undefined);
+	h.cleanup();
+});
+
+test('sealos.cn _self official console click prevents default and assigns handoff URL; sealos.run same-domain console click decorates directly without handoff hop', () => {
+	const cn = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href = 'https://sealos.cn/products/launchpad?utm_source=bing&utm_campaign=docker';
+	});
+	cn.ready();
+	const selfAnchor = new cn.MockAnchor('https://cloud.sealos.run/?openapp=system-applaunchpad');
+	const evSelf = cn.clickElement(selfAnchor);
+	assert.equal(evSelf.defaultPrevented, true);
+	assert.equal(cn.assigned.length, 1);
+	assert.ok(cn.assigned[0].startsWith(`${api.ACQUISITION_HANDOFF_URL}?`));
+
+	const metaEvent = cn.clickElement(selfAnchor, { metaKey: true });
+	const rightEvent = cn.clickElement(selfAnchor, { button: 2 });
+	assert.equal(metaEvent.defaultPrevented, false);
+	assert.equal(rightEvent.defaultPrevented, false);
+	assert.equal(cn.assigned.length, 1);
+	cn.cleanup();
+
+	const run = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href = 'https://sealos.run/products/launchpad?utm_source=bing&utm_campaign=docker';
+	});
+	run.ready();
+	const runAnchor = new run.MockAnchor('https://cloud.sealos.run/?openapp=system-applaunchpad');
+	const evRun = run.clickElement(runAnchor);
+	assert.equal(evRun.defaultPrevented, true);
+	assert.equal(run.assigned.length, 1);
+	assert.equal(run.assigned[0].includes('/api/acquisition/handoff'), false);
+	assert.equal(new URL(run.assigned[0]).searchParams.get('utm_source'), 'bing');
+	assert.equal(new URL(run.assigned[0]).searchParams.get('utm_campaign'), 'docker');
+	run.cleanup();
+});
+
+test('dispatchAcquisitionEvent routes migration_prompt_copy through AcquisitionObserver consent queue and drops on denial', async () => {
+	const eventsSource = await readFile('libs/utils/acquisition-events.ts', 'utf8');
+	const eventsCode = ts.transpileModule(eventsSource, {
+		compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+	}).outputText;
+	const h = funnelObserverHarness((runtime) => {
+		runtime.href = 'https://sealos.cn/use-cases/migrate-from-zeabur?utm_source=bing';
+	});
+	const evExports = {};
+	vm.runInNewContext(eventsCode, {
+		exports: evExports,
+		window: h.window,
+		CustomEvent,
+	});
+
+	// Before consent: must not queue.
+	evExports.dispatchAcquisitionEvent('migration_prompt_copy', { deployment_type: 'shared' });
+	h.ready();
+	assert.equal(h.rybbitCalls.length, 0);
+
+	// After consent before SDK ready (reset rybbit to undefined): queues and flushes once ready.
+	delete h.window.rybbit;
+	h.consent(true);
+	evExports.dispatchAcquisitionEvent('migration_prompt_copy', { deployment_type: 'shared' });
+	assert.equal(h.rybbitCalls.length, 0);
+	h.ready();
+	const copyEvent = h.rybbitCalls.find((c) => c.name === 'migration_prompt_copy');
+	assert.ok(copyEvent);
+	assert.equal(copyEvent.properties.deployment_type, 'shared');
+	assert.equal(copyEvent.properties.page_path, '/use-cases/migrate-from-zeabur');
+
+	// Denial clears queued events before ready.
+	delete h.window.rybbit;
+	h.rybbitCalls.length = 0;
+	evExports.dispatchAcquisitionEvent('migration_prompt_copy', { deployment_type: 'shared' });
+	h.consent(false);
+	h.ready();
+	assert.equal(h.rybbitCalls.length, 0);
+	h.cleanup();
+});
+
+test('resolveAcquisitionHandoff rejects control characters with 400 and emits ASCII-safe Location headers for non-ASCII paths', () => {
+	// CR/LF header injection in decoded `to` must return 400 rather than throwing in Headers.
+	const crlf = api.resolveAcquisitionHandoff(
+		'https://sealos.run/api/acquisition/handoff?to=https%3A%2F%2Fcloud.sealos.run%2F%250D%250ASet-Cookie%3A%2520x%3D1',
+		'sealos.run',
+	);
+	// Even double-decoded or directly percent-encoded CR/LF (`%0D%0A` inside query param value) must be rejected:
+	const rawCrlf = api.resolveAcquisitionHandoff(
+		`https://sealos.run/api/acquisition/handoff?to=${encodeURIComponent('https://cloud.sealos.run/\r\nSet-Cookie: x=1')}`,
+		'sealos.run',
+	);
+	assert.equal(rawCrlf.status, 400);
+
+	const rawTab = api.resolveAcquisitionHandoff(
+		`https://sealos.run/api/acquisition/handoff?to=${encodeURIComponent('https://cloud.sealos.run/\tpath')}`,
+		'sealos.run',
+	);
+	assert.equal(rawTab.status, 400);
+
+	// Double-encoded `%0D%0A` is literal ASCII `%250D` (safe), whereas single-encoded `%0D%0A` decodes to `\r\n`:
+	assert.equal(crlf.status, 302);
+	assert.doesNotThrow(() => new Headers({ Location: crlf.location }));
+
+	// Raw non-ASCII path characters must be normalized by URL serialization so `new Headers({ Location })` never throws ByteString TypeError.
+	const unicode = api.resolveAcquisitionHandoff(
+		`https://sealos.run/api/acquisition/handoff?to=${encodeURIComponent('https://cloud.sealos.run/中文?openapp=system-template%3FtemplateName%3Drustdesk')}`,
+		'sealos.run',
+	);
+	assert.equal(unicode.status, 302);
+	assert.equal(
+		unicode.location,
+		'https://cloud.sealos.run/%E4%B8%AD%E6%96%87?openapp=system-template%3FtemplateName%3Drustdesk',
+	);
+	assert.doesNotThrow(() => new Headers({ Location: unicode.location }));
+});
+
+test('sealos:track protects all reserved attribution keys and safely drops non-string property values without crashing', () => {
+	const h = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href =
+			'https://sealos.cn/use-cases/zeabur-alternative?utm_source=bing&utm_medium=cpc&utm_campaign=zeabur&utm_term=kw&utm_content=ad1&msclkid=AbCd1234_ef-5678';
+	});
+	h.ready();
+	h.rybbitCalls.length = 0;
+
+	// Attempt to overwrite all reserved attribution keys and inject non-string / array / object values.
+	assert.doesNotThrow(() => {
+		h.window.dispatchEvent(
+			new CustomEvent('sealos:track', {
+				detail: {
+					name: 'cta_click',
+					properties: {
+						source: 'attacker',
+						medium: 'spoof-medium',
+						campaign: 'spoof-campaign',
+						term: 'spoof-term',
+						content: 'spoof-content',
+						page_path: '/fake',
+						visitor_id: 'fake-vid',
+						surface: 'fake-surface',
+						msclkid: 'spoof-click',
+						ids: [1, 2],
+						count: 3,
+						nested: { a: 1 },
+						cta_label: 'valid_label',
+					},
+				},
+			}),
+		);
+	});
+
+	assert.equal(h.rybbitCalls.length, 1);
+	const props = h.rybbitCalls[0].properties;
+	assert.equal(props.source, 'bing');
+	assert.equal(props.medium, 'cpc');
+	assert.equal(props.campaign, 'zeabur');
+	assert.equal(props.term, 'kw');
+	assert.equal(props.content, 'ad1');
+	assert.equal(props.page_path, '/use-cases/zeabur-alternative');
+	assert.equal(props.surface, 'website');
+	assert.equal('msclkid' in props, false);
+	assert.equal('ids' in props, false);
+	assert.equal('count' in props, false);
+	assert.equal('nested' in props, false);
+	assert.equal(props.cta_label, 'valid_label');
+
+	// Non-object properties payload must not crash.
+	assert.doesNotThrow(() => {
+		h.window.dispatchEvent(
+			new CustomEvent('sealos:track', {
+				detail: { name: 'cta_click', properties: ['bad'] },
+			}),
+		);
+	});
+	assert.equal(h.rybbitCalls.length, 2);
+	h.cleanup();
+});
+
+test('AcquisitionObserver uses bubble click/auxclick listeners, skips canceled/alt/right clicks, and keeps modified + middle-click handoff in sync with tracking', () => {
+	const h = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href = 'https://sealos.cn/products/app-store/reactive-resume?utm_source=bing&utm_campaign=appstore';
+	});
+	h.ready();
+	h.rybbitCalls.length = 0;
+
+	// Must attach click in bubble phase (capture not true) so React bubble onClick preventDefault runs first.
+	const clickReg = h.docListeners.find((entry) => entry.type === 'click');
+	assert.ok(clickReg);
+	assert.notEqual(clickReg.options, true);
+	const auxReg = h.docListeners.find((entry) => entry.type === 'auxclick');
+	assert.ok(auxReg);
+	assert.notEqual(auxReg.options, true);
+
+	const origHref = 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3DReactive-Resume';
+	const selfConsoleAnchor = new h.MockAnchor(origHref, {
+		'data-track': 'template_click',
+		'data-template-slug': 'Reactive-Resume',
+	});
+
+	// Canceled click (e.g., React e.preventDefault()): no tracking, no navigation, no href mutation.
+	h.clickElement(selfConsoleAnchor, { prevent: true });
+	assert.equal(h.rybbitCalls.length, 0);
+	assert.equal(h.assigned.length, 0);
+	assert.equal(selfConsoleAnchor.href, origHref);
+
+	// Alt-click ("Save Link As") and right-click: no tracking, no navigation, no href mutation.
+	h.clickElement(selfConsoleAnchor, { altKey: true });
+	h.clickElement(selfConsoleAnchor, { button: 2 });
+	h.auxclickElement(selfConsoleAnchor, { button: 2 });
+	assert.equal(h.rybbitCalls.length, 0);
+	assert.equal(h.assigned.length, 0);
+	assert.equal(selfConsoleAnchor.href, origHref);
+
+	// Cmd-click (metaKey): emits tracking AND swaps href to handoff URL for native new-tab attribution.
+	const cmdEvent = h.clickElement(selfConsoleAnchor, { metaKey: true });
+	assert.equal(cmdEvent.defaultPrevented, false);
+	assert.equal(h.assigned.length, 0);
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].name, 'template_click');
+	assert.ok(selfConsoleAnchor.href.startsWith(`${api.ACQUISITION_HANDOFF_URL}?`));
+	h.flushTimeouts();
+	assert.equal(selfConsoleAnchor.href, origHref);
+
+	// Middle-click (auxclick button === 1): emits tracking AND swaps href to handoff URL.
+	const midEvent = h.auxclickElement(selfConsoleAnchor, { button: 1 });
+	assert.equal(midEvent.defaultPrevented, false);
+	assert.equal(h.assigned.length, 0);
+	assert.equal(h.rybbitCalls.length, 2);
+	assert.equal(h.rybbitCalls[1].name, 'template_click');
+	assert.ok(selfConsoleAnchor.href.startsWith(`${api.ACQUISITION_HANDOFF_URL}?`));
+	h.flushTimeouts();
+	assert.equal(selfConsoleAnchor.href, origHref);
+
+	// Middle-click on non-anchor button must not emit tracking.
+	const nonAnchorBtn = new h.MockElement({ 'data-track': 'cta_click', 'data-track-label': 'btn_only' });
+	h.auxclickElement(nonAnchorBtn, { button: 1 });
+	assert.equal(h.rybbitCalls.length, 2);
+
+	h.cleanup();
+});
+
+test('AcquisitionObserver restores swapped _blank href immediately on blur/contextmenu and never overwrites concurrent href updates', () => {
+	const h = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href = 'https://sealos.cn/use-cases/remote-self-hosted?utm_source=bing';
+	});
+	h.ready();
+
+	const origHref = 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Drustdesk';
+	const anchor = new h.MockAnchor(origHref, { target: '_blank' });
+
+	// 1. Window blur restores href immediately even when setTimeout is background-throttled.
+	h.clickElement(anchor);
+	assert.ok(anchor.href.startsWith(`${api.ACQUISITION_HANDOFF_URL}?`));
+	h.window.dispatchEvent(new Event('blur'));
+	assert.equal(anchor.href, origHref);
+	assert.equal(anchor.dataset.sealosOrigHref, undefined);
+
+	// 2. Contextmenu restores href immediately before copy-link menu opens.
+	h.clickElement(anchor);
+	assert.ok(anchor.href.startsWith(`${api.ACQUISITION_HANDOFF_URL}?`));
+	h.document.dispatchEvent(new Event('contextmenu'));
+	assert.equal(anchor.href, origHref);
+
+	// 3. Concurrent href mutation before restore timer fires must NOT be clobbered.
+	h.clickElement(anchor);
+	assert.ok(anchor.href.startsWith(`${api.ACQUISITION_HANDOFF_URL}?`));
+	const updatedHref = 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Dcrossdesk';
+	anchor.href = updatedHref;
+	h.flushTimeouts();
+	assert.equal(anchor.href, updatedHref);
+	assert.equal(anchor.dataset.sealosOrigHref, undefined);
+
+	// 4. Unmount restores any still-swapped anchor immediately.
+	h.clickElement(anchor);
+	assert.ok(anchor.href.startsWith(`${api.ACQUISITION_HANDOFF_URL}?`));
+	h.cleanup();
+	assert.equal(anchor.href, updatedHref);
+});
+
+test('AcquisitionObserver tracks internal Next.js Link cta_click even after next/link calls preventDefault in bubble phase', () => {
+	const h = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href = 'https://sealos.cn/use-cases/uu-remote-alternative?utm_source=bing&utm_campaign=remote';
+	});
+	h.ready();
+	h.rybbitCalls.length = 0;
+
+	// Internal Next.js <Link> calls event.preventDefault() in React's earlier bubble handler.
+	const internalLink = new h.MockAnchor('https://sealos.cn/products/app-store/rustdesk', {
+		'data-track': 'cta_click',
+		'data-track-label': 'uu_compare_rustdesk',
+	});
+	h.clickElement(internalLink, { prevent: true });
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].name, 'cta_click');
+	assert.equal(h.rybbitCalls[0].properties.cta_label, 'uu_compare_rustdesk');
+	assert.equal(h.rybbitCalls[0].properties.destination_path, '/products/app-store/rustdesk');
+	assert.equal(h.assigned.length, 0);
+
+	// Relative internal href with explicit _self target also tracks.
+	const relativeLink = new h.MockAnchor('/pricing/payg', {
+		target: '_SELF',
+		'data-track': 'cta_click',
+		'data-track-label': 'pricing_payg',
+	});
+	h.clickElement(relativeLink, { prevent: true });
+	assert.equal(h.rybbitCalls.length, 2);
+	assert.equal(h.rybbitCalls[1].properties.cta_label, 'pricing_payg');
+	assert.equal(h.rybbitCalls[1].properties.destination_path, '/pricing/payg');
+
+	// Canceled external link or canceled non-anchor button must still be ignored.
+	const canceledExternal = new h.MockAnchor('https://external.example/docs', {
+		'data-track': 'cta_click',
+		'data-track-label': 'ext',
+	});
+	h.clickElement(canceledExternal, { prevent: true });
+	const canceledButton = new h.MockElement({
+		'data-track': 'cta_click',
+		'data-track-label': 'btn',
+	});
+	h.clickElement(canceledButton, { prevent: true });
+	assert.equal(h.rybbitCalls.length, 2);
+	h.cleanup();
+});
+
+test('AcquisitionObserver treats uppercase _BLANK and named targets as new-context links without hijacking current tab', () => {
+	const h = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href = 'https://sealos.cn/use-cases/remote-self-hosted?utm_source=bing';
+	});
+	h.ready();
+
+	const origHref = 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Drustdesk';
+	for (const targetAttr of ['_BLANK', ' _Blank ', 'sealos', '_parent', '_top']) {
+		const anchor = new h.MockAnchor(origHref, { target: targetAttr });
+		const event = h.clickElement(anchor);
+		assert.equal(event.defaultPrevented, false, `target=${targetAttr} must not preventDefault`);
+		assert.equal(h.assigned.length, 0, `target=${targetAttr} must not hijack current tab`);
+		assert.ok(anchor.href.startsWith(`${api.ACQUISITION_HANDOFF_URL}?`), `target=${targetAttr} swaps href`);
+		h.flushTimeouts();
+		assert.equal(anchor.href, origHref, `target=${targetAttr} restores href`);
+	}
+
+	// Explicit case-insensitive _SELF still uses same-tab handoff navigation.
+	const selfAnchor = new h.MockAnchor(origHref, { target: '_SELF' });
+	const selfEvent = h.clickElement(selfAnchor);
+	assert.equal(selfEvent.defaultPrevented, true);
+	assert.equal(h.assigned.length, 1);
+	assert.ok(h.assigned[0].startsWith(`${api.ACQUISITION_HANDOFF_URL}?`));
+	h.cleanup();
 });
