@@ -90,7 +90,7 @@ export default async function LaunchpadPage() {
 					'@type': 'Offer',
 					price: launchpadStartingMonthly.toFixed(2),
 					priceCurrency: 'CNY',
-					description: `按量计费，北京区轻量容器（含 1 个公网端口）约 ${formatCny(launchpadStartingMonthly)} 起/月，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金`,
+					description: `按量计费，北京区轻量容器（含 1 个公网端口）预估 ${formatCny(launchpadStartingMonthly)}/月起，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金`,
 				},
 			},
 			{

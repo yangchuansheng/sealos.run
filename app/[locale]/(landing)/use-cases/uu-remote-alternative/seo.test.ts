@@ -55,15 +55,25 @@ test('uu-remote-alternative derives prices from SSOT without hardcoded literals 
 	const expectedPortsRange = minPorts === maxPorts ? `${minPorts}` : `${minPorts}–${maxPorts}`;
 
 	assert.ok(UU_REMOTE_ALTERNATIVE_META.title.includes('RustDesk'));
-	assert.ok(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.hero.rewardBadge.includes(`${minMonthly}–${maxMonthly}`));
+	assert.ok(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.hero.rewardBadge.includes(`预估 ${minMonthly}–${maxMonthly}/月起`));
 	assert.ok(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.hero.rewardBadge.includes(`含 ${expectedPortsRange} 端口`));
 	assert.ok(
-		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice.includes(rustdeskPrice)),
-		'pricing cards must show computed rustdesk monthly price',
+		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice === `${rustdeskPrice}/月起`),
+		'pricing cards must show computed rustdesk monthly price with /月起 suffix',
 	);
 	assert.ok(
-		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice.includes(crossdeskPrice)),
-		'pricing cards must show computed crossdesk monthly price',
+		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice === `${crossdeskPrice}/月起`),
+		'pricing cards must show computed crossdesk monthly price with /月起 suffix',
+	);
+	assert.ok(
+		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.cards.every((card) =>
+			card.breakdown.every((row) => !row.value.includes('/月') || row.value.includes('预估')),
+		),
+		'monthly pricing breakdown items must explicitly mark estimated prices',
+	);
+	assert.ok(
+		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.footnote?.includes('预估'),
+		'pricing footnote must clarify estimated billing',
 	);
 	assert.ok(
 		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.pricing.trafficNote?.includes(trafficPrice),

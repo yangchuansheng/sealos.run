@@ -14,14 +14,14 @@ const dshBja = calculateTierCost('dsh-standard', 'bja');
 
 export const HUB_META = {
 	title: 'DeepSeek 大肥鱼 & DeepSeek Harness 云端部署指南 — 24 小时在线不失忆 | Sealos',
-	description: `用 Sealos Desktop 模板一键部署 AstrBot、DeepSeek Harness 或 MaiBot，内置 Agent 帮你接 QQ、装插件和排障；北京区低至 ${formatCny(astrbotBasicBja.monthlyTotal)} 起/月，首登实名领 ¥10 体验金免费养约 2 个月，邀好友各得 ¥5。`,
+	description: `用 Sealos Desktop 模板一键部署 AstrBot、DeepSeek Harness 或 MaiBot，内置 Agent 帮你接 QQ、装插件和排障；北京区预估 ${formatCny(astrbotBasicBja.monthlyTotal)}/月起，首登实名领 ¥10 体验金免费养约 2 个月，邀好友各得 ¥5。`,
 	h1: '给你的大肥鱼一个 24 小时在线的云端小窝',
 	lead: '面向 AstrBot、DeepSeek Harness（DSH）与 MaiBot 玩家的零运维云端部署方案——模板一键部署，内置 Agent 帮你接 QQ、装插件并实现 24 小时在线。',
 	datePublished: '2026-11-19',
 	dateModified: '2026-11-26',
 } as const;
 
-export const REWARD_BADGE_TEXT = `首登实名送 ¥10 · 邀好友各得 ¥5 · ${formatCny(astrbotBasicBja.monthlyTotal)} 起/月`;
+export const REWARD_BADGE_TEXT = `首登实名送 ¥10 · 邀好友各得 ¥5 · 预估 ${formatCny(astrbotBasicBja.monthlyTotal)}/月起`;
 export const INVITE_ACTIVE_TEXT = '好友邀请已生效 · 首登合计可领 ¥15';
 export const HERO_LEAD = '电脑关机也在线，重启不失忆。模板一键部署，接 QQ、装插件交给 Agent。';
 export const INDEPENDENT_DISCLAIMER = '本页面为开源社区生态云端部署方案，独立于 DeepSeek 官方。';
@@ -142,7 +142,7 @@ export const COMPARISON_ROWS: readonly ComparisonRow[] = [
 		localPc: '电费 ¥15–¥30',
 		oldAndroid: '电池损耗',
 		traditionalVps: '¥30–¥60 包月',
-		sealos: `${formatCny(astrbotBasicBja.monthlyTotal)} 起/月 · 邀友近免费`,
+		sealos: `预估 ${formatCny(astrbotBasicBja.monthlyTotal)}/月起 · 邀友近免费`,
 	},
 	{
 		dimension: '公网分享',
@@ -180,7 +180,7 @@ export const DEEPSEEK_HARNESS_FAQS: readonly FaqItem[] = [
 	},
 	{
 		question: '真的不到 5 元就能养？学生怎么几乎免费玩？',
-		answer: `北京区 AstrBot 低至 ${formatCny(astrbotBasicBja.monthlyTotal)} 起/月（HTTPS 域名 ¥0），MaiBot 约 ${formatCny(maibotBja.monthlyTotal)} 起/月，DSH 约 ${formatCny(dshBja.monthlyTotal)} 起/月。首登实名送 ¥10（免费跑约 ${astrbotBasicBja.creditCoverageDays} 天），每邀 1 位同学双方各得 ¥5，拉几位朋友就能免费养一学期。`,
+		answer: `北京区 AstrBot 预估 ${formatCny(astrbotBasicBja.monthlyTotal)}/月起（HTTPS 域名 ¥0），MaiBot 预估 ${formatCny(maibotBja.monthlyTotal)}/月起，DSH 预估 ${formatCny(dshBja.monthlyTotal)}/月起。首登实名送 ¥10（免费跑约 ${astrbotBasicBja.creditCoverageDays} 天），每邀 1 位同学双方各得 ¥5，拉几位朋友就能免费养一学期。`,
 	},
 	{
 		question: '重启或更新版本会「失忆」吗？',
@@ -188,7 +188,7 @@ export const DEEPSEEK_HARNESS_FAQS: readonly FaqItem[] = [
 	},
 	{
 		question: 'AstrBot、DeepSeek Harness 和 MaiBot 怎么选？',
-		answer: '新手首选 AstrBot（¥4.72 起/月，WebUI 和插件最全）；想玩原味工作台选 DeepSeek Harness（¥11.45 起/月）；喜欢多角色群聊陪伴选 MaiBot（¥5.10 起/月）。',
+		answer: `新手首选 AstrBot（预估 ${formatCny(astrbotBasicBja.monthlyTotal)}/月起，WebUI 和插件最全）；想玩原味工作台选 DeepSeek Harness（预估 ${formatCny(dshBja.monthlyTotal)}/月起）；喜欢多角色群聊陪伴选 MaiBot（预估 ${formatCny(maibotBja.monthlyTotal)}/月起）。`,
 	},
 	{
 		question: '不懂 Docker 和 Linux 命令也能部署吗？',

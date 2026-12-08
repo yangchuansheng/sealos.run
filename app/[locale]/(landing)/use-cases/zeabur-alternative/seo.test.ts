@@ -46,15 +46,25 @@ test('zeabur-alternative derives prices from SSOT without hardcoded literals and
 	const litePrice = formatCny(liteBja.monthlyTotal);
 	const fullstackPrice = formatCny(fullstackBja.monthlyTotal);
 
-	assert.ok(ZEABUR_ALTERNATIVE_META.description.includes(litePrice));
-	assert.ok(ZEABUR_ALTERNATIVE_PAGE_CONFIG.hero.rewardBadge.includes(litePrice));
+	assert.ok(ZEABUR_ALTERNATIVE_META.description.includes(`预估 ${litePrice}/月起`));
+	assert.ok(ZEABUR_ALTERNATIVE_PAGE_CONFIG.hero.rewardBadge.includes(`预估 ${litePrice}/月起`));
 	assert.ok(
-		ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice.includes(litePrice)),
-		'pricing cards must show computed lite monthly price',
+		ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice === `${litePrice}/月起`),
+		'pricing cards must show computed lite monthly price with /月起 suffix',
 	);
 	assert.ok(
-		ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice.includes(fullstackPrice)),
-		'pricing cards must show computed fullstack monthly price',
+		ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice === `${fullstackPrice}/月起`),
+		'pricing cards must show computed fullstack monthly price with /月起 suffix',
+	);
+	assert.ok(
+		ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing.cards.every((card) =>
+			card.breakdown.every((row) => !row.value.includes('/月') || row.value.includes('预估')),
+		),
+		'monthly pricing breakdown items must explicitly mark estimated prices',
+	);
+	assert.ok(
+		ZEABUR_ALTERNATIVE_PAGE_CONFIG.pricing.footnote?.includes('预估'),
+		'pricing footnote must clarify estimated billing',
 	);
 
 	const configSource = await fs.readFile(path.join(import.meta.dirname, 'utils/config.ts'), 'utf8');

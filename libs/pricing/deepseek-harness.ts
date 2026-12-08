@@ -1,4 +1,4 @@
-import { type RegionId, unitPricesByRegion } from './payg-prices';
+import { type RegionId, unitPricesByRegion } from './payg-prices.ts';
 
 export const DOMESTIC_REGION_IDS = ['bja', 'gzg', 'hzh'] as const satisfies readonly RegionId[];
 export type DomesticRegionId = (typeof DOMESTIC_REGION_IDS)[number];

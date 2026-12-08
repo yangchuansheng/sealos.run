@@ -77,7 +77,7 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 			trackLabel: 'uu_alt_hero_rustdesk',
 			templateSlug: 'rustdesk',
 		},
-		rewardBadge: `首登实名送 ¥${ZEABUR_CREDIT_CNY} · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · ${regionLabel}含 ${sharedPortsText} 端口约 ${minMonthly}–${maxMonthly}/月起（不含中继流量）`,
+		rewardBadge: `首登实名送 ¥${ZEABUR_CREDIT_CNY} · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · ${regionLabel}含 ${sharedPortsText} 端口预估 ${minMonthly}–${maxMonthly}/月起（不含中继流量）`,
 		highlights: ['开源协议透明', '私有中继可控', '按秒计费随时停机'],
 		architecture: {
 			sourceLabel: '你的远控设备',
@@ -213,10 +213,10 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 					],
 				},
 				{
-					dimension: `${regionLabel}参考月费（按默认配置，不含中继流量）`,
+					dimension: `${regionLabel}预估月费（按默认配置，不含中继流量）`,
 					cells: [
-						`约 ${rustdeskMonthly}/月（算力存储 ${rustdeskComputeStorage} + ${rustdeskPorts} 端口 ${rustdeskPort}）`,
-						`约 ${crossdeskMonthly}/月（算力存储 ${crossdeskComputeStorage} + ${crossdeskPorts} 端口 ${crossdeskPort}；可按需调配额）`,
+						`预估 ${rustdeskMonthly}/月（算力存储 ${rustdeskComputeStorage} + ${rustdeskPorts} 端口 ${rustdeskPort}）`,
+						`预估 ${crossdeskMonthly}/月（算力存储 ${crossdeskComputeStorage} + ${crossdeskPorts} 端口 ${crossdeskPort}；可按需调配额）`,
 					],
 				},
 				{
@@ -267,7 +267,7 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 	pricing: {
 		id: 'pricing',
 		heading: '两条路线的按量费用透明对照',
-		subtitle: `统一按模板默认资源配置核算${regionFullLabel} 720 小时/月参考价。`,
+		subtitle: `统一按模板默认资源配置估算${regionFullLabel} 720 小时/月费用。`,
 		creditBanner: `首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金 · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · 暂停实例即停算力与端口扣费`,
 		cards: [
 			{
@@ -275,13 +275,16 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				badge: '单容器轻量算力',
 				title: rustdeskBja.preset.label,
 				specSummary: rustdeskBja.preset.specSummary,
-				monthlyPrice: `约 ${rustdeskMonthly}/月起`,
+				monthlyPrice: `${rustdeskMonthly}/月起`,
 				dailyPrice: rustdeskDaily,
 				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${rustdeskBja.creditCoverageDays} 天`,
 				highlighted: true,
 				breakdown: [
-					{ label: `算力 + ${rustdeskStorage} 持久卷（720h/月）`, value: `${rustdeskComputeStorage}/月` },
-					{ label: `${rustdeskPorts} 个公网端口（720h/月）`, value: `${rustdeskPort}/月` },
+					{
+						label: `算力 + ${rustdeskStorage} 持久卷（720h/月）`,
+						value: `预估 ${rustdeskComputeStorage}/月`,
+					},
+					{ label: `${rustdeskPorts} 个公网端口（720h/月）`, value: `预估 ${rustdeskPort}/月` },
 					{ label: '中继出网流量（直连不计费）', value: `${trafficPerGiB}/GiB 另计` },
 				],
 				note: `单容器算力与存储占用更轻，默认模板包含核心客户端与可选 WebSocket 共 ${rustdeskPorts} 个公网端口；仅用原生客户端时可在控制台按需精简端口。`,
@@ -291,19 +294,22 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				badge: '含 Coturn + Web 后台',
 				title: crossdeskBja.preset.label,
 				specSummary: crossdeskBja.preset.specSummary,
-				monthlyPrice: `约 ${crossdeskMonthly}/月起`,
+				monthlyPrice: `${crossdeskMonthly}/月起`,
 				dailyPrice: crossdeskDaily,
 				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${crossdeskBja.creditCoverageDays} 天`,
 				breakdown: [
-					{ label: `信令 + Coturn 算力与 ${crossdeskStorage} 存储`, value: `${crossdeskComputeStorage}/月` },
-					{ label: `${crossdeskPorts} 个公网端口（720h/月）`, value: `${crossdeskPort}/月` },
+					{
+						label: `信令 + Coturn 算力与 ${crossdeskStorage} 存储`,
+						value: `预估 ${crossdeskComputeStorage}/月`,
+					},
+					{ label: `${crossdeskPorts} 个公网端口（720h/月）`, value: `预估 ${crossdeskPort}/月` },
 					{ label: '中继出网流量（按实际消耗）', value: `${trafficPerGiB}/GiB 另计` },
 				],
 				note: '默认配额同时覆盖 WSS 信令与 Coturn 边车，可在控制台按实际在线设备规模调低或调高资源配额。',
 			},
 		],
 		trafficNote: `两套方案的中继出网流量均按${regionLabel} ${trafficPerGiB}/GiB 另计，直连打洞成功时不走云服务器中继。`,
-		footnote: `以上为${regionFullLabel}按模板默认资源配置核算的按量参考价（含算力、${sharedStorageText}与 ${sharedPortsText} 个公网端口），不含实际公网中继流量（${trafficPerGiB}/GiB 按实际消耗另计）；暂停实例即停止算力与端口扣费，可在控制台按实际并发调低或调高资源配额，最终以控制台账单为准。`,
+		footnote: `以上为${regionFullLabel}按模板默认资源配置计算的按量预估价（含算力、${sharedStorageText}与 ${sharedPortsText} 个公网端口），不含实际公网中继流量（${trafficPerGiB}/GiB 按实际消耗另计）；暂停实例即停止算力与端口扣费，可在控制台按实际并发调低或调高资源配额，最终以控制台账单为准。`,
 		links: [
 			{
 				label: '查看按量计费与区域单价',

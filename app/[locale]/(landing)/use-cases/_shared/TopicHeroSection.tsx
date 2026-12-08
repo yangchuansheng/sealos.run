@@ -8,7 +8,7 @@ import type { TopicActionLink, TopicHeroConfig } from './types';
 
 function renderHighlightedPrices(text: string) {
 	const nodes: React.ReactNode[] = [];
-	const pattern = /¥\d+(?:\.\d+)?(?:[–-]¥\d+(?:\.\d+)?)?(?:\s*起)?(?:\s*\/\s*(?:月|天|GiB))?/g;
+	const pattern = /¥\d+(?:\.\d+)?(?:[–-]¥\d+(?:\.\d+)?)?(?:\s*起)?(?:\s*\/\s*(?:月|天|GiB)(?:\s*起)?)?/g;
 	let lastIndex = 0;
 	for (const match of text.matchAll(pattern)) {
 		const start = match.index ?? 0;

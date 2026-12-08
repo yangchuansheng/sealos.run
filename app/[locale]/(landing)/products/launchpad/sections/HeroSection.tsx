@@ -68,7 +68,7 @@ export function HeroSection() {
 					>
 						·
 					</span>
-					<span>轻量容器（含 1 个公网端口）{liteMonthlyPrice} 起/月</span>
+					<span>轻量容器（含 1 个公网端口）预估 {liteMonthlyPrice}/月起</span>
 					<span
 						aria-hidden='true'
 						className='text-zinc-300'

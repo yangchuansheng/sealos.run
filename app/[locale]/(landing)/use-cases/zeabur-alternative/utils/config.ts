@@ -32,7 +32,7 @@ const fullstackDaily = formatCny(fullstackBja.dailyAverage);
 
 export const ZEABUR_ALTERNATIVE_META = {
 	title: '寻找 Zeabur 替代平台？按项目架构选型与试跑指南 | Sealos',
-	description: `寻找 Zeabur 国内替代平台？按源码、Docker 镜像、数据库、免备案节点与按量计费逐项对照 Sealos 承接能力，北京区轻量应用 ${liteMonthly} 起/月，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金，先试跑一个代表项目再决定迁移。`,
+	description: `寻找 Zeabur 国内替代平台？按源码、Docker 镜像、数据库、免备案节点与按量计费逐项对照 Sealos 承接能力，北京区轻量应用预估 ${liteMonthly}/月起，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金，先试跑一个代表项目再决定迁移。`,
 	datePublished: '2026-12-07',
 	dateModified: '2026-12-07',
 } as const;
@@ -58,7 +58,7 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 			trackEvent: 'cta_click',
 			trackLabel: 'zeabur_alt_try_launchpad',
 		},
-		rewardBadge: `首登实名送 ¥${ZEABUR_CREDIT_CNY} · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · 轻量应用 ${liteMonthly} 起/月（无固定月租）`,
+		rewardBadge: `首登实名送 ¥${ZEABUR_CREDIT_CNY} · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · 轻量应用预估 ${liteMonthly}/月起（无固定月租）`,
 		highlights: ['源码 / 镜像 / 模板全承接', '支持新加坡免备案', '微信 / 支付宝按秒计费'],
 		architecture: {
 			sourceLabel: '你的项目',
@@ -148,7 +148,7 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				{
 					dimension: '计费与付款方式',
 					cells: [
-						`无固定月租，按秒按量计费（轻量约 ${liteMonthly}/月起），微信/支付宝充值，首登送 ¥${ZEABUR_CREDIT_CNY}`,
+						`无固定月租，按秒按量计费（轻量预估 ${liteMonthly}/月起），微信/支付宝充值，首登送 ¥${ZEABUR_CREDIT_CNY}`,
 						'普遍需绑定外币信用卡，存在月费套餐或休眠限制',
 						'需按月/按年包机，低负载也持续整机付费',
 					],
@@ -202,7 +202,7 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 	pricing: {
 		id: 'pricing',
 		heading: '无月租按量计费，先领体验金试跑',
-		subtitle: '以北京可用区 720 小时/月公开单价核算，支持随时暂停停止算力扣费。',
+		subtitle: '以北京可用区 720 小时/月公开单价估算，支持随时暂停停止算力扣费。',
 		creditBanner: `首登实名即送 ¥${ZEABUR_CREDIT_CNY} 永久有效体验金 · 邀好友双方各得 ¥${ZEABUR_INVITE_BONUS_CNY}`,
 		cards: [
 			{
@@ -210,12 +210,12 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				badge: '轻量起步',
 				title: liteBja.tier.shortLabel,
 				specSummary: liteBja.tier.specChips.join(' · '),
-				monthlyPrice: `${liteMonthly}/月`,
+				monthlyPrice: `${liteMonthly}/月起`,
 				dailyPrice: liteDaily,
 				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${liteBja.creditCoverageDays} 天`,
 				highlighted: true,
 				breakdown: [
-					{ label: '算力与持久卷（720h/月）', value: `${liteMonthly}/月` },
+					{ label: '算力与持久卷（720h/月）', value: `预估 ${liteMonthly}/月` },
 					{ label: 'HTTPS 默认域名入口', value: '内置自动签发' },
 					{ label: '实例暂停后算力费', value: '¥0.00（仅留存储）' },
 				],
@@ -226,11 +226,11 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				badge: '全栈带库',
 				title: fullstackBja.tier.shortLabel,
 				specSummary: fullstackBja.tier.specChips.join(' · '),
-				monthlyPrice: `${fullstackMonthly}/月`,
+				monthlyPrice: `${fullstackMonthly}/月起`,
 				dailyPrice: fullstackDaily,
 				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${fullstackBja.creditCoverageDays} 天`,
 				breakdown: [
-					{ label: '应用 + 托管数据库与持久卷', value: `${fullstackMonthly}/月` },
+					{ label: '应用 + 托管数据库与持久卷', value: `预估 ${fullstackMonthly}/月` },
 					{ label: 'HTTPS 入口与自动证书', value: '内置自动签发' },
 					{ label: '同工作空间跨服务内网流量', value: '免费' },
 				],
@@ -238,7 +238,7 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 			},
 		],
 		footnote:
-			'以上为北京可用区按 720 小时/月公开单价核算的参考价，不含额外公网出网流量；可切换新加坡、杭州、广东等可用区，最终以控制台实际账单为准。',
+			'以上为北京可用区按 720 小时/月公开单价计算的预估价，不含额外公网出网流量；可切换新加坡、杭州、广东等可用区，最终以控制台实际账单为准。',
 		links: [
 			{
 				label: '查看完整按量计费标准',

@@ -21,6 +21,7 @@ import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { Badge } from '@/libs/components/ui/badge';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
+import { calculateTierCost, DAFEIYU_CREDIT_CNY, formatCny } from '@/libs/pricing/deepseek-harness';
 import { HUB_PATH } from '@/libs/seo/deepseek-harness';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
@@ -60,6 +61,7 @@ function SectionTitle({ title, children }: { title: React.ReactNode; children?: 
 
 export async function DownloadContent() {
 	const downloads = appDownloadsEnabled ? await getDesktopDownloads() : {};
+	const astrbotBasicBja = calculateTierCost('astrbot-basic', 'bja');
 	const valueIcons = [CheckOverFrameIcon, TrendingDownIcon, PricetagIcon, FramedClockIcon, FramedPrivateIcon];
 	const specialistIcons = [AppLaunchpadIcon, ToolIcon, MonitorIcon];
 	return (
@@ -157,7 +159,10 @@ export async function DownloadContent() {
 									<span className='bg-brand size-1.5 shrink-0 rounded-full' />
 									<span>热门实战场景</span>
 								</Badge>
-								<span className='text-muted-foreground text-xs'>首登实名领 ¥10 · 约 ¥0.33/天起步</span>
+								<span className='text-muted-foreground text-xs'>
+									首登实名领 ¥{DAFEIYU_CREDIT_CNY} · 预估 {formatCny(astrbotBasicBja.dailyAverage)}
+									/天起
+								</span>
 							</div>
 							<h2 className='text-foreground text-xl font-semibold sm:text-2xl'>
 								24 小时云端养大肥鱼（DeepSeek Harness / AstrBot）
@@ -359,19 +364,19 @@ export async function DownloadContent() {
 							<h3>资源成本</h3>
 							<p>
 								以 4 核 16G 为例：某云厂商 A 约 ¥720/月，某云厂商 B 包月 ¥487/月，而 Sealos
-								按量计费仅仅需要 <strong>¥262/月</strong>，按量计费，比云厂商包月还便宜约 50%。
+								按量计费预估仅需 <strong>¥262/月</strong>，比云厂商包月便宜约 50%。
 							</p>
 						</div>
 						<div className={styles['priceComparison']}>
 							{[
-								{ label: '某云厂商 A · 包月', price: 720 },
-								{ label: '某云厂商 B · 包月', price: 487 },
-								{ label: 'Sealos · 按量计费', price: 262 },
-							].map(({ label, price }) => (
+								{ label: '某云厂商 A · 包月', price: 720, estimated: false },
+								{ label: '某云厂商 B · 包月', price: 487, estimated: false },
+								{ label: 'Sealos · 按量计费', price: 262, estimated: true },
+							].map(({ label, price, estimated }) => (
 								<div key={label}>
 									<div className={styles['priceLabel']}>
 										<span>{label}</span>
-										<span>¥{price} / 月</span>
+										<span>{estimated ? `预估 ¥${price} / 月` : `¥${price} / 月`}</span>
 									</div>
 									<div
 										className={styles['priceTrack']}

@@ -45,7 +45,7 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 		href: ZEABUR_MIGRATION_PATH,
 		ctaLabel: '查看 Zeabur 平滑迁移方案',
 		highlights: [
-			`北京区低至 ${formatCny(zeaburLiteBja.monthlyTotal)} 起/月`,
+			`北京区预估 ${formatCny(zeaburLiteBja.monthlyTotal)}/月起`,
 			`首登实名领 ¥${ZEABUR_CREDIT_CNY}`,
 			'支持新加坡免备案',
 		],
@@ -55,11 +55,11 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 		id: 'zeabur-alternative',
 		badge: '选型对比',
 		title: 'Zeabur 替代平台选型',
-		description: `按源码、Docker 镜像、托管数据库与新加坡免备案节点逐项对照 Sealos 承接能力，轻量 ${formatCny(zeaburLiteBja.monthlyTotal)}/月起先试跑再迁。`,
+		description: `按源码、Docker 镜像、托管数据库与新加坡免备案节点逐项对照 Sealos 承接能力，轻量预估 ${formatCny(zeaburLiteBja.monthlyTotal)}/月起先试跑再迁。`,
 		href: ZEABUR_ALTERNATIVE_PATH,
 		ctaLabel: '查看 Zeabur 替代选型指南',
 		highlights: [
-			`轻量 ${formatCny(zeaburLiteBja.monthlyTotal)}/月起`,
+			`轻量预估 ${formatCny(zeaburLiteBja.monthlyTotal)}/月起`,
 			`首登实名送 ¥${ZEABUR_CREDIT_CNY}`,
 			'支持新加坡免备案',
 		],
@@ -74,7 +74,7 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 		href: REMOTE_SELF_HOSTED_PATH,
 		ctaLabel: '查看 RustDesk 自建指南',
 		highlights: [
-			`含 ${rustdeskBja.preset.ports} 端口约 ${formatCny(rustdeskBja.monthlyTotal)}/月起`,
+			`含 ${rustdeskBja.preset.ports} 端口预估 ${formatCny(rustdeskBja.monthlyTotal)}/月起`,
 			`中继流量 ${formatCny(trafficGiBBja)}/GiB`,
 			'密钥持久化不丢失',
 		],
@@ -87,8 +87,8 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 		href: UU_REMOTE_ALTERNATIVE_PATH,
 		ctaLabel: '对比 RustDesk 与 CrossDesk',
 		highlights: [
-			`RustDesk ${formatCny(rustdeskBja.monthlyTotal)}/月起`,
-			`CrossDesk ${formatCny(crossdeskBja.monthlyTotal)}/月起`,
+			`RustDesk 预估 ${formatCny(rustdeskBja.monthlyTotal)}/月起`,
+			`CrossDesk 预估 ${formatCny(crossdeskBja.monthlyTotal)}/月起`,
 			'两台设备先领体验金实测',
 		],
 	},
@@ -100,7 +100,7 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 			'一键拉起官方 AstrBot（v4.29.4）、DeepSeek Harness 或 MaiBot（v1.4.5）持久化模板，内置 Agent 辅助装插件与挂载托管 PostgreSQL，电脑关机照样 24 小时在线不失忆。',
 		href: HUB_PATH,
 		ctaLabel: '查看 24 小时云端部署方案',
-		highlights: [`北京区起步约 ${formatCny(astrbotBasicBja.dailyAverage)}/天`, '首登实名领 ¥10', '含晒鱼日记模板'],
+		highlights: [`北京区预估 ${formatCny(astrbotBasicBja.dailyAverage)}/天起`, '首登实名领 ¥10', '含晒鱼日记模板'],
 		featured: true,
 	},
 	{
@@ -125,7 +125,11 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 			href: '/products/app-store?q=maibot#templates',
 			label: '前往应用商店 MaiBot 模板',
 		},
-		highlights: ['v1.4.5 官方模板', '2Gi 持久化存储', `北京区约 ${formatCny(maibotCompanionBja.monthlyTotal)}/月`],
+		highlights: [
+			'v1.4.5 官方模板',
+			'2Gi 持久化存储',
+			`北京区预估 ${formatCny(maibotCompanionBja.monthlyTotal)}/月`,
+		],
 	},
 	{
 		id: 'local-html-share',

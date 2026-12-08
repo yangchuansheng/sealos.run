@@ -167,7 +167,7 @@ export const DAFEIYU_SOLUTIONS: Record<DafeiyuSolutionKey, DafeiyuSolutionConfig
 		version: 'v4.29.4',
 		image: 'soulter/astrbot:v4.29.4',
 		spec: '0.1C / 512Mi / 1Gi',
-		monthlyBja: `${formatCny(astrbotBja.monthlyTotal)} 起/月`,
+		monthlyBja: `预估 ${formatCny(astrbotBja.monthlyTotal)}/月起`,
 		creditDaysBja: astrbotBja.creditCoverageDays,
 		domain: 'https://astrbot-x8k2.sealosbja.site',
 		planCard: {
@@ -283,7 +283,7 @@ export const DAFEIYU_SOLUTIONS: Record<DafeiyuSolutionKey, DafeiyuSolutionConfig
 		version: 'v0.2.2-rc.5',
 		image: 'deepseek-harness:v0.2.2-rc.5',
 		spec: '0.3C / 1152Mi / 2Gi',
-		monthlyBja: `${formatCny(dshBja.monthlyTotal)} 起/月`,
+		monthlyBja: `预估 ${formatCny(dshBja.monthlyTotal)}/月起`,
 		creditDaysBja: dshBja.creditCoverageDays,
 		domain: 'https://dsh-m4p9.sealosbja.site',
 		planCard: {
@@ -385,7 +385,7 @@ export const DAFEIYU_SOLUTIONS: Record<DafeiyuSolutionKey, DafeiyuSolutionConfig
 		version: 'v1.4.5',
 		image: 'sengokuhaku/maibot:v1.4.5',
 		spec: '0.1C / 512Mi / 2Gi',
-		monthlyBja: `${formatCny(maibotBja.monthlyTotal)} 起/月`,
+		monthlyBja: `预估 ${formatCny(maibotBja.monthlyTotal)}/月起`,
 		creditDaysBja: maibotBja.creditCoverageDays,
 		domain: 'https://maibot-q9w1.sealosbja.site',
 		planCard: {

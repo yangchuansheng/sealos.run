@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import fs from 'node:fs/promises';
 import { registerHooks } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
@@ -29,17 +30,21 @@ registerHooks({
 	},
 });
 
-const { DAFEIYU_TEMPLATE_SLUGS, HUB_CANONICAL_URL, isDafeiyuTemplateSlug, SPOKE_ARTICLES } = await import(
-	'../libs/seo/deepseek-harness.ts'
-);
-const { buildDeepseekHarnessJsonLd, DEEPSEEK_HARNESS_FAQS, DEEPSEEK_HARNESS_STEPS } = await import(
-	'../app/[locale]/(landing)/use-cases/deepseek-harness/utils/cluster.config.ts'
-);
+const { DAFEIYU_TEMPLATE_SLUGS, GEO_DEFINITION_BLOCK, HUB_CANONICAL_URL, isDafeiyuTemplateSlug, SPOKE_ARTICLES } =
+	await import('../libs/seo/deepseek-harness.ts');
+const { buildDeepseekHarnessJsonLd, DEEPSEEK_HARNESS_FAQS, DEEPSEEK_HARNESS_STEPS, HUB_META, REWARD_BADGE_TEXT } =
+	await import('../app/[locale]/(landing)/use-cases/deepseek-harness/utils/cluster.config.ts');
 const { buildInviteHandoffHref, buildShareCopyPayload, parseValidInviteCode } = await import(
 	'../app/[locale]/(landing)/use-cases/deepseek-harness/utils/invite.ts'
 );
-const { calculateStudentFreeCoverage, calculateTierCost, DAFEIYU_CREDIT_CNY, DAFEIYU_TIERS, DOMESTIC_REGION_IDS } =
-	await import('../libs/pricing/deepseek-harness.ts');
+const {
+	calculateStudentFreeCoverage,
+	calculateTierCost,
+	DAFEIYU_CREDIT_CNY,
+	DAFEIYU_TIERS,
+	DOMESTIC_REGION_IDS,
+	formatCny,
+} = await import('../libs/pricing/deepseek-harness.ts');
 const { buildUseCasesIndexJsonLd, USE_CASE_CARDS } = await import(
 	'../app/[locale]/(landing)/use-cases/utils/use-cases.config.ts'
 );
@@ -289,4 +294,41 @@ test('builds /llms.txt containing core routes, Hub, all 5 Spoke URLs, and zero S
 		assert.ok(content.includes(requiredUrl), `missing ${requiredUrl} in llms.txt`);
 	}
 	assert.equal(/sealox/i.test(content), false);
+});
+
+test('deepseek-harness derives monthly prices from SSOT without hardcoded literals and marks all as estimates', async () => {
+	const expectedMonthly = formatCny(calculateTierCost('astrbot-basic', 'bja').monthlyTotal);
+	assert.ok(GEO_DEFINITION_BLOCK.includes(`预估 ${expectedMonthly}/月起`));
+	assert.ok(HUB_META.description.includes(`预估 ${expectedMonthly}/月起`));
+	assert.ok(REWARD_BADGE_TEXT.includes(`预估 ${expectedMonthly}/月起`));
+	assert.ok(buildShareCopyPayload(undefined).includes(`预估 ${expectedMonthly}/月起`));
+
+	const ssotCheckedFiles = [
+		'libs/seo/deepseek-harness.ts',
+		'app/[locale]/(landing)/use-cases/deepseek-harness/utils/cluster.config.ts',
+		'app/[locale]/(landing)/use-cases/deepseek-harness/utils/invite.ts',
+		'app/[locale]/(landing)/use-cases/deepseek-harness/components/DafeiyuInteractiveHub.tsx',
+	];
+	for (const relPath of ssotCheckedFiles) {
+		const source = await fs.readFile(path.join(repoRoot, relPath), 'utf8');
+		for (const forbiddenLiteral of ['4.72', '11.45', '5.10']) {
+			assert.equal(
+				source.includes(forbiddenLiteral),
+				false,
+				`${relPath} must derive prices from SSOT instead of hardcoding ${forbiddenLiteral}`,
+			);
+		}
+	}
+
+	const costEstimatorSource = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/deepseek-harness/components/CostEstimatorClient.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		costEstimatorSource.includes('预估价') &&
+			/预估\s+<span data-cost-kpi-value='daily'>\{formatCny\(breakdown\.dailyAverage\)\}<\/span>\s*\/\s*天/.test(
+				costEstimatorSource,
+			),
+		'deepseek-harness CostEstimatorClient must label monthly and daily prices as estimates',
+	);
 });

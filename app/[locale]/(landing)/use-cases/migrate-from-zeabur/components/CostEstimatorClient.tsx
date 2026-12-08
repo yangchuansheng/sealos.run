@@ -69,7 +69,7 @@ export function CostEstimatorClient() {
 			<div className='mx-auto max-w-[1100px] px-6'>
 				<div className='mx-auto max-w-2xl text-center'>
 					<h2 className='text-foreground text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-[36px]'>
-						最低 {LITE_BJA_MONTHLY} 起/月，按量计费零月租
+						预估 {LITE_BJA_MONTHLY}/月起，按量计费零月租
 					</h2>
 					<p className='mt-3 text-sm leading-relaxed text-zinc-500 sm:text-base'>
 						按秒计费透明可算，闲置暂停即停扣；首登实名送体验金，直接用于并行迁移验收。
@@ -134,7 +134,10 @@ export function CostEstimatorClient() {
 									</fieldset>
 								</div>
 
-								<div className='mt-5 flex items-baseline gap-2'>
+								<div className='mt-5 flex flex-wrap items-baseline gap-2'>
+									<span className='self-center rounded-md bg-zinc-200/75 px-2 py-0.5 text-xs font-medium text-zinc-600'>
+										预估价
+									</span>
 									<span
 										data-cost-kpi-value='monthly'
 										className='text-foreground text-[44px] leading-none font-semibold tracking-tight tabular-nums sm:text-[48px]'
@@ -145,8 +148,8 @@ export function CostEstimatorClient() {
 								</div>
 
 								<p className='mt-2.5 text-xs text-zinc-500 tabular-nums'>
-									约 <span data-cost-kpi-value='daily'>{formatCny(breakdown.dailyAverage)}</span> / 天
-									· 首登 ¥{ZEABUR_CREDIT_CNY} 可用约{' '}
+									预估 <span data-cost-kpi-value='daily'>{formatCny(breakdown.dailyAverage)}</span> /
+									天 · 首登 ¥{ZEABUR_CREDIT_CNY} 可用约{' '}
 									<span data-cost-kpi-value='days'>{creditDurationText}</span>
 								</p>
 
@@ -167,7 +170,7 @@ export function CostEstimatorClient() {
 									<div className='flex items-center justify-between'>
 										<dt className='text-zinc-500'>算力与持久存储（720h）</dt>
 										<dd className='text-foreground font-medium tabular-nums'>
-											{formatCny(breakdown.monthlyTotal)} / 月
+											预估 {formatCny(breakdown.monthlyTotal)} / 月
 										</dd>
 									</div>
 									<div className='flex items-center justify-between'>

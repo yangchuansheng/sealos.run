@@ -126,12 +126,17 @@ export function TopicPricingSection({ config, surface = 'muted' }: TopicPricingS
 
 								<p className='mt-2 text-xs leading-relaxed text-zinc-500'>{card.specSummary}</p>
 
-								<div className='mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-zinc-200/75 pb-5'>
-									<span className='text-foreground text-3xl font-semibold tracking-tight tabular-nums sm:text-[34px]'>
-										{card.monthlyPrice}
+								<div className='mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1.5 border-b border-zinc-200/75 pb-5'>
+									<span className='inline-flex items-baseline gap-1.5'>
+										<span className='self-center rounded-md bg-zinc-100 px-1.5 py-0.5 text-xs font-medium text-zinc-600'>
+											预估价
+										</span>
+										<span className='text-foreground text-3xl font-semibold tracking-tight tabular-nums sm:text-[34px]'>
+											{card.monthlyPrice}
+										</span>
 									</span>
 									<span className='text-sm text-zinc-500 tabular-nums'>
-										约 {card.dailyPrice} / 天
+										预估 {card.dailyPrice} / 天
 									</span>
 									<span className='rounded-full bg-[#f5f8ff] px-2.5 py-0.5 text-xs font-medium text-[#005bff] tabular-nums'>
 										{card.creditCoverageText}

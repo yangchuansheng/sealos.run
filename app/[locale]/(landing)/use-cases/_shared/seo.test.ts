@@ -224,6 +224,12 @@ test('shared topic landing components preserve client-bundle isolation and seman
 		);
 	}
 
+	const pricingSectionSource = await fs.readFile(path.join(sharedDir, 'TopicPricingSection.tsx'), 'utf8');
+	assert.ok(
+		pricingSectionSource.includes('预估价') && pricingSectionSource.includes('预估 {card.dailyPrice} / 天'),
+		'TopicPricingSection must structurally label headline monthly price with 预估价 and daily rate with 预估',
+	);
+
 	const outlineButtonSource = await fs.readFile(
 		path.join(repoRoot, 'libs/components/LandingOutlineButton.tsx'),
 		'utf8',
@@ -292,6 +298,7 @@ test('existing 4 ad landing pages implement hero refinements, SSOT pricing, and 
 	assert.ok(launchpadHeroSource.includes('MONTHLY_HOURS'));
 	assert.ok(launchpadHeroSource.includes('ZEABUR_CREDIT_CNY'));
 	assert.ok(launchpadHeroSource.includes('公网端口'));
+	assert.ok(launchpadHeroSource.includes('预估 {liteMonthlyPrice}/月起'));
 	assert.equal(launchpadHeroSource.includes('5.95'), false, 'launchpad HeroSection must not hardcode 5.95');
 	assert.equal(launchpadHeroSource.includes('10.99'), false, 'launchpad HeroSection must not hardcode 10.99');
 	assert.ok(launchpadHeroSource.includes('/docs/getting-started/deploy-docker-image'));
@@ -306,6 +313,10 @@ test('existing 4 ad landing pages implement hero refinements, SSOT pricing, and 
 	assert.ok(launchpadPageSource.includes("calculateZeaburTierCost('lite', 'bja')"));
 	assert.ok(launchpadPageSource.includes('unitPricesByRegion.bja.portHour'));
 	assert.ok(launchpadPageSource.includes('MONTHLY_HOURS'));
+	assert.ok(
+		/预估 \$\{formatCny\(launchpadStartingMonthly\)\}\/月起/.test(launchpadPageSource),
+		'launchpad JSON-LD Offer must mark monthly price as estimated',
+	);
 	assert.equal(
 		/price:\s*['"]0['"]/.test(launchpadPageSource),
 		false,
@@ -357,6 +368,7 @@ test('existing 4 ad landing pages implement hero refinements, SSOT pricing, and 
 	assert.ok(appDetailPageSource.includes("getNetworkPricePerGiB('bja')"));
 	assert.ok(appDetailPageSource.includes('REMOTE_SELF_HOSTED_PATH'));
 	assert.ok(appDetailPageSource.includes('UU_REMOTE_ALTERNATIVE_PATH'));
+	assert.ok(appDetailPageSource.includes('端口预估 {monthlyPrice}'));
 	for (const forbiddenLiteral of [
 		'20.93',
 		'22.26',
@@ -372,4 +384,19 @@ test('existing 4 ad landing pages implement hero refinements, SSOT pricing, and 
 			`app-store/[slug]/page.tsx must not hardcode price or preset literal: ${forbiddenLiteral}`,
 		);
 	}
+
+	const downloadContentSource = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/downloads/sections/DownloadContent.tsx'),
+		'utf8',
+	);
+	assert.ok(downloadContentSource.includes("calculateTierCost('astrbot-basic', 'bja')"));
+	assert.ok(
+		/预估\s+\{formatCny\(astrbotBasicBja\.dailyAverage\)\}\s*\/天起/.test(downloadContentSource),
+		'DownloadContent banner must derive daily estimate from SSOT',
+	);
+	assert.ok(
+		/预估 ¥\$\{price\} \/ 月/.test(downloadContentSource),
+		'DownloadContent comparison bar must mark Sealos price as estimated',
+	);
+	assert.equal(downloadContentSource.includes('0.33'), false, 'DownloadContent must not hardcode stale ¥0.33/day');
 });

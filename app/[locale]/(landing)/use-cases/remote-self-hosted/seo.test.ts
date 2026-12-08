@@ -46,11 +46,21 @@ test('remote-self-hosted derives prices from SSOT without hardcoded literals and
 	const rustdeskPrice = formatCny(rustdeskBja.monthlyTotal);
 	const trafficPrice = formatCny(getNetworkPricePerGiB('bja'));
 
-	assert.ok(REMOTE_SELF_HOSTED_META.description.includes(rustdeskPrice));
-	assert.ok(REMOTE_SELF_HOSTED_PAGE_CONFIG.hero.rewardBadge.includes(rustdeskPrice));
+	assert.ok(REMOTE_SELF_HOSTED_META.description.includes(`预估 ${rustdeskPrice}/月起`));
+	assert.ok(REMOTE_SELF_HOSTED_PAGE_CONFIG.hero.rewardBadge.includes(`预估 ${rustdeskPrice}/月起`));
 	assert.ok(
-		REMOTE_SELF_HOSTED_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice.includes(rustdeskPrice)),
-		'pricing card must show computed rustdesk monthly price',
+		REMOTE_SELF_HOSTED_PAGE_CONFIG.pricing.cards.some((card) => card.monthlyPrice === `${rustdeskPrice}/月起`),
+		'pricing card must show computed rustdesk monthly price with /月起 suffix',
+	);
+	assert.ok(
+		REMOTE_SELF_HOSTED_PAGE_CONFIG.pricing.cards.every((card) =>
+			card.breakdown.every((row) => !row.value.includes('/月') || row.value.includes('预估')),
+		),
+		'monthly pricing breakdown items must explicitly mark estimated prices',
+	);
+	assert.ok(
+		REMOTE_SELF_HOSTED_PAGE_CONFIG.pricing.footnote?.includes('预估'),
+		'pricing footnote must clarify estimated billing',
 	);
 	assert.ok(
 		REMOTE_SELF_HOSTED_PAGE_CONFIG.pricing.trafficNote?.includes(trafficPrice),

@@ -97,7 +97,7 @@ test('migrate-from-zeabur route is registered in sitemap, SEO canonical, llms.tx
 
 	const liteBja = calculateZeaburTierCost('lite', 'bja');
 	const expectedPrice = formatCny(liteBja.monthlyTotal);
-	assert.ok(ZEABUR_GEO_DEFINITION_BLOCK.includes(expectedPrice));
+	assert.ok(ZEABUR_GEO_DEFINITION_BLOCK.includes(`预估 ${expectedPrice}/月起`));
 
 	const { buildLlmsTxt } = await import('../../../../../libs/seo/llms.ts');
 	const llms = buildLlmsTxt();
@@ -174,4 +174,16 @@ test('migrate-from-zeabur route is registered in sitemap, SEO canonical, llms.tx
 	);
 	assert.ok(configSource.includes('https://zeabur.com/blogs/migrate-from-zeabur.md'));
 	assert.ok(configSource.includes('与 Zeabur 官方无隶属关系'));
+
+	const costEstimatorSource = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/migrate-from-zeabur/components/CostEstimatorClient.tsx'),
+		'utf8',
+	);
+	assert.ok(
+		costEstimatorSource.includes('预估价') &&
+			/预估\s+<span data-cost-kpi-value='daily'>\{formatCny\(breakdown\.dailyAverage\)\}<\/span>\s*\/\s*天/.test(
+				costEstimatorSource,
+			),
+		'migrate-from-zeabur CostEstimatorClient must label monthly and daily prices as estimates',
+	);
 });

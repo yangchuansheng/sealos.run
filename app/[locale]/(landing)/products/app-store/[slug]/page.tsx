@@ -127,7 +127,7 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 											: '模板包含：WSS 信令 + Coturn 中继 + Web 管理后台（浏览器远控需先准备受控设备）'}
 									</p>
 									<p className='text-muted-foreground text-xs leading-relaxed sm:text-sm'>
-										{cost.regionLabel}按上限含 {cost.preset.ports} 端口约 {monthlyPrice}
+										{cost.regionLabel}按上限含 {cost.preset.ports} 端口预估 {monthlyPrice}
 										/月起（首登实名送 ¥{ZEABUR_CREDIT_CNY} 体验金，中继流量 {trafficRate}
 										/GiB 另计）
 									</p>

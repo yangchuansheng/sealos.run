@@ -157,7 +157,10 @@ export function CostEstimatorClient({ tierId: controlledTierId, onTierChange }: 
 							</fieldset>
 						</div>
 
-						<div className='mt-5 flex items-baseline gap-2'>
+						<div className='mt-5 flex flex-wrap items-baseline gap-2'>
+							<span className='self-center rounded-md bg-zinc-200/75 px-2 py-0.5 text-xs font-medium text-zinc-600'>
+								预估价
+							</span>
 							<span
 								data-cost-kpi-value='monthly'
 								className='text-foreground text-[44px] leading-none font-semibold tracking-tight tabular-nums sm:text-[48px]'
@@ -168,8 +171,8 @@ export function CostEstimatorClient({ tierId: controlledTierId, onTierChange }: 
 						</div>
 
 						<p className='mt-2.5 text-xs text-zinc-500 tabular-nums'>
-							约 <span data-cost-kpi-value='daily'>{formatCny(breakdown.dailyAverage)}</span> / 天 · 首登
-							¥{DAFEIYU_CREDIT_CNY} 可用约{' '}
+							预估 <span data-cost-kpi-value='daily'>{formatCny(breakdown.dailyAverage)}</span> / 天 ·
+							首登 ¥{DAFEIYU_CREDIT_CNY} 可用约{' '}
 							<span data-cost-kpi-value='days'>{breakdown.creditCoverageDays}</span> 天
 						</p>
 
@@ -189,7 +192,7 @@ export function CostEstimatorClient({ tierId: controlledTierId, onTierChange }: 
 						<div className='flex items-center justify-between'>
 							<dt className='text-zinc-500'>算力与持久存储（720h）</dt>
 							<dd className='text-foreground font-medium tabular-nums'>
-								{formatCny(breakdown.computeAndStorageMonthly)} 起 / 月
+								预估 {formatCny(breakdown.computeAndStorageMonthly)} 起 / 月
 							</dd>
 						</div>
 						<div className='flex items-center justify-between'>

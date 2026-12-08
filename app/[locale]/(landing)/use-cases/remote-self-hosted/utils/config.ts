@@ -30,7 +30,7 @@ const trafficPerGiB = formatCny(getNetworkPricePerGiB(REGION_ID));
 
 export const REMOTE_SELF_HOSTED_META = {
 	title: '自建开源远程桌面服务端 — 从 RustDesk 部署到首次连接 | Sealos',
-	description: `在 Sealos 一键部署开源远程桌面服务端（RustDesk hbbs 会合 + hbbr 中继），持久化密钥与 TCP 网关自动就绪；${regionLabel}含 ${rustdeskPorts} 个公网端口约 ${rustdeskMonthly}/月起，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金，按步骤完成客户端接入与首次连接。`,
+	description: `在 Sealos 一键部署开源远程桌面服务端（RustDesk hbbs 会合 + hbbr 中继），持久化密钥与 TCP 网关自动就绪；${regionLabel}含 ${rustdeskPorts} 个公网端口预估 ${rustdeskMonthly}/月起，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金，按步骤完成客户端接入与首次连接。`,
 	datePublished: '2026-12-07',
 	dateModified: '2026-12-07',
 } as const;
@@ -57,7 +57,7 @@ export const REMOTE_SELF_HOSTED_PAGE_CONFIG: TopicPageConfig = {
 			trackEvent: 'cta_click',
 			trackLabel: 'remote_self_hosted_hero_detail',
 		},
-		rewardBadge: `首登实名送 ¥${ZEABUR_CREDIT_CNY} · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · ${regionLabel}含 ${rustdeskPorts} 端口约 ${rustdeskMonthly}/月起（不含中继流量）`,
+		rewardBadge: `首登实名送 ¥${ZEABUR_CREDIT_CNY} · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · ${regionLabel}含 ${rustdeskPorts} 端口预估 ${rustdeskMonthly}/月起（不含中继流量）`,
 		highlights: ['hbbs 会合 + hbbr 中继', '密钥持久化不丢失', '按量计费随时启停'],
 		architecture: {
 			sourceLabel: '你的两台远控设备',
@@ -143,7 +143,7 @@ export const REMOTE_SELF_HOSTED_PAGE_CONFIG: TopicPageConfig = {
 	pricing: {
 		id: 'pricing',
 		heading: '算力、端口与中继流量透明核算',
-		subtitle: `按模板默认资源配置核算${regionFullLabel} 720 小时/月参考价，不隐藏端口费用。`,
+		subtitle: `按模板默认资源配置估算${regionFullLabel} 720 小时/月费用，不隐藏端口费用。`,
 		creditBanner: `首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金（约覆盖 ${rustdeskBja.creditCoverageDays} 天常驻）· 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY}`,
 		cards: [
 			{
@@ -151,20 +151,23 @@ export const REMOTE_SELF_HOSTED_PAGE_CONFIG: TopicPageConfig = {
 				badge: '官方模板默认配置',
 				title: rustdeskBja.preset.label,
 				specSummary: rustdeskBja.preset.specSummary,
-				monthlyPrice: `约 ${rustdeskMonthly}/月起`,
+				monthlyPrice: `${rustdeskMonthly}/月起`,
 				dailyPrice: rustdeskDaily,
 				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${rustdeskBja.creditCoverageDays} 天`,
 				highlighted: true,
 				breakdown: [
-					{ label: `算力 + ${rustdeskStorage} 持久卷（720h/月）`, value: `${rustdeskComputeStorage}/月` },
-					{ label: `${rustdeskPorts} 个公网端口（720h/月）`, value: `${rustdeskPort}/月` },
+					{
+						label: `算力 + ${rustdeskStorage} 持久卷（720h/月）`,
+						value: `预估 ${rustdeskComputeStorage}/月`,
+					},
+					{ label: `${rustdeskPorts} 个公网端口（720h/月）`, value: `预估 ${rustdeskPort}/月` },
 					{ label: '跨网受限走中继的出网流量', value: `${trafficPerGiB}/GiB（按实际消耗另计）` },
 				],
 				note: '打洞直连成功时画面流量不经过云服务器，不消耗中继出网流量；不用时暂停实例即停止算力与端口扣费。',
 			},
 		],
 		trafficNote: `中继流量按实际出网消耗计费（${regionLabel} ${trafficPerGiB}/GiB），直连成功时不产生中继流量费。`,
-		footnote: `以上为${regionFullLabel}按模板默认资源配置核算的按量参考价（含算力、${rustdeskStorage} 持久卷与 ${rustdeskPorts} 个公网端口），不含实际公网中继流量（${trafficPerGiB}/GiB 按实际消耗另计）；暂停实例即停止算力与端口扣费，可在控制台按实际并发调低或调高资源配额，最终以控制台账单为准。`,
+		footnote: `以上为${regionFullLabel}按模板默认资源配置计算的按量预估价（含算力、${rustdeskStorage} 持久卷与 ${rustdeskPorts} 个公网端口），不含实际公网中继流量（${trafficPerGiB}/GiB 按实际消耗另计）；暂停实例即停止算力与端口扣费，可在控制台按实际并发调低或调高资源配额，最终以控制台账单为准。`,
 		links: [
 			{
 				label: '查看按量计费与区域单价',
