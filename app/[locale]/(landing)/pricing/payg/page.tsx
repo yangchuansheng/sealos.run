@@ -7,17 +7,21 @@ import { CalculatorSection } from './sections/CalculatorSection';
 import { CTASection } from './sections/CTASection';
 import { FAQSection } from './sections/FAQSection';
 import { HeroSection } from './sections/HeroSection';
+import { RegionPricingTableSection } from './sections/RegionPricingTableSection';
+import { formatUnitPriceCny, getLowestCpuRegionMeta } from './utils/payg.config';
 import { paygFaqs } from './utils/payg.faq';
 
 const PAGE_PATH = '/pricing/payg';
 
 export const revalidate = 300;
 
+const lowestCpuRegion = getLowestCpuRegionMeta();
+const lowestCpuPrice = formatUnitPriceCny(lowestCpuRegion.prices.cpuCoreHour);
+
 const metadataByLocale = {
 	zh: {
 		title: '低成本云服务器，0.5 核起按小时计费 - 应用部署成本计算器 - Sealos',
-		description:
-			'Sealos 按量计费云服务器，CPU 低至 ¥0.017/核·小时，0.5 核轻量配置即可起步，暂停不计费。在线计算器实时估算官网、SaaS、数据库与 AI 应用的部署成本，首登 Sealos Desktop 实名即领 ¥10 永久有效体验金。',
+		description: `Sealos 按量计费云服务器，CPU 低至 ${lowestCpuPrice}/核·小时（${lowestCpuRegion.label}），0.5 核轻量配置即可起步，暂停不计费。在线计算器实时估算官网、SaaS、数据库与 AI 应用的部署成本，首登 Sealos Desktop 实名即领 ¥10 永久有效体验金。`,
 		locale: 'zh_CN',
 	},
 } as const;
@@ -117,6 +121,10 @@ export default async function PaygPricingPage({ params }: { params: Promise<{ lo
 					downloads={downloads}
 					downloadsEnabled={appDownloadsEnabled}
 				/>
+			</section>
+
+			<section className='container mx-auto px-6 pt-16'>
+				<RegionPricingTableSection />
 			</section>
 
 			<section className='container mx-auto px-6 py-16'>

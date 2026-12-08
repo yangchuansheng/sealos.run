@@ -61,7 +61,10 @@
 					"tryDifferentKeywords": "尝试使用不同的关键词或清除搜索",
 					"searching": "搜索中...",
 					"readingTime": "{minutes} 分钟阅读",
-					"views": "{views} 次查看"
+					"views": "{views} 次查看",
+					"paginationLabel": "Blog pagination",
+					"previousPage": "上一页",
+					"nextPage": "下一页"
 				},
 				"ctaBanner": {
 					"title": "Sealos",

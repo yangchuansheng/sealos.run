@@ -2,12 +2,14 @@
 
 import { debounce } from 'radash';
 import React from 'react';
+import { getBlogTotalPages, sliceBlogPostsForPage } from '@/libs/blog/pagination';
 import type { BlogCategory, PublicBlogPost } from '@/libs/blog/types';
 import { isRoutingLocale } from '@/libs/i18n/routing';
 
 interface UseCategoriesAndListProps {
 	initialCategories: BlogCategory[];
 	initialPosts: PublicBlogPost[];
+	initialPage?: number;
 	locale: string;
 }
 
@@ -21,12 +23,14 @@ interface UseCategoriesAndListProps {
 export function useCategoriesAndList({
 	initialCategories: _initialCategories,
 	initialPosts,
+	initialPage = 1,
 	locale,
 }: UseCategoriesAndListProps) {
 	const [selectedCategory, setSelectedCategory] = React.useState<string | null>(null);
 	const [isSearchOpen, setIsSearchOpen] = React.useState(false);
 	const [searchQuery, setSearchQuery] = React.useState('');
 	const [searchResults, setSearchResults] = React.useState<PublicBlogPost[]>([]);
+	const [clientPage, setClientPage] = React.useState(1);
 	const [isPending, startTransition] = React.useTransition();
 
 	const filteredPosts = React.useMemo(() => {
@@ -36,6 +40,13 @@ export function useCategoriesAndList({
 
 	const isSearching = searchQuery.trim().length > 0;
 	const displayPosts = isSearching ? searchResults : filteredPosts;
+	const isServerPaginated = !selectedCategory && !isSearching;
+	const totalPages = getBlogTotalPages(displayPosts.length);
+	const activePage = Math.min(isServerPaginated ? initialPage : clientPage, totalPages);
+	const paginatedPosts = React.useMemo(
+		() => sliceBlogPostsForPage(displayPosts, activePage),
+		[displayPosts, activePage],
+	);
 
 	const stripLocalePrefix = React.useCallback((url: string): string => {
 		const segments = url.split('/');
@@ -142,6 +153,7 @@ export function useCategoriesAndList({
 	const handleSearchInput = React.useCallback(
 		(query: string) => {
 			setSearchQuery(query);
+			setClientPage(1);
 
 			if (!query.trim()) {
 				debouncedSearchRef.current?.cancel();
@@ -179,11 +191,13 @@ export function useCategoriesAndList({
 		setIsSearchOpen(false);
 		setSearchQuery('');
 		setSearchResults([]);
+		setClientPage(1);
 	}, [createDebouncedSearch]);
 
 	const handleSelectCategory = React.useCallback(
 		(category: string | null) => {
 			setSelectedCategory(category);
+			setClientPage(1);
 			if (!isSearchOpen || !searchQuery.trim()) {
 				setSearchQuery('');
 				setSearchResults([]);
@@ -196,10 +210,14 @@ export function useCategoriesAndList({
 		selectedCategory,
 		isSearchOpen,
 		searchQuery,
-		displayPosts,
+		displayPosts: paginatedPosts,
+		activePage,
+		totalPages,
+		isServerPaginated,
 		isSearching,
 		isPending,
 		setIsSearchOpen,
+		setClientPage,
 		handleSearchInput,
 		handleCloseSearch,
 		handleSelectCategory,

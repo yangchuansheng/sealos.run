@@ -49,6 +49,38 @@ export const unitPricesByRegion: Record<RegionId, UnitPrices> = {
 	},
 };
 
+const unitPriceCnyFormatter = new Intl.NumberFormat('zh-CN', {
+	style: 'currency',
+	currency: 'CNY',
+	currencyDisplay: 'narrowSymbol',
+	minimumFractionDigits: 0,
+	maximumFractionDigits: 6,
+});
+
+export interface RegionPricingSummary {
+	regionId: RegionId;
+	prices: UnitPrices;
+}
+
+export function getLowestCpuRegion(): RegionPricingSummary {
+	const entries = Object.entries(unitPricesByRegion) as Array<[RegionId, UnitPrices]>;
+	const first = entries[0];
+	if (!first) {
+		throw new Error('unitPricesByRegion must define at least one region');
+	}
+	let lowest: RegionPricingSummary = { regionId: first[0], prices: first[1] };
+	for (const [regionId, prices] of entries.slice(1)) {
+		if (prices.cpuCoreHour < lowest.prices.cpuCoreHour) {
+			lowest = { regionId, prices };
+		}
+	}
+	return lowest;
+}
+
+export function formatUnitPriceCny(value: number): string {
+	return unitPriceCnyFormatter.format(value);
+}
+
 export function formatCny(value: number): string {
 	return `¥${value.toFixed(2)}`;
 }

@@ -77,6 +77,8 @@ test('buildSitemapEntries includes legal routes, deduplicates /docs, strips defa
 	assert.equal(badBlog?.lastModified, undefined);
 	assert.equal(noDateApp?.lastModified, undefined);
 	assert.ok(validBlog?.lastModified instanceof Date);
+	assert.equal(validBlog?.changeFrequency, 'weekly');
+	assert.equal(validBlog?.priority, 0.8);
 
 	const multiLocaleEntries = buildSitemapEntries({
 		siteUrl: 'https://sealos.cn',
@@ -146,7 +148,11 @@ test('blog sitemap builds valid entries, stays isolated in /blog/sitemap.xml, an
 		['https://sealos.cn/blog/post-a', 'https://sealos.cn/blog/bad-date'],
 	);
 	assert.ok(entries[0]?.lastModified instanceof Date);
+	assert.equal(entries[0]?.changeFrequency, 'weekly');
+	assert.equal(entries[0]?.priority, 0.8);
 	assert.equal(entries[1]?.lastModified, undefined);
+	assert.equal(entries[1]?.changeFrequency, 'weekly');
+	assert.equal(entries[1]?.priority, 0.8);
 
 	const mainSitemap = await fs.readFile(path.join(repoRoot, 'app/sitemap.ts'), 'utf8');
 	assert.equal(mainSitemap.includes('getAllPosts'), false, 'main /sitemap.xml must not couple to dynamic blog S3');

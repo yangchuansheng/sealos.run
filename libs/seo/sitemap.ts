@@ -50,7 +50,7 @@ const STATIC_SITEMAP_ROUTES: ReadonlyArray<{
 	{ path: '/products/aiproxy', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.8 },
 	{ path: '/products/oss', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.8 },
 	{ path: '/products/launchpad', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/blog', lastModified: '2026-12-08T11:50:00Z', changeFrequency: 'daily', priority: 0.7 },
+	{ path: '/blog', lastModified: '2026-12-09T00:00:00Z', changeFrequency: 'daily', priority: 0.8 },
 	{
 		path: '/legal/terms-of-service',
 		lastModified: '2026-12-03T06:44:42Z',
@@ -176,8 +176,8 @@ export function buildBlogSitemapEntries(input: {
 		entries.push({
 			url,
 			...(lastModified ? { lastModified } : {}),
-			changeFrequency: 'monthly',
-			priority: 0.6,
+			changeFrequency: 'weekly',
+			priority: 0.8,
 		});
 	}
 
@@ -242,8 +242,8 @@ export function buildSitemapEntries(input: {
 		const path = normalizeRoutePath(post.url, defaultLocale);
 		pushUnique(path, {
 			...(lastModified ? { lastModified } : {}),
-			changeFrequency: 'monthly',
-			priority: 0.6,
+			changeFrequency: 'weekly',
+			priority: 0.8,
 		});
 	}
 

@@ -76,6 +76,36 @@ const config: NextConfig = {
 				statusCode: 301,
 			},
 			{
+				source: '/products/app-store/postgresql',
+				destination: '/products/database',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/products/app-store/postgresql',
+				destination: '/products/database',
+				statusCode: 301,
+			},
+			{
+				source: '/en/products/app-store/postgresql',
+				destination: '/products/database',
+				statusCode: 301,
+			},
+			{
+				source: '/blog/page/1',
+				destination: '/blog',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/blog/page/1',
+				destination: '/blog',
+				statusCode: 301,
+			},
+			{
+				source: '/en/blog/page/1',
+				destination: '/blog',
+				statusCode: 301,
+			},
+			{
 				source: '/rss.xml',
 				destination: '/blog/rss.xml',
 				statusCode: 301,

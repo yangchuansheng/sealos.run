@@ -19,9 +19,9 @@ const AIPROXY_DOC_HREF = '/docs/guides/ai-proxy';
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
+	const modelCount = getAiproxyModels().length;
 	const title = 'AI Proxy - 全球 AI 大模型统一接入平台，一键生成 API Key - Sealos';
-	const description =
-		'Sealos AI Proxy 用一个 API Key 接入 100+ 主流大模型，覆盖语言、语音、图片、视频等多模态能力。统一计费、按量付费，免去多平台密钥管理，快速集成到你的 AI 应用。';
+	const description = `Sealos AI Proxy 用一个 API Key 接入 ${modelCount} 款主流大模型，覆盖语言、语音、图片、视频等多模态能力。统一计费、按量付费，免去多平台密钥管理，快速集成到你的 AI 应用。`;
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -62,7 +62,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function AiproxyPage() {
-	const packedModels = packAiproxyModels(getAiproxyModels());
+	const models = getAiproxyModels();
+	const modelCount = models.length;
+	const packedModels = packAiproxyModels(models);
 	const jsonLd = {
 		'@context': 'https://schema.org',
 		'@graph': [
@@ -71,8 +73,7 @@ export default async function AiproxyPage() {
 				'@id': `${SITE_URL}${PAGE_PATH}#webpage`,
 				url: `${SITE_URL}${PAGE_PATH}`,
 				name: 'AI Proxy',
-				description:
-					'Sealos AI Proxy 用一个 API Key 接入 100+ 主流大模型，覆盖语言、语音、图片、视频等多模态能力。统一计费、按量付费，免去多平台密钥管理，快速集成到你的 AI 应用。',
+				description: `Sealos AI Proxy 用一个 API Key 接入 ${modelCount} 款主流大模型，覆盖语言、语音、图片、视频等多模态能力。统一计费、按量付费，免去多平台密钥管理，快速集成到你的 AI 应用。`,
 				inLanguage: 'zh-CN',
 			},
 			{
@@ -137,7 +138,7 @@ export default async function AiproxyPage() {
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
 			<section className='container mx-auto px-6 pt-16 pb-6'>
-				<HeroSection />
+				<HeroSection modelCount={modelCount} />
 			</section>
 
 			<section className='container mx-auto px-6 py-16'>

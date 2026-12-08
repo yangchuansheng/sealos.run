@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { HeroBgImage } from '../assets';
 
-export function HeroSection() {
+export function HeroSection({ modelCount }: { modelCount: number }) {
 	return (
 		<div className='relative flex min-h-120 flex-col gap-20 py-12'>
 			<div className='absolute -z-10 h-full w-full'>
@@ -20,7 +20,7 @@ export function HeroSection() {
 					接入平台
 				</h1>
 				<p className='text-muted-foreground text-lg lg:text-xl'>
-					一键生成 API Key，覆盖 100+ 语言 / 语音 / 图片 / 视频等多模态模型。
+					一键生成 API Key，覆盖 {modelCount} 款语言 / 语音 / 图片 / 视频等多模态模型。
 				</p>
 			</div>
 			<div className='flex flex-col gap-4 sm:flex-row'>

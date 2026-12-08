@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { DefaultBlogCoverImage } from '@/assets';
 import { FramedCalendarIcon, FramedClockIcon, PersonIcon, SearchIcon, XIcon } from '@/assets/icons';
 import { formatDate } from '@/libs/blog/date-utils';
+import { buildBlogPageHref, buildPaginationTokens } from '@/libs/blog/pagination';
 import type { BlogCategory, PublicBlogPost } from '@/libs/blog/types';
 import { Icon } from '@/libs/components/ui/icon';
 import { useTranslations } from '@/libs/i18n/client';
@@ -14,6 +15,7 @@ import { useCategoriesAndList } from '../utils/useCategoriesAndList';
 interface CategoriesAndListViewProps {
 	initialCategories: BlogCategory[];
 	initialPosts: PublicBlogPost[];
+	initialPage?: number;
 	locale: string;
 }
 
@@ -149,7 +151,7 @@ function PostList({
 
 	return (
 		<div className='grid grid-cols-2 gap-5'>
-			{posts.slice(0, 6).map((post) => (
+			{posts.map((post) => (
 				<Link
 					key={post.url}
 					href={post.url}
@@ -216,19 +218,132 @@ function PostList({
 	);
 }
 
-export default function CategoriesAndListView({ initialCategories, initialPosts, locale }: CategoriesAndListViewProps) {
+function PaginationNav({
+	activePage,
+	totalPages,
+	isServerPaginated,
+	onSelectClientPage,
+}: {
+	activePage: number;
+	totalPages: number;
+	isServerPaginated: boolean;
+	onSelectClientPage: (page: number) => void;
+}) {
+	const t = useTranslations('pages.blog.sections.categoriesAndList');
+
+	if (totalPages <= 1) {
+		return null;
+	}
+
+	const tokens = buildPaginationTokens(activePage, totalPages);
+	const baseButtonClass =
+		'inline-flex h-10 min-w-10 items-center justify-center rounded-full border px-4 text-sm transition-colors';
+	const activeClass = 'border-primary bg-muted text-primary font-medium';
+	const inactiveClass = 'border-border bg-primary-foreground text-muted-foreground hover:border-primary';
+	const disabledClass = 'border-border bg-primary-foreground text-muted-foreground/50 cursor-not-allowed';
+
+	const renderPageAction = (targetPage: number, label: string, key: string, isCurrent = false) => {
+		if (isCurrent) {
+			return (
+				<span
+					key={key}
+					aria-current='page'
+					className={cn(baseButtonClass, activeClass)}
+				>
+					{label}
+				</span>
+			);
+		}
+		if (isServerPaginated) {
+			return (
+				<Link
+					key={key}
+					href={buildBlogPageHref(targetPage)}
+					className={cn(baseButtonClass, inactiveClass)}
+				>
+					{label}
+				</Link>
+			);
+		}
+		return (
+			<button
+				key={key}
+				type='button'
+				onClick={() => onSelectClientPage(targetPage)}
+				className={cn(baseButtonClass, inactiveClass)}
+			>
+				{label}
+			</button>
+		);
+	};
+
+	return (
+		<nav
+			aria-label={t('paginationLabel')}
+			className='mt-10 flex flex-wrap items-center justify-center gap-2'
+		>
+			{activePage > 1 ? (
+				renderPageAction(activePage - 1, t('previousPage'), 'prev')
+			) : (
+				<span
+					aria-disabled='true'
+					className={cn(baseButtonClass, disabledClass)}
+				>
+					{t('previousPage')}
+				</span>
+			)}
+
+			{tokens.map((token) => {
+				if (token === 'ellipsis-start' || token === 'ellipsis-end') {
+					return (
+						<span
+							key={token}
+							className='text-muted-foreground px-2 text-sm'
+							aria-hidden='true'
+						>
+							…
+						</span>
+					);
+				}
+				return renderPageAction(token, String(token), `page-${token}`, token === activePage);
+			})}
+
+			{activePage < totalPages ? (
+				renderPageAction(activePage + 1, t('nextPage'), 'next')
+			) : (
+				<span
+					aria-disabled='true'
+					className={cn(baseButtonClass, disabledClass)}
+				>
+					{t('nextPage')}
+				</span>
+			)}
+		</nav>
+	);
+}
+
+export default function CategoriesAndListView({
+	initialCategories,
+	initialPosts,
+	initialPage = 1,
+	locale,
+}: CategoriesAndListViewProps) {
 	const {
 		selectedCategory,
 		isSearchOpen,
 		searchQuery,
 		displayPosts,
+		activePage,
+		totalPages,
+		isServerPaginated,
 		isSearching,
 		isPending,
 		setIsSearchOpen,
+		setClientPage,
 		handleSearchInput,
 		handleCloseSearch,
 		handleSelectCategory,
-	} = useCategoriesAndList({ initialCategories, initialPosts, locale });
+	} = useCategoriesAndList({ initialCategories, initialPosts, initialPage, locale });
 	const t = useTranslations('pages.blog.sections.categoriesAndList');
 
 	return (
@@ -263,6 +378,12 @@ export default function CategoriesAndListView({ initialCategories, initialPosts,
 						locale={locale}
 						isSearching={isSearching}
 						searchQuery={searchQuery}
+					/>
+					<PaginationNav
+						activePage={activePage}
+						totalPages={totalPages}
+						isServerPaginated={isServerPaginated}
+						onSelectClientPage={setClientPage}
 					/>
 				</div>
 			</div>

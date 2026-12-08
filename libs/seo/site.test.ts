@@ -1133,3 +1133,99 @@ test('P1 blog, product, solutions, about-us, and use-cases CRO & mobile layout c
 
 	assert.ok(useCasesPage.includes('<DownloadButtons'), '/use-cases must render direct DownloadButtons');
 });
+
+test('P0-1 blog crawlability and P0-2 (#86) database/aiproxy/payg/postgresql contracts', async () => {
+	const [
+		blogPage,
+		blogPaginatedPage,
+		blogListView,
+		blogSync,
+		databasesSection,
+		aiproxyPage,
+		aiproxyHero,
+		paygPage,
+		paygHero,
+		paygRegionTable,
+		nextConfig,
+	] = await Promise.all([
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/page/[page]/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/components/CategoriesAndListView.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/blog/sync.ts'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/products/database/sections/DatabasesSection.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/aiproxy/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/aiproxy/sections/HeroSection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/pricing/payg/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/pricing/payg/sections/HeroSection.tsx'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/pricing/payg/sections/RegionPricingTableSection.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8'),
+	]);
+
+	assert.equal(blogPage.includes('searchParams'), false, '/blog must stay ISR without reading searchParams');
+	assert.ok(blogPaginatedPage.includes('export const revalidate = 30;'), '/blog/page/[page] must configure ISR');
+	assert.ok(
+		blogPaginatedPage.includes('export function generateStaticParams() {\n\treturn [];\n}'),
+		'/blog/page/[page] must export empty generateStaticParams for on-demand ISR',
+	);
+	assert.equal(blogListView.includes('posts.slice(0, 6)'), false, '/blog list must not truncate posts at 6');
+	assert.ok(
+		blogListView.includes('buildBlogPageHref('),
+		'/blog list must render SSR crawlable pagination links via buildBlogPageHref',
+	);
+	assert.ok(
+		blogSync.includes("revalidatePath('/[locale]/(landing)/blog/page/[page]', 'page')"),
+		'blog sync must revalidate paginated blog routes on publish/offline',
+	);
+
+	assert.match(databasesSection, /name:\s*'PostgreSQL'[\s\S]*?version:\s*'v16\.1'/);
+	assert.match(databasesSection, /name:\s*'MongoDB'[\s\S]*?version:\s*'v7\.0'/);
+	assert.match(databasesSection, /name:\s*'MySQL'[\s\S]*?version:\s*'v8\.0\.31'/);
+
+	assert.equal(
+		aiproxyPage.includes('100+'),
+		false,
+		'/products/aiproxy page must not hardcode stale 100+ model count',
+	);
+	assert.equal(
+		aiproxyHero.includes('100+'),
+		false,
+		'/products/aiproxy hero must not hardcode stale 100+ model count',
+	);
+	assert.ok(
+		aiproxyPage.includes('getAiproxyModels().length') && aiproxyPage.includes('modelCount={modelCount}'),
+		'/products/aiproxy must derive metadata, JSON-LD, and Hero model counts from getAiproxyModels()',
+	);
+
+	assert.equal(paygPage.includes('¥0.017/'), false, '/pricing/payg metadata must not hardcode stale ¥0.017');
+	assert.equal(paygHero.includes('¥0.017/'), false, '/pricing/payg hero must not hardcode stale ¥0.017');
+	assert.ok(
+		paygPage.includes('getLowestCpuRegionMeta()') && paygHero.includes('getLowestCpuRegionMeta()'),
+		'/pricing/payg metadata and Hero must derive lowest CPU price and region from SSOT',
+	);
+	assert.ok(
+		paygPage.includes('<RegionPricingTableSection />'),
+		'/pricing/payg must render SSR multi-region pricing table',
+	);
+	assert.equal(
+		paygRegionTable.includes("'use client'"),
+		false,
+		'RegionPricingTableSection must stay a Server Component for SSR crawlability',
+	);
+
+	for (const expected of [
+		"source: '/products/app-store/postgresql'",
+		"source: '/zh/products/app-store/postgresql'",
+		"source: '/en/products/app-store/postgresql'",
+		"source: '/blog/page/1'",
+		"source: '/zh/blog/page/1'",
+		"source: '/en/blog/page/1'",
+	]) {
+		assert.ok(nextConfig.includes(expected), `next.config.ts missing 1-hop 301 redirect ${expected}`);
+	}
+});

@@ -1,6 +1,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildComputeCostComparison, formatCreditCoverage, MONTHLY_HOURS, unitPricesByRegion } from './payg-prices.ts';
+import {
+	buildComputeCostComparison,
+	formatCreditCoverage,
+	formatUnitPriceCny,
+	getLowestCpuRegion,
+	MONTHLY_HOURS,
+	unitPricesByRegion,
+} from './payg-prices.ts';
+
+test('getLowestCpuRegion and formatUnitPriceCny derive lowest CPU region and exact unit price from SSOT', () => {
+	const lowest = getLowestCpuRegion();
+	assert.equal(lowest.regionId, 'bja');
+	assert.equal(lowest.prices.cpuCoreHour, unitPricesByRegion.bja.cpuCoreHour);
+	assert.equal(formatUnitPriceCny(unitPricesByRegion.bja.cpuCoreHour), '¥0.017125');
+	assert.equal(formatUnitPriceCny(unitPricesByRegion.gzg.cpuCoreHour), '¥0.01742');
+	assert.equal(formatUnitPriceCny(unitPricesByRegion.hzh.cpuCoreHour), '¥0.027671');
+	assert.equal(formatUnitPriceCny(unitPricesByRegion.sgp.cpuCoreHour), '¥0.067');
+});
 
 test('formatCreditCoverage formats multi-day, sub-day hourly, and sub-hour coverage accurately without flooring at 1 day', () => {
 	assert.equal(formatCreditCoverage(10, 0.150446), '2 天');

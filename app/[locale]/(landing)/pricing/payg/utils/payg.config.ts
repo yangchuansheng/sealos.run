@@ -1,14 +1,25 @@
 import { AlibabaCloudIcon, GoogleCloudIcon, TencentCloudIcon, VolcanoEngineIcon } from '@/assets/app-icons';
 import {
 	formatCreditCoverage,
+	formatUnitPriceCny,
 	GiB_BYTES,
+	getLowestCpuRegion,
 	MiB_BYTES,
 	type RegionId,
 	type UnitPrices,
 	unitPricesByRegion,
 } from '@/libs/pricing/payg-prices';
 
-export { formatCreditCoverage, GiB_BYTES, MiB_BYTES, type RegionId, type UnitPrices, unitPricesByRegion };
+export {
+	formatCreditCoverage,
+	formatUnitPriceCny,
+	getLowestCpuRegion,
+	GiB_BYTES,
+	MiB_BYTES,
+	type RegionId,
+	type UnitPrices,
+	unitPricesByRegion,
+};
 
 export interface RegionOption {
 	id: RegionId;
@@ -43,6 +54,18 @@ export const regions: RegionOption[] = [
 		vendorIcon: GoogleCloudIcon,
 	},
 ];
+
+export function getLowestCpuRegionMeta(): RegionOption & { prices: UnitPrices } {
+	const lowest = getLowestCpuRegion();
+	const option = regions.find((region) => region.id === lowest.regionId);
+	if (!option) {
+		throw new Error(`Missing region metadata for lowest-CPU region "${lowest.regionId}"`);
+	}
+	return {
+		...option,
+		prices: lowest.prices,
+	};
+}
 
 export type RuntimeUnit = 'hour' | 'day' | 'week' | 'month' | 'year';
 

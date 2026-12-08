@@ -11,17 +11,17 @@ const databases: Array<{
 }> = [
 	{
 		name: 'PostgreSQL',
-		version: 'v8.0.31',
+		version: 'v16.1',
 		icon: PostgresIcon,
 	},
 	{
 		name: 'MongoDB',
-		version: 'v16.1',
+		version: 'v7.0',
 		icon: MongodbIcon,
 	},
 	{
 		name: 'MySQL',
-		version: 'v7.0',
+		version: 'v8.0.31',
 		icon: MysqlIcon,
 	},
 	{

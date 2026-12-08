@@ -4,6 +4,7 @@ import { Badge } from '@/libs/components/ui/badge';
 import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { DownloadButtons } from '../../../downloads/components/DownloadButtons';
 import { HeroBgImage } from '../../assets';
+import { formatUnitPriceCny, getLowestCpuRegionMeta } from '../utils/payg.config';
 
 export function HeroSection({
 	downloads,
@@ -12,6 +13,8 @@ export function HeroSection({
 	downloads: DesktopDownloads;
 	downloadsEnabled: boolean;
 }) {
+	const lowestCpuRegion = getLowestCpuRegionMeta();
+	const lowestCpuPrice = formatUnitPriceCny(lowestCpuRegion.prices.cpuCoreHour);
 	const highlights = ['超低单价', '即开即用', '暂停不计费', '首登实名赠 ¥10 体验金'];
 
 	return (
@@ -32,7 +35,8 @@ export function HeroSection({
 					<span className='text-brand'>用多少付多少</span>
 				</h1>
 				<p className='text-muted-foreground max-w-xl text-lg'>
-					按小时计费，CPU 低至 ¥0.017/核·小时，0.5 核轻量配置即可起步，暂停不计费。
+					按小时计费，CPU 低至 {lowestCpuPrice}/核·小时（{lowestCpuRegion.label}
+					），0.5 核轻量配置即可起步，暂停不计费。
 				</p>
 
 				<div className='flex flex-wrap items-center gap-2'>
