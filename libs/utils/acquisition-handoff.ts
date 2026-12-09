@@ -17,6 +17,7 @@ export type AcquisitionContext = {
 	version: 1;
 	visitor_id?: string;
 	source?: AcquisitionSource;
+	landing_path?: string;
 	realm: 'china';
 	consent: AcquisitionConsent;
 };
@@ -381,16 +382,104 @@ export function decorateConsoleUrl(targetUrl: string, source?: AcquisitionSource
 	setIfMissing('msclkid', clickId(source.msclkid ?? null));
 	return changed ? url.toString() : targetUrl;
 }
+const AI_REFERRAL_HOSTS = new Set([
+	'chatgpt.com',
+	'chat.openai.com',
+	'claude.ai',
+	'perplexity.ai',
+	'www.perplexity.ai',
+	'chat.deepseek.com',
+	'deepseek.com',
+	'kimi.moonshot.cn',
+	'kimi.ai',
+	'kimi.com',
+	'www.kimi.com',
+	'doubao.com',
+	'www.doubao.com',
+	'yuanbao.tencent.com',
+	'metaso.cn',
+	'www.metaso.cn',
+	'gemini.google.com',
+	'copilot.microsoft.com',
+	'grok.com',
+	'chat.qwen.ai',
+	'tongyi.aliyun.com',
+]);
+
+const ORGANIC_SEARCH_HOST_PATTERNS = [
+	/^(?:www\.|m\.)?google\.[a-z]{2,3}(?:\.[a-z]{2})?$/i,
+	/^(?:www\.|m\.|wap\.)?baidu\.com$/i,
+	/^(?:www\.|cn\.|m\.)?bing\.com$/i,
+	/^(?:www\.|m\.)?sogou\.com$/i,
+	/^(?:www\.|m\.)?so\.com$/i,
+	/^(?:www\.|m\.)?sm\.cn$/i,
+	/^(?:www\.|m\.)?quark\.cn$/i,
+	/^(?:www\.|m\.)?duckduckgo\.com$/i,
+	/^(?:search\.)?yahoo\.com$/i,
+	/^(?:www\.|m\.)?yandex\.(?:com|ru)$/i,
+	/^search\.brave\.com$/i,
+	/^(?:www\.)?ecosia\.org$/i,
+] as const;
+
+const PAID_CLICK_ID_PARAMS = ['msclkid', 'e_keywordid', 'bd_vid', 'gclid', 'wbraid', 'gbraid'] as const;
+
+function deriveReferrerMedium(referrerHost: string): 'organic' | 'ai_referral' | undefined {
+	const normalized = referrerHost.toLowerCase();
+	if (AI_REFERRAL_HOSTS.has(normalized)) return 'ai_referral';
+	if (ORGANIC_SEARCH_HOST_PATTERNS.some((pattern) => pattern.test(normalized))) return 'organic';
+	return undefined;
+}
+
+function sanitizeLandingPath(value: unknown): string | undefined {
+	if (typeof value !== 'string') return undefined;
+	const safe = bounded(value, 160);
+	if (!safe || !safe.startsWith('/')) return undefined;
+	let decoded: string;
+	try {
+		decoded = decodeURIComponent(safe);
+	} catch {
+		return undefined;
+	}
+	for (const candidate of [safe, decoded]) {
+		if (
+			hasControlChars(candidate) ||
+			candidate.includes('//') ||
+			candidate.includes('\\') ||
+			candidate.includes('?') ||
+			candidate.includes('#') ||
+			candidate.includes('@') ||
+			hasPhoneOrLongDigits(candidate)
+		) {
+			return undefined;
+		}
+	}
+	return safe;
+}
+
+function extractLandingPath(href: string): string | undefined {
+	try {
+		return sanitizeLandingPath(new URL(href).pathname);
+	} catch {
+		return undefined;
+	}
+}
+
 export function resolveAcquisitionSource(runtime: Pick<AcquisitionRuntime, 'href' | 'referrer'>): AcquisitionSource {
 	const url = new URL(runtime.href);
 	const referrer = referrerHostname(runtime.referrer);
+	const utmSource = label(url.searchParams.get('utm_source'));
+	const externalReferrer = referrer && referrer !== url.hostname ? referrer : undefined;
+	const utmMedium = label(url.searchParams.get('utm_medium'));
+	const hasPaidClickId = PAID_CLICK_ID_PARAMS.some((key) => Boolean(url.searchParams.get(key)?.trim()));
+	const derivedMedium =
+		!utmSource && !hasPaidClickId && externalReferrer ? deriveReferrerMedium(externalReferrer) : undefined;
+	const medium = utmMedium ?? derivedMedium;
+	const campaign = label(url.searchParams.get('utm_campaign'));
 	return withOptionalAdFields(
 		{
-			source:
-				label(url.searchParams.get('utm_source')) ||
-				(referrer && referrer !== url.hostname ? referrer : 'direct'),
-			medium: label(url.searchParams.get('utm_medium')),
-			campaign: label(url.searchParams.get('utm_campaign')),
+			source: utmSource || externalReferrer || 'direct',
+			...(medium ? { medium } : {}),
+			...(campaign ? { campaign } : {}),
 		},
 		adParam(url.searchParams.get('utm_term')),
 		adParam(url.searchParams.get('utm_content')),
@@ -479,10 +568,12 @@ export function encodeAcquisitionCookie(context: AcquisitionContext): string {
 	if (!context.visitor_id) return '';
 	const cookieSource = coreCookieSource(context.source);
 	const payload: AcquisitionContext = {
-		...context,
+		version: context.version,
+		realm: context.realm,
+		visitor_id: context.visitor_id,
+		consent: context.consent,
 		...(cookieSource ? { source: cookieSource } : {}),
 	};
-	if (!cookieSource) delete payload.source;
 	if (new TextEncoder().encode(JSON.stringify(payload)).length > 1800) {
 		delete payload.source;
 	}
@@ -604,6 +695,7 @@ export function readAcquisitionContext(runtime: AcquisitionRuntime): Acquisition
 		const previous = object(readJson(runtime, SOURCE_KEY));
 		const sharedSource = storedCookieSource(shared?.['source']);
 		const localSource = visitor === localVisitor ? storedSource(previous?.['first_touch']) : undefined;
+		const sameJourney = visitor === localVisitor && (!sharedSource || sameCoreSource(localSource, sharedSource));
 		// The shared Cookie names the current 3-field journey across root/www origins;
 		// keep or capture origin-local ad params (term/content/msclkid) only when they belong to the same journey.
 		if (sharedSource) {
@@ -624,7 +716,19 @@ export function readAcquisitionContext(runtime: AcquisitionRuntime): Acquisition
 		} else {
 			context.source = localSource || captureSource(runtime);
 		}
-		runtime.storage.setItem(SOURCE_KEY, JSON.stringify({ version: 1, first_touch: context.source }));
+		const savedLandingPath = sameJourney ? sanitizeLandingPath(previous?.['landing_path']) : undefined;
+		const landingPath = savedLandingPath ?? extractLandingPath(runtime.href);
+		if (landingPath) {
+			context.landing_path = landingPath;
+		}
+		runtime.storage.setItem(
+			SOURCE_KEY,
+			JSON.stringify({
+				version: 1,
+				first_touch: context.source,
+				...(landingPath ? { landing_path: landingPath } : {}),
+			}),
+		);
 	} catch {
 		/* Without durable storage, do not invent a persistent visitor. */
 	}

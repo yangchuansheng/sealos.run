@@ -2329,3 +2329,253 @@ test('AcquisitionObserver treats uppercase _BLANK and named targets as new-conte
 	assert.ok(h.assigned[0].startsWith(`${api.ACQUISITION_HANDOFF_URL}?`));
 	h.cleanup();
 });
+
+test('resolveAcquisitionSource classifies search engines as organic and AI engines as ai_referral without overriding explicit UTM params', () => {
+	for (const host of [
+		'www.google.com',
+		'www.google.com.hk',
+		'm.baidu.com',
+		'cn.bing.com',
+		'www.sogou.com',
+		'www.so.com',
+		'm.sm.cn',
+		'quark.cn',
+	]) {
+		const resolved = api.resolveAcquisitionSource({
+			href: 'https://sealos.cn/blog/what-is-sealos',
+			referrer: `https://${host}/search?q=sealos`,
+		});
+		assert.equal(resolved.source, host, host);
+		assert.equal(resolved.medium, 'organic', host);
+	}
+
+	for (const host of [
+		'chatgpt.com',
+		'claude.ai',
+		'perplexity.ai',
+		'chat.deepseek.com',
+		'kimi.moonshot.cn',
+		'www.doubao.com',
+		'yuanbao.tencent.com',
+		'metaso.cn',
+		'gemini.google.com',
+	]) {
+		const resolved = api.resolveAcquisitionSource({
+			href: 'https://sealos.cn/blog/what-is-sealos',
+			referrer: `https://${host}/`,
+		});
+		assert.equal(resolved.source, host, host);
+		assert.equal(resolved.medium, 'ai_referral', host);
+	}
+
+	// Unknown external referrer stays without medium; direct stays without medium.
+	const unknownRef = api.resolveAcquisitionSource({
+		href: 'https://sealos.cn/blog/what-is-sealos',
+		referrer: 'https://www.zhihu.com/question/123',
+	});
+	assert.equal(unknownRef.source, 'www.zhihu.com');
+	assert.equal(unknownRef.medium, undefined);
+
+	const direct = api.resolveAcquisitionSource({
+		href: 'https://sealos.cn/blog/what-is-sealos',
+		referrer: '',
+	});
+	assert.equal(direct.source, 'direct');
+	assert.equal(direct.medium, undefined);
+
+	// Explicit UTM params always take precedence and never inherit referrer medium.
+	const taggedSocial = api.resolveAcquisitionSource({
+		href: 'https://sealos.cn/blog/what-is-sealos?utm_source=zhihu&utm_medium=social&utm_content=what-is-sealos',
+		referrer: 'https://www.google.com/',
+	});
+	assert.equal(taggedSocial.source, 'zhihu');
+	assert.equal(taggedSocial.medium, 'social');
+	assert.equal(taggedSocial.content, 'what-is-sealos');
+
+	const taggedSourceOnly = api.resolveAcquisitionSource({
+		href: 'https://sealos.cn/blog/what-is-sealos?utm_source=zhihu',
+		referrer: 'https://www.google.com/',
+	});
+	assert.equal(taggedSourceOnly.source, 'zhihu');
+	assert.equal(taggedSourceOnly.medium, undefined);
+
+	// Auto-tagged paid search clicks (msclkid / e_keywordid / bd_vid / gclid) must not be misclassified as organic.
+	for (const [href, referrer, expectedSource] of [
+		['https://sealos.cn/?msclkid=AbCd1234_ef-5678', 'https://cn.bing.com/', 'cn.bing.com'],
+		['https://sealos.cn/?e_keywordid=612345678901', 'https://www.baidu.com/', 'www.baidu.com'],
+		['https://sealos.cn/?bd_vid=9876543210', 'https://www.baidu.com/', 'www.baidu.com'],
+		['https://sealos.cn/?gclid=CjwKCAiA123456', 'https://www.google.com/', 'www.google.com'],
+	]) {
+		const paidAutoTag = api.resolveAcquisitionSource({ href, referrer });
+		assert.equal(paidAutoTag.source, expectedSource, href);
+		assert.equal(paidAutoTag.medium, undefined, href);
+	}
+
+	// End-to-end organic Google click decorates console URL and persists 3-field cookie with medium=organic.
+	const { runtime } = browser();
+	runtime.analyticsEnabled = true;
+	runtime.href = 'https://sealos.cn/blog/deepseek-whale-persona-diary-template';
+	runtime.referrer = 'https://www.google.com/search?q=deepseek';
+	const context = api.readAcquisitionContext(runtime);
+	assert.deepEqual(context.source, { source: 'www.google.com', medium: 'organic' });
+	const decorated = api.decorateConsoleUrl(
+		'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Dastrbot&utm_content=deepseek-whale-persona-diary-template',
+		context.source,
+	);
+	const parsedDecorated = new URL(decorated);
+	assert.equal(parsedDecorated.searchParams.get('utm_source'), 'www.google.com');
+	assert.equal(parsedDecorated.searchParams.get('utm_medium'), 'organic');
+	assert.equal(parsedDecorated.searchParams.get('utm_content'), 'deepseek-whale-persona-diary-template');
+	const handoff = api.buildAcquisitionHandoffUrl(context, decorated);
+	const resolvedHandoff = api.resolveAcquisitionHandoff(handoff, 'sealos.run');
+	assert.equal(resolvedHandoff.status, 302);
+	assert.deepEqual(decodeSetCookie(resolvedHandoff.setCookie).source, {
+		source: 'www.google.com',
+		medium: 'organic',
+	});
+});
+
+test('readAcquisitionContext persists sanitized first-touch landing_path in localStorage across navigation and excludes it from shared Cookie', () => {
+	const { runtime, values } = browser();
+	runtime.analyticsEnabled = true;
+	runtime.href =
+		'https://sealos.cn/blog/deepseek-whale-persona-diary-template?utm_source=zhihu&utm_medium=social&utm_content=deepseek-whale-persona-diary-template&token=secret#top';
+	runtime.referrer = '';
+
+	const first = api.readAcquisitionContext(runtime);
+	assert.equal(first.landing_path, '/blog/deepseek-whale-persona-diary-template');
+	assert.equal(values.get('sealos_acquisition_source_v1').includes('secret'), false);
+
+	// Subsequent page navigation preserves first-touch landing_path.
+	runtime.href = 'https://sealos.cn/pricing/payg';
+	const second = api.readAcquisitionContext(runtime);
+	assert.equal(second.landing_path, '/blog/deepseek-whale-persona-diary-template');
+
+	// Shared Domain=sealos.run Cookie must never include landing_path.
+	const encoded = api.encodeAcquisitionCookie(second);
+	const decodedCookie = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+	assert.equal('landing_path' in decodedCookie, false);
+
+	// Unsafe landing paths (raw or percent-encoded phone/long digits, email, control chars, tampered URL) are rejected;
+	// ISO date slugs and valid UTF-8 percent-encoded paths pass.
+	for (const unsafeHref of [
+		'https://sealos.cn/invite/13812345678',
+		'https://sealos.cn/blog/user@example.com',
+		'https://sealos.cn/blog/user%40example.com',
+		'https://sealos.cn/invite/%31%33%38%31%32%33%34%35%36%37%38',
+		'https://sealos.cn/blog/line%0abreak',
+		'https://sealos.cn/blog/bad%ZZencoding',
+	]) {
+		const b = browser();
+		b.runtime.analyticsEnabled = true;
+		b.runtime.href = unsafeHref;
+		assert.equal(api.readAcquisitionContext(b.runtime).landing_path, undefined, unsafeHref);
+	}
+
+	const utf8Path = browser();
+	utf8Path.runtime.analyticsEnabled = true;
+	utf8Path.runtime.href = 'https://sealos.cn/blog/%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B';
+	assert.equal(
+		api.readAcquisitionContext(utf8Path.runtime).landing_path,
+		'/blog/%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B',
+	);
+
+	const isoDate = browser();
+	isoDate.runtime.analyticsEnabled = true;
+	isoDate.runtime.href = 'https://sealos.cn/blog/2026-12-07-release';
+	assert.equal(api.readAcquisitionContext(isoDate.runtime).landing_path, '/blog/2026-12-07-release');
+
+	// Tampered non-path URL stored in localStorage landing_path is ignored and replaced by current pathname.
+	values.set(
+		'sealos_acquisition_source_v1',
+		JSON.stringify({
+			version: 1,
+			first_touch: first.source,
+			landing_path: 'https://evil.test/leak?secret=1',
+		}),
+	);
+	const repaired = api.readAcquisitionContext(runtime);
+	assert.equal(repaired.landing_path, '/pricing/payg');
+
+	// Visitor rotation adopts current page's landing_path rather than old visitor's path.
+	const rotated = browser();
+	rotated.runtime.analyticsEnabled = true;
+	rotated.runtime.href = 'https://sealos.run/blog/old-article';
+	api.readAcquisitionContext(rotated.runtime);
+	rotated.runtime.href = 'https://sealos.run/products/app-store';
+	rotated.runtime.cookie = `${api.ACQUISITION_COOKIE}=${encode({
+		version: 1,
+		realm: 'china',
+		visitor_id: '27c53b12-9f46-44dd-b1aa-c6fef8dca455',
+		consent: { analytics_storage: 'granted' },
+		source: { source: 'www.google.com', medium: 'organic' },
+	})}`;
+	assert.equal(api.readAcquisitionContext(rotated.runtime).landing_path, '/products/app-store');
+});
+
+test('AcquisitionObserver emits landing_path across multi-page clicks and enriches download_click with platform, label, and handoff_mode', () => {
+	const h = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href = 'https://sealos.cn/blog/deepseek-whale-persona-diary-template';
+		runtime.referrer = 'https://www.google.com/search?q=dafeiyu';
+	});
+	h.ready();
+
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].name, 'acquisition_visit');
+	assert.equal(h.rybbitCalls[0].properties.source, 'www.google.com');
+	assert.equal(h.rybbitCalls[0].properties.medium, 'organic');
+	assert.equal(h.rybbitCalls[0].properties.page_path, '/blog/deepseek-whale-persona-diary-template');
+	assert.equal(h.rybbitCalls[0].properties.landing_path, '/blog/deepseek-whale-persona-diary-template');
+
+	// Simulate in-site navigation to homepage, then click Mac Apple Silicon download (plain left click -> handoff).
+	h.window.location.href = 'https://sealos.cn/';
+	h.runtime.href = 'https://sealos.cn/';
+	h.rybbitCalls.length = 0;
+
+	const macArmHref = 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/Sealos-Desktop-1.2.3-arm64.dmg';
+	const macAnchor = new h.MockAnchor(macArmHref, {
+		download: '',
+		'data-track-label': 'home_hero_mac_arm64',
+	});
+	const macEvent = h.clickElement(macAnchor);
+	assert.equal(macEvent.defaultPrevented, true);
+	assert.equal(h.assigned.length, 1);
+	const handoffParams = new URL(h.assigned[0]).searchParams;
+	assert.equal(handoffParams.get('source'), 'www.google.com');
+	assert.equal(handoffParams.get('medium'), 'organic');
+	assert.equal(handoffParams.get('to'), macArmHref);
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].name, 'download_click');
+	assert.equal(h.rybbitCalls[0].properties.page_path, '/');
+	assert.equal(h.rybbitCalls[0].properties.landing_path, '/blog/deepseek-whale-persona-diary-template');
+	assert.equal(h.rybbitCalls[0].properties.installer_platform, 'mac_arm64');
+	assert.equal(h.rybbitCalls[0].properties.cta_label, 'home_hero_mac_arm64');
+	assert.equal(h.rybbitCalls[0].properties.handoff_mode, 'handoff');
+
+	// Modified click on Windows installer goes direct and reports handoff_mode=direct + installer_platform=windows.
+	const winHref = 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/Sealos-Desktop-1.2.3-x64.exe';
+	const winAnchor = new h.MockAnchor(winHref, { download: '' });
+	const winEvent = h.clickElement(winAnchor, { metaKey: true });
+	assert.equal(winEvent.defaultPrevented, false);
+	assert.equal(h.assigned.length, 1);
+	assert.equal(h.rybbitCalls.length, 2);
+	assert.equal(h.rybbitCalls[1].name, 'download_click');
+	assert.equal(h.rybbitCalls[1].properties.installer_platform, 'windows');
+	assert.equal(h.rybbitCalls[1].properties.handoff_mode, 'direct');
+	assert.equal(h.rybbitCalls[1].properties.landing_path, '/blog/deepseek-whale-persona-diary-template');
+
+	// Custom sealos:track event cannot spoof reserved landing_path key.
+	h.window.dispatchEvent(
+		new CustomEvent('sealos:track', {
+			detail: {
+				name: 'cta_click',
+				properties: { landing_path: '/spoofed', cta_label: 'safe_label' },
+			},
+		}),
+	);
+	assert.equal(h.rybbitCalls.length, 3);
+	assert.equal(h.rybbitCalls[2].properties.landing_path, '/blog/deepseek-whale-persona-diary-template');
+	assert.equal(h.rybbitCalls[2].properties.cta_label, 'safe_label');
+	h.cleanup();
+});

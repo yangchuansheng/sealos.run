@@ -32,6 +32,7 @@ const RESERVED_RYBBIT_KEYS = new Set<string>([
 	'term',
 	'content',
 	'page_path',
+	'landing_path',
 	'msclkid',
 ]);
 
@@ -53,6 +54,20 @@ function isSameFrameTarget(target: string | null | undefined): boolean {
 	return normalized === '' || normalized === '_self';
 }
 
+function inferInstallerPlatform(href: string | undefined): string | undefined {
+	if (!href) return undefined;
+	const parsed = parseUrl(href, window.location.href);
+	const pathname = parsed?.pathname.toLowerCase();
+	if (!pathname) return undefined;
+	if (pathname.endsWith('.exe')) return 'windows';
+	if (pathname.endsWith('.dmg')) {
+		if (/(?:arm64|aarch64)/i.test(pathname)) return 'mac_arm64';
+		if (/(?:x64|x86_64|intel)/i.test(pathname)) return 'mac_x64';
+		return 'mac';
+	}
+	return undefined;
+}
+
 function buildRybbitProperties(context: AcquisitionContext, extra?: Record<string, unknown>): Record<string, string> {
 	const properties: Record<string, string> = {
 		visitor_id: context.visitor_id ?? '',
@@ -61,6 +76,7 @@ function buildRybbitProperties(context: AcquisitionContext, extra?: Record<strin
 	};
 	const page = parseUrl(window.location.href);
 	if (page?.pathname) properties['page_path'] = page.pathname;
+	if (context.landing_path) properties['landing_path'] = context.landing_path;
 	if (context.source?.medium) properties['medium'] = context.source.medium;
 	if (context.source?.campaign) properties['campaign'] = context.source.campaign;
 	if (context.source?.term) properties['term'] = context.source.term;
@@ -264,22 +280,37 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 					: null;
 			if (downloadTarget) {
 				if (event.defaultPrevented) return;
-				emit('download_click');
-				if (event.metaKey || event.ctrlKey || event.shiftKey || !(downloadTarget instanceof HTMLAnchorElement))
-					return;
+				const downloadAnchor = downloadTarget instanceof HTMLAnchorElement ? downloadTarget : null;
+				const downloadHref = downloadAnchor?.href;
+				const downloadLabel =
+					typeof downloadTarget.getAttribute === 'function'
+						? safeTrackValue(downloadTarget.getAttribute('data-track-label'))
+						: undefined;
 				const page = parseUrl(window.location.href);
-				if (
-					!page ||
-					page.protocol !== 'https:' ||
-					!['sealos.cn', 'www.sealos.cn'].includes(page.hostname) ||
-					page.port
-				)
-					return;
-				// sealos.cn 页面无法写入 Domain=sealos.run 的关联 Cookie，普通左键下载改经 sealos.run 中转以交接访客。
-				const handoff = buildAcquisitionHandoffUrl(
-					readAcquisitionContext(createBrowserAcquisitionRuntime()),
-					downloadTarget.href,
+				const canAttemptHandoff = Boolean(
+					downloadAnchor &&
+						downloadHref &&
+						!event.metaKey &&
+						!event.ctrlKey &&
+						!event.shiftKey &&
+						page &&
+						page.protocol === 'https:' &&
+						['sealos.cn', 'www.sealos.cn'].includes(page.hostname) &&
+						!page.port,
 				);
+				// sealos.cn 页面无法写入 Domain=sealos.run 的关联 Cookie，普通左键下载改经 sealos.run 中转以交接访客。
+				const handoff =
+					canAttemptHandoff && downloadHref
+						? buildAcquisitionHandoffUrl(
+								readAcquisitionContext(createBrowserAcquisitionRuntime()),
+								downloadHref,
+							)
+						: undefined;
+				emit('download_click', {
+					installer_platform: inferInstallerPlatform(downloadHref),
+					cta_label: downloadLabel,
+					handoff_mode: handoff ? 'handoff' : 'direct',
+				});
 				if (!handoff) return;
 				event.preventDefault();
 				window.location.assign(handoff);
