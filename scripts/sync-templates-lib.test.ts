@@ -9,6 +9,7 @@ import {
 	isPublishedTemplate,
 	mergeTemplateInputs,
 	normalizeMarkdownAndAssets,
+	normalizeTemplatePositioningCopy,
 	parseTemplateManifest,
 	renderAppstoreMarkdown,
 	resolveChineseDescription,
@@ -415,4 +416,137 @@ test('sync-templates.ts syncs public/appstore assets before writing template mar
 	assert.ok(syncAssetsIdx !== -1, 'sync-templates.ts must invoke syncAppstoreAssets');
 	assert.ok(writePagesIdx !== -1, 'sync-templates.ts must invoke writeTemplatePages');
 	assert.ok(syncAssetsIdx < writePagesIdx, 'syncAppstoreAssets must run before writeTemplatePages');
+});
+
+test('normalizes deprecated Sealos 云操作系统 positioning variants without touching third-party OS mentions', () => {
+	const predicateVariants = [
+		'Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，统一应用部署与运维。',
+		'Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一应用部署与运维。',
+		'Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用部署与运维。',
+		'Sealos 是构建在 Kubernetes 上的 AI 辅助云操作系统，统一应用部署与运维。',
+		'Sealos 是构建在 Kubernetes 之上的 AI 驱动云操作系统，统一应用部署与运维。',
+		'Sealos 是基于 Kubernetes 构建的 AI 辅助云操作系统，统一应用部署与运维。',
+		'Sealos 是一个构建在 Kubernetes 之上的 AI 辅助云操作系统，统一应用部署与运维。',
+		'Sealos 是基于 Kubernetes 构建的 AI 云操作系统，统一应用部署与运维。',
+		'Sealos 是基于 Kubernetes 的云操作系统，统一应用部署与运维。',
+		'Sealos 是一个基于 Kubernetes 构建的 AI 赋能云操作系统，统一应用部署与运维。',
+		'Sealos 是一个基于 Kubernetes 的云操作系统，统一应用部署与运维。',
+		'Sealos 是一个基于 Kubernetes 构建的 AI 辅助云操作系统，统一应用部署与运维。',
+		'Sealos 是构建在 Kubernetes 之上的 AI 云操作系统，统一应用部署与运维。',
+		'Sealos 是构建于 Kubernetes 之上的 AI 辅助云操作系统，统一应用部署与运维。',
+		'Sealos 是基于 Kubernetes 构建的 AI 驱动云操作系统，统一应用部署与运维。',
+		'Sealos 是构建在 Kubernetes 之上的云操作系统，统一应用部署与运维。',
+		'Sealos 是一个基于 Kubernetes 的 AI 辅助云操作系统，统一应用部署与运维。',
+		'Sealos 是一个构建于 Kubernetes 之上的 AI 辅助云操作系统，统一应用部署与运维。',
+		'Sealos 是一款运行在 K8s 之上的开源 AI 原生云操作系统，统一应用部署与运维。',
+		'Sealos 是新一代云操作系统，统一应用部署与运维。',
+		'Sealos 是 AI 驱动的云操作系统，统一应用部署与运维。',
+	];
+
+	for (const variant of predicateVariants) {
+		assert.equal(
+			normalizeTemplatePositioningCopy(variant),
+			'Sealos 是极低运维门槛的应用上线平台，统一应用部署与运维。',
+			`failed to normalize: ${variant}`,
+		);
+	}
+
+	assert.equal(
+		normalizeTemplatePositioningCopy('**Sealos** 是基于 Kubernetes 的 AI 云操作系统，统一应用部署。'),
+		'**Sealos** 是极低运维门槛的应用上线平台，统一应用部署。',
+	);
+	assert.equal(
+		normalizeTemplatePositioningCopy(
+			'[Sealos](https://sealos.cn/) 是构建在 Kubernetes 之上的 AI 辅助云操作系统，统一应用部署。',
+		),
+		'[Sealos](https://sealos.cn/) 是极低运维门槛的应用上线平台，统一应用部署。',
+	);
+	assert.equal(
+		normalizeTemplatePositioningCopy(
+			'在 Sealos AI 辅助云操作系统 上快速上线，体验 [Sealos 云操作系统](https://sealos.cn/)。',
+		),
+		'在 Sealos 应用上线平台 上快速上线，体验 [Sealos 应用上线平台](https://sealos.cn/)。',
+	);
+
+	// Preserve non-Sealos OS mentions and unrelated third-party app descriptions
+	const preservedCases = [
+		'Puter 是一款开源云操作系统。',
+		'Sealos 是部署 Puter（开源云操作系统）的最佳平台。',
+		'加密密钥在首次启动时通过操作系统随机源生成。',
+		'mysealos 云操作系统不应当被误替换。',
+	];
+	for (const safeText of preservedCases) {
+		assert.equal(normalizeTemplatePositioningCopy(safeText), safeText);
+	}
+});
+
+test('applies positioning normalization across description, inputs, and markdown body while keeping code fences intact', async () => {
+	const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sealos-md-positioning-'));
+	try {
+		const templateDir = path.join(tmpDir, 'template/demo-app');
+		const assetsOutputDir = path.join(tmpDir, 'content/appstore/assets');
+		await fs.mkdir(templateDir, { recursive: true });
+
+		const descFromI18n = resolveChineseDescription({
+			slug: 'demo-app',
+			spec: {
+				title: 'Demo App',
+				templateType: 'inline',
+				i18n: {
+					zh: {
+						description: '在 Sealos AI 云操作系统上一键部署 Demo App。',
+					},
+				},
+			},
+		});
+		assert.equal(descFromI18n, '在 Sealos 应用上线平台上一键部署 Demo App。');
+
+		const descFromReadme = resolveChineseDescription({
+			slug: 'demo-app',
+			spec: {
+				title: 'Demo App',
+				templateType: 'inline',
+				description: 'English only',
+			},
+			readmeZh: '# Demo App\n\nSealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用于一键上线 Demo App。\n',
+		});
+		assert.equal(descFromReadme, 'Sealos 是极低运维门槛的应用上线平台，用于一键上线 Demo App。');
+
+		const inputs = mergeTemplateInputs(
+			{
+				DEPLOY_TARGET: {
+					type: 'string',
+					description: 'Target Sealos environment',
+				},
+			},
+			{
+				DEPLOY_TARGET: {
+					description: '目标 Sealos 云操作系统环境',
+				},
+			},
+		);
+		assert.equal(inputs?.[0]?.description, '目标 Sealos 应用上线平台环境');
+
+		const body = await normalizeMarkdownAndAssets({
+			markdown: `# Demo App
+
+## 为什么在 Sealos 上部署 Demo App？
+
+[Sealos](https://sealos.io/) 是构建在 Kubernetes 之上的 AI 辅助云操作系统，统一应用部署与运维。
+
+\`\`\`txt
+# keep code fence intact
+Sealos 是基于 Kubernetes 的 AI 云操作系统
+\`\`\`
+`,
+			slug: 'demo-app',
+			templateDir,
+			assetsOutputDir,
+		});
+
+		assert.ok(body.includes('[Sealos](https://sealos.cn/) 是极低运维门槛的应用上线平台，统一应用部署与运维。'));
+		assert.ok(body.includes('Sealos 是基于 Kubernetes 的 AI 云操作系统'));
+	} finally {
+		await fs.rm(tmpDir, { recursive: true, force: true });
+	}
 });

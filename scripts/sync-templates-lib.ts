@@ -77,6 +77,16 @@ export type TrendPageSchema = AppstorePageSchema & {
 };
 
 const CJK_RE = /[一-鿿]/u;
+const SEALOS_POSITIONING_PREDICATE_RE =
+	/(\bSealos(?:\*\*|\]\([^)]+\))?\s*是)\s*(?:(?:一个|一款)\s*)?(?:(?:构建[在于]|运行[在于]|搭建[在于]|基于)\s*(?:Kubernetes|K8s)\s*(?:之?上|构建|打造)?的\s*)?(?:(?:开源|新一代|智能|云原生)的?\s*)?(?:AI\s*(?:辅助|驱动|赋能|原生)?的?\s*)?云操作系统/giu;
+const SEALOS_POSITIONING_NOUN_RE =
+	/(\bSealos(?:\*\*|\]\([^)]+\))?)\s*(?:(?:开源|新一代|智能|云原生)的?\s*)?(?:AI\s*(?:辅助|驱动|赋能|原生)?的?\s*)?云操作系统/giu;
+
+export function normalizeTemplatePositioningCopy(text: string): string {
+	return text
+		.replace(SEALOS_POSITIONING_PREDICATE_RE, '$1极低运维门槛的应用上线平台')
+		.replace(SEALOS_POSITIONING_NOUN_RE, '$1 应用上线平台');
+}
 
 export function normalizeHttpUrl(input?: string): string | undefined {
 	if (!input) {
@@ -289,21 +299,21 @@ export function resolveChineseDescription({
 }): string {
 	const zhI18nDesc = spec.i18n?.zh?.description?.replace(/\s+/gu, ' ').trim();
 	if (zhI18nDesc && CJK_RE.test(zhI18nDesc)) {
-		return zhI18nDesc;
+		return normalizeTemplatePositioningCopy(zhI18nDesc);
 	}
 
 	const specDesc = spec.description?.replace(/\s+/gu, ' ').trim();
 	if (specDesc && CJK_RE.test(specDesc)) {
-		return specDesc;
+		return normalizeTemplatePositioningCopy(specDesc);
 	}
 
 	const readmeSummary = extractFirstChineseParagraph(readmeZh);
 	if (readmeSummary) {
-		return readmeSummary;
+		return normalizeTemplatePositioningCopy(readmeSummary);
 	}
 
 	if (specDesc) {
-		return specDesc;
+		return normalizeTemplatePositioningCopy(specDesc);
 	}
 
 	throw new Error(`missing description for template: ${slug}`);
@@ -355,7 +365,9 @@ export function mergeTemplateInputs(
 
 	return entries.map(([key, def]) => {
 		const zh = zhInputs?.[key];
-		const description = (zh?.description?.trim() || def.description?.trim() || '').replace(/\s+/gu, ' ');
+		const description = normalizeTemplatePositioningCopy(
+			(zh?.description?.trim() || def.description?.trim() || '').replace(/\s+/gu, ' '),
+		);
 		const type = String(def.type || 'string');
 		const rawDefault = zh?.default ?? def.default;
 		const defaultStr =
@@ -753,13 +765,15 @@ export async function normalizeMarkdownAndAssets({
 		}
 
 		outputLines.push(
-			rewriteInlineMarkdownLinks({
-				line: withLocalizedImages,
-				slug,
-				templateDir,
-				repoRootDir,
-				repoBlobBaseUrl,
-			}),
+			normalizeTemplatePositioningCopy(
+				rewriteInlineMarkdownLinks({
+					line: withLocalizedImages,
+					slug,
+					templateDir,
+					repoRootDir,
+					repoBlobBaseUrl,
+				}),
+			),
 		);
 	}
 
