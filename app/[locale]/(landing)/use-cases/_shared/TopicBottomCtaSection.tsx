@@ -1,6 +1,7 @@
 import { ArrowUpRightIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
+import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import type { TopicActionLink, TopicBottomCtaConfig } from './types';
 
 function BottomCtaButton({ action, variant }: { action: TopicActionLink; variant: 'primary' | 'secondary' }) {
@@ -72,9 +73,13 @@ function BottomCtaButton({ action, variant }: { action: TopicActionLink; variant
 
 export interface TopicBottomCtaSectionProps {
 	config: TopicBottomCtaConfig;
+	downloads?: DesktopDownloads;
+	downloadsEnabled?: boolean;
 }
 
-export function TopicBottomCtaSection({ config }: TopicBottomCtaSectionProps) {
+export function TopicBottomCtaSection({ config, downloads = {}, downloadsEnabled = true }: TopicBottomCtaSectionProps) {
+	const directDownloads = getDirectDesktopDownloadItems(downloads, downloadsEnabled);
+
 	return (
 		<section className='border-t border-zinc-200/70 bg-[#fafafa] py-16 lg:py-20'>
 			<div className='mx-auto max-w-[1140px] px-6'>
@@ -110,6 +115,25 @@ export function TopicBottomCtaSection({ config }: TopicBottomCtaSectionProps) {
 							/>
 						</div>
 					</div>
+
+					{directDownloads.length > 0 && (
+						<div className='mt-6 flex flex-wrap items-center gap-2 border-t border-zinc-200/80 pt-5'>
+							<span className='text-xs font-medium text-zinc-500 sm:text-sm'>
+								下载 Sealos Desktop 一键部署（首登赠 ¥10）：
+							</span>
+							{directDownloads.map((item) => (
+								<a
+									key={item.key}
+									href={item.href}
+									download
+									data-desktop-download=''
+									className='inline-flex items-center rounded-full border border-zinc-200/90 bg-[#fafafa] px-3.5 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-[#005bff]/50 hover:bg-white hover:text-[#005bff] sm:text-sm'
+								>
+									{item.label}
+								</a>
+							))}
+						</div>
+					)}
 				</div>
 			</div>
 		</section>

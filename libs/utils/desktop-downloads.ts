@@ -10,6 +10,43 @@ export type DesktopDownloadKey = 'macArm64' | 'macX64' | 'windows';
 
 export type DesktopDownloads = Partial<Record<DesktopDownloadKey, string>>;
 
+export interface DirectDesktopDownloadItem {
+	key: DesktopDownloadKey;
+	platform: 'mac' | 'windows';
+	label: string;
+	shortLabel: string;
+	href: string;
+}
+
+export function getDirectDesktopDownloadItems(
+	downloads: DesktopDownloads,
+	enabled: boolean = true,
+): DirectDesktopDownloadItem[] {
+	if (!enabled) {
+		return [];
+	}
+
+	const candidates: Array<Omit<DirectDesktopDownloadItem, 'href'> & { href?: string }> = [
+		{
+			key: 'macArm64',
+			platform: 'mac',
+			label: 'Mac (Apple 芯片)',
+			shortLabel: 'Mac Apple',
+			href: downloads.macArm64,
+		},
+		{ key: 'macX64', platform: 'mac', label: 'Mac (Intel)', shortLabel: 'Mac Intel', href: downloads.macX64 },
+		{
+			key: 'windows',
+			platform: 'windows',
+			label: 'Windows 版下载',
+			shortLabel: 'Windows',
+			href: downloads.windows,
+		},
+	];
+
+	return candidates.filter((item): item is DirectDesktopDownloadItem => Boolean(item.href));
+}
+
 const MANIFEST_REVALIDATE_SECONDS = 300;
 
 // Manifest file entries live on their own line, e.g.

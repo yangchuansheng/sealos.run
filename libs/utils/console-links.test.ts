@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildConsoleTemplateDeployUrl, resolveBlogConversionTarget, TEMPLATE_CENTER_URL } from './console-links.ts';
+import {
+	buildConsoleTemplateDeployUrl,
+	isCircuitBrokenTemplateSlug,
+	resolveBlogConversionTarget,
+	TEMPLATE_CENTER_URL,
+} from './console-links.ts';
 
 test('buildConsoleTemplateDeployUrl builds single-encoded template deep links and template center URLs with UTM params', () => {
 	assert.equal(buildConsoleTemplateDeployUrl(), TEMPLATE_CENTER_URL);
@@ -100,4 +105,13 @@ test('resolveBlogConversionTarget maps Card 86 high-success topics to template d
 		);
 		assert.ok(parsed.searchParams.get('utm_content'), 'static blog CTA must preserve utm_content=<slug>');
 	}
+});
+
+test('isCircuitBrokenTemplateSlug identifies low-success circuit-broken templates case-insensitively', () => {
+	assert.equal(isCircuitBrokenTemplateSlug('maibot'), true);
+	assert.equal(isCircuitBrokenTemplateSlug(' MaiBot '), true);
+	assert.equal(isCircuitBrokenTemplateSlug('astrbot'), false);
+	assert.equal(isCircuitBrokenTemplateSlug('deepseek-harness'), false);
+	assert.equal(isCircuitBrokenTemplateSlug('dify'), false);
+	assert.equal(isCircuitBrokenTemplateSlug('rustdesk'), false);
 });

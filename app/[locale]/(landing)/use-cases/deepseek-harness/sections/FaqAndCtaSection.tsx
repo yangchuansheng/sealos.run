@@ -2,11 +2,14 @@ import { ChevronDownIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { USE_CASES_PATH } from '@/libs/seo/deepseek-harness';
+import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
 import { DEEPSEEK_HARNESS_FAQS, INDEPENDENT_DISCLAIMER } from '../utils/cluster.config';
 import faqStyles from './FaqAccordion.module.css';
 
-export function FaqAndCtaSection() {
+export function FaqAndCtaSection({ downloads = {} }: { downloads?: DesktopDownloads }) {
+	const directDownloads = getDirectDesktopDownloadItems(downloads);
+
 	return (
 		<>
 			<section
@@ -106,6 +109,25 @@ export function FaqAndCtaSection() {
 								</a>
 							</div>
 						</div>
+
+						{directDownloads.length > 0 && (
+							<div className='mt-6 flex flex-wrap items-center gap-2 border-t border-zinc-200/80 pt-5'>
+								<span className='text-xs font-medium text-zinc-500 sm:text-sm'>
+									直接下载 Sealos Desktop 安装包：
+								</span>
+								{directDownloads.map((item) => (
+									<a
+										key={item.key}
+										href={item.href}
+										download
+										data-desktop-download=''
+										className='inline-flex items-center rounded-full border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-[#005bff]/50 hover:text-[#005bff] sm:text-sm'
+									>
+										{item.label}
+									</a>
+								))}
+							</div>
+						)}
 					</div>
 				</div>
 			</section>

@@ -3,39 +3,91 @@ import { APPSTORE_CATEGORY_LABELS } from '@/libs/appstore/constants';
 import type { AppStoreTemplate } from '@/libs/appstore/types';
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
+import { Link } from '@/libs/i18n/navigation';
+import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import { AppInputsTable } from './AppInputsTable';
 
-export function AppDetailSidebar({ template, deployUrl }: { template: AppStoreTemplate; deployUrl: string }) {
+export function AppDetailSidebar({
+	template,
+	deployUrl,
+	downloads = {},
+	downloadsEnabled = true,
+	isCircuitBroken = false,
+}: {
+	template: AppStoreTemplate;
+	deployUrl: string;
+	downloads?: DesktopDownloads;
+	downloadsEnabled?: boolean;
+	isCircuitBroken?: boolean;
+}) {
 	const categoryLabel = APPSTORE_CATEGORY_LABELS[template.category];
 	const showWebsite = Boolean(template.website && template.website !== template.github);
+	const directDownloads = getDirectDesktopDownloadItems(downloads, downloadsEnabled);
 
 	return (
 		<aside className='flex flex-col gap-5'>
 			<div className='border-border border-hairline rounded-xl border bg-zinc-50 p-5'>
-				<h2 className='text-foreground text-base font-semibold'>部署 {template.title} 到 Sealos</h2>
+				<h2 className='text-foreground text-base font-semibold'>
+					{isCircuitBroken ? '使用 Sealos 部署开源应用' : `部署 ${template.title} 到 Sealos`}
+				</h2>
 				<p className='text-muted-foreground mt-2 text-sm leading-relaxed'>
-					无需编写 Kubernetes YAML，系统自动拉起所需容器与依赖服务，并生成公网 HTTPS 访问入口。
+					{isCircuitBroken
+						? '当前模板维护中，建议前往应用商店选用同类模板，或下载 Sealos Desktop 一键启动其他项目。'
+						: '无需编写 Kubernetes YAML，系统自动拉起所需容器与依赖服务，并生成公网 HTTPS 访问入口。'}
 				</p>
-				<Button
-					asChild
-					size='lg'
-					className='mt-4 w-full rounded-full'
-				>
-					<a
-						href={deployUrl}
-						target='_blank'
-						rel='noopener noreferrer'
-						data-track='template_click'
-						data-template-slug={template.templateName}
+				{isCircuitBroken ? (
+					<Button
+						asChild
+						variant='outline'
+						size='lg'
+						className='mt-4 w-full rounded-full'
 					>
-						<span>立即在 Sealos 部署</span>
-						<Icon
-							src={ArrowUpRightIcon}
-							className='size-4'
-							aria-hidden
-						/>
-					</a>
-				</Button>
+						<Link
+							href='/products/app-store'
+							data-track='cta_click'
+							data-track-label='appstore_sidebar_browse_alternatives'
+						>
+							<span>浏览其他应用模板</span>
+						</Link>
+					</Button>
+				) : (
+					<Button
+						asChild
+						size='lg'
+						className='mt-4 w-full rounded-full'
+					>
+						<a
+							href={deployUrl}
+							target='_blank'
+							rel='noopener noreferrer'
+							data-track='template_click'
+							data-template-slug={template.templateName}
+						>
+							<span>立即在 Sealos 部署</span>
+							<Icon
+								src={ArrowUpRightIcon}
+								className='size-4'
+								aria-hidden
+							/>
+						</a>
+					</Button>
+				)}
+				{directDownloads.length > 0 && (
+					<div className='border-border mt-4 flex flex-col gap-1.5 border-t pt-3.5'>
+						<p className='text-muted-foreground text-xs font-medium'>下载 Sealos Desktop（首登赠 ¥10）</p>
+						{directDownloads.map((item) => (
+							<a
+								key={item.key}
+								href={item.href}
+								download
+								data-desktop-download=''
+								className='border-border text-foreground hover:border-brand hover:text-brand inline-flex w-full items-center justify-center rounded-full border bg-white px-3 py-1.5 text-xs font-medium transition-colors'
+							>
+								{item.label}
+							</a>
+						))}
+					</div>
+				)}
 			</div>
 
 			<AppInputsTable inputs={template.inputs} />

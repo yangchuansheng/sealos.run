@@ -19,7 +19,7 @@ export default function DafeiyuSpotlightSection() {
 							DeepSeek 大肥鱼 &amp; DeepSeek Harness 24 小时云端部署专题
 						</h2>
 						<p className='text-muted-foreground max-w-2xl text-sm leading-relaxed sm:text-base'>
-							从梗百科、AstrBot / MaiBot 接入指南、PostgreSQL
+							从梗百科、AstrBot / DeepSeek Harness 接入指南、PostgreSQL
 							长期记忆防失忆、多档成本核算到《观察日记》公网模板，一站式读完。
 						</p>
 					</div>

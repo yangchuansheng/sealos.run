@@ -438,7 +438,7 @@ export async function DownloadContent() {
 						{
 							tag: 'AI 实战',
 							title: 'DeepSeek AI 机器人 24 小时云端托管',
-							summary: '覆盖 OpenClaw、AstrBot、MaiBot 与 NapCat，免挂本地电脑持久化运行。',
+							summary: '覆盖 OpenClaw、AstrBot、DeepSeek Harness 与 NapCat，免挂本地电脑持久化运行。',
 							href: '/use-cases/deepseek-harness',
 						},
 						{

@@ -1,13 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { FlatArrowRightIcon } from '@/assets/icons';
-import {
-	buildTemplateDeployUrl,
-	getRelatedAppStoreTemplates,
-	isCanonicalSlug,
-	normalizeTemplateSlug,
-} from '@/libs/appstore/helpers';
+import { getRelatedAppStoreTemplates, isCanonicalSlug, normalizeTemplateSlug } from '@/libs/appstore/helpers';
 import { getAppStoreTemplateDetail, getAppStoreTemplates } from '@/libs/appstore/utils';
+import { DesktopConversionCta } from '@/libs/components/DesktopConversionCta';
 import { ProseImage } from '@/libs/components/prose';
 import { Icon } from '@/libs/components/ui/icon';
 import { Config } from '@/libs/config';
@@ -22,8 +19,9 @@ import {
 } from '@/libs/seo/ad-use-cases';
 import { HUB_PATH, isDafeiyuTemplateSlug } from '@/libs/seo/deepseek-harness';
 import { serializeJsonLd } from '@/libs/seo/site';
+import { buildConsoleTemplateDeployUrl, isCircuitBrokenTemplateSlug } from '@/libs/utils/console-links';
+import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { getMDXComponents } from '@/mdx-components';
-import { CTASection } from '../sections/CTASection';
 import { AppDetailHero } from './components/AppDetailHero';
 import { AppDetailSidebar } from './components/AppDetailSidebar';
 import { AppScreenshotPreview } from './components/AppScreenshotPreview';
@@ -31,7 +29,7 @@ import { RelatedAppsSection } from './components/RelatedAppsSection';
 import { WhyDeploySection } from './components/WhyDeploySection';
 import { buildAppDetailJsonLd, buildAppDetailMetadata } from './utils/seo';
 
-export const revalidate = 3600;
+export const revalidate = 300;
 export const dynamicParams = true;
 
 export function generateStaticParams() {
@@ -67,9 +65,16 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 	}
 
 	const { template, body: MDX } = detail;
-	const allTemplates = getAppStoreTemplates(locale);
+	const [allTemplates, downloads] = await Promise.all([
+		Promise.resolve(getAppStoreTemplates(locale)),
+		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
+	]);
 	const relatedTemplates = getRelatedAppStoreTemplates(allTemplates, template, 4);
-	const deployUrl = buildTemplateDeployUrl(Config.pages.appstore.templateDeployUrlTemplate, template.templateName);
+	const isCircuitBroken = isCircuitBrokenTemplateSlug(template.slug);
+	const deployUrl = buildConsoleTemplateDeployUrl({
+		templateName: template.templateName,
+		utmContent: template.slug,
+	});
 	const jsonLd = buildAppDetailJsonLd(template, Config.pages.appstore.templateDeployUrlTemplate);
 
 	return (
@@ -83,6 +88,9 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 			<AppDetailHero
 				template={template}
 				deployUrl={deployUrl}
+				downloads={downloads}
+				downloadsEnabled={appDownloadsEnabled}
+				isCircuitBroken={isCircuitBroken}
 			/>
 
 			<div className='container mx-auto px-6 pb-16'>
@@ -201,6 +209,9 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 						<AppDetailSidebar
 							template={template}
 							deployUrl={deployUrl}
+							downloads={downloads}
+							downloadsEnabled={appDownloadsEnabled}
+							isCircuitBroken={isCircuitBroken}
 						/>
 					</div>
 				</div>
@@ -210,7 +221,37 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
 				<div className='container mx-auto px-6'>
-					<CTASection />
+					<DesktopConversionCta
+						ariaLabel={`使用 Sealos Desktop 部署 ${template.title}`}
+						title={
+							isCircuitBroken
+								? '下载 Sealos Desktop，浏览 300+ 开源应用模板'
+								: `用 Sealos Desktop 一键部署 ${template.title}`
+						}
+						description={
+							isCircuitBroken ? (
+								<>
+									当前模板维护中，建议前往应用商店选用同类模板，或下载 Sealos Desktop
+									客户端一键部署其他开源应用，首登实名即赠{' '}
+									<strong className='text-foreground font-semibold'>¥10</strong> 永久体验金。
+								</>
+							) : (
+								<>
+									下载 Sealos Desktop 一句话上线与运维 {template.title}
+									，也可直接在网页端一键启动，首登实名即赠{' '}
+									<strong className='text-foreground font-semibold'>¥10</strong> 永久体验金。
+								</>
+							)
+						}
+						downloads={downloads}
+						enabled={appDownloadsEnabled}
+						templateSlug={isCircuitBroken ? undefined : template.templateName}
+						deployHref={isCircuitBroken ? null : deployUrl}
+						deployButtonText={`网页端一键部署 ${template.title}`}
+						appStoreTrackLabel='appstore_detail_bottom_browse'
+						appStoreButtonText='浏览全部应用商店模板'
+						className='bg-white'
+					/>
 				</div>
 			</section>
 		</div>

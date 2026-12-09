@@ -1,15 +1,6 @@
 'use client';
 
 import { Tooltip } from 'radix-ui';
-import React from 'react';
-import { ChevronDownIcon } from '@/assets/icons';
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from '@/libs/components/ui/dropdown-menu';
-import { Icon } from '@/libs/components/ui/icon';
 import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import styles from '../sections/DownloadContent.module.css';
 
@@ -81,16 +72,6 @@ export function DownloadButtons({
 		align === 'start'
 			? `${styles['downloadControls']} ${styles['downloadControlsStart']}`
 			: styles['downloadControls'];
-	const keyboardInteraction = React.useRef(false);
-	const [macMenuOpen, setMacMenuOpen] = React.useState(false);
-	const closeTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-	const cancelClose = () => clearTimeout(closeTimer.current);
-	const scheduleClose = (event: React.PointerEvent) => {
-		if (event.pointerType !== 'mouse' || keyboardInteraction.current) return;
-		cancelClose();
-		closeTimer.current = setTimeout(() => setMacMenuOpen(false), 250);
-	};
-	React.useEffect(() => () => clearTimeout(closeTimer.current), []);
 	if (!enabled) {
 		return (
 			<div className={controlsClassName}>
@@ -130,90 +111,33 @@ export function DownloadButtons({
 	return (
 		<div className={controlsClassName}>
 			<div className={styles['downloadButtons']}>
-				{macUrl && (
-					<DropdownMenu
-						open={macMenuOpen}
-						onOpenChange={setMacMenuOpen}
-						modal={false}
+				{downloads.macArm64 && (
+					<a
+						href={downloads.macArm64}
+						download
+						data-desktop-download=''
+						aria-label='Mac (Apple 芯片) 版下载'
 					>
-						<DropdownMenuTrigger asChild>
-							<button
-								type='button'
-								aria-label='Mac 版下载，选择芯片'
-								onPointerEnter={(event) => {
-									if (event.pointerType !== 'mouse') return;
-									cancelClose();
-									keyboardInteraction.current = false;
-									setMacMenuOpen(true);
-								}}
-								onPointerLeave={scheduleClose}
-								onPointerDown={(event) => {
-									keyboardInteraction.current = false;
-									if (event.pointerType === 'mouse') {
-										event.preventDefault();
-										cancelClose();
-										setMacMenuOpen(true);
-									}
-								}}
-								onKeyDown={() => {
-									cancelClose();
-									keyboardInteraction.current = true;
-								}}
-							>
-								<DownloadPlatformIcon platform='Mac' />
-								Mac 版下载
-								<Icon
-									src={ChevronDownIcon}
-									className='size-4'
-								/>
-							</button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent
-							align='start'
-							sideOffset={8}
-							className={styles['macDownloadMenu']}
-							onPointerEnter={cancelClose}
-							onPointerMove={cancelClose}
-							onPointerLeave={scheduleClose}
-							onPointerDownCapture={() => {
-								cancelClose();
-								keyboardInteraction.current = false;
-							}}
-							onKeyDownCapture={() => {
-								cancelClose();
-								keyboardInteraction.current = true;
-							}}
-							onCloseAutoFocus={(event) => {
-								// Restore trigger focus for keyboard users, without a pointer-click focus ring.
-								if (!keyboardInteraction.current) event.preventDefault();
-							}}
-						>
-							{[
-								{ label: 'Apple 芯片', url: downloads.macArm64 },
-								{ label: 'Intel 芯片', url: downloads.macX64 },
-							].map(({ label, url }) => (
-								<DropdownMenuItem
-									key={label}
-									asChild
-									disabled={!url}
-									className={styles['macDownloadItem']}
-								>
-									<a
-										href={url}
-										download
-									>
-										{label}
-										{!url && <span>暂不可用</span>}
-									</a>
-								</DropdownMenuItem>
-							))}
-						</DropdownMenuContent>
-					</DropdownMenu>
+						<DownloadPlatformIcon platform='Mac' />
+						Mac (Apple 芯片)
+					</a>
+				)}
+				{downloads.macX64 && (
+					<a
+						href={downloads.macX64}
+						download
+						data-desktop-download=''
+						aria-label='Mac (Intel) 版下载'
+					>
+						<DownloadPlatformIcon platform='Mac' />
+						Mac (Intel)
+					</a>
 				)}
 				{downloads.windows && (
 					<a
 						href={downloads.windows}
 						download
+						data-desktop-download=''
 						aria-label='Windows 版下载'
 					>
 						<DownloadPlatformIcon platform='Windows' />

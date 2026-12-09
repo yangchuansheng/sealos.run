@@ -3,7 +3,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
+import { registerTsxTestHooks } from '../../scripts/register-tsx-hooks.ts';
 import { createIndexNowResponse } from './indexnow.ts';
 import { createGoneLegacyBlogResponse } from './legacy-blog-gone.ts';
 import {
@@ -1704,4 +1707,263 @@ test('P0-1 blog CRO exposes above-the-fold, sticky sidebar, and dynamic dual-pat
 		desktopCta.includes('deployHref = TEMPLATE_CENTER_URL') && desktopCta.includes('href={deployHref}'),
 		'DesktopConversionCta must accept custom deployHref while preserving TEMPLATE_CENTER_URL default',
 	);
+});
+
+test('P0-3 (#111) exposes SSR .dmg/.exe direct links sitewide and desktop CTAs on /products/app-store/[slug] & /use-cases/*', async (t) => {
+	const sampleDownloads = {
+		macArm64: 'https://download.sealos.run/releases/0.9.13/Sealos-Desktop-0.9.13-mac-arm64.dmg',
+		macX64: 'https://download.sealos.run/releases/0.9.13/Sealos-Desktop-0.9.13-mac-x64.dmg',
+		windows: 'https://download.sealos.run/releases/0.9.13/Sealos-Desktop-0.9.13-win-x64.exe',
+	};
+
+	const tsxHooks = registerTsxTestHooks({ stubNavigation: true, stubSvg: true, stubCss: true });
+	t.after(() => tsxHooks.deregister());
+
+	const { getDirectDesktopDownloadItems } = await import('../utils/desktop-downloads.ts');
+	const directItems = getDirectDesktopDownloadItems(sampleDownloads, true);
+	assert.deepEqual(
+		directItems.map((item) => item.key),
+		['macArm64', 'macX64', 'windows'],
+	);
+	assert.deepEqual(getDirectDesktopDownloadItems(sampleDownloads, false), []);
+	assert.deepEqual(getDirectDesktopDownloadItems({}, true), []);
+
+	const { DownloadButtons } = await import('../../app/[locale]/(landing)/downloads/components/DownloadButtons.tsx');
+	const downloadButtonsHtml = renderToStaticMarkup(
+		React.createElement(DownloadButtons, { downloads: sampleDownloads, enabled: true, showReward: true }),
+	);
+	for (const url of Object.values(sampleDownloads)) {
+		assert.ok(
+			downloadButtonsHtml.includes(`href="${url}"`),
+			`DownloadButtons SSR HTML must render direct anchor for ${url}`,
+		);
+	}
+	assert.ok(
+		downloadButtonsHtml.includes('data-desktop-download=""') && downloadButtonsHtml.includes('download=""'),
+		'DownloadButtons SSR anchors must declare download and data-desktop-download for AcquisitionObserver',
+	);
+
+	const { AppDetailHero } = await import(
+		'../../app/[locale]/(landing)/products/app-store/[slug]/components/AppDetailHero.tsx'
+	);
+	const { AppDetailSidebar } = await import(
+		'../../app/[locale]/(landing)/products/app-store/[slug]/components/AppDetailSidebar.tsx'
+	);
+	const difyTemplate = {
+		slug: 'dify',
+		templateName: 'dify',
+		title: 'Dify',
+		description: '开源大模型应用开发平台',
+		category: 'ai' as const,
+		inputs: [],
+	};
+	const difyDeployUrl = 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Ddify&utm_content=dify';
+	const heroHtml = renderToStaticMarkup(
+		React.createElement(AppDetailHero, {
+			template: difyTemplate,
+			deployUrl: difyDeployUrl,
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+			isCircuitBroken: false,
+		}),
+	);
+	const sidebarHtml = renderToStaticMarkup(
+		React.createElement(AppDetailSidebar, {
+			template: difyTemplate,
+			deployUrl: difyDeployUrl,
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+			isCircuitBroken: false,
+		}),
+	);
+	for (const html of [heroHtml, sidebarHtml]) {
+		assert.ok(html.includes('data-track="template_click"') && html.includes('data-template-slug="dify"'));
+		for (const url of Object.values(sampleDownloads)) {
+			assert.ok(html.includes(`href="${url}"`), `app-store detail SSR must include ${url}`);
+		}
+		assert.ok(html.includes('data-desktop-download=""'));
+	}
+
+	const maibotTemplate = { ...difyTemplate, slug: 'maibot', templateName: 'maibot', title: 'MaiBot' };
+	const maibotHeroHtml = renderToStaticMarkup(
+		React.createElement(AppDetailHero, {
+			template: maibotTemplate,
+			deployUrl: 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Dmaibot&utm_content=maibot',
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+			isCircuitBroken: true,
+		}),
+	);
+	const maibotSidebarHtml = renderToStaticMarkup(
+		React.createElement(AppDetailSidebar, {
+			template: maibotTemplate,
+			deployUrl: 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Dmaibot&utm_content=maibot',
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+			isCircuitBroken: true,
+		}),
+	);
+	const { DesktopConversionCta } = await import('../components/DesktopConversionCta.tsx');
+	const maibotBottomHtml = renderToStaticMarkup(
+		React.createElement(DesktopConversionCta, {
+			ariaLabel: '使用 Sealos Desktop 部署 MaiBot',
+			title: '下载 Sealos Desktop，浏览 300+ 开源应用模板',
+			description: '当前模板维护中',
+			downloads: sampleDownloads,
+			enabled: true,
+			deployHref: null,
+			appStoreTrackLabel: 'appstore_detail_bottom_browse',
+			appStoreButtonText: '浏览全部应用商店模板',
+		}),
+	);
+	for (const html of [maibotHeroHtml, maibotSidebarHtml, maibotBottomHtml]) {
+		assert.equal(
+			html.includes('data-track="template_click"'),
+			false,
+			'circuit-broken template page must not render hard-push template_click deploy CTA',
+		);
+		assert.ok(
+			html.includes(sampleDownloads.macArm64) && html.includes('data-desktop-download=""'),
+			'circuit-broken template page must still expose direct Sealos Desktop downloads',
+		);
+	}
+
+	const { TopicHeroSection } = await import('../../app/[locale]/(landing)/use-cases/_shared/TopicHeroSection.tsx');
+	const { TopicBottomCtaSection } = await import(
+		'../../app/[locale]/(landing)/use-cases/_shared/TopicBottomCtaSection.tsx'
+	);
+	const { ZEABUR_ALTERNATIVE_PAGE_CONFIG } = await import(
+		'../../app/[locale]/(landing)/use-cases/zeabur-alternative/utils/config.ts'
+	);
+	const topicHeroHtml = renderToStaticMarkup(
+		React.createElement(TopicHeroSection, {
+			config: ZEABUR_ALTERNATIVE_PAGE_CONFIG.hero,
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+		}),
+	);
+	const topicBottomHtml = renderToStaticMarkup(
+		React.createElement(TopicBottomCtaSection, {
+			config: ZEABUR_ALTERNATIVE_PAGE_CONFIG.bottomCta,
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+		}),
+	);
+	for (const html of [topicHeroHtml, topicBottomHtml]) {
+		for (const url of Object.values(sampleDownloads)) {
+			assert.ok(html.includes(`href="${url}"`), `shared use-cases section SSR must include ${url}`);
+		}
+		assert.ok(html.includes('data-desktop-download=""'));
+	}
+
+	const { HeroActionClient: ZeaburHeroAction } = await import(
+		'../../app/[locale]/(landing)/use-cases/migrate-from-zeabur/components/HeroActionClient.tsx'
+	);
+	const { FaqAndCtaSection: ZeaburFaqCta } = await import(
+		'../../app/[locale]/(landing)/use-cases/migrate-from-zeabur/sections/FaqAndCtaSection.tsx'
+	);
+	const { HeroActionClient: DshHeroAction } = await import(
+		'../../app/[locale]/(landing)/use-cases/deepseek-harness/components/HeroActionClient.tsx'
+	);
+	const { FaqAndCtaSection: DshFaqCta } = await import(
+		'../../app/[locale]/(landing)/use-cases/deepseek-harness/sections/FaqAndCtaSection.tsx'
+	);
+
+	const useCaseSsrOutputs = [
+		renderToStaticMarkup(
+			React.createElement(ZeaburHeroAction, {
+				downloads: sampleDownloads,
+				inviteHandoffHref: null,
+				rewardLine: '首登送 ¥10',
+			}),
+		),
+		renderToStaticMarkup(React.createElement(ZeaburFaqCta, { downloads: sampleDownloads })),
+		renderToStaticMarkup(
+			React.createElement(DshHeroAction, {
+				downloads: sampleDownloads,
+				inviteHandoffHref: null,
+				shareCopyPayload: 'https://sealos.cn/use-cases/deepseek-harness',
+				rewardLine: '首登送 ¥10',
+			}),
+		),
+		renderToStaticMarkup(React.createElement(DshFaqCta, { downloads: sampleDownloads })),
+	];
+	for (const html of useCaseSsrOutputs) {
+		for (const url of Object.values(sampleDownloads)) {
+			assert.ok(html.includes(`href="${url}"`), `use-case SSR HTML must expose direct installer link ${url}`);
+		}
+		assert.ok(html.includes('data-desktop-download=""'));
+	}
+
+	const [
+		appDetailPage,
+		downloadButtonsSource,
+		downloadContentSource,
+		downloadPricingBlocksSource,
+		dafeiyuSpotlightSource,
+		dafeiyuCampaignSource,
+		zeaburAltPage,
+		remoteSelfHostedPage,
+		uuRemoteAltPage,
+		migrateZeaburPage,
+		deepseekHarnessPage,
+	] = await Promise.all([
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/[slug]/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadButtons.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/sections/DownloadContent.tsx'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadPricingBlocks.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/sections/DafeiyuSpotlightSection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/(home)/components/DafeiyuCampaignBanner.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/use-cases/zeabur-alternative/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/use-cases/remote-self-hosted/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/use-cases/uu-remote-alternative/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/use-cases/migrate-from-zeabur/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/use-cases/deepseek-harness/page.tsx'), 'utf8'),
+	]);
+
+	assert.equal(
+		downloadButtonsSource.includes('DropdownMenu'),
+		false,
+		'DownloadButtons must not hide macOS .dmg links inside a closed DropdownMenu portal',
+	);
+	assert.ok(
+		appDetailPage.includes('export const revalidate = 300;') &&
+			appDetailPage.includes('getDesktopDownloads()') &&
+			appDetailPage.includes('isCircuitBrokenTemplateSlug(') &&
+			appDetailPage.includes('buildConsoleTemplateDeployUrl(') &&
+			appDetailPage.includes('utmContent: template.slug') &&
+			appDetailPage.includes('<DesktopConversionCta'),
+		'/products/app-store/[slug] must fetch desktop downloads, tag utm_content=<slug>, guard circuit-broken templates, and render DesktopConversionCta',
+	);
+	assert.equal(
+		/\butm(?:Source|Medium)\b|utm_(?:source|medium)=/i.test(appDetailPage),
+		false,
+		'/products/app-store/[slug] must not hardcode utm_source/utm_medium',
+	);
+
+	const cleanedCopySources: Array<[string, string]> = [
+		['DownloadContent.tsx', downloadContentSource],
+		['DownloadPricingBlocks.tsx', downloadPricingBlocksSource],
+		['DafeiyuSpotlightSection.tsx', dafeiyuSpotlightSource],
+		['DafeiyuCampaignBanner.tsx', dafeiyuCampaignSource],
+	];
+	for (const [label, source] of cleanedCopySources) {
+		assert.equal(/maibot/i.test(source), false, `${label} must not promote circuit-broken MaiBot template`);
+	}
+
+	const useCasePages: Array<[string, string]> = [
+		['zeabur-alternative/page.tsx', zeaburAltPage],
+		['remote-self-hosted/page.tsx', remoteSelfHostedPage],
+		['uu-remote-alternative/page.tsx', uuRemoteAltPage],
+		['migrate-from-zeabur/page.tsx', migrateZeaburPage],
+		['deepseek-harness/page.tsx', deepseekHarnessPage],
+	];
+	for (const [label, source] of useCasePages) {
+		assert.ok(source.includes('export const revalidate = 300;'), `${label} must declare 300s ISR revalidation`);
+		assert.ok(source.includes('getDesktopDownloads()'), `${label} must fetch desktop downloads`);
+		assert.ok(source.includes('downloads={downloads}'), `${label} must pass downloads to CTA components`);
+	}
 });

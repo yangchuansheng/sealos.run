@@ -11,6 +11,8 @@ import { PainPointsSection } from './sections/PainPointsSection';
 import { buildDeepseekHarnessJsonLd, HUB_META } from './utils/cluster.config';
 import { buildShareCopyPayload } from './utils/invite';
 
+export const revalidate = 300;
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
@@ -84,7 +86,7 @@ export default async function DeepseekHarnessPage({ params }: { params: Promise<
 
 			<CostAndComparisonSection />
 
-			<FaqAndCtaSection />
+			<FaqAndCtaSection downloads={downloads} />
 		</div>
 	);
 }

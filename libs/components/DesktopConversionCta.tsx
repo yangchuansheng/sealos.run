@@ -11,8 +11,8 @@ type DesktopConversionCtaProps = {
 	description: React.ReactNode;
 	downloads: DesktopDownloads;
 	enabled: boolean;
-	templateSlug: string;
-	deployHref?: string;
+	templateSlug?: string;
+	deployHref?: string | null;
 	deployButtonText?: string;
 	appStoreTrackLabel: string;
 	appStoreButtonText: string;
@@ -51,16 +51,18 @@ export function DesktopConversionCta({
 						align='start'
 					/>
 					<div className='flex flex-wrap items-center gap-3'>
-						<LandingOutlineButton
-							href={deployHref}
-							target='_blank'
-							rel='noopener noreferrer'
-							size='md'
-							data-track='template_click'
-							data-template-slug={templateSlug}
-						>
-							{deployButtonText}
-						</LandingOutlineButton>
+						{deployHref && templateSlug && (
+							<LandingOutlineButton
+								href={deployHref}
+								target='_blank'
+								rel='noopener noreferrer'
+								size='md'
+								data-track='template_click'
+								data-template-slug={templateSlug}
+							>
+								{deployButtonText}
+							</LandingOutlineButton>
+						)}
 						<LandingOutlineButton
 							href='/products/app-store'
 							size='md'

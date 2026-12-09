@@ -5,6 +5,16 @@ export const OSS_CREATE_URL = 'https://cloud.sealos.run/?openapp=system-objectst
 
 export type VerifiedBlogTemplateName = 'astrbot' | 'deepseek-harness' | 'affine' | 'new-api' | 'full-stack-fastapi';
 
+/**
+ * Templates temporarily paused from aggressive one-click deploy promotion due to
+ * below-threshold deployment success rate (< 70%).
+ */
+export const CIRCUIT_BROKEN_TEMPLATE_SLUGS = new Set<string>(['maibot']);
+
+export function isCircuitBrokenTemplateSlug(slug: string): boolean {
+	return CIRCUIT_BROKEN_TEMPLATE_SLUGS.has(slug.trim().toLowerCase());
+}
+
 export interface ConsoleTemplateDeployUrlOptions {
 	templateName?: string;
 	utmSource?: string;

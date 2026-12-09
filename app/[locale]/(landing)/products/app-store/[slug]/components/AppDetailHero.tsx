@@ -5,6 +5,7 @@ import { Badge } from '@/libs/components/ui/badge';
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
+import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import { AppStoreIcon } from '../../components/AppStoreIcon';
 
 function formatUpdatedDate(isoDate?: string): string | undefined {
@@ -18,10 +19,23 @@ function formatUpdatedDate(isoDate?: string): string | undefined {
 	return parsed.toISOString().slice(0, 10);
 }
 
-export function AppDetailHero({ template, deployUrl }: { template: AppStoreTemplate; deployUrl: string }) {
+export function AppDetailHero({
+	template,
+	deployUrl,
+	downloads = {},
+	downloadsEnabled = true,
+	isCircuitBroken = false,
+}: {
+	template: AppStoreTemplate;
+	deployUrl: string;
+	downloads?: DesktopDownloads;
+	downloadsEnabled?: boolean;
+	isCircuitBroken?: boolean;
+}) {
 	const categoryLabel = APPSTORE_CATEGORY_LABELS[template.category];
 	const updatedDate = formatUpdatedDate(template.updatedAt);
 	const showWebsite = Boolean(template.website && template.website !== template.github);
+	const directDownloads = getDirectDesktopDownloadItems(downloads, downloadsEnabled);
 
 	return (
 		<section className='border-border border-b-hairline bg-linear-to-b from-zinc-50 via-blue-50/40 to-white'>
@@ -115,26 +129,43 @@ export function AppDetailHero({ template, deployUrl }: { template: AppStoreTempl
 					</div>
 
 					<div className='flex flex-wrap items-center gap-3'>
-						<Button
-							asChild
-							size='lg'
-							className='rounded-full px-6'
-						>
-							<a
-								href={deployUrl}
-								target='_blank'
-								rel='noopener noreferrer'
-								data-track='template_click'
-								data-template-slug={template.templateName}
+						{isCircuitBroken ? (
+							<Button
+								asChild
+								variant='outline'
+								size='lg'
+								className='rounded-full px-6'
 							>
-								<span>在 Sealos 一键部署</span>
-								<Icon
-									src={ArrowUpRightIcon}
-									className='size-4'
-									aria-hidden
-								/>
-							</a>
-						</Button>
+								<Link
+									href='/products/app-store'
+									data-track='cta_click'
+									data-track-label='appstore_hero_browse_alternatives'
+								>
+									<span>浏览其他应用模板</span>
+								</Link>
+							</Button>
+						) : (
+							<Button
+								asChild
+								size='lg'
+								className='rounded-full px-6'
+							>
+								<a
+									href={deployUrl}
+									target='_blank'
+									rel='noopener noreferrer'
+									data-track='template_click'
+									data-template-slug={template.templateName}
+								>
+									<span>在 Sealos 一键部署</span>
+									<Icon
+										src={ArrowUpRightIcon}
+										className='size-4'
+										aria-hidden
+									/>
+								</a>
+							</Button>
+						)}
 
 						<Button
 							asChild
@@ -211,6 +242,32 @@ export function AppDetailHero({ template, deployUrl }: { template: AppStoreTempl
 							</Button>
 						)}
 					</div>
+
+					{isCircuitBroken && (
+						<p className='text-muted-foreground text-xs sm:text-sm'>
+							当前模板维护中，建议优先前往应用商店选用同类模板，或下载 Sealos Desktop
+							一键部署其他开源应用。
+						</p>
+					)}
+
+					{directDownloads.length > 0 && (
+						<div className='border-border/80 flex flex-wrap items-center gap-2 rounded-xl border bg-white/90 px-4 py-3'>
+							<span className='text-muted-foreground text-xs font-medium sm:text-sm'>
+								下载 Sealos Desktop 客户端（首登赠 ¥10）：
+							</span>
+							{directDownloads.map((item) => (
+								<a
+									key={item.key}
+									href={item.href}
+									download
+									data-desktop-download=''
+									className='border-border text-foreground hover:border-brand hover:text-brand inline-flex items-center rounded-full border bg-zinc-50 px-3.5 py-1.5 text-xs font-medium transition-colors sm:text-sm'
+								>
+									{item.label}
+								</a>
+							))}
+						</div>
+					)}
 				</div>
 			</div>
 		</section>

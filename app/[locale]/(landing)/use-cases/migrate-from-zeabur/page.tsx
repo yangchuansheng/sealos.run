@@ -21,6 +21,8 @@ import {
 	MIGRATION_TOPOLOGIES,
 } from './utils/migration.config';
 
+export const revalidate = 300;
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
@@ -97,7 +99,7 @@ export default async function MigrateFromZeaburPage({ params }: { params: Promis
 
 			<ComparisonSection />
 
-			<FaqAndCtaSection />
+			<FaqAndCtaSection downloads={downloads} />
 		</div>
 	);
 }

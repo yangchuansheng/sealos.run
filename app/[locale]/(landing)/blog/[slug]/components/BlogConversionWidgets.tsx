@@ -2,25 +2,9 @@ import { ArrowUpRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import type { BlogConversionTarget } from '@/libs/utils/console-links';
-import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 
-interface DirectDownloadItem {
-	label: string;
-	shortLabel: string;
-	href: string;
-}
-
-export function getDirectDesktopDownloadItems(downloads: DesktopDownloads, enabled: boolean): DirectDownloadItem[] {
-	if (!enabled) {
-		return [];
-	}
-
-	return [
-		{ label: 'Mac (Apple 芯片)', shortLabel: 'Mac Apple', href: downloads.macArm64 },
-		{ label: 'Mac (Intel)', shortLabel: 'Mac Intel', href: downloads.macX64 },
-		{ label: 'Windows 版下载', shortLabel: 'Windows', href: downloads.windows },
-	].filter((item): item is DirectDownloadItem => Boolean(item.href));
-}
+export { getDirectDesktopDownloadItems };
 
 export function BlogTopActionBar({
 	target,

@@ -45,9 +45,8 @@ export function DownloadDeepseekBanner() {
 							24 小时云端养大肥鱼（DeepSeek Harness / AstrBot）
 						</h2>
 						<p className='text-muted-foreground max-w-2xl text-sm leading-relaxed'>
-							下载桌面端后一键拉起官方 AstrBot（v4.29.4）、DeepSeek Harness 或
-							MaiBot（v1.4.5）持久化模板，由内置 Agent 辅助装插件与挂载托管 PostgreSQL，关掉电脑照样 24
-							小时在线不失忆。
+							下载桌面端后一键拉起官方 AstrBot（v4.29.4）或 DeepSeek Harness 持久化模板，由内置 Agent
+							辅助装插件与挂载托管 PostgreSQL，关掉电脑照样 24 小时在线不失忆。
 						</p>
 					</div>
 				</div>

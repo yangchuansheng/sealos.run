@@ -5,16 +5,8 @@ import React from 'react';
 import downloadStyles from '@/app/[locale]/(landing)/downloads/sections/DownloadContent.module.css';
 import { CopyIcon } from '@/app/[locale]/(landing)/use-cases/deepseek-harness/components/CopyIcon';
 import { buildInviteHandoffHref } from '@/app/[locale]/(landing)/use-cases/deepseek-harness/utils/invite';
-import { ChevronDownIcon } from '@/assets/icons';
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from '@/libs/components/ui/dropdown-menu';
-import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
-import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import { renderHighlightedPriceText } from '../../_shared/highlight-price-text';
 
 function PlatformIcon({ platform }: { platform: 'mac' | 'windows' }) {
@@ -87,10 +79,9 @@ function InviteParamSync({ onHrefChange }: { onHrefChange: (href: string | null)
 }
 
 export function HeroActionClient({ downloads, inviteHandoffHref, rewardLine }: HeroActionClientProps) {
-	const [macMenuOpen, setMacMenuOpen] = React.useState(false);
 	const [clientInviteHref, setClientInviteHref] = React.useState<string | null>(null);
 	const activeInviteHref = clientInviteHref ?? inviteHandoffHref;
-	const macUrl = downloads.macArm64 ?? downloads.macX64;
+	const directDownloads = getDirectDesktopDownloadItems(downloads);
 
 	return (
 		<div className={downloadStyles['downloadControls']}>
@@ -100,67 +91,19 @@ export function HeroActionClient({ downloads, inviteHandoffHref, rewardLine }: H
 			<div className={downloadStyles['downloadButtons']}>
 				{activeInviteHref ? (
 					<Link href={activeInviteHref}>领取邀请礼并下载</Link>
-				) : macUrl || downloads.windows ? (
-					<>
-						{macUrl && (
-							<DropdownMenu
-								open={macMenuOpen}
-								onOpenChange={setMacMenuOpen}
-								modal={false}
-							>
-								<DropdownMenuTrigger asChild>
-									<button
-										type='button'
-										aria-label='Mac 版下载，选择芯片'
-									>
-										<PlatformIcon platform='mac' />
-										Mac 版下载
-										<Icon
-											src={ChevronDownIcon}
-											className='size-4'
-										/>
-									</button>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent
-									align='start'
-									sideOffset={8}
-									className={downloadStyles['macDownloadMenu']}
-								>
-									{[
-										{ label: 'Apple 芯片', url: downloads.macArm64 },
-										{ label: 'Intel 芯片', url: downloads.macX64 },
-									].map(({ label, url }) => (
-										<DropdownMenuItem
-											key={label}
-											asChild
-											disabled={!url}
-											className={downloadStyles['macDownloadItem']}
-										>
-											<a
-												href={url}
-												download
-												data-desktop-download={url ? '' : undefined}
-											>
-												{label}
-												{!url && <span>暂不可用</span>}
-											</a>
-										</DropdownMenuItem>
-									))}
-								</DropdownMenuContent>
-							</DropdownMenu>
-						)}
-						{downloads.windows && (
-							<a
-								href={downloads.windows}
-								download
-								data-desktop-download=''
-								aria-label='Windows 版下载'
-							>
-								<PlatformIcon platform='windows' />
-								Windows 版下载
-							</a>
-						)}
-					</>
+				) : directDownloads.length > 0 ? (
+					directDownloads.map((item) => (
+						<a
+							key={item.key}
+							href={item.href}
+							download
+							data-desktop-download=''
+							aria-label={`${item.label}下载`}
+						>
+							<PlatformIcon platform={item.platform} />
+							{item.label}
+						</a>
+					))
 				) : (
 					<Link href='/'>下载 Sealos Desktop</Link>
 				)}
