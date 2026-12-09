@@ -88,7 +88,7 @@ Open Notebook 把研究内容组织到笔记本中，将来源、笔记和 AI �
 
 ## 为什么在 Sealos 上部署 Open Notebook？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 Open Notebook 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 Open Notebook 可以获得：
 
 - **一键部署**：无需手动拼装 StatefulSet、Service 和 Ingress。
 - **自动 HTTPS**：为工作台提供托管公网域名和 TLS 证书。

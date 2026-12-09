@@ -70,7 +70,7 @@ Sealos 模板会创建 SillyTavern 应用、四个用于配置和用户内容的
 
 ## 为什么在 Sealos 上部署 SillyTavern？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用的开发、部署和运维。在 Sealos 上部署 SillyTavern，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用的开发、部署和运维。在 Sealos 上部署 SillyTavern，你可以获得：
 
 - **一键部署**：同时创建应用、持久存储、HTTPS 和 App 入口。
 - **持久用户数据**：角色、聊天、设置、插件和扩展在重启后继续保留。

@@ -89,7 +89,7 @@ Sealos 实测生成了两个签名 URL，均返回 HTTP `200` 和 `image/webp`�
 
 ## 为什么在 Sealos 上部署 imgproxy？
 
-Sealos 是构建在 Kubernetes 上的 AI 辅助云操作系统，通过统一界面提供 imgproxy 所需的计算、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，通过统一界面提供 imgproxy 所需的计算、网络和运维能力：
 
 - **一键部署**：用一个模板创建 Deployment、Service、Ingress 和应用卡片。
 - **托管 HTTPS**：为图片 URL 提供公网域名和 TLS 证书。

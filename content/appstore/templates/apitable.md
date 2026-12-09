@@ -84,7 +84,7 @@ APITable 使用 GNU Affero General Public License v3.0 许可证。此 Sealos �
 
 ## 为什么在 Sealos 上部署 APITable？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，统一应用部署、数据库供应、存储、网络和运维。将 APITable 部署到 Sealos 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、数据库供应、存储、网络和运维。将 APITable 部署到 Sealos 后，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes 清单，即可部署完整 APITable 栈。
 - **托管数据库**：通过 KubeBlocks 创建带持久化存储的 MySQL 和 Redis。

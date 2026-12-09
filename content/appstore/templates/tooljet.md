@@ -91,7 +91,7 @@ ToolJet 使用 GNU Affero General Public License v3.0（AGPL-3.0）许可证。�
 
 ## 为什么在 Sealos 上部署 ToolJet？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一管理应用部署、网络、存储和运维。在 Sealos 上部署 ToolJet 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一管理应用部署、网络、存储和运维。在 Sealos 上部署 ToolJet 可以获得：
 
 - **一键部署**：从一个模板同时部署 ToolJet 和所有依赖服务。
 - **自动公网访问**：无需手动配置 Ingress，即可获得 HTTPS 地址。

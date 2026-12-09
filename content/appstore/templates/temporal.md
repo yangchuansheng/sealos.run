@@ -106,7 +106,7 @@ Temporal 将 Workflow 的每一步记录为持久化状态，应用程序可以�
 
 ## 为什么在 Sealos 上部署 Temporal？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Temporal 可以获得：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Temporal 可以获得：
 
 - **一键部署持久化执行平台**：同时创建 Temporal Server、Web UI、认证、PostgreSQL、引导 Job 和 HTTPS。
 - **托管数据持久化**：使用 KubeBlocks PostgreSQL、Sealos 持久存储和自动生成的私有凭据。

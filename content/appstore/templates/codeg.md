@@ -87,7 +87,7 @@ Codeg 把编码 Agent 工作区、会话历史、文件浏览、Diff 审查、Gi
 
 ## 为什么在 Sealos 上部署 Codeg？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，把部署、网络、存储和运维集中在同一界面。在 Sealos 上部署 Codeg 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和运维集中在同一界面。在 Sealos 上部署 Codeg 可以获得：
 
 - **一键部署**：直接启动完整的编码 Agent 服务器，省去组装 StatefulSet、Service、Ingress 和数据卷的步骤。
 - **自动 HTTPS**：获得由平台管理的公网域名和 TLS 证书，覆盖工作区与 API。

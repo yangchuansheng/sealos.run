@@ -67,7 +67,7 @@ GLPI 采用 GNU 通用公共许可证 v3.0。
 
 ## 为什么在 Sealos 上部署 GLPI？
 
-Sealos 是基于 Kubernetes 的云操作系统，通过可视化 Canvas 管理应用资源。本模板提供以下能力：
+Sealos 是极低运维门槛的应用上线平台，通过可视化 Canvas 管理应用资源。本模板提供以下能力：
 
 - **一键部署**：通过一个模板启动完整的 GLPI 与 MySQL 拓扑。
 - **数据库凭据托管**：KubeBlocks 自动创建 MySQL 凭据并接入 GLPI。

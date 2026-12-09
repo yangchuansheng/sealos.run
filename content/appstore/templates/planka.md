@@ -99,7 +99,7 @@ PLANKA 使用 PLANKA Fair Use License，并提供 Pro 和 Enterprise 授权选�
 
 ## 为什么在 Sealos 上部署 PLANKA？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一应用部署、网络、存储和数据库管理。在 Sealos 上部署 PLANKA 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、网络、存储和数据库管理。在 Sealos 上部署 PLANKA 可以获得：
 
 - **一键部署**：通过一个模板同时部署 PLANKA 应用和 PostgreSQL 数据库。
 - **易于定制**：在部署弹窗中配置管理员凭据和资源设置。

@@ -77,7 +77,7 @@ Pangolin 本质上是一个控制服务器，负责身份、策略与资源访�
 
 ## 为什么选择在 Sealos 上部署 Pangolin？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，覆盖应用部署与运维全流程。把 Pangolin 部署在 Sealos 上，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖应用部署与运维全流程。把 Pangolin 部署在 Sealos 上，你可以获得：
 
 - **一键部署**：无需手工拼装 Docker 与 Ingress 资源，开箱即用。
 - **Kubernetes 级可靠性**：天然具备生产级编排与服务网络能力。

@@ -93,7 +93,7 @@ Airbyte 采用 [Elastic License 2.0](https://github.com/airbytehq/airbyte/blob/m
 
 ## 为什么在 Sealos 部署 Airbyte？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，统一了应用部署与运维体验。在 Sealos 部署 Airbyte，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一了应用部署与运维体验。在 Sealos 部署 Airbyte，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes 清单即可拉起多服务 Airbyte 栈。
 - **数据库自动接入**：PostgreSQL 自动创建并完成连接配置。

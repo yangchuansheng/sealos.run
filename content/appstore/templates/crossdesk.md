@@ -85,7 +85,7 @@ CrossDesk Server 使用 [GNU Lesser General Public License v3.0](https://github.
 
 ## 在 Sealos 上部署 CrossDesk Server 的优势
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，统一覆盖应用部署、扩缩容与日常运维。部署 CrossDesk Server 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一覆盖应用部署、扩缩容与日常运维。部署 CrossDesk Server 后，你可以获得：
 
 - **一键部署**：无需手工拼装 Kubernetes 清单，即可启动信令服务与 TURN 中继。
 - **公网 HTTPS 与 WSS 接入**：通过托管域名访问管理后台和信令服务。

@@ -93,7 +93,7 @@ Yamtrack 在一个 StatefulSet 中运行，监听 `8000` 端口。容器通过 S
 
 ## 为什么在 Sealos 上部署 Yamtrack？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用一个部署流程提供 Yamtrack 所需的计算、存储、托管数据库、HTTPS 入口和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个部署流程提供 Yamtrack 所需的计算、存储、托管数据库、HTTPS 入口和运维能力：
 
 - **一键部署**：通过一个模板创建应用、托管 Redis、持久卷、Service、Ingress 和 App 入口。
 - **托管 HTTPS**：用稳定公网域名和自动管理的证书发布注册、追踪和列表页面。

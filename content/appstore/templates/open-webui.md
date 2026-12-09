@@ -90,7 +90,7 @@ Open WebUI 根据 Open WebUI 项目许可证分发。此 Sealos 模板遵循 Sea
 
 ## 为什么在 Sealos 上部署 Open WebUI？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一管理部署、扩缩容、存储、网络和运维。在 Sealos 上部署 Open WebUI，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一管理部署、扩缩容、存储、网络和运维。在 Sealos 上部署 Open WebUI，你可以获得：
 
 - **一键部署**：通过一个模板启动 Open WebUI、PostgreSQL、存储、Ingress 和 HTTPS。
 - **Kubernetes 基础**：运行云原生部署常用的容器与健康探针模型。

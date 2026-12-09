@@ -84,7 +84,7 @@ ZITADEL 采用 [GNU AGPL v3](https://github.com/zitadel/zitadel/blob/main/LICENS
 
 ## 为什么在 Sealos 上部署 ZITADEL？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，可显著简化部署和运维流程。将 ZITADEL 部署到 Sealos，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，可显著简化部署和运维流程。将 ZITADEL 部署到 Sealos，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes YAML 即可启动 IAM 基础设施。
 - **数据库自动托管**：PostgreSQL 自动创建并完成连接配置。

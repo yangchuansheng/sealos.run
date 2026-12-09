@@ -89,7 +89,7 @@ Healthchecks 是一个由 Gunicorn 提供服务的 Django 应用。项目用于�
 
 ## 为什么在 Sealos 上部署 Healthchecks
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Healthchecks 可以获得：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Healthchecks 可以获得：
 
 - **一键部署**：无需手工组装 StatefulSet、Service、Ingress 和持久化存储。
 - **自动 HTTPS**：为仪表盘、Ping 端点和状态页提供托管域名和 TLS 证书。

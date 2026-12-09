@@ -65,7 +65,7 @@ Nacos 使用 Apache License 2.0。此 Sealos 模板遵循 Sealos 模板仓库的
 
 ## 为什么在 Sealos 上部署 Nacos？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一管理部署、网络、存储和应用生命周期。在 Sealos 上部署 Nacos 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一管理部署、网络、存储和应用生命周期。在 Sealos 上部署 Nacos 可以获得：
 
 - **一键部署**：通过一个模板创建 Nacos、MySQL、持久化存储、HTTPS 路由和应用入口。
 - **托管 Kubernetes 运行环境**：无需手写 StatefulSet、Service、Ingress 或数据库资源。

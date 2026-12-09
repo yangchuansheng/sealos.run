@@ -75,7 +75,7 @@ Sealos 模板包含 Minecraft 服务端容器、持久化存储，以及用于�
 
 ## 为什么在 Sealos 上部署 Minecraft？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，可以简化应用部署和管理。在 Sealos 上部署 Minecraft 可以获得：
+Sealos 是极低运维门槛的应用上线平台，可以简化应用部署和管理。在 Sealos 上部署 Minecraft 可以获得：
 
 - **一键部署**：从模板页面启动 Minecraft 服务器，不需要手写 Kubernetes YAML。
 - **世界持久化**：世界数据保存在持久化存储中，容器重启后仍会保留。

@@ -89,7 +89,7 @@ Flatnotes 以一个 StatefulSet 和单个 Python 容器运行。Web 服务监听
 
 ## 为什么在 Sealos 上部署 Flatnotes？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用一个界面提供 Flatnotes 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个界面提供 Flatnotes 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：通过一个模板创建 StatefulSet、持久卷、Service、Ingress 和 App 入口。
 - **纯文件存储**：每篇笔记以 Markdown 形式保存在独立持久卷上。

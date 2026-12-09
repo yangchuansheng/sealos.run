@@ -82,7 +82,7 @@ LangBot 用一个 Web 工作区完成机器人创建、Pipeline 或 Agent 路由
 
 ## 为什么在 Sealos 上部署 LangBot？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，为 LangBot 提供应用运行、持久化存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，为 LangBot 提供应用运行、持久化存储、网络和运维能力：
 
 - **一键部署**：用一个模板创建 LangBot、Plugin Runtime、控制令牌、卷、Service、Ingress 和 App 入口。
 - **Kubernetes 基础**：把两个 LangBot 进程作为一套 StatefulSet 运行，并提供健康检查和资源控制。

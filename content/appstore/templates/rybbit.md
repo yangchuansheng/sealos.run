@@ -66,7 +66,7 @@ Rybbit 使用 GNU Affero General Public License v3.0（AGPL-3.0）许可证。�
 
 ## 为什么在 Sealos 上部署 Rybbit？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，覆盖从开发、部署到生产运维的完整应用生命周期。将 Rybbit 部署到 Sealos 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从开发、部署到生产运维的完整应用生命周期。将 Rybbit 部署到 Sealos 后，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes 清单，也不用手动连接数据库，即可完成 Rybbit 部署。
 - **Kubernetes 原生运行环境**：在基于 Kubernetes 的平台上运行客户端、后端、ClickHouse 和 PostgreSQL，并获得服务发现与工作负载管理能力。

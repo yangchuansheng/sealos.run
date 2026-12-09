@@ -79,7 +79,7 @@ copyparty 通过浏览器界面提供目录访问，支持拖放上传、断点�
 
 ## 为什么在 Sealos 上部署 copyparty？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 copyparty 可以带来：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 copyparty 可以带来：
 
 - **一键文件服务器**：通过一个模板创建应用、存储和 HTTPS 入口。
 - **文件持久化**：在 Pod 重启后保留上传文件和历史。

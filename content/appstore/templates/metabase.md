@@ -71,7 +71,7 @@ Metabase 开源版使用 AGPLv3 License。此 Sealos 模板只是 Metabase 的�
 
 ## 为什么在 Sealos 上部署 Metabase？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，覆盖从云端开发到生产部署和运维管理的完整应用生命周期。在 Sealos 上部署 Metabase 可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从云端开发到生产部署和运维管理的完整应用生命周期。在 Sealos 上部署 Metabase 可以获得：
 
 - **一键部署**：通过一个模板同时部署 Metabase、PostgreSQL、存储和网络。
 - **无需 Kubernetes 经验**：不用手写清单，也能获得 Kubernetes 的可靠性。

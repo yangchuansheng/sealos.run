@@ -75,7 +75,7 @@ LLM Gateway 使用 Apache License 2.0。
 
 ## 为什么在 Sealos 上部署 LLM Gateway？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，将从云 IDE 开发到生产部署和管理的应用生命周期统一起来。它适合构建和扩展 AI 应用、SaaS 平台和微服务系统。在 Sealos 上部署 LLM Gateway，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，将从云 IDE 开发到生产部署和管理的应用生命周期统一起来。它适合构建和扩展 AI 应用、SaaS 平台和微服务系统。在 Sealos 上部署 LLM Gateway，你可以获得：
 
 - **一键部署**：一次点击即可部署完整多服务栈。
 - **托管数据库**：使用 KubeBlocks 托管 PostgreSQL 和 Redis，并带持久化存储。

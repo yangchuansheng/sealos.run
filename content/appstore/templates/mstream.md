@@ -98,7 +98,7 @@ mStream 在一个 StatefulSet 中以单个 LinuxServer.io S6 容器运行，监�
 
 ## 为什么在 Sealos 上部署 mStream？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用一个部署流程提供 mStream 所需的计算、存储、HTTPS 入口和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个部署流程提供 mStream 所需的计算、存储、HTTPS 入口和运维能力：
 
 - **一键部署**：通过一个模板创建 StatefulSet、两个持久卷、Service、Ingress 和 App 入口。
 - **托管 HTTPS**：用稳定域名和自动管理的证书发布播放器与管理面板。

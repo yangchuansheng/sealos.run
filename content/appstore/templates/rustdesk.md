@@ -81,7 +81,7 @@ Sealos 在线验证完成了冷启动、RustDesk 1.5.3 真实客户端注册、T
 
 ## 为什么在 Sealos 上部署 RustDesk Server？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，把部署、网络、存储和后续运维集中在一个界面。在 Sealos 上部署 RustDesk Server 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和后续运维集中在一个界面。在 Sealos 上部署 RustDesk Server 可以获得：
 
 - **一键部署**：无需手动拼装 StatefulSet、Service 和 TCP 网关资源。
 - **持久化服务器身份**：密钥对和 SQLite 元数据保存在独立数据卷。

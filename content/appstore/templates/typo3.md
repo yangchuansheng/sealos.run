@@ -107,7 +107,7 @@ TYPO3 采用 GPL-2.0 许可证。完整许可证信息请以上游仓库和 TYPO
 
 ## 为什么选择在 Sealos 上部署 TYPO3？
 
-Sealos 是一个构建在 Kubernetes 之上的 AI 辅助云操作系统，能够简化生产部署和日常运维。将 TYPO3 部署到 Sealos 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，能够简化生产部署和日常运维。将 TYPO3 部署到 Sealos 后，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes 编排，就能启动 TYPO3、MySQL、Ingress 和持久化存储。
 - **托管数据库集成**：直接使用 KubeBlocks 托管的 MySQL，并通过 Secret 安全注入连接信息。

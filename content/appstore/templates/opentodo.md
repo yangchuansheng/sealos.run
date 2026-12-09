@@ -86,7 +86,7 @@ OpenTodo 使用数据卷中的 SQLite 保存状态。SMTP、IMAP 邮件转任务
 
 ## 为什么在 Sealos 上部署 OpenTodo？
 
-Sealos 是构建在 Kubernetes 之上的 AI 云操作系统，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 OpenTodo 可以获得：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 OpenTodo 可以获得：
 
 - **一键私有任务管理**：通过一个模板创建应用、SQLite 数据卷、Service、HTTPS 入口和 App 入口。
 - **自动 HTTPS**：通过托管域名和证书访问 Web 应用、REST API、CalDAV、MCP 和实时同步流。

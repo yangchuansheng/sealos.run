@@ -18,9 +18,9 @@ import { SecuritySection } from '../(home)/sections/SecuritySection';
 const PAGE_PATH = '/products';
 export const revalidate = 300;
 const PAGE_URL = `${SITE_URL}${PAGE_PATH}`;
-const TITLE = 'Sealos | 应用为中心的智能云操作系统';
+const TITLE = 'Sealos 产品全景 — 应用商店、数据库、DevBox 与 AI 网关';
 const DESCRIPTION =
-	'Sealos 是应用为中心的智能云操作系统，一键部署数据库、AI 应用与企业级服务，免配置、免运维，按量付费。应用商店、DevBox 云开发、对象存储、AI Proxy 一站式搞定，让团队专注业务而非基础设施。';
+	'Sealos 是极低运维门槛的应用上线平台，提供应用商店、托管数据库、DevBox 云开发、对象存储与 AI Proxy，一键部署、免配置免运维、按量付费，帮你把产品稳定跑起来并陪它从 0 长到大。';
 
 export const metadata: Metadata = {
 	metadataBase: new URL(SITE_URL),
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 	description: DESCRIPTION,
 	keywords: [
 		'Sealos',
-		'云操作系统',
+		'应用上线平台',
 		'云原生',
 		'Kubernetes',
 		'应用部署',

@@ -90,7 +90,7 @@ Sealos 实测使用超级管理员登录，创建 `sealos-qa` MCP 配置，并�
 
 ## 为什么在 Sealos 上部署 Unla？
 
-Sealos 是构建在 Kubernetes 上的 AI 辅助云操作系统，通过统一界面提供 Unla 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，通过统一界面提供 Unla 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：用一个模板创建 StatefulSet、数据卷、Service、Ingress 和应用卡片。
 - **网关状态持久化**：将 MCP 配置和管理员数据保存在独立持久卷中。

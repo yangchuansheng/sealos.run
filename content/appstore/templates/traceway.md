@@ -83,7 +83,7 @@ StatefulSet 使用一个 1Gi 持久卷并挂载到 `/data`。在 `/register` 创
 
 ## 为什么在 Sealos 上部署 Traceway？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Traceway 可以获得：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Traceway 可以获得：
 
 - **一键可观测性平台**：同时创建控制台、API、OTLP 接收端点、持久存储和 HTTPS。
 - **自动 HTTPS 数据接入**：通过带有效证书的托管域名接收遥测数据。

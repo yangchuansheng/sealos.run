@@ -70,7 +70,7 @@ Node-RED 采用 [Apache License 2.0](https://github.com/node-red/node-red/blob/m
 
 ## 为什么在 Sealos 上部署 Node-RED？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，覆盖部署、运维与日常管理全流程。将 Node-RED 部署到 Sealos，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖部署、运维与日常管理全流程。将 Node-RED 部署到 Sealos，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes YAML，即可快速上线 Node-RED。
 - **Kubernetes 级可靠性**：基于成熟的 StatefulSet、Service 和 Ingress 原语运行。

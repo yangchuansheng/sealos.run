@@ -67,7 +67,7 @@ LocalStack 4.14.0 是最后一个传统 Community 版本，使用 Apache License
 
 ## 为什么在 Sealos 上部署 LocalStack？
 
-Sealos 是基于 Kubernetes 的云操作系统，可通过可视化 Canvas 管理应用资源。在 Sealos 上部署 LocalStack 可以获得：
+Sealos 是极低运维门槛的应用上线平台，可通过可视化 Canvas 管理应用资源。在 Sealos 上部署 LocalStack 可以获得：
 
 - **一键部署**：通过一个模板完成运行时、网络和 HTTPS 入口的创建。
 - **托管 HTTPS**：使用平台生成的公网域名和 TLS 证书。

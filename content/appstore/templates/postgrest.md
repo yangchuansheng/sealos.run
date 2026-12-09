@@ -70,7 +70,7 @@ PostgREST 基于 MIT 许可证发布。此 Sealos 模板不会改变上游许可
 
 ## 为什么在 Sealos 上部署 PostgREST？
 
-Sealos 是一个基于 Kubernetes 的 AI 辅助云操作系统，覆盖从云端 IDE 开发到生产部署与管理的完整应用生命周期。在 Sealos 上部署 PostgREST，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从云端 IDE 开发到生产部署与管理的完整应用生命周期。在 Sealos 上部署 PostgREST，你可以获得：
 
 - **一键部署**：通过一个模板部署 PostgREST、PostgreSQL、网络和控制台入口。
 - **无需 Kubernetes 专业知识**：无需手写清单即可获得 Kubernetes 级别的可靠性。

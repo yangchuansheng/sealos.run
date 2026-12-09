@@ -91,7 +91,7 @@ Sealos 实测使用 `admin` 登录，创建带标签的 `Sealos Templates` 书�
 
 ## 为什么在 Sealos 上部署 Linkding？
 
-Sealos 是构建在 Kubernetes 上的 AI 辅助云操作系统，通过统一界面提供 Linkding 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，通过统一界面提供 Linkding 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：用一个模板创建 StatefulSet、数据卷、Service、Ingress 和应用卡片。
 - **书签持久化**：将 SQLite、标签、快照和设置保存在独立持久卷中。

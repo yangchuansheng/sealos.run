@@ -95,7 +95,7 @@ GPT-Load 默认使用应用托管的 SQLite 数据库。自定义部署可以通
 
 ## 为什么在 Sealos 上部署 GPT-Load？
 
-Sealos 是构建在 Kubernetes 之上的 AI 云操作系统，把部署、网络、存储和运维集中在同一个界面。在 Sealos 上部署 GPT-Load 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和运维集中在同一个界面。在 Sealos 上部署 GPT-Load 可以获得：
 
 - **一键网关部署**：通过一个模板创建应用、数据卷、Service、HTTPS 入口和 App 快捷入口。
 - **托管公网 HTTPS**：使用生成的 TLS 域名访问控制台和所有受支持的客户端协议。

@@ -85,7 +85,7 @@ Pterodactyl Panel 使用 MIT License。
 
 ## 为什么在 Sealos 上部署 Pterodactyl Panel？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一应用从开发到生产部署和管理的完整生命周期。在 Sealos 上部署 Pterodactyl Panel 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用从开发到生产部署和管理的完整生命周期。在 Sealos 上部署 Pterodactyl Panel 可以获得：
 
 - **一键部署**：一次部署 Panel、MySQL、Redis、存储、Ingress 和 SSL。
 - **托管数据库**：使用 KubeBlocks MySQL 和 Redis 提供持久化应用服务。

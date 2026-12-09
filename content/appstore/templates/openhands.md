@@ -67,7 +67,7 @@ OpenHands 使用 MIT 许可证。此 Sealos 模板遵循仓库许可证。
 
 ## 为什么在 Sealos 上部署 OpenHands？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一从云端 IDE 到生产部署和管理的完整应用生命周期。在 Sealos 上部署 OpenHands 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一从云端 IDE 到生产部署和管理的完整应用生命周期。在 Sealos 上部署 OpenHands 可以获得：
 
 - **一键 Web UI**：快速启动 OpenHands Web 应用。
 - **持久化 Workspace**：重启后保留 workspace 和状态数据。

@@ -67,7 +67,7 @@ Crawl4AI 使用 Apache-2.0 许可证。此 Sealos 模板遵循仓库许可证。
 
 ## 为什么在 Sealos 上部署 Crawl4AI？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一从云端 IDE 到生产部署和管理的完整应用生命周期。在 Sealos 上部署 Crawl4AI 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一从云端 IDE 到生产部署和管理的完整应用生命周期。在 Sealos 上部署 Crawl4AI 可以获得：
 
 - **一键部署**：快速部署 Crawl4AI API Server。
 - **公网 HTTPS API**：可从浏览器、脚本和 AI 工具调用 crawl API。

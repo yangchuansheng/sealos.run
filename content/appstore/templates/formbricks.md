@@ -82,7 +82,7 @@ Formbricks 使用 AGPL-3.0 许可证。此 Sealos 模板作为 Sealos templates 
 
 ## 为什么在 Sealos 上部署 Formbricks？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用部署、公网访问、存储和运维。将 Formbricks 部署在 Sealos 上，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、公网访问、存储和运维。将 Formbricks 部署在 Sealos 上，你可以获得：
 
 - **一键部署**：从应用商店启动 Formbricks，无需手写 Kubernetes YAML。
 - **托管依赖**：PostgreSQL、Redis、持久卷、Service、Ingress 和 App 入口会随模板一起创建。

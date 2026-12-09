@@ -80,7 +80,7 @@ Odysseus 使用 AGPL-3.0-or-later 许可证。此 Sealos 模板遵循上游应�
 
 ## 为什么在 Sealos 上部署 Odysseus？
 
-Sealos 是构建在 Kubernetes 上的 AI 辅助云操作系统，统一应用部署、持久化存储、网络和运维。在 Sealos 上部署 Odysseus 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、持久化存储、网络和运维。在 Sealos 上部署 Odysseus 可以获得：
 
 - **一键部署**：通过一个 App Store 模板部署 Odysseus、Chroma、SearXNG、ntfy、存储、Ingress 和仪表盘入口。
 - **内置持久化存储**：在重启后保留工作区数据、认证文件、缓存、Chroma 记忆和搜索缓存。

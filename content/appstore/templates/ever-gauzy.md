@@ -67,7 +67,7 @@ Ever Gauzy 使用 AGPL-3.0 许可证。此 Sealos 模板仅用于便捷部署，
 
 ## 为什么在 Sealos 上部署 Ever Gauzy？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，可以帮助你部署和管理多服务应用，而不必手写 Kubernetes 编排文件或维护集群基础设施。
+Sealos 是极低运维门槛的应用上线平台，可以帮助你部署和管理多服务应用，而不必手写 Kubernetes 编排文件或维护集群基础设施。
 
 在 Sealos 上部署 Ever Gauzy 后，你可以获得：
 

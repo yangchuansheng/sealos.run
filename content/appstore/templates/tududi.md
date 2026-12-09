@@ -70,7 +70,7 @@ Tududi 使用 MIT License。
 
 ## 为什么在 Sealos 上部署 Tududi？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一覆盖从云端 IDE 开发到生产部署和运维管理的完整应用生命周期。在 Sealos 上部署 Tududi 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一覆盖从云端 IDE 开发到生产部署和运维管理的完整应用生命周期。在 Sealos 上部署 Tududi 可以获得：
 
 - **一键部署**：通过应用商店表单直接部署 Tududi。
 - **自动 HTTPS 访问**：Sealos 自动提供公开 URL 和 TLS 证书。

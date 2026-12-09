@@ -76,7 +76,7 @@ WAHA 来自上游项目。版本功能和授权信息请以官方仓库和文档
 
 ## 为什么在 Sealos 上部署 WAHA？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用从云端开发到生产部署和运维的完整生命周期。它适合构建和扩展现代 AI 应用、SaaS 平台和复杂微服务架构。在 Sealos 上部署 WAHA，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用从云端开发到生产部署和运维的完整生命周期。它适合构建和扩展现代 AI 应用、SaaS 平台和复杂微服务架构。在 Sealos 上部署 WAHA，你可以获得：
 
 - **一键部署**：同时部署 WAHA、PostgreSQL、存储、HTTPS Ingress 和 App 入口。
 - **内置持久存储**：让 WhatsApp 会话和媒体在重启后继续保留。

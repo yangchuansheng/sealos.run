@@ -108,7 +108,7 @@ Zot 使用 [Apache License 2.0](https://github.com/project-zot/zot/blob/main/LIC
 
 ## 为什么在 Sealos 上部署 Zot Registry？
 
-Sealos 是构建在 Kubernetes 之上的 AI 驱动云操作系统，能显著降低应用交付和运维复杂度。在 Sealos 上部署 Zot，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，能显著降低应用交付和运维复杂度。在 Sealos 上部署 Zot，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes YAML，即可快速上线可用的私有镜像仓库。
 - **Kubernetes 原生运行时**：基于 Service、Ingress、StatefulSet/Deployment 等成熟能力稳定运行。

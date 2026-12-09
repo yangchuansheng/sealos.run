@@ -62,7 +62,7 @@ Jellyfin 使用 [GNU General Public License v2.0](https://github.com/jellyfin/je
 
 ## 为什么在 Sealos 上部署 Jellyfin？
 
-Sealos 是构建在 Kubernetes 之上的 AI 驱动云操作系统，可以简化部署和运维。部署 Jellyfin 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，可以简化部署和运维。部署 Jellyfin 后，你可以获得：
 
 - **一键部署**：从一个模板页面启动 Jellyfin、持久化存储和 HTTPS。
 - **持久化媒体路径**：配置、缓存和媒体存储在重启后保留。

@@ -88,7 +88,7 @@ Apprise 将各家服务的通知 API 统一为一致 URL 格式。一个配置 K
 
 ## 为什么在 Sealos 上部署 Apprise
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Apprise 可以获得：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Apprise 可以获得：
 
 - **一键部署**：将 API、反向代理、调度器、存储和 HTTPS 端点作为一个应用启动。
 - **托管 HTTPS**：通过公网 TLS 域名访问配置管理器和通知 API。

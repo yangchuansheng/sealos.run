@@ -80,7 +80,7 @@ NocoDB 使用 GNU Affero General Public License v3.0。请以官方仓库中的�
 
 ## 为什么在 Sealos 上部署 NocoDB？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用从开发、部署到运维的完整生命周期。它适合运行现代 Web 应用和数据库驱动工具。将 NocoDB 部署到 Sealos 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用从开发、部署到运维的完整生命周期。它适合运行现代 Web 应用和数据库驱动工具。将 NocoDB 部署到 Sealos 后，你可以获得：
 
 - **一键部署**：通过一个模板部署 NocoDB 和选定的数据服务。
 - **灵活的元数据存储**：可直接使用 SQLite，也可启用 Kubeblocks PostgreSQL 集群。

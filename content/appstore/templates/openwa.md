@@ -83,7 +83,7 @@ OpenWA 将 WhatsApp Web 引擎、React 管理面板和 NestJS REST API 整合在
 
 ## 为什么在 Sealos 上部署 OpenWA
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 OpenWA 可以获得：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 OpenWA 可以获得：
 
 - **一键部署**：无需手工组装 StatefulSet、Service、Ingress 和持久卷。
 - **自动 HTTPS**：为管理面板和 REST API 提供托管域名和 TLS 证书。

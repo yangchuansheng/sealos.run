@@ -80,7 +80,7 @@ EMQX 使用 Apache License 2.0。此 Sealos 模板作为 Sealos 模板仓库的�
 
 ## 为什么在 Sealos 上部署 EMQX？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用部署、运维和扩缩容流程。在 Sealos 上部署 EMQX 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、运维和扩缩容流程。在 Sealos 上部署 EMQX 可以获得：
 
 - **一键部署**：无需手写 Kubernetes YAML 即可部署 EMQX。
 - **内置持久化存储**：Pod 重启后仍保留 broker 数据与日志。

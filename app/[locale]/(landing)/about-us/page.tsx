@@ -17,9 +17,9 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
-	const title = '关于 Sealos - 云操作系统与云原生平台团队介绍 - Sealos';
+	const title = '关于 Sealos — 帮你把产品上线并稳定运行的云原生团队';
 	const description =
-		'Sealos 专注构建云操作系统与云原生平台，提供公有云、私有云、云开发、应用管理、数据库、对象存储与 AI 应用能力，服务企业与开发者高效完成应用开发、部署与运维。';
+		'Sealos 专注打造极低运维门槛的应用上线平台，提供公有云、私有云、DevBox 云开发、应用管理、托管数据库、对象存储与 AI 能力，帮你把产品上线，并陪它从 0 长到大。';
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -70,7 +70,7 @@ export default async function AboutUsPage() {
 				url: `${SITE_URL}${PAGE_PATH}`,
 				name: '关于 Sealos',
 				description:
-					'Sealos 专注构建云操作系统与云原生平台，提供公有云、私有云、云开发、应用管理、数据库、对象存储与 AI 应用能力。',
+					'Sealos 专注打造极低运维门槛的应用上线平台，提供公有云、私有云、DevBox 云开发、应用管理、托管数据库、对象存储与 AI 能力。',
 				inLanguage: 'zh-CN',
 			},
 			{

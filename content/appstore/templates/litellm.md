@@ -75,7 +75,7 @@ LiteLLM 使用 MIT License。此 Sealos 模板提供在 Sealos Cloud 上运行 L
 
 ## 为什么在 Sealos 上部署 LiteLLM？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一应用部署和运维流程。在 Sealos 上部署 LiteLLM，可以获得一键部署、自动 HTTPS、托管数据库、持久化存储、资源控制和基于 Canvas 的更新能力。
+Sealos 是极低运维门槛的应用上线平台，统一应用部署和运维流程。在 Sealos 上部署 LiteLLM，可以获得一键部署、自动 HTTPS、托管数据库、持久化存储、资源控制和基于 Canvas 的更新能力。
 
 ## 部署指南
 

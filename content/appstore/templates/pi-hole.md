@@ -76,7 +76,7 @@ Service 与 Ingress 通过 HTTPS 在 `/admin` 发布 Web 控制台。DNS 流量�
 
 ## 为什么在 Sealos 上部署 Pi-hole？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 Pi-hole 可以带来：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 Pi-hole 可以带来：
 
 - **一键部署**：通过一个模板创建控制台、存储和 HTTPS 入口。
 - **DNS 状态持久化**：在 Pod 重启后保留配置、拦截列表和查询历史。

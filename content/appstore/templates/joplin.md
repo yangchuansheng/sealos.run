@@ -62,7 +62,7 @@ Joplin 使用 [AGPL-3.0 License](https://github.com/laurent22/joplin/blob/dev/LI
 
 ## 为什么在 Sealos 上部署 Joplin Server？
 
-Sealos 是构建在 Kubernetes 之上的 AI 驱动云操作系统，可以简化部署和运维。部署 Joplin Server 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，可以简化部署和运维。部署 Joplin Server 后，你可以获得：
 
 - **一键部署**：从一个模板页面启动 Joplin Server、PostgreSQL 和 HTTPS。
 - **托管 PostgreSQL**：使用 KubeBlocks PostgreSQL 保存笔记同步数据。

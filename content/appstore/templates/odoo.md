@@ -65,7 +65,7 @@ Odoo Community Edition 使用 [LGPL-3.0](https://github.com/odoo/odoo/blob/18.0/
 
 ## 为什么在 Sealos 上部署 Odoo？
 
-Sealos 是构建在 Kubernetes 之上的 AI 驱动云操作系统，统一了应用部署、运维和生命周期管理。部署 Odoo 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一了应用部署、运维和生命周期管理。部署 Odoo 后，你可以获得：
 
 - **一键部署**：从一个模板页面启动 Odoo、PostgreSQL、存储和 HTTPS。
 - **托管 PostgreSQL**：使用 KubeBlocks PostgreSQL 保存 Odoo 业务数据库。

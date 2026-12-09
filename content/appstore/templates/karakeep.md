@@ -96,7 +96,7 @@ Karakeep 为书签、文章、图片和文档提供统一的资料库。每条�
 
 ## 为什么在 Sealos 上部署 Karakeep？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，为 Karakeep 提供应用运行、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，为 Karakeep 提供应用运行、存储、网络和运维能力：
 
 - **一键部署**：用一个模板创建 Karakeep、Chrome、Meilisearch、密钥、卷、Service、Ingress 和 App 入口。
 - **Kubernetes 基础**：把完整书签栈作为一套 StatefulSet 运行，并提供健康检查和资源控制。

@@ -112,7 +112,7 @@ NetBird 提供私有网络、节点注册、访问策略、信令和中继辅助
 
 ## 为什么在 Sealos 上部署 NetBird？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一应用部署、扩缩容和日常运维。在 Sealos 上部署 NetBird 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、扩缩容和日常运维。在 Sealos 上部署 NetBird 可以获得：
 
 - **一键部署**：无需手写 Kubernetes 清单即可部署 NetBird 控制平面。
 - **自动 HTTPS 访问**：Sealos 会为 Dashboard、API 和 gRPC 端点分配公网 URL 与 TLS 证书。

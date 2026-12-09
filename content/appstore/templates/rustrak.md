@@ -105,7 +105,7 @@ Sealos 负责创建 ClusterIP Service、托管 HTTPS Ingress、证书、App 入�
 
 ## 为什么在 Sealos 上部署 Rustrak？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用一个部署流程提供 Rustrak 所需的应用、数据库、存储、HTTPS 入口和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个部署流程提供 Rustrak 所需的应用、数据库、存储、HTTPS 入口和运维能力：
 
 - **一键部署**：通过一个模板创建 StatefulSet、持久卷、Service、Ingress、App 入口和可选 PostgreSQL 集群。
 - **后端可选**：用小体积 SQLite 起步，或启用 KubeBlocks PostgreSQL 获得独立数据库服务。

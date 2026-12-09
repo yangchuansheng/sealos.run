@@ -72,7 +72,7 @@ Home Assistant 会拒绝来自未信任反向代理的请求。初始化容器�
 
 ## 为什么在 Sealos 上部署 Home Assistant？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 Home Assistant 可以带来：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 Home Assistant 可以带来：
 
 - **一键部署**：无需组装 Kubernetes 清单即可启动 Home Assistant。
 - **自动 HTTPS**：自动获得公网域名和 TLS 证书。

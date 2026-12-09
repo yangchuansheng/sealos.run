@@ -78,7 +78,7 @@ Langflow 使用 MIT License。此 Sealos 模板遵循模板仓库的许可证条
 
 ## 为什么在 Sealos 上部署 Langflow？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一了部署、网络、存储和生命周期运维。将 Langflow 部署到 Sealos 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一了部署、网络、存储和生命周期运维。将 Langflow 部署到 Sealos 后，你可以获得：
 
 - **一键部署**：直接从应用商店启动 Langflow，无需编写 Kubernetes YAML。
 - **托管 HTTPS 访问**：每个部署都会自动获得公网 HTTPS 地址。

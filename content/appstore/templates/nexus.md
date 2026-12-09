@@ -66,7 +66,7 @@ Nexus Repository Core 由 Sonatype 提供，基于 Eclipse Public License v1.0 �
 
 ## 为什么在 Sealos 上部署 Nexus Repository？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统（Cloud Operating System），覆盖从开发到生产的完整流程。在 Sealos 上部署 Nexus，你可以获得：
+Sealos 是极低运维门槛的应用上线平台（Cloud Operating System），覆盖从开发到生产的完整流程。在 Sealos 上部署 Nexus，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes 清单即可快速启动 Nexus。
 - **托管 HTTPS 访问**：自动分配公网域名并签发 TLS 证书。

@@ -90,7 +90,7 @@ Harbor 使用 [Apache License 2.0](https://github.com/goharbor/harbor/blob/main/
 
 ## 为什么在 Sealos 上部署 Harbor？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统。在 Sealos 上部署 Harbor 可以获得：
+Sealos 是极低运维门槛的应用上线平台。在 Sealos 上部署 Harbor 可以获得：
 
 - **一键创建完整环境**：同时创建 Harbor、PostgreSQL、Redis、存储和 Ingress。
 - **托管依赖**：由 KubeBlocks 运行数据库与缓存资源。

@@ -100,7 +100,7 @@ BunkerWeb 使用 GNU Affero General Public License v3.0。此 Sealos 模板是 B
 
 ## 为什么在 Sealos 上部署 BunkerWeb？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一应用部署与运维。在 Sealos 上部署 BunkerWeb 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署与运维。在 Sealos 上部署 BunkerWeb 可以获得：
 
 - **一键部署**：一次性启动 BunkerWeb、scheduler、UI、PostgreSQL、Redis、存储和入口。
 - **托管数据服务**：PostgreSQL 和 Redis 通过 KubeBlocks 自动创建。

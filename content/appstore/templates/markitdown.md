@@ -65,7 +65,7 @@ MarkItDown 和官方 MCP 软件包均采用 MIT License。
 
 ## 为什么在 Sealos 上部署 MarkItDown MCP？
 
-Sealos 是基于 Kubernetes 构建的 AI 辅助云操作系统。在 Sealos 上托管官方 MCP 服务可获得一键配置、自动 HTTPS、持久工作区存储、按量付费资源，以及适用于可信智能体环境的 Canvas 运维能力。
+Sealos 是极低运维门槛的应用上线平台。在 Sealos 上托管官方 MCP 服务可获得一键配置、自动 HTTPS、持久工作区存储、按量付费资源，以及适用于可信智能体环境的 Canvas 运维能力。
 
 - **一键部署**：从应用商店模板启动，并保留官方 MCP 命令。
 - **协议原生端点**：将 MCP 客户端直接连接到 `/mcp/` 或 `/sse`。

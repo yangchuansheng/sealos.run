@@ -89,7 +89,7 @@ MindsDB 是开源项目，遵循上游项目许可证。此 Sealos 模板是用�
 
 ## 为什么在 Sealos 上部署 MindsDB？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一了从部署到生产运维的应用生命周期。在 Sealos 上部署 MindsDB，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一了从部署到生产运维的应用生命周期。在 Sealos 上部署 MindsDB，你可以获得：
 
 - **一键部署**：通过一个模板部署 MindsDB、PostgreSQL、持久化存储、网络和 App 入口。
 - **Kubernetes 原生运行时**：在带内部服务发现的托管 Kubernetes 原语上运行 MindsDB。

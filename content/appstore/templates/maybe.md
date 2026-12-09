@@ -92,7 +92,7 @@ Maybe 以单个 StatefulSet 运行两个容器：监听 `3000` 端口的 Rails W
 
 ## 为什么在 Sealos 上部署 Maybe？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，用一个界面提供 Maybe 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个界面提供 Maybe 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：通过一个模板创建 StatefulSet、PostgreSQL 与 Redis 集群、数据卷、Service、Ingress 和应用入口。
 - **托管数据库**：以 KubeBlocks 集群运行 PostgreSQL 和 Redis，自动生成连接凭据。

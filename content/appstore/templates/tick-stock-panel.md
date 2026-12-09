@@ -87,7 +87,7 @@ Tick Stock Panel 将浏览器工作台、FastAPI 后端、行情数据管道、�
 
 ## 为什么在 Sealos 上部署 Tick Stock Panel？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Tick Stock Panel 可以获得：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Tick Stock Panel 可以获得：
 
 - **一键私有研究环境**：从单个模板创建应用、持久数据卷、Service、HTTPS 入口和 App 入口。
 - **自动 HTTPS**：通过托管域名和有效证书访问工作台与 API。

@@ -99,7 +99,7 @@ Cal.com 采用 [AGPLv3](https://github.com/calcom/cal.com/blob/main/LICENSE) 许
 
 ## 为什么在 Sealos 上部署 Cal.com？
 
-Sealos 是一个基于 Kubernetes 的云操作系统，能把数据库、Ingress、存储和应用工作负载打包成一个可直接部署的模板。把 Cal.com 部署到 Sealos 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，能把数据库、Ingress、存储和应用工作负载打包成一个可直接部署的模板。把 Cal.com 部署到 Sealos 后，你可以获得：
 
 - **一键部署**：无需手工编排 Kubernetes 资源，就能同时启动 Cal.com 和 PostgreSQL
 - **托管数据库能力**：直接使用 Kubeblocks 托管 PostgreSQL，密钥和服务发现都已接好

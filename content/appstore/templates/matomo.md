@@ -58,7 +58,7 @@ Matomo 使用 GPL-3.0 许可证。此 Sealos 模板使用仓库许可证发布�
 
 ## 为什么在 Sealos 上部署 Matomo？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用部署、网络、存储和运维。在 Sealos 上部署 Matomo 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、网络、存储和运维。在 Sealos 上部署 Matomo 可以获得：
 
 - **一键部署**：通过现成模板部署 Matomo 和 MySQL，无需手写 Kubernetes YAML。
 - **托管公网访问**：Sealos 会为 Matomo Web UI 创建 HTTPS 访问入口。

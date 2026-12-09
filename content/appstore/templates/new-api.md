@@ -73,7 +73,7 @@ New API 采用 [GNU Affero 通用公共许可证 v3.0](https://github.com/Quantu
 
 ## 为什么选择在 Sealos 上部署 New API？
 
-Sealos 是一个基于 Kubernetes 构建的 AI 赋能云操作系统，让您无需自行维护配置文件和运维管线，即可享受 Kubernetes 级别的部署能力。对于 New API 而言，网关、数据库、缓存、存储和公网 HTTPS 入口全部封装在一个模板中，开箱即用。
+Sealos 是极低运维门槛的应用上线平台，让您无需自行维护配置文件和运维管线，即可享受 Kubernetes 级别的部署能力。对于 New API 而言，网关、数据库、缓存、存储和公网 HTTPS 入口全部封装在一个模板中，开箱即用。
 
 在 Sealos 上部署 New API，您将获得：
 

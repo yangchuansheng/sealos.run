@@ -81,7 +81,7 @@ ezBookkeeping 以一个 StatefulSet 和单个 Go 容器运行。Web 应用、API
 
 ## 为什么在 Sealos 上部署 ezBookkeeping？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用一个界面提供 ezBookkeeping 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个界面提供 ezBookkeeping 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：通过一个模板创建 StatefulSet、两个持久卷、Service、Ingress 和 App 入口。
 - **单容器架构**：应用和 SQLite 一起运行，无需数据库集群。

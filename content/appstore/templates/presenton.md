@@ -74,7 +74,7 @@ Presenton 使用 Apache-2.0 许可证。此 Sealos 模板作为 Sealos templates
 
 ## 为什么在 Sealos 上部署 Presenton？
 
-Sealos 是一个基于 Kubernetes 构建的 AI 辅助云操作系统，覆盖从云端 IDE 开发到生产部署和运维管理的完整应用生命周期。它适合现代 AI 应用、内部工具、SaaS 产品和微服务工作负载。在 Sealos 上部署 Presenton，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从云端 IDE 开发到生产部署和运维管理的完整应用生命周期。它适合现代 AI 应用、内部工具、SaaS 产品和微服务工作负载。在 Sealos 上部署 Presenton，你可以获得：
 
 - **一键部署**：直接从模板页部署 Presenton，无需编写 Kubernetes YAML，也不用手动配置网络和存储。
 - **Kubernetes 底座**：获得服务发现、工作负载隔离、健康检查和标准化资源管理能力。

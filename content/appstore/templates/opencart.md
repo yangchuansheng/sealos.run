@@ -90,7 +90,7 @@ OpenCart 由官方项目按 GNU GPL 条款发布。完整许可证信息请以�
 
 ## 为什么选择在 Sealos 上部署 OpenCart？
 
-Sealos 是一个构建在 Kubernetes 之上的 AI 辅助云操作系统，可简化生产级应用的部署与日常运维。将 OpenCart 部署到 Sealos 后，你可以获得:
+Sealos 是极低运维门槛的应用上线平台，可简化生产级应用的部署与日常运维。将 OpenCart 部署到 Sealos 后，你可以获得:
 
 - **一键部署**: 无需手写 Kubernetes 编排，即可同时启动 OpenCart 和托管 MySQL。
 - **稳定底座，降低复杂度**: 享受 Kubernetes 能力，同时不必承担高门槛集群管理成本。

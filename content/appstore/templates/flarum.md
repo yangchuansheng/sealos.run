@@ -78,7 +78,7 @@ Flarum 使用 MIT 许可证发布。此 Sealos 模板随 Sealos templates 仓库
 
 ## 为什么在 Sealos 上部署 Flarum？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统。它可以让你部署和运维应用，而不必为每个服务手写 Kubernetes 配置。
+Sealos 是极低运维门槛的应用上线平台。它可以让你部署和运维应用，而不必为每个服务手写 Kubernetes 配置。
 
 - **一键部署**：打开应用商店模板，配置论坛标题，即可完成部署，无需手写 YAML。
 - **托管运行资源**：Sealos 会从一个模板中创建应用、数据库、存储、入口和桌面快捷方式。

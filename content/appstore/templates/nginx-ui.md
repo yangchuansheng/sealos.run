@@ -99,7 +99,7 @@ Sealos 将单进程架构交付为一个有状态工作负载，并创建 Cluste
 
 ## 为什么在 Sealos 上部署 Nginx UI？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，为 Nginx UI 提供所需的计算、存储、网络和生命周期管理：
+Sealos 是极低运维门槛的应用上线平台，为 Nginx UI 提供所需的计算、存储、网络和生命周期管理：
 
 - **一键部署**：通过单个模板创建 StatefulSet、两个数据卷、Service、Ingress 和 App 入口。
 - **内置 Nginx 运行时**：在同一 Pod 内完成配置管理和流量服务。

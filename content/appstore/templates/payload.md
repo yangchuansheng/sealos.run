@@ -67,7 +67,7 @@ Payload 本质上是一个 Node.js 应用，把内容建模、后台管理和 AP
 
 ## 为什么在 Sealos 上部署 Payload？
 
-Sealos 是一个构建在 Kubernetes 之上的 AI 辅助云操作系统，把部署、运维和扩缩容整合进同一套工作流。将 Payload 部署到 Sealos 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、运维和扩缩容整合进同一套工作流。将 Payload 部署到 Sealos 后，你可以获得：
 
 - **一键部署**：Payload 和 PostgreSQL 一起拉起，无需手写 Kubernetes YAML，也不用自己串联服务依赖。
 - **数据库自动就绪**：PostgreSQL 会自动创建、初始化，并与 Payload 完成连接。

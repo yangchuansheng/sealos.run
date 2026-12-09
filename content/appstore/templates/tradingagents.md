@@ -116,7 +116,7 @@ TradingAgents 使用 Apache-2.0 License。此 Sealos 模板提供在 Sealos Clou
 
 ## 为什么在 Sealos 上部署 TradingAgents？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一部署和运维流程。在 Sealos 上部署 TradingAgents，可以把通常从本地 CLI 启动的研究工具变成一键部署、自动 HTTPS、持久化存储、资源可控、可在 Canvas 更新的在线应用。
+Sealos 是极低运维门槛的应用上线平台，统一部署和运维流程。在 Sealos 上部署 TradingAgents，可以把通常从本地 CLI 启动的研究工具变成一键部署、自动 HTTPS、持久化存储、资源可控、可在 Canvas 更新的在线应用。
 
 ## 部署指南
 

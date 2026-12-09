@@ -97,7 +97,7 @@ Sealos 实测中，Pod 重建后的主容器约占 `48m` CPU 和 `48Mi` 内存�
 
 ## 为什么在 Sealos 上部署 NoteDiscovery？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用一个界面提供 NoteDiscovery 所需的计算、存储、HTTPS 入口和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个界面提供 NoteDiscovery 所需的计算、存储、HTTPS 入口和运维能力：
 
 - **一键部署**：通过一个模板创建 StatefulSet、持久卷、Service、Ingress 和 App 入口。
 - **托管 HTTPS**：用稳定公网域名和自动管理的证书发布登录页与分享链接。

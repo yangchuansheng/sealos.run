@@ -89,7 +89,7 @@ Project Quay 采用 Apache License 2.0 许可证。
 
 ## 为什么在 Sealos 上部署 Project Quay？
 
-Sealos 是构建在 Kubernetes 之上的 AI 驱动云操作系统，覆盖从部署到运维的完整生命周期。在 Sealos 上部署 Project Quay，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从部署到运维的完整生命周期。在 Sealos 上部署 Project Quay，你可以获得：
 
 - **一键部署**：Quay 与数据库、缓存依赖一次完成交付。
 - **托管数据库能力**：PostgreSQL 与 Redis 自动创建、自动接线。

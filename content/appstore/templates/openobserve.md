@@ -81,7 +81,7 @@ OpenObserve 由 OpenObserve 项目发布。请查看上游仓库了解当前许�
 
 ## 为什么选择在 Sealos 上部署 OpenObserve？
 
-Sealos 是一个构建在 Kubernetes 之上的 AI 辅助云操作系统，可简化部署和日常运维。将 OpenObserve 部署到 Sealos 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，可简化部署和日常运维。将 OpenObserve 部署到 Sealos 后，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes 编排即可启动 OpenObserve。
 - **Kubernetes 可靠性且无需复杂运维**：通过简单模板使用 Kubernetes 调度、存储和网络能力。

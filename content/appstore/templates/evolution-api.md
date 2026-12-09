@@ -90,7 +90,7 @@ Evolution API 基于 Apache License 2.0 发布，同时上游 license 文件包�
 
 ## 为什么在 Sealos 上部署 Evolution API？
 
-Sealos 是基于 Kubernetes 构建的 AI 辅助云操作系统，统一应用部署、存储、网络和运维。在 Sealos 上部署 Evolution API 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、存储、网络和运维。在 Sealos 上部署 Evolution API 可以获得：
 
 - **一键部署**：通过一个模板部署 Evolution API、PostgreSQL、Redis、存储和 HTTPS 访问。
 - **内置持久化**：数据库数据和 WhatsApp 实例状态可在重启后保留。

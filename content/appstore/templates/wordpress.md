@@ -36,7 +36,7 @@ KubeBlocks MySQL `ac-mysql-8.0.30-1` 保存 WordPress 数据库。MySQL 就绪�
 
 ## 为什么在 Sealos 上部署 WordPress？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统。此模板把 WordPress、MySQL、存储、HTTPS 路由和 App 入口组合在一起，一次部署即可启动内容站点。
+Sealos 是极低运维门槛的应用上线平台。此模板把 WordPress、MySQL、存储、HTTPS 路由和 App 入口组合在一起，一次部署即可启动内容站点。
 
 - **一键配置**：同时创建应用和数据库。
 - **内容持久化**：在托管存储中保留主题、插件和上传文件。

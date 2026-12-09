@@ -63,7 +63,7 @@ Banana Slides 的许可证信息请参考其[官方仓库](https://github.com/An
 
 ## 为什么在 Sealos 上部署 Banana Slides？
 
-Sealos 是一个基于 Kubernetes 构建的 AI 赋能云操作系统，统一了从云 IDE 开发到生产部署和管理的整个应用生命周期。非常适合构建和扩展现代 AI 应用、SaaS 平台和复杂的微服务架构。通过在 Sealos 上部署 Banana Slides，您将获得：
+Sealos 是极低运维门槛的应用上线平台，统一了从云 IDE 开发到生产部署和管理的整个应用生命周期。非常适合构建和扩展现代 AI 应用、SaaS 平台和复杂的微服务架构。通过在 Sealos 上部署 Banana Slides，您将获得：
 
 - **一键部署**：只需点击一次即可部署复杂应用。无需 YAML 配置，无需容器编排复杂性——只需点击、部署即可
 

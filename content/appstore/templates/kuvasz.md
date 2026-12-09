@@ -85,7 +85,7 @@ Kuvasz 使用 Apache License 2.0 发布。此 Sealos 模板只是 Kuvasz 的部�
 
 ## 为什么在 Sealos 上部署 Kuvasz？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，覆盖应用部署、运维和资源管理。在 Sealos 上部署 Kuvasz 可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖应用部署、运维和资源管理。在 Sealos 上部署 Kuvasz 可以获得：
 
 - **一键部署**：通过一个模板同时部署 Kuvasz、PostgreSQL、网络和控制台入口。
 - **Kubernetes 基础能力**：获得 Kubernetes 调度、服务发现、健康检查和滚动更新能力。

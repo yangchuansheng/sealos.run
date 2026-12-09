@@ -62,7 +62,7 @@ drawDB 使用 [AGPL-3.0 许可证](https://github.com/drawdb-io/drawdb/blob/main
 
 ## 为什么在 Sealos 上部署 drawDB？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用从部署到运维的生命周期。在 Sealos 上部署 drawDB 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用从部署到运维的生命周期。在 Sealos 上部署 drawDB 可以获得：
 
 - **一键部署**：从应用商店模板页面部署 drawDB，无需编写 Kubernetes YAML。
 - **自动 HTTPS**：每个部署都会获得带托管 TLS 的公网地址。

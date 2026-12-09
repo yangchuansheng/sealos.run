@@ -89,7 +89,7 @@ ZenNotes 把每条笔记保存为 vault 目录中的普通 Markdown 文件。浏
 
 ## 为什么在 Sealos 上部署 ZenNotes？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，把部署、网络、存储和运维集中在同一界面。在 Sealos 上部署 ZenNotes 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和运维集中在同一界面。在 Sealos 上部署 ZenNotes 可以获得：
 
 - **一键部署**：直接启动完整的笔记服务器，StatefulSet、Service、Ingress、数据卷和 App 入口已配置完成。
 - **自动 HTTPS**：获得由平台管理的公网域名和 TLS 证书，覆盖整个工作区。

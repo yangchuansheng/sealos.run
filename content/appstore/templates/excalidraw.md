@@ -64,7 +64,7 @@ Excalidraw 使用 MIT License。此 Sealos 模板作为 Sealos templates 仓库�
 
 ## 为什么在 Sealos 上部署 Excalidraw？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一应用从部署到持续运维的生命周期。在 Sealos 上部署 Excalidraw，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用从部署到持续运维的生命周期。在 Sealos 上部署 Excalidraw，你可以获得：
 
 - **一键部署**：打开模板页面，点击 **在 Sealos 一键部署**，Sealos 会创建所需的 Kubernetes 资源。
 - **即时公网访问**：每次部署都会获得自动配置证书的 HTTPS 访问地址。

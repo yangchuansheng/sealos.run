@@ -79,7 +79,7 @@ Sealos 实测中，`POST /api/remove` 返回 HTTP `200` 和 PNG；随后重启 P
 
 ## 为什么在 Sealos 上部署 rembg？
 
-Sealos 是构建在 Kubernetes 上的 AI 辅助云操作系统，通过统一界面提供 rembg 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，通过统一界面提供 rembg 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：用一个模板创建 StatefulSet、模型卷、Service、Ingress 和应用卡片。
 - **模型缓存**：将 ONNX 模型保存在独立持久卷中，重启时跳过下载。

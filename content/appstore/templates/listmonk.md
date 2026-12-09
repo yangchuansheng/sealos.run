@@ -68,7 +68,7 @@ listmonk 使用 AGPL-3.0 许可证。此 Sealos 模板用于在 Sealos Cloud 上
 
 ## 为什么在 Sealos 上部署 listmonk？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用从开发、部署到运维的完整生命周期。在 Sealos 上部署 listmonk 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用从开发、部署到运维的完整生命周期。在 Sealos 上部署 listmonk 可以获得：
 
 - **一键部署**：打开模板页面，点击 **在 Sealos 一键部署**，Sealos 会创建应用、数据库、存储、网络和公网 URL。
 - **默认持久化数据**：PostgreSQL 和上传存储都会使用持久化卷。

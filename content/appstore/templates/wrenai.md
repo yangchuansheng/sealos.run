@@ -62,7 +62,7 @@ AI Service 从挂载的 ConfigMap 读取生成配置。部署需要分别提供�
 
 ## 为什么在 Sealos 上部署 WrenAI？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统。一个可复用的部署即可创建 WrenAI 服务、托管 PostgreSQL、持久化向量存储、TLS 和服务发现。
+Sealos 是极低运维门槛的应用上线平台。一个可复用的部署即可创建 WrenAI 服务、托管 PostgreSQL、持久化向量存储、TLS 和服务发现。
 
 - **一键搭建 GenBI 栈**：同时创建 UI、模型网关、SQL 服务、向量检索和 PostgreSQL。
 - **托管运维**：部署后使用 Canvas 资源卡片和 AI 对话调整环境。

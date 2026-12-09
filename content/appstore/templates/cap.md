@@ -75,7 +75,7 @@ Cap 主要采用 AGPLv3 许可证，部分录制相关 crate 使用 MIT 许可�
 
 ## 为什么在 Sealos 上部署 Cap？
 
-Sealos 是基于 Kubernetes 构建的 AI 云操作系统，覆盖从开发到生产部署和运维的完整应用生命周期。在 Sealos 上部署 Cap，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从开发到生产部署和运维的完整应用生命周期。在 Sealos 上部署 Cap，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes 配置，即可部署完整 Cap 技术栈。
 - **内置 Kubernetes 运维能力**：获得托管网络、服务发现和工作负载编排能力。

@@ -91,7 +91,7 @@ Hoppscotch 为开发者提供浏览器 API 工作区，用于构建和执行 API
 
 ## 为什么在 Sealos 上部署 Hoppscotch？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 Hoppscotch 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 Hoppscotch 可以获得：
 
 - **一键 API 平台**：同时创建客户端、管理后台、后端、数据库、迁移、HTTPS 路由和 App 入口。
 - **托管 PostgreSQL**：用户、工作区、集合和历史保存在 KubeBlocks 数据库中。

@@ -57,7 +57,7 @@ MAZANOKE 使用 GNU General Public License v3.0 许可证。
 
 ## 为什么在 Sealos 上部署 MAZANOKE？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，统一应用部署、运维和管理。在 Sealos 上部署 MAZANOKE，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、运维和管理。在 Sealos 上部署 MAZANOKE，你可以获得：
 
 - **一键部署**：从 App Store 部署 MAZANOKE，无需编写 Kubernetes YAML。
 - **自动 HTTPS**：每个部署都会获得由平台管理证书的公共 URL。

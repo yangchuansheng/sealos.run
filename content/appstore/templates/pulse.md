@@ -91,7 +91,7 @@ Pulse 将基础设施清单、资源图表、备份覆盖、可用性探测和�
 
 ## 为什么在 Sealos 上部署 Pulse？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，把部署、网络、存储和运维集中在同一界面。在 Sealos 上部署 Pulse 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和运维集中在同一界面。在 Sealos 上部署 Pulse 可以获得：
 
 - **一键部署**：无需手动组装 StatefulSet、Service、Ingress 和持久卷。
 - **自动 HTTPS**：获得托管的公网域名和 TLS 证书，用于仪表盘、API 和 Agent 连接。

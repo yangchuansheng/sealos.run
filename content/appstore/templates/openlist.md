@@ -80,7 +80,7 @@ OpenList 使用 GNU Affero General Public License v3.0。本仓库提供部署�
 
 ## 在 Sealos 上部署 OpenList 的优势
 
-Sealos 是构建在 Kubernetes 之上的云操作系统，将应用部署与资源运维集中到同一个工作空间。部署 OpenList 后可以获得：
+Sealos 是极低运维门槛的应用上线平台，将应用部署与资源运维集中到同一个工作空间。部署 OpenList 后可以获得：
 
 - **一键部署**：通过一个表单创建应用、网络、持久化存储和所选托管服务。
 - **存储开箱即用**：OpenList 启动后即可使用本地挂载或 Sealos S3 挂载。

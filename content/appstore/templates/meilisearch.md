@@ -65,7 +65,7 @@ Meilisearch 使用 MIT License。此 Sealos 模板遵循 Sealos templates 仓库
 
 ## 为什么在 Sealos 上部署 Meilisearch？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用部署、运维和管理。将 Meilisearch 部署到 Sealos 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、运维和管理。将 Meilisearch 部署到 Sealos 后，你可以获得：
 
 - **一键部署**：从应用商店模板启动 Meilisearch 和管理界面，无需手写 Kubernetes 配置。
 - **内置持久化存储**：在重启后保留搜索索引和任务数据。

@@ -97,7 +97,7 @@ cobalt 使用 GNU AGPL v3.0。
 
 ## 为什么在 Sealos 上部署 cobalt？
 
-Sealos 是基于 Kubernetes 构建的 AI 辅助云操作系统，统一应用部署、存储、网络和运维。在 Sealos 上部署 cobalt 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、存储、网络和运维。在 Sealos 上部署 cobalt 可以获得：
 
 - **一键部署**：通过一个模板部署 cobalt 和 HTTPS 访问。
 - **无数据库负担**：默认单实例部署不需要 PostgreSQL、Redis 或对象存储。

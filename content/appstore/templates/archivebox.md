@@ -89,7 +89,7 @@ ArchiveBox 使用多个提取器抓取每个 URL，并把结果保存为 HTML、
 
 ## 为什么在 Sealos 上部署 ArchiveBox？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 ArchiveBox 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 ArchiveBox 可以获得：
 
 - **一键部署**：无需手动拼装 StatefulSet、Service、Ingress 和 Chrome 共享内存资源。
 - **自动 HTTPS**：为归档和管理界面提供托管公网域名与 TLS 证书。

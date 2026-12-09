@@ -71,7 +71,7 @@ ERPNext 使用 GNU General Public License v3.0。
 
 ## 为什么在 Sealos 上部署 ERPNext？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一覆盖从云端 IDE 开发到生产部署与运维的完整应用生命周期。它非常适合构建和扩展现代 AI 应用、SaaS 平台和复杂微服务架构。在 Sealos 上部署 ERPNext，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一覆盖从云端 IDE 开发到生产部署与运维的完整应用生命周期。它非常适合构建和扩展现代 AI 应用、SaaS 平台和复杂微服务架构。在 Sealos 上部署 ERPNext，你可以获得：
 
 - **一键部署**：一次部署完整 ERPNext 栈，包括数据库、缓存、队列、Worker 和 Ingress。
 - **易于自定义**：通过 Sealos UI 调整资源和环境变量。

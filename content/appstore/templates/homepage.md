@@ -88,7 +88,7 @@ Sealos 实测使用配置的密码登录，渲染出预置服务分组和 `siteM
 
 ## 为什么在 Sealos 上部署 Homepage？
 
-Sealos 是构建在 Kubernetes 上的 AI 辅助云操作系统，通过统一界面提供 Homepage 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，通过统一界面提供 Homepage 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：用一个模板创建 StatefulSet、配置卷、Service、Ingress 和应用卡片。
 - **配置持久化**：面板 YAML 文件保存在独立持久卷中，跨重启和更新保留。

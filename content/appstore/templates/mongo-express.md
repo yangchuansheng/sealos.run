@@ -73,7 +73,7 @@ mongo-express 使用 MIT License。此 Sealos 模板遵循 Sealos templates 仓�
 
 ## 为什么在 Sealos 上部署 mongo-express？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用从部署到运维的生命周期。在 Sealos 上部署 mongo-express 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用从部署到运维的生命周期。在 Sealos 上部署 mongo-express 可以获得：
 
 - **一键部署**：打开模板页面，配置部署参数，由 Sealos 自动创建数据库和 Web UI 资源。
 - **托管 Kubernetes 运行时**：无需手写 Kubernetes YAML 即可运行 mongo-express。

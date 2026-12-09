@@ -82,7 +82,7 @@ inputs:
 
 ## 为什么在 Sealos 上部署 9Router？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，通过一个界面为 9Router 提供计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，通过一个界面为 9Router 提供计算、存储、网络和运维能力：
 
 - **一键部署**：从一个模板创建 StatefulSet、卷、Service、Ingress 和 App 入口。
 - **托管 HTTPS**：为仪表盘和 OpenAI 兼容 API 提供公网 TLS 端点。

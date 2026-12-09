@@ -85,7 +85,7 @@ Authentik 为开源项目，采用上游维护的许可证条款。请参考 [Au
 
 ## 为什么在 Sealos 上部署 Authentik？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，覆盖从部署到运维的完整应用生命周期。将 Authentik 部署到 Sealos，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从部署到运维的完整应用生命周期。将 Authentik 部署到 Sealos，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes 清单，即可启动多服务身份系统。
 - **数据库自动托管**：PostgreSQL 会自动创建、连接并初始化。

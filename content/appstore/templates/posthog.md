@@ -66,7 +66,7 @@ PostHog 为开源项目，许可条款请以其[上游 LICENSE](https://github.c
 
 ## 为什么在 Sealos 上部署 PostHog？
 
-Sealos 是一个构建于 Kubernetes 之上的 AI 辅助云操作系统，能同时简化部署流程与日常运维。将 PostHog 部署到 Sealos 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，能同时简化部署流程与日常运维。将 PostHog 部署到 Sealos 后，你可以获得：
 
 - **一键部署**：无需手写复杂 Kubernetes 编排，即可拉起多组件分析栈。
 - **托管运行底座**：保留 Kubernetes 可靠性的同时，降低运维复杂度。

@@ -75,7 +75,7 @@ AFFiNE 采用混合许可证模式。仓库根目录声明大部分源码使用 
 
 ## 为什么在 Sealos 上部署 AFFiNE？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一处理部署、存储、网络和应用运维。将 AFFiNE 部署到 Sealos 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一处理部署、存储、网络和应用运维。将 AFFiNE 部署到 Sealos 可以获得：
 
 - **一键部署**：通过一个模板同时启动 AFFiNE、PostgreSQL、Redis、存储和 HTTPS 路由。
 - **托管 Kubernetes 运行时**：无需手写清单或直接维护集群底层资源，也能获得 Kubernetes 的可靠性。

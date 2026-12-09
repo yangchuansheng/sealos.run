@@ -78,7 +78,7 @@ Notifuse 采用 [GNU Affero General Public License v3.0](https://github.com/noti
 
 ## 为什么要在 Sealos 上部署 Notifuse？
 
-Sealos 是构建在 Kubernetes 之上的 AI 驱动云操作系统，可以把应用从部署到运维的整套流程简化下来。把 Notifuse 部署到 Sealos 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，可以把应用从部署到运维的整套流程简化下来。把 Notifuse 部署到 Sealos 后，你可以获得：
 
 - **一键部署**：从模板页直接拉起 Notifuse、PostgreSQL、存储和 HTTPS 入口。
 - **托管式 Kubernetes 基础设施**：开箱即用获得服务发现、持久卷、滚动更新和 Ingress 管理，无需手写清单。

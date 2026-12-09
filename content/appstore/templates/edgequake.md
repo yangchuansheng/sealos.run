@@ -92,7 +92,7 @@ EdgeQuake 使用 [Apache License 2.0](https://github.com/raphaelmansuy/edgequake
 
 ## 为什么在 Sealos 上部署 EdgeQuake？
 
-Sealos 是一个基于 Kubernetes 构建的 AI 辅助云操作系统，覆盖从云端 IDE 开发到生产部署和运维管理的完整应用生命周期。它很适合 AI 应用、SaaS 平台和多服务架构。将 EdgeQuake 部署在 Sealos 上，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从云端 IDE 开发到生产部署和运维管理的完整应用生命周期。它很适合 AI 应用、SaaS 平台和多服务架构。将 EdgeQuake 部署在 Sealos 上，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes 配置，也不用手动编排服务，即可部署 EdgeQuake。
 - **多服务统一管理**：将 API、前端、数据库、初始化 Job、Service 和 Ingress 作为一个模板整体部署。

@@ -34,7 +34,7 @@ export function HeroSection({ contactFormConfig }: HeroSectionProps) {
 						<span className='text-brand'>私有云</span>
 					</h1>
 					<div className='text-muted-foreground mt-12 flex flex-col'>
-						<p className='text-lg'>基于 Sealos 云操作系统,为企业提供安全可控、开箱即用的私有云平台。</p>
+						<p className='text-lg'>基于 Sealos 云原生架构，为企业提供安全可控、开箱即用的私有云平台。</p>
 						<p className='text-lg'>一键部署 Kubernetes,让云原生触手可及</p>
 					</div>
 					<div className='mt-20 flex flex-wrap items-center justify-end gap-3 sm:mt-28'>

@@ -73,7 +73,7 @@ Open Design 使用 Apache-2.0 许可证。
 
 ## 为什么在 Sealos 上部署 Open Design？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一了从云端开发到生产部署和管理的完整应用生命周期。在 Sealos 上部署 Open Design 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一了从云端开发到生产部署和管理的完整应用生命周期。在 Sealos 上部署 Open Design 可以获得：
 
 - **一键部署**：无需手写 Kubernetes YAML 即可部署 Open Design。
 - **内置持久化存储**：工作区文件和生成产物在容器重启后仍然保留。

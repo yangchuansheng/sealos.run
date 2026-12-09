@@ -83,7 +83,7 @@ llama.cpp 加载本地 GGUF 模型，通过轻量 HTTP 服务提供文本生成�
 
 ## 为什么在 Sealos 上部署 llama.cpp？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 llama.cpp 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 llama.cpp 可以获得：
 
 - **一键推理服务**：通过一个模板创建服务、模型下载、存储、Service 和 HTTPS 路由。
 - **OpenAI 兼容 API**：让现有客户端直接连接生成的 `/v1` 端点。

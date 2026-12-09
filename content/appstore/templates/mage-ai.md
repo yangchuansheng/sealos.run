@@ -69,7 +69,7 @@ Mage AI 使用 Apache License 2.0 许可。详情请查看 Mage AI GitHub 仓库
 
 ## 为何选择在 Sealos 上部署 Mage AI？
 
-Sealos 是一个基于 Kubernetes 的云操作系统，通过 AI 辅助实现了从开发到生产的全生命周期统一管理。在 Sealos 上部署 Mage AI，你将获得：
+Sealos 是极低运维门槛的应用上线平台，通过 AI 辅助实现了从开发到生产的全生命周期统一管理。在 Sealos 上部署 Mage AI，你将获得：
 
 - **一键部署**——几分钟内即可启动包含 PostgreSQL 和存储的 Mage AI
 - **自动弹性伸缩**——根据工作负载自动调整资源，无需人工编排

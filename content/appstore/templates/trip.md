@@ -84,7 +84,7 @@ TRIP 将基于 OpenStreetMap 的地点收藏与按天规划的行程工具组合
 
 ## 为什么在 Sealos 上部署 TRIP？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用一个部署流程提供应用、持久存储、HTTPS 入口和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个部署流程提供应用、持久存储、HTTPS 入口和运维能力：
 
 - **一键部署**：通过一个模板创建 TRIP StatefulSet、持久卷、Service、Ingress 和 App 入口。
 - **持久旅行数据**：地点、行程、图片、附件、备份和会话密钥在 Pod 重启和升级后继续保留。

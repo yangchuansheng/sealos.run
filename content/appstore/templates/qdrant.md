@@ -74,7 +74,7 @@ Sealos Ingress 通过 HTTPS 发布 REST API 和仪表盘，App 入口打开 `/da
 
 ## 为什么在 Sealos 上部署 Qdrant？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 Qdrant 可以带来：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 Qdrant 可以带来：
 
 - **一键向量数据库**：通过一个模板创建 Qdrant、存储和公网 HTTPS 端点。
 - **集合持久化**：在 Pod 重启后保留向量、负载和索引。

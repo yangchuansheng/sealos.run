@@ -56,7 +56,7 @@ NOFX 使用 GNU Affero General Public License v3.0。
 
 ## 为什么在 Sealos 上部署 NOFX？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一应用从开发到生产部署和管理的完整生命周期。在 Sealos 上部署 NOFX 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用从开发到生产部署和管理的完整生命周期。在 Sealos 上部署 NOFX 可以获得：
 
 - **一键部署**：一次部署前端、后端、数据库、Ingress 和 SSL。
 - **托管 PostgreSQL**：使用 KubeBlocks PostgreSQL 替代本地 SQLite 文件。

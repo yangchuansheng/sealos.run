@@ -97,7 +97,7 @@ Sealos 实测使用配置的管理员账号登录并加载仪表盘。手动测�
 
 ## 为什么在 Sealos 上部署 Speedtest Tracker？
 
-Sealos 是构建在 Kubernetes 上的 AI 辅助云操作系统，通过统一界面提供 Speedtest Tracker 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，通过统一界面提供 Speedtest Tracker 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：用一个模板创建 StatefulSet、配置卷、Service、Ingress 和应用卡片。
 - **历史持久化**：将测量结果、设置和应用密钥保存在独立持久卷中。

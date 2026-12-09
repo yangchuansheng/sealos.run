@@ -115,7 +115,7 @@ Infisical 为开发和安全管理团队提供私有工作区，用于集中管�
 
 ## 为什么在 Sealos 上部署 Infisical？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 Infisical 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 Infisical 可以获得：
 
 - **一键安全平台**：同时创建 Infisical、PostgreSQL、Redis、Sentinel、HTTPS 和 App 入口。
 - **托管数据服务**：使用 KubeBlocks 提供持久化 PostgreSQL 和 Redis，并保留自动生成的私有凭据。

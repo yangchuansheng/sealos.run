@@ -67,7 +67,7 @@ Pocket ID 采用 [BSD 2-Clause License](https://github.com/pocket-id/pocket-id/b
 
 ## 为什么在 Sealos 上部署 Pocket ID？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，在统一工作空间中覆盖部署、运维和迭代。将 Pocket ID 部署到 Sealos，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，在统一工作空间中覆盖部署、运维和迭代。将 Pocket ID 部署到 Sealos，你可以获得：
 
 - **一键部署**：无需手写 Kubernetes 清单即可快速上线 Pocket ID。
 - **Kubernetes 级可靠性**：基于成熟的 StatefulSet、Service 与 Ingress 原语运行。

@@ -83,7 +83,7 @@ TrailBase 以单个 StatefulSet 运行一个应用容器，监听 `4000` 端口�
 
 ## 为什么在 Sealos 上部署 TrailBase？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，在一个界面中提供 TrailBase 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，在一个界面中提供 TrailBase 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：通过单个模板创建 StatefulSet、初始化容器、数据卷、Service、Ingress 和 App 入口。
 - **单进程后端**：无需数据库集群即可运行 API、认证、SQLite 和管理后台。

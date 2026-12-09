@@ -87,7 +87,7 @@ PrestaShop 使用 Open Software License 3.0 许可证。该 Sealos 模板只是 
 
 ## 为什么在 Sealos 上部署 PrestaShop？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一管理应用部署、存储、网络和运维。在 Sealos 上部署 PrestaShop，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一管理应用部署、存储、网络和运维。在 Sealos 上部署 PrestaShop，你可以获得：
 
 - **一键部署**：通过一个模板同时部署 PrestaShop、MySQL、存储、网络和控制台入口。
 - **无需 Kubernetes 经验**：不用手写清单，也能使用 Kubernetes 的可靠性。

@@ -80,7 +80,7 @@ Sealos 模板包含托管 Chrome 所需的运行组件：
 
 ## 为什么在 Sealos 上部署 Chrome？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用部署、运维、存储、网络和管理流程。在 Sealos 上部署 Chrome 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、运维、存储、网络和管理流程。在 Sealos 上部署 Chrome 可以获得：
 
 - **一键部署**：无需编写 Kubernetes YAML，也不用手动维护服务器，即可启动远程 Chrome 桌面。
 - **内置持久化存储**：通过持久卷保留浏览器数据和设置。

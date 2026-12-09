@@ -83,7 +83,7 @@ Plane 使用 [GNU Affero General Public License v3.0](https://github.com/makepla
 
 ## 为什么在 Sealos 上部署 Plane？
 
-Sealos 是构建在 Kubernetes 之上的 AI 驱动云操作系统，可简化从部署到日常运维的完整流程。将 Plane 部署到 Sealos，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，可简化从部署到日常运维的完整流程。将 Plane 部署到 Sealos，你可以获得：
 
 - **一键部署**：无需手工编排 PostgreSQL、Redis、对象存储、Ingress 和后台 Worker，即可快速拉起完整 Plane 栈。
 - **Kubernetes 原生可靠性**：基于成熟的 Kubernetes 资源模型运行，并内置服务发现与 HTTPS Ingress。

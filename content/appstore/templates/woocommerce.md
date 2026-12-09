@@ -96,7 +96,7 @@ WooCommerce 采用 [GNU General Public License v3.0](https://github.com/woocomme
 
 ## 为什么在 Sealos 部署 WooCommerce？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，可显著简化应用部署与运维流程。将 WooCommerce 部署在 Sealos，你将获得：
+Sealos 是极低运维门槛的应用上线平台，可显著简化应用部署与运维流程。将 WooCommerce 部署在 Sealos，你将获得：
 
 - **一键部署**：无需手写 Kubernetes 清单，即可拉起 WordPress + WooCommerce + MySQL 整体栈。
 - **托管数据库接入**：MySQL 自动创建并通过集群凭据完成连通。

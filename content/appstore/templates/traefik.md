@@ -81,7 +81,7 @@ Sealos Ingress 终止 TLS，并将 HTTP 请求转发到 Traefik Service。仪表
 
 ## 为什么在 Sealos 上部署 Traefik？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，为 Traefik 提供运行时与网络能力：
+Sealos 是极低运维门槛的应用上线平台，为 Traefik 提供运行时与网络能力：
 
 - **一键部署**：通过一个模板创建 Deployment、ConfigMap、Service、Ingress 和 App 入口。
 - **自动 HTTPS**：公网 TLS 由平台 Ingress 终止，Traefik 专注内部路由。

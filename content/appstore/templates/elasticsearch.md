@@ -77,7 +77,7 @@ Elasticsearch 由 Elastic 按 Elastic License 及相关许可条款提供。生�
 
 ## 为什么在 Sealos 上部署 Elasticsearch？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统。此模板提供以下能力：
+Sealos 是极低运维门槛的应用上线平台。此模板提供以下能力：
 
 - **一键部署**：从应用商店创建完整的 3 节点集群和认证网关。
 - **Kubernetes 基础能力**：使用 StatefulSet 稳定身份、服务发现、健康检查和持久卷。

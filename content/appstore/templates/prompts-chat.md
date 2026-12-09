@@ -89,7 +89,7 @@ Web 访问使用凭据登录。公共注册默认开启，团队成员可以在�
 
 ## 为什么在 Sealos 上部署 prompts.chat？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 prompts.chat 可以带来：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 prompts.chat 可以带来：
 
 - **一键部署**：从应用商店同时创建应用、数据库和管理员账号。
 - **自动 HTTPS**：自动获得公网域名和 TLS 证书。

@@ -57,7 +57,7 @@ Steel Browser 使用 Apache License 2.0。
 
 ## 为什么在 Sealos 上部署 Steel Browser？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一覆盖从云端 IDE 开发到生产部署与运维的完整应用生命周期。它非常适合构建和扩展现代 AI 应用、SaaS 平台和复杂微服务架构。在 Sealos 上部署 Steel Browser，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一覆盖从云端 IDE 开发到生产部署与运维的完整应用生命周期。它非常适合构建和扩展现代 AI 应用、SaaS 平台和复杂微服务架构。在 Sealos 上部署 Steel Browser，你可以获得：
 
 - **一键部署**：一次点击即可部署浏览器自动化基础设施。
 - **易于自定义**：通过 Sealos UI 配置资源和环境变量。

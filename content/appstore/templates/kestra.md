@@ -94,7 +94,7 @@ Kestra 以单个 StatefulSet 运行一个容器。容器启动 `kestra server st
 
 ## 为什么在 Sealos 上部署 Kestra？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用一个界面提供 Kestra 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个界面提供 Kestra 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：通过单个模板创建 StatefulSet、PostgreSQL 集群、存储卷、Service、Ingress 和 App 入口。
 - **托管数据库**：PostgreSQL 以 KubeBlocks 集群运行，自动生成凭据并分配独立存储卷。

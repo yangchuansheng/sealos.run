@@ -76,7 +76,7 @@ Service 将 `80` 端口映射到 Gogs 的 `3000` 端口，Sealos Ingress 通过 
 
 ## 为什么在 Sealos 上部署 Gogs？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 Gogs 可以带来：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 Gogs 可以带来：
 
 - **一键 Git 服务**：通过一个模板创建 Git 平台、数据库、存储和 HTTPS 入口。
 - **仓库持久化**：在 Pod 重启后保留代码、Issue 和附件。

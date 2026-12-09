@@ -115,7 +115,7 @@ LightRAG 以单个 StatefulSet 运行官方镜像 `ghcr.io/hkuds/lightrag:v1.5.8
 
 ## 为什么在 Sealos 上部署 LightRAG？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，用一个界面提供 LightRAG 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个界面提供 LightRAG 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：通过一个模板创建 StatefulSet、两个数据卷、Service、Ingress 和应用入口。
 - **自动 HTTPS**：获得由平台管理的公网域名和 TLS 证书，Web UI 与 API 共用该入口。

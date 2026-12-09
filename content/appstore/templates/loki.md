@@ -56,7 +56,7 @@ Loki 使用 GNU Affero General Public License v3.0 许可证。此 Sealos 模板
 
 ## 为什么在 Sealos 上部署 Loki？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用部署、网络、存储和运维能力。在 Sealos 上部署 Loki，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、网络、存储和运维能力。在 Sealos 上部署 Loki，你可以获得：
 
 - **一键部署**：从应用商店部署 Loki，无需手写 Kubernetes YAML。
 - **内置持久化存储**：通过托管持久卷在重启后保留日志数据。

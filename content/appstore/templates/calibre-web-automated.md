@@ -91,7 +91,7 @@ Calibre-Web Automated 以熟悉的 Calibre-Web 书籍网格为入口，并在后
 
 ## 为什么在 Sealos 上部署 Calibre-Web Automated？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，在一个部署流程中组合应用、存储、HTTPS 入口和运维界面：
+Sealos 是极低运维门槛的应用上线平台，在一个部署流程中组合应用、存储、HTTPS 入口和运维界面：
 
 - **一键部署**：通过单个模板创建 StatefulSet、三个持久卷、Service、HTTPS Ingress 和 App 入口。
 - **持久化书库**：Calibre 书库、应用配置和导入队列可在 Pod 替换和升级后保留。

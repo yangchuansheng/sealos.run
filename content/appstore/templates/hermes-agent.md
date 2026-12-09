@@ -88,7 +88,7 @@ Hermes Agent 采用 MIT License。
 
 ## 为什么在 Sealos 上部署 Hermes Agent？
 
-Sealos 是基于 Kubernetes 构建的 AI 辅助云操作系统。在 Sealos 上部署 Hermes Agent 可获得一键配置、自动 HTTPS、持久存储、按量付费资源和 Canvas 运维能力。
+Sealos 是极低运维门槛的应用上线平台。在 Sealos 上部署 Hermes Agent 可获得一键配置、自动 HTTPS、持久存储、按量付费资源和 Canvas 运维能力。
 
 - **一键部署**：从应用商店模板启动，无需手写 Kubernetes 清单。
 - **持久化智能体状态**：在重启和升级后继续保留 Hermes 主目录。

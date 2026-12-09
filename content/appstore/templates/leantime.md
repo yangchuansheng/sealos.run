@@ -86,7 +86,7 @@ Leantime 以单副本 StatefulSet 运行，容器端口为 `8080`。容器通过
 
 ## 为什么在 Sealos 上部署 Leantime？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用一个部署流程提供应用、数据库、存储、HTTPS 入口和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个部署流程提供应用、数据库、存储、HTTPS 入口和运维能力：
 
 - **一键部署**：通过一个模板创建 Leantime、MySQL、四个持久卷、Service、Ingress 和 App 入口。
 - **托管数据库**：使用 KubeBlocks MySQL 集群、生成的凭据和数据库初始化任务。

@@ -91,7 +91,7 @@ MCPHub 以一个 StatefulSet 运行，包含一个 Node.js 容器和一个短时
 
 ## 为什么在 Sealos 上部署 MCPHub？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用一个界面提供 MCPHub 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个界面提供 MCPHub 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：通过一个模板创建 StatefulSet、持久卷、Service、Ingress 和 App 入口。
 - **稳定公网端点**：所有 MCP 客户端使用同一个 HTTPS 地址，并自动获得托管证书。

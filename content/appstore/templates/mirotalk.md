@@ -82,7 +82,7 @@ MiroTalk P2P 在浏览器之间建立点对点音视频连接。Node.js 信令�
 
 ## 为什么在 Sealos 上部署 MiroTalk P2P？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，把部署、网络、存储和运维集中在同一界面。在 Sealos 上部署 MiroTalk P2P 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和运维集中在同一界面。在 Sealos 上部署 MiroTalk P2P 可以获得：
 
 - **一键部署**：直接启动完整的 WebRTC 信令服务，省去组装 Deployment、Service 和 Ingress 的步骤。
 - **自动 HTTPS**：获得由平台管理的公网域名和 TLS 证书，用于房间链接。

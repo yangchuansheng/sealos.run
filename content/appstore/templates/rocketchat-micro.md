@@ -103,7 +103,7 @@ Rocket.Chat 上游 `apps/meteor/ee/` 和 `ee/` 目录之外的源码使用 MIT �
 
 ## 为什么在 Sealos 上部署 Rocket.Chat 微服务版？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，将应用部署、网络、存储和后续运维集中在一个工作区中。
+Sealos 是极低运维门槛的应用上线平台，将应用部署、网络、存储和后续运维集中在一个工作区中。
 
 - **一键部署完整拓扑**：通过一个模板启动 Rocket.Chat、五个微服务、MongoDB、NATS、Ingress 和存储。
 - **Kubernetes 服务编排**：在托管运行时中获得服务发现、健康检查、Pod 调度和中断控制。

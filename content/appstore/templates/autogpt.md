@@ -85,7 +85,7 @@ StatefulSet 的调度请求为 `800m` CPU 和 `1638Mi` 内存，运行上限为 
 
 ## 为什么在 Sealos 上部署 AutoGPT？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，为自托管 Agent 平台提供计算、存储、网络和生命周期管理：
+Sealos 是极低运维门槛的应用上线平台，为自托管 Agent 平台提供计算、存储、网络和生命周期管理：
 
 - **一键部署**：通过一个模板创建完整 AutoGPT 栈、两个卷、Service、Ingress 和 App 入口。
 - **内置数据服务**：在应用内运行 PostgreSQL、Valkey、RabbitMQ 和 FalkorDB，无需另外组装数据库。

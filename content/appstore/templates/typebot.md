@@ -148,7 +148,7 @@ Typebot 是开源项目。当前许可证和版本信息请查看上游仓库。
 
 ## 为什么在 Sealos 上部署 Typebot？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用从云端开发到生产部署和运维的完整生命周期。它适合构建和扩展现代 AI 应用、SaaS 平台和复杂微服务架构。在 Sealos 上部署 Typebot，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用从云端开发到生产部署和运维的完整生命周期。它适合构建和扩展现代 AI 应用、SaaS 平台和复杂微服务架构。在 Sealos 上部署 Typebot，你可以获得：
 
 - **一键部署**：同时部署 Builder、Viewer、PostgreSQL、Redis、存储、HTTPS Ingress 和 App 入口。
 - **托管依赖**：KubeBlocks 自动创建数据库和 Redis 资源。

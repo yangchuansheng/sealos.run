@@ -71,7 +71,7 @@ Actual 将预算保存为本地数据，并通过 Actual Server 在多台设备�
 
 ## 为什么在 Sealos 上部署 Actual Budget？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 Actual Budget 可以带来：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 Actual Budget 可以带来：
 
 - **一键部署**：无需组装 StatefulSet 和 Ingress 清单即可启动服务器。
 - **自动 HTTPS**：自动获得公网域名和 TLS 证书。

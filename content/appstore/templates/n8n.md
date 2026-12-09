@@ -119,7 +119,7 @@ n8n 采用 [Sustainable Use License](https://github.com/n8n-io/n8n/blob/master/L
 
 ## 为什么在 Sealos 上部署 n8n？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用部署、运维和扩缩容。在 Sealos 上部署 n8n，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、运维和扩缩容。在 Sealos 上部署 n8n，你可以获得：
 
 - **一键部署**：打开模板页并点击 **在 Sealos 一键部署**，无需编写 Kubernetes YAML。
 - **内置持久化存储**：工作流数据和本地配置可在重启和升级后保留。

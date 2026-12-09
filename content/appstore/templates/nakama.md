@@ -89,7 +89,7 @@ Nakama 使用 Apache-2.0 许可证。此 Sealos 模板同样使用 Apache-2.0 �
 
 ## 为什么在 Sealos 上部署 Nakama？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一应用从部署到运维的生命周期。在 Sealos 上部署 Nakama 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用从部署到运维的生命周期。在 Sealos 上部署 Nakama 可以获得：
 
 - **一键部署**：无需编写 Kubernetes YAML，即可从应用商店部署 Nakama 和 PostgreSQL。
 - **托管公网 URL**：自动获得控制台和 API 的 HTTPS 地址。

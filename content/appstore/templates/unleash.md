@@ -91,7 +91,7 @@ Unleash 为产品和工程团队提供统一的功能开关管理入口，可以
 
 ## 为什么在 Sealos 上部署 Unleash？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，通过一个界面为 Unleash 提供计算、数据库、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，通过一个界面为 Unleash 提供计算、数据库、存储、网络和运维能力：
 
 - **一键部署**：从一个模板创建 Unleash、PostgreSQL、凭据、Service、HTTPS Ingress 和 App 入口。
 - **托管数据库**：通过 KubeBlocks 运行 PostgreSQL，提供持久卷和自动生成凭据。

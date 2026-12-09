@@ -76,7 +76,7 @@ Chroma 1.5.9 未内置认证层。部署后的 API 对知道公网域名的访�
 
 ## 为什么在 Sealos 上部署 Chroma？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，将部署、网络、存储和运维集中在同一界面：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维集中在同一界面：
 
 - **一键部署**：通过一个模板创建 StatefulSet、持久卷、Service、Ingress 和 App 入口。
 - **自动 HTTPS**：获得托管公网域名和 TLS 证书，直接提供 API 服务。

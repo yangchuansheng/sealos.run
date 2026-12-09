@@ -84,7 +84,7 @@ Databasus 在容器端口 `4005` 上集成 Web 仪表盘、备份调度器、恢
 
 ## 为什么在 Sealos 上部署 Databasus？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用一个部署流程提供应用、存储、HTTPS 入口和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个部署流程提供应用、存储、HTTPS 入口和运维能力：
 
 - **一键部署**：通过一个模板创建 Databasus StatefulSet、持久卷、Service、Ingress 和 App 入口。
 - **持久备份控制面**：嵌入式数据库、主密钥和本地备份文件在 Pod 重启和升级后继续保留。

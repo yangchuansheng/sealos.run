@@ -84,7 +84,7 @@ Basic Authentication 保护公网代理。部署输入以 `username:password` �
 
 ## 为什么在 Sealos 上部署 Ladder
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Ladder 可以获得：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Ladder 可以获得：
 
 - **一键部署**：无需手工组装 Deployment、Service、Ingress 和认证层。
 - **自动 HTTPS**：为代理表单和 API 路由提供托管域名和 TLS 证书。

@@ -97,7 +97,7 @@ Activepieces 在一个应用中提供可视化工作流构建器、预构建 Pie
 
 ## 为什么在 Sealos 上部署 Activepieces？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 Activepieces 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 Activepieces 可以获得：
 
 - **一键自动化平台**：同时创建应用、PostgreSQL、Redis、Sentinel、HTTPS 路由和可选对象存储。
 - **托管数据服务**：使用 KubeBlocks 提供带 pgvector 的 PostgreSQL 和带 Sentinel 的 Redis，并保留私有凭据。

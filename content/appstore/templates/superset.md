@@ -69,7 +69,7 @@ Apache Superset 使用 Apache-2.0 许可证。此 Sealos 模板遵循仓库许�
 
 ## 为什么在 Sealos 上部署 Apache Superset？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一从云端 IDE 到生产部署和管理的完整应用生命周期。在 Sealos 上部署 Superset 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一从云端 IDE 到生产部署和管理的完整应用生命周期。在 Sealos 上部署 Superset 可以获得：
 
 - **一键部署**：同时部署 Superset、PostgreSQL 和 Redis。
 - **托管依赖**：自动创建数据库和缓存服务。

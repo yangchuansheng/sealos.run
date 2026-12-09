@@ -74,7 +74,7 @@ Service 与 Ingress 通过 HTTPS 发布管理控制台。DNS 流量使用 UDP �
 
 ## 为什么在 Sealos 上部署 AdGuard Home？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 AdGuard Home 可以带来：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 AdGuard Home 可以带来：
 
 - **一键部署**：通过一个模板创建控制台、配置存储和 HTTPS 入口。
 - **DNS 配置持久化**：在重启后保留过滤器、重写、客户端和查询数据。

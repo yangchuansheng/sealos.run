@@ -73,7 +73,7 @@ Prometheus 启动时使用镜像内置配置，并通过命令行限制保留窗
 
 ## 为什么在 Sealos 上部署 Prometheus？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 Prometheus 可以带来：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 Prometheus 可以带来：
 
 - **一键部署**：通过一个模板创建 Prometheus、持久存储和公网 HTTPS 入口。
 - **指标持久化**：通过专用卷在 Pod 重启和重新调度后保留 TSDB。

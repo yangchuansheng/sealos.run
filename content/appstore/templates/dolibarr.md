@@ -86,7 +86,7 @@ Dolibarr 使用 GNU General Public License v3.0 或更高版本授权。
 
 ## 为什么在 Sealos 上部署 Dolibarr？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一了从部署到生产运维的应用生命周期。在 Sealos 上部署 Dolibarr 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一了从部署到生产运维的应用生命周期。在 Sealos 上部署 Dolibarr 可以获得：
 
 - **一键部署**：无需手动配置 Kubernetes，即可启动 Dolibarr 及数据库栈。
 - **托管数据库体验**：使用 Kubeblocks MySQL，并通过标准 Secret 和服务发现完成连接。

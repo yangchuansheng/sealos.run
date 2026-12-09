@@ -84,7 +84,7 @@ Pitot 把 OTLP 接收、Parquet 存储、DuckDB 分析、看板、告警评估�
 
 ## 为什么在 Sealos 上部署 Pitot？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Pitot 可以获得：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维整合在一个界面中。在 Sealos 上部署 Pitot 可以获得：
 
 - **一键私有可观测性**：从单个模板创建应用、持久卷、Service、HTTPS 入口和 App 入口。
 - **自动 HTTPS**：通过托管域名和有效证书访问 UI、OTLP 接收和 MCP 端点。

@@ -84,7 +84,7 @@ RomM 为个人游戏库提供统一界面。它可以识别平台和 ROM 文件�
 
 ## 为什么在 Sealos 上部署 RomM？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，通过一个界面为 RomM 提供计算、数据库、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，通过一个界面为 RomM 提供计算、数据库、存储、网络和运维能力：
 
 - **一键部署**：从一个模板创建 RomM、PostgreSQL、凭据、存储、Service、HTTPS Ingress 和 App 入口。
 - **托管数据库**：通过 KubeBlocks 运行 PostgreSQL，提供自动生成凭据和持久数据卷。

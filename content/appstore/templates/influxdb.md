@@ -67,7 +67,7 @@ InfluxDB 使用 InfluxData 在官方项目中发布的开源许可证。本 Seal
 
 ## 为什么在 Sealos 上部署 InfluxDB？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，覆盖从部署到日常运维的应用生命周期。在 Sealos 上部署 InfluxDB，可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从部署到日常运维的应用生命周期。在 Sealos 上部署 InfluxDB，可以获得：
 
 - **一键部署**：从应用商店启动 InfluxDB，无需手写 Kubernetes YAML。
 - **内置持久化存储**：重启后仍保留时序数据和元数据。

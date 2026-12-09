@@ -511,7 +511,7 @@ export function ArchSection() {
 					<span className='text-brand'>架构</span>
 				</h2>
 				<p className='text-muted-foreground text-base'>
-					基于云原生技术栈构建，支持所有混合云部署，采用云操作系统理念，提供统一的资源抽象和动态管理。
+					基于云原生技术栈构建，支持所有混合云部署，提供统一的资源抽象、自动化调度与动态管理。
 				</p>
 			</div>
 			<div className='w-full max-w-full overflow-x-scroll'>

@@ -97,7 +97,7 @@ MLflow 使用 Apache License 2.0。此 Sealos 模板遵循 Sealos templates 仓�
 
 ## 为什么在 Sealos 上部署 MLflow？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统。此模板通过一次部署即可创建应用、数据库、对象存储、持久卷、网络和 TLS 资源。
+Sealos 是极低运维门槛的应用上线平台。此模板通过一次部署即可创建应用、数据库、对象存储、持久卷、网络和 TLS 资源。
 
 - **一键部署**：通过一个应用商店表单创建完整的 MLflow 技术栈。
 - **独立存储选择**：可组合轻量本地方案，也可启用托管 PostgreSQL 和 S3 服务。

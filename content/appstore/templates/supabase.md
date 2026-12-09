@@ -100,7 +100,7 @@ Supabase 为开源项目，各组件可能采用不同许可证（Supabase 多�
 
 ## 为什么在 Sealos 部署 Supabase？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，把开发、部署与运维整合到统一体验中。将 Supabase 部署到 Sealos，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，把开发、部署与运维整合到统一体验中。将 Supabase 部署到 Sealos，你可以获得：
 
 - **一键部署**：无需手动拼装多服务，即可启动完整 Supabase 栈。
 - **Kubernetes 级稳定性**：默认具备健康检查、服务发现和编排能力。

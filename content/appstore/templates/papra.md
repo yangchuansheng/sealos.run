@@ -81,7 +81,7 @@ Papra 以一个 StatefulSet 和单个 Node.js 容器运行。同一个进程在 
 
 ## 为什么在 Sealos 上部署 Papra？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，用一个界面提供 Papra 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，用一个界面提供 Papra 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：通过一个模板创建 StatefulSet、持久卷、Service、Ingress 和 App 入口。
 - **私有文档存储**：SQLite 数据库和每个上传文件都保存在独立持久卷。

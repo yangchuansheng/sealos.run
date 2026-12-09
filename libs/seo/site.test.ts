@@ -1440,3 +1440,47 @@ test('P1 (#88) GSC triage fixes: 404 link redirects, unique docs frontmatter, hr
 		seenDescriptions.set(description, rel);
 	}
 });
+
+test('#93 & #98 positioning alignment removes deprecated 云操作系统 phrasing across site and templates', async () => {
+	const [zhMessagesRaw, enMessagesRaw, siteSeo, productsPage, productsHero, aboutUsPage, llmsSource] =
+		await Promise.all([
+			fs.readFile(path.join(repoRoot, 'libs/i18n/messages/zh.json'), 'utf8'),
+			fs.readFile(path.join(repoRoot, 'libs/i18n/messages/en.json'), 'utf8'),
+			fs.readFile(path.join(repoRoot, 'libs/seo/site.ts'), 'utf8'),
+			fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/page.tsx'), 'utf8'),
+			fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/(home)/sections/HeroSection.tsx'), 'utf8'),
+			fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/about-us/page.tsx'), 'utf8'),
+			fs.readFile(path.join(repoRoot, 'libs/seo/llms.ts'), 'utf8'),
+		]);
+
+	const zhMessages = JSON.parse(zhMessagesRaw) as { components: { footer: { tagline: string } } };
+	const enMessages = JSON.parse(enMessagesRaw) as { components: { footer: { tagline: string } } };
+
+	assert.equal(zhMessages.components.footer.tagline, '帮你把产品上线，并陪它从 0 长到大');
+	assert.equal(enMessages.components.footer.tagline, '帮你把产品上线，并陪它从 0 长到大');
+	assert.equal(siteSeo.includes('云操作系统'), false, 'DEFAULT_OG_IMAGE.alt must not use 云操作系统');
+	assert.equal(productsPage.includes('云操作系统'), false, '/products page metadata must not use 云操作系统');
+	assert.equal(productsHero.includes('云操作系统'), false, '/products HeroSection must not use 云操作系统');
+	assert.equal(productsHero.includes('Sealos AIOS'), false, '/products HeroSection must not use legacy Sealos AIOS');
+	assert.equal(aboutUsPage.includes('云操作系统'), false, '/about-us metadata/JSON-LD must not use 云操作系统');
+	assert.equal(llmsSource.includes('云操作系统'), false, 'llms.txt must not use 云操作系统');
+
+	const rootsToScan = ['app', 'libs', 'content/appstore', 'content/docs', 'content/blog'];
+	const offendingFiles: string[] = [];
+	for (const relRoot of rootsToScan) {
+		const absRoot = path.join(repoRoot, relRoot);
+		const entries = await fs.readdir(absRoot, { recursive: true, withFileTypes: true });
+		for (const entry of entries) {
+			if (!entry.isFile()) continue;
+			if (!/\.(ts|tsx|json|md|mdx)$/u.test(entry.name)) continue;
+			if (entry.name.endsWith('.test.ts') || entry.name.endsWith('.test.tsx')) continue;
+			const fullPath = path.join(entry.parentPath, entry.name);
+			const content = await fs.readFile(fullPath, 'utf8');
+			if (content.includes('云操作系统')) {
+				offendingFiles.push(path.relative(repoRoot, fullPath));
+			}
+		}
+	}
+
+	assert.deepEqual(offendingFiles, [], `Deprecated 云操作系统 phrasing found in: ${offendingFiles.join(', ')}`);
+});

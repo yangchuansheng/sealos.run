@@ -97,7 +97,7 @@ DeepSeek Harness 使用 [MIT License](https://github.com/deepseek-ai/deepseek-ha
 
 ## 为什么在 Sealos 上部署 DeepSeek Harness？
 
-Sealos 是构建在 Kubernetes 上的 AI 辅助云操作系统，将部署、运维、网络、存储和扩缩容集中在统一界面中。在 Sealos 上部署 DeepSeek Harness 可以获得：
+Sealos 是极低运维门槛的应用上线平台，将部署、运维、网络、存储和扩缩容集中在统一界面中。在 Sealos 上部署 DeepSeek Harness 可以获得：
 
 - **一键部署**：打开模板页面即可启动应用，无需编写 Kubernetes YAML。
 - **持久化存储**：会话历史、凭据、设置和项目文件在重启后继续保留。

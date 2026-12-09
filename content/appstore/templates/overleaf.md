@@ -86,7 +86,7 @@ Overleaf 为论文、技术报告、书籍和教学材料提供浏览器内 LaTe
 
 ## 为什么在 Sealos 上部署 Overleaf？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一了从部署到运维的应用生命周期。在 Sealos 上部署 Overleaf 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一了从部署到运维的应用生命周期。在 Sealos 上部署 Overleaf 可以获得：
 
 - **一键部署**：通过一个模板创建 Overleaf 应用、数据库、存储、Ingress 和 App 入口。
 - **托管依赖**：使用 KubeBlocks MongoDB 和 Redis，无需手写 Kubernetes 清单。

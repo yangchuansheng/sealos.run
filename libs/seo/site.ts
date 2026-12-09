@@ -8,7 +8,7 @@ export const DEFAULT_OG_IMAGE = {
 	url: DEFAULT_OG_IMAGE_URL,
 	width: 1200,
 	height: 630,
-	alt: 'Sealos - 以 Kubernetes 为内核的云操作系统',
+	alt: 'Sealos - 极低运维门槛的应用上线平台',
 } as const;
 
 export const ORGANIZATION_SAME_AS = [

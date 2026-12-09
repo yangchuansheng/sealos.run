@@ -87,7 +87,7 @@ Redis 组件各自使用 `50m/51Mi` 请求和 `500m/512Mi` 限制，每个组件
 
 ## 为什么在 Sealos 上部署 OmniRoute？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 OmniRoute 可以带来：
+Sealos 是极低运维门槛的应用上线平台，将部署、网络、存储和运维统一在一个界面中。在 Sealos 上部署 OmniRoute 可以带来：
 
 - **一键网关**：通过一个模板创建 OmniRoute 及其 Redis 依赖。
 - **路由状态持久化**：在 Pod 重启后保留供应商设置、路由和 API Key。

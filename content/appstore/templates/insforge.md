@@ -148,7 +148,7 @@ InsForge 为开源软件，具体许可证条款请以上游仓库最新说明�
 
 ## 为什么在 Sealos 上部署 InsForge？
 
-Sealos 是构建于 Kubernetes 之上的 AI 辅助云操作系统，覆盖开发、部署与运维流程。将 InsForge 部署到 Sealos，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖开发、部署与运维流程。将 InsForge 部署到 Sealos，你可以获得：
 
 - **一键部署**：无需手写复杂 YAML，即可拉起完整多服务后端栈。
 - **Kubernetes 级可靠性**：默认具备调度、服务发现、持久化存储和自动恢复能力。

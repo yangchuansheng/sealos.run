@@ -79,7 +79,7 @@ Sealos 实测发布了保留消息 `retained-persist-ok`，订阅成功，Pod �
 
 ## 为什么在 Sealos 上部署 Eclipse Mosquitto？
 
-Sealos 是构建在 Kubernetes 上的 AI 辅助云操作系统，通过统一界面提供 Mosquitto 所需的计算、存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，通过统一界面提供 Mosquitto 所需的计算、存储、网络和运维能力：
 
 - **一键部署**：用一个模板创建 StatefulSet、ConfigMap、持久卷和 Service。
 - **Broker 状态持久化**：将保留消息和会话状态保存在独立持久卷中。

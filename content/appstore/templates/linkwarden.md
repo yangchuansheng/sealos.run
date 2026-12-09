@@ -88,7 +88,7 @@ Linkwarden 为个人和团队提供统一的网页内容收集、阅读、标注
 
 ## 为什么在 Sealos 上部署 Linkwarden？
 
-Sealos 是构建在 Kubernetes 之上的 AI 辅助云操作系统，为 Linkwarden 提供应用运行、托管数据库、持久化存储、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，为 Linkwarden 提供应用运行、托管数据库、持久化存储、网络和运维能力：
 
 - **一键部署**：用一个模板创建 Linkwarden、Meilisearch、PostgreSQL、凭据、卷、Service、Ingress 和 App 入口。
 - **托管 PostgreSQL**：通过 KubeBlocks 运行 PostgreSQL，自动生成凭据并提供持久卷。

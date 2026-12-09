@@ -76,7 +76,7 @@ Stalwart 使用 AGPL-3.0 许可证。此 Sealos 模板遵循仓库许可证。
 
 ## 为什么在 Sealos 上部署 Stalwart？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一从云端 IDE 开发到生产部署和管理的应用生命周期。在 Sealos 上部署 Stalwart，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一从云端 IDE 开发到生产部署和管理的应用生命周期。在 Sealos 上部署 Stalwart，你可以获得：
 
 - **一键部署**：通过 App Store 模板部署 Stalwart 和 PostgreSQL。
 - **Kubernetes 基础设施**：以托管 Kubernetes 工作负载运行 Stalwart，并使用持久化数据库存储。

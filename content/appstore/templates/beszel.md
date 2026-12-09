@@ -73,7 +73,7 @@ Beszel 通过安装在被监控系统上的轻量 Agent 采集 CPU、内存、�
 
 ## 为什么在 Sealos 上部署 Beszel？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 Beszel 可以获得：
+Sealos 是极低运维门槛的应用上线平台，把部署、网络、存储和运维集中在一个界面。在 Sealos 上部署 Beszel 可以获得：
 
 - **一键部署**：无需手动拼装 StatefulSet、Service 和 Ingress。
 - **自动 HTTPS**：为仪表盘和 API 提供托管公网域名与 TLS 证书。

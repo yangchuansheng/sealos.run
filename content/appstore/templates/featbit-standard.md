@@ -67,7 +67,7 @@ FeatBit 是开源项目。请查看 [FeatBit 仓库](https://github.com/featbit/
 
 ## 为什么在 Sealos 上部署 FeatBit Standard？
 
-Sealos 是基于 Kubernetes 构建的 AI 云操作系统，覆盖从云端开发、应用部署到生产运维的完整生命周期。它适合需要托管网络、存储和运维能力的 SaaS 平台、开发者工具和多服务应用。将 FeatBit Standard 部署到 Sealos，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从云端开发、应用部署到生产运维的完整生命周期。它适合需要托管网络、存储和运维能力的 SaaS 平台、开发者工具和多服务应用。将 FeatBit Standard 部署到 Sealos，你可以获得：
 
 - **一键部署**：直接从应用商店部署完整 FeatBit 服务栈，无需手写 Kubernetes YAML。
 - **托管数据库**：PostgreSQL 和 Redis 会随应用一起创建，并通过托管 Secret 自动连接。

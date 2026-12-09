@@ -75,7 +75,7 @@ Postiz 为社交媒体团队提供自托管工作区，可用于排程内容、�
 
 ## 为什么在 Sealos 上部署 Postiz？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，覆盖从云端 IDE 开发到生产部署和运维管理的完整应用生命周期。它适合运行现代 SaaS 工具、工作流系统和多服务应用。在 Sealos 上部署 Postiz，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从云端 IDE 开发到生产部署和运维管理的完整应用生命周期。它适合运行现代 SaaS 工具、工作流系统和多服务应用。在 Sealos 上部署 Postiz，你可以获得：
 
 - **一键部署**：通过一个模板部署 Postiz、PostgreSQL、Redis、Temporal、Elasticsearch、访问入口和存储。
 - **无需运维 Kubernetes**：直接使用 Kubernetes 支撑的工作负载、服务发现、持久化存储和健康检查，无需手写 YAML。

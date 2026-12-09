@@ -76,7 +76,7 @@ FileCodeBox 使用 GNU Lesser General Public License v3.0。此 Sealos 模板是
 
 ## 为什么在 Sealos 上部署 FileCodeBox？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，覆盖从部署到运维的应用生命周期。在 Sealos 上部署 FileCodeBox 可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从部署到运维的应用生命周期。在 Sealos 上部署 FileCodeBox 可以获得：
 
 - **一键部署**：通过一个模板部署 FileCodeBox、存储、网络和 App 入口。
 - **内置持久化存储**：SQLite 数据和上传文件会在重启后保留。

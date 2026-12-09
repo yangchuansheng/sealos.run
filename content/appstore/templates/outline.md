@@ -159,7 +159,7 @@ Outline 使用 Business Source License 1.1。此 Sealos 模板遵循仓库许可
 
 ## 为什么在 Sealos 上部署 Outline？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，统一应用部署、网络、存储和生命周期管理。在 Sealos 上部署 Outline 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一应用部署、网络、存储和生命周期管理。在 Sealos 上部署 Outline 可以获得：
 
 - **一键部署**：通过一个模板创建 Outline、PostgreSQL、Redis、存储、Service、Ingress 和 App 链接。
 - **更简单的登录**：默认使用 Email Magic Link，无需在首次启动前配置 OAuth。

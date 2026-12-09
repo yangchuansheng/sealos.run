@@ -68,7 +68,7 @@ AstrBot 使用 GNU Affero 通用公共许可证 v3.0。生产使用前，请阅�
 
 ## 在 Sealos 上部署 AstrBot 的优势
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，将应用部署、网络、存储和运维整合在统一界面中。通过 Sealos 部署 AstrBot 可获得：
+Sealos 是极低运维门槛的应用上线平台，将应用部署、网络、存储和运维整合在统一界面中。通过 Sealos 部署 AstrBot 可获得：
 
 - **一键部署**：从单个模板创建应用、HTTPS 入口和持久化存储。
 - **数据持久保存**：AstrBot 配置、会话、插件和知识库数据可跨重启保留。

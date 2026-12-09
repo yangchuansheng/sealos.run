@@ -89,7 +89,7 @@ OpenClaw 使用 MIT License。本 Sealos 模板遵循 templates 仓库的许可�
 
 ## 为什么选择在 Sealos 上部署 OpenClaw？
 
-Sealos 是基于 Kubernetes 构建的 AI 云操作系统。在 Sealos 上部署 OpenClaw 可以获得：
+Sealos 是极低运维门槛的应用上线平台。在 Sealos 上部署 OpenClaw 可以获得：
 
 - **一键部署**：打开模板页面，填写模型提供商参数，然后部署。
 - **托管 HTTPS 访问**：Sealos 会为 Gateway 创建公网 URL 和 TLS 证书。

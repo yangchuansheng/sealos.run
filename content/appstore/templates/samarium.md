@@ -83,7 +83,7 @@ Sealos 模板包含 Samarium 托管所需的运行资源：
 
 ## 为什么在 Sealos 上部署 Samarium？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，覆盖从部署到运维的应用生命周期。在 Sealos 上部署 Samarium 可以获得：
+Sealos 是极低运维门槛的应用上线平台，覆盖从部署到运维的应用生命周期。在 Sealos 上部署 Samarium 可以获得：
 
 - **一键部署**：从模板页面启动，无需手动配置 PHP、Apache、MySQL 和 Kubernetes。
 - **托管公网访问**：每个部署都会获得带自动证书处理的 HTTPS URL。

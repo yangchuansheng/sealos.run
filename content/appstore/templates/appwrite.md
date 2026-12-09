@@ -71,7 +71,7 @@ Appwrite 使用 [BSD 3-Clause License](https://github.com/appwrite/appwrite/blob
 
 ## 为什么在 Sealos 上部署 Appwrite？
 
-Sealos 是构建在 Kubernetes 之上的 AI 驱动云操作系统，可以简化完整部署生命周期。部署 Appwrite 后，你可以获得：
+Sealos 是极低运维门槛的应用上线平台，可以简化完整部署生命周期。部署 Appwrite 后，你可以获得：
 
 - **一键部署**：从一个模板页面启动 Appwrite、MongoDB、Redis、存储和 HTTPS。
 - **托管运行依赖**：使用 KubeBlocks 管理 MongoDB 和 Redis。

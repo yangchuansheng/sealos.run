@@ -78,7 +78,7 @@ Sealos Ingress 负责公网 TLS 终止，并将 HTTP 请求转发到 Service 的
 
 ## 为什么在 Sealos 上部署 Caddy？
 
-Sealos 是基于 Kubernetes 的 AI 辅助云操作系统，为 Caddy 提供运行时、网络和运维能力：
+Sealos 是极低运维门槛的应用上线平台，为 Caddy 提供运行时、网络和运维能力：
 
 - **一键部署**：通过一个模板创建 Deployment、ConfigMap、Service、Ingress 和 App 入口。
 - **自动 HTTPS**：平台签发并续期公网证书，Caddy 在集群内部提供明文 HTTP。

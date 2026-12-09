@@ -124,7 +124,7 @@ AppFlowy 和 AppFlowy Cloud 使用 GNU Affero General Public License v3.0 许可
 
 ## 为什么在 Sealos 上部署 AppFlowy？
 
-Sealos 是基于 Kubernetes 的 AI 云操作系统，统一覆盖从云端开发到生产部署和运维管理的完整应用生命周期。在 Sealos 上部署 AppFlowy 可以获得：
+Sealos 是极低运维门槛的应用上线平台，统一覆盖从云端开发到生产部署和运维管理的完整应用生命周期。在 Sealos 上部署 AppFlowy 可以获得：
 
 - **一键部署**：从应用市场部署完整的多服务 AppFlowy 栈。
 - **托管依赖**：PostgreSQL、Redis、公网入口、TLS 和对象存储一起创建。
