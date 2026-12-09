@@ -39,6 +39,6 @@ export default async function proxy(request: NextRequest) {
 
 export const config = {
 	matcher: [
-		'/((?!api|_next/static|_next/image|appstore/icons/|appstore/screenshots/|appstore/assets/|appstore/og/|images/|icons/|favicon/|favicon.ico|logo.svg|sealos.svg|sealos-full.svg|robots.txt|blog/rss[.]xml|showcase/sitemap[.]xml|llms.txt|rss.xml).*)',
+		'/((?!api|_next/static|_next/image|appstore/icons/|appstore/screenshots/|appstore/assets/|appstore/og/|images/|icons/|favicon/|favicon.ico|logo.svg|sealos.svg|sealos-full.svg|robots.txt|blog/rss[.]xml|showcase/sitemap[.]xml|llms.txt|rss.xml|baidu_verify_codeva-VhjEqATFCt[.]html).*)',
 	],
 };

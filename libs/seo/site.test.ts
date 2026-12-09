@@ -290,6 +290,26 @@ test('default OG image asset exists as 1200x630 PNG and is bypassed by proxy.ts'
 	assert.ok(proxySource.includes('images/'), 'proxy.ts matcher must bypass public/images/');
 });
 
+test('Baidu site verification HTML exists verbatim at site root and is bypassed by proxy.ts', async () => {
+	const verificationFile = await fs.readFile(
+		path.join(repoRoot, 'public', 'baidu_verify_codeva-VhjEqATFCt.html'),
+		'utf8',
+	);
+	assert.equal(verificationFile, 'b412aad005bba486788e75ebdf799e50');
+
+	const proxySource = await fs.readFile(path.join(repoRoot, 'proxy.ts'), 'utf8');
+	assert.ok(
+		proxySource.includes('baidu_verify_codeva-VhjEqATFCt[.]html'),
+		'proxy.ts matcher must bypass /baidu_verify_codeva-VhjEqATFCt.html so next-intl does not rewrite it to 404',
+	);
+
+	const matcherMatch = proxySource.match(/matcher:\s*\[\s*'([^']+)'\s*,?\s*\]/);
+	assert.ok(matcherMatch?.[1], 'proxy.ts must define config.matcher');
+	const matcherRegex = new RegExp(`^${matcherMatch[1]}$`);
+	assert.equal(matcherRegex.test('/baidu_verify_codeva-VhjEqATFCt.html'), false);
+	assert.equal(matcherRegex.test('/blog/what-is-sealos'), true);
+});
+
 test('layout, landing, blog, and showcase metadata declare openGraph images and showcase detail emits JSON-LD', async () => {
 	const metadataFiles = [
 		'app/[locale]/layout.tsx',
