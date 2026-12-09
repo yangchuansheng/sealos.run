@@ -13,6 +13,7 @@ import {
 	renderSitemapUrlsetXml,
 } from './sitemap.ts';
 import { createSitemapProxyResponse } from './sitemap-proxy.ts';
+import { generateStaticSitemapXml } from './static-sitemap-builder.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 
@@ -174,20 +175,23 @@ test('sitemap index, static /sitemap-pages.xml, and proxy /blog/sitemap.xml serv
 	assert.equal(entries[2]?.changeFrequency, 'weekly');
 	assert.equal(entries[2]?.priority, 0.7);
 
-	// Old App Router sitemap.ts routes must be removed so proxy.ts owns /sitemap.xml and /blog/sitemap.xml without RSC Vary
+	// Old App Router sitemap routes must be removed so proxy.ts owns /sitemap.xml, /sitemap-pages.xml, and /blog/sitemap.xml without RSC Vary
 	await assert.rejects(() => fs.stat(path.join(repoRoot, 'app/sitemap.ts')));
 	await assert.rejects(() => fs.stat(path.join(repoRoot, 'app/blog/sitemap.ts')));
+	await assert.rejects(() => fs.stat(path.join(repoRoot, 'app/sitemap-pages.xml/route.ts')));
 
-	const staticPagesSitemap = await fs.readFile(path.join(repoRoot, 'app/sitemap-pages.xml/route.ts'), 'utf8');
+	const staticBuilderSource = await fs.readFile(path.join(repoRoot, 'libs/seo/static-sitemap-builder.ts'), 'utf8');
 	assert.equal(
-		staticPagesSitemap.includes('getAllPosts'),
+		staticBuilderSource.includes('getAllPosts'),
 		false,
-		'static /sitemap-pages.xml must not couple to dynamic blog S3',
+		'static /sitemap-pages.xml builder must not couple to dynamic blog S3',
 	);
-	assert.ok(
-		staticPagesSitemap.includes("export const dynamic = 'force-static'"),
-		'static /sitemap-pages.xml must stay force-static',
-	);
+
+	const { xml: generatedStaticXml, urlCount } = await generateStaticSitemapXml({ repoRoot });
+	assert.ok(urlCount >= 490, `expected >= 490 static sitemap URLs, got ${urlCount}`);
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/docs</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/products/app-store/dify</loc>'));
+	assert.equal(generatedStaticXml.includes('/blog/'), false, 'static sitemap-pages.xml must exclude blog posts');
 
 	const robotsTs = await fs.readFile(path.join(repoRoot, 'app/robots.ts'), 'utf8');
 	assert.ok(robotsTs.includes('/sitemap.xml'));
@@ -196,11 +200,47 @@ test('sitemap index, static /sitemap-pages.xml, and proxy /blog/sitemap.xml serv
 	const proxyTs = await fs.readFile(path.join(repoRoot, 'proxy.ts'), 'utf8');
 	assert.ok(
 		proxyTs.includes('createSitemapProxyResponse'),
-		'proxy.ts must handle /sitemap.xml and /blog/sitemap.xml',
+		'proxy.ts must handle /sitemap.xml, /sitemap-pages.xml, and /blog/sitemap.xml',
 	);
-	assert.ok(proxyTs.includes('sitemap-pages[.]xml'), 'proxy.ts must exclude sitemap-pages.xml from i18n rewrite');
+	assert.equal(proxyTs.includes('sitemap-pages[.]xml'), false, 'proxy.ts must intercept /sitemap-pages.xml');
 	assert.equal(proxyTs.includes('|sitemap.xml|'), false, 'proxy.ts must intercept /sitemap.xml');
 	assert.equal(proxyTs.includes('blog/sitemap[.]xml'), false, 'proxy.ts must intercept /blog/sitemap.xml');
+
+	// Verify /sitemap-pages.xml proxy response (200, ETag, Last-Modified, 304, HEAD, 405, fail-closed 503, no RSC Vary)
+	const pagesRes = await createSitemapProxyResponse(new Request('https://sealos.cn/sitemap-pages.xml'), {
+		getStaticSitemapXml: async () => generatedStaticXml,
+	});
+	assert.ok(pagesRes);
+	assert.equal(pagesRes.status, 200);
+	assert.equal(pagesRes.headers.get('content-type'), 'application/xml; charset=utf-8');
+	assert.equal(pagesRes.headers.get('vary'), null);
+	assert.equal(
+		pagesRes.headers.get('cache-control'),
+		'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+	);
+	const pagesEtag = pagesRes.headers.get('etag');
+	const pagesLastMod = pagesRes.headers.get('last-modified');
+	assert.ok(pagesEtag?.startsWith('W/"'));
+	assert.ok(pagesLastMod?.endsWith('GMT'));
+	const pages304 = await createSitemapProxyResponse(
+		new Request('https://sealos.cn/sitemap-pages.xml', {
+			headers: { 'if-none-match': pagesEtag ?? '' },
+		}),
+		{ getStaticSitemapXml: async () => generatedStaticXml },
+	);
+	assert.equal(pages304?.status, 304);
+	const pagesPost405 = await createSitemapProxyResponse(
+		new Request('https://sealos.cn/sitemap-pages.xml', { method: 'POST' }),
+		{ getStaticSitemapXml: async () => generatedStaticXml },
+	);
+	assert.equal(pagesPost405?.status, 405);
+	const pagesErr503 = await createSitemapProxyResponse(new Request('https://sealos.cn/sitemap-pages.xml'), {
+		getStaticSitemapXml: async () => {
+			throw new Error('missing static sitemap');
+		},
+	});
+	assert.equal(pagesErr503?.status, 503);
+	assert.equal(pagesErr503?.headers.get('cache-control'), 'no-store');
 
 	// Verify /sitemap.xml index response (200, ETag, Cache-Control, 304, HEAD, no RSC Vary)
 	const indexRes = await createSitemapProxyResponse(new Request('https://sealos.cn/sitemap.xml'));

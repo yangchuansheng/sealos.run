@@ -52,6 +52,10 @@ const LEGACY_BLOG_REDIRECTS: ReadonlyArray<{ source: string; destination: string
 		source: '/blog/what-is-vibe-coding',
 		destination: '/showcase',
 	},
+	{
+		source: '/blog/k8s-multi-tenancy',
+		destination: '/blog/kubernetes-cluster-management',
+	},
 ];
 
 const config: NextConfig = {
@@ -94,6 +98,36 @@ const config: NextConfig = {
 			{
 				source: '/docs/guides/app-launchpad',
 				destination: '/docs/guides/app-management',
+				statusCode: 301,
+			},
+			{
+				source: '/docs/guides/launchpad',
+				destination: '/docs/guides/app-management',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/docs/guides/launchpad',
+				destination: '/docs/guides/app-management',
+				statusCode: 301,
+			},
+			{
+				source: '/en/docs/guides/launchpad',
+				destination: '/docs/guides/app-management',
+				statusCode: 301,
+			},
+			{
+				source: '/docs/guides/aiproxy',
+				destination: '/docs/guides/ai-proxy',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/docs/guides/aiproxy',
+				destination: '/docs/guides/ai-proxy',
+				statusCode: 301,
+			},
+			{
+				source: '/en/docs/guides/aiproxy',
+				destination: '/docs/guides/ai-proxy',
 				statusCode: 301,
 			},
 			{

@@ -1,5 +1,6 @@
 export const GONE_LEGACY_BLOG_PATHS = new Set([
 	'/blog/mdx-components-test',
+	'/blog/sealos-higress-ingress-performance-optimization-minute-to-second',
 	'/blog/the-ultimate-guide-to-making-ai-games',
 	'/blog/what-is-microvm',
 ]);

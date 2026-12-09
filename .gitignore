@@ -14,6 +14,7 @@
 *.tsbuildinfo
 /public/images/og-blog
 /public/appstore/
+/public/sitemap-pages.xml
 
 # misc
 .DS_Store

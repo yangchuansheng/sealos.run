@@ -32,7 +32,7 @@ test('site canonical constants point to https://sealos.cn', () => {
 test('public SEO files do not hardcode https://sealos.run while preserving Baidu script and handoff contract', async () => {
 	const seoFiles = [
 		'app/robots.ts',
-		'app/sitemap-pages.xml/route.ts',
+		'libs/seo/static-sitemap-builder.ts',
 		'libs/seo/sitemap-proxy.ts',
 		'app/showcase/sitemap.xml/route.ts',
 		'app/[locale]/(landing)/(home)/page.tsx',
@@ -1585,4 +1585,33 @@ test('#97 Wave 3 fixes SSR blog category hubs, docs/core metadata hygiene, and h
 	assert.ok(mobilePuzzle.includes("alt={isPrimary ? 'Sealos' : ''}"));
 	assert.ok(mobilePuzzle.includes("aria-hidden={isPrimary ? undefined : 'true'}"));
 	assert.ok(footer.includes("aria-hidden='true'"));
+});
+
+test('#102 adds legacy docs/blog 301s, retires higress post with 410, preserves what-is-sealos 301, and serves /sitemap-pages.xml without RSC Vary', async () => {
+	const nextConfig = await fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8');
+
+	assert.ok(nextConfig.includes("source: '/docs/guides/aiproxy'"));
+	assert.ok(nextConfig.includes("destination: '/docs/guides/ai-proxy'"));
+	assert.ok(nextConfig.includes("source: '/docs/guides/launchpad'"));
+	assert.ok(nextConfig.includes("destination: '/docs/guides/app-management'"));
+	assert.ok(nextConfig.includes("source: '/blog/k8s-multi-tenancy'"));
+	assert.ok(
+		nextConfig.includes("source: '/blog/what-is-sealos'") && nextConfig.includes("destination: '/products'"),
+		'#102 must preserve /blog/what-is-sealos 301 -> /products until content team is ready',
+	);
+
+	const goneRes = createGoneLegacyBlogResponse(
+		'/blog/sealos-higress-ingress-performance-optimization-minute-to-second',
+		'GET',
+	);
+	assert.ok(goneRes);
+	assert.equal(goneRes.status, 410);
+	assert.equal(goneRes.headers.get('x-robots-tag'), 'noindex');
+
+	const goneHeadRes = createGoneLegacyBlogResponse(
+		'/zh/blog/sealos-higress-ingress-performance-optimization-minute-to-second',
+		'HEAD',
+	);
+	assert.ok(goneHeadRes);
+	assert.equal(goneHeadRes.status, 410);
 });
