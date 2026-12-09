@@ -41,10 +41,6 @@ const LEGACY_BLOG_REDIRECTS: ReadonlyArray<{ source: string; destination: string
 		destination: '/blog/kubernetes-cluster-management',
 	},
 	{
-		source: '/blog/what-is-sealos',
-		destination: '/products',
-	},
-	{
 		source: '/blog/atom.xml',
 		destination: '/blog/rss.xml',
 	},

@@ -680,7 +680,6 @@ test('IA blog navigation, zero sealos.io reverse leaks, conversion CTAs, pricing
 		'/blog/what-is-rustfs',
 		'/blog/kubernetes%20with%20sealos',
 		'/blog/using%20sh%20quick%20build%20a%20k8s%20cluster',
-		'/blog/what-is-sealos',
 		'/blog/atom.xml',
 		'/blog/what-is-vibe-coding',
 	]) {
@@ -1587,7 +1586,7 @@ test('#97 Wave 3 fixes SSR blog category hubs, docs/core metadata hygiene, and h
 	assert.ok(footer.includes("aria-hidden='true'"));
 });
 
-test('#102 adds legacy docs/blog 301s, retires higress post with 410, preserves what-is-sealos 301, and serves /sitemap-pages.xml without RSC Vary', async () => {
+test('#102 adds legacy docs/blog 301s, retires higress post with 410, unblocks /blog/what-is-sealos, and serves /sitemap-pages.xml without RSC Vary', async () => {
 	const nextConfig = await fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8');
 
 	assert.ok(nextConfig.includes("source: '/docs/guides/aiproxy'"));
@@ -1595,9 +1594,10 @@ test('#102 adds legacy docs/blog 301s, retires higress post with 410, preserves 
 	assert.ok(nextConfig.includes("source: '/docs/guides/launchpad'"));
 	assert.ok(nextConfig.includes("destination: '/docs/guides/app-management'"));
 	assert.ok(nextConfig.includes("source: '/blog/k8s-multi-tenancy'"));
-	assert.ok(
-		nextConfig.includes("source: '/blog/what-is-sealos'") && nextConfig.includes("destination: '/products'"),
-		'#102 must preserve /blog/what-is-sealos 301 -> /products until content team is ready',
+	assert.equal(
+		nextConfig.includes("source: '/blog/what-is-sealos'"),
+		false,
+		'/blog/what-is-sealos redirect must stay removed so the live blog article route is not shadowed',
 	);
 
 	const goneRes = createGoneLegacyBlogResponse(
