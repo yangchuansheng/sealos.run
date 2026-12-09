@@ -17,7 +17,9 @@ import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { getTranslations } from '@/libs/i18n/server';
 import { SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL, serializeJsonLd } from '@/libs/seo/site';
+import { resolveBlogConversionTarget } from '@/libs/utils/console-links';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { BlogTopActionBar } from './components/BlogConversionWidgets';
 import { BlogSidebar } from './components/BlogSidebar';
 import { BlogViewTracker } from './components/BlogViewTracker';
 import { DafeiyuClusterBanner } from './components/DafeiyuClusterBanner';
@@ -116,7 +118,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 	const isDafeiyuSpoke = SPOKE_ARTICLES.some((article) => article.slug === post.slug);
 	const [t, downloads] = await Promise.all([
 		getTranslations({ locale }),
-		!isDafeiyuSpoke && appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
+		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
 	]);
 	const normalizedUrl = `/blog/${post.slug}`;
 	const currentPost: BlogPost = {
@@ -135,6 +137,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 		url: normalizedUrl,
 		slug: post.slug,
 	};
+	const conversionTarget = resolveBlogConversionTarget({
+		slug: currentPost.slug,
+		title: currentPost.title,
+		categorySlug: currentPost.categorySlug,
+		tags: currentPost.tags,
+		isDafeiyuSpoke,
+	});
 	const jsonLd = buildBlogPostJsonLd({
 		title: currentPost.title,
 		description: currentPost.description,
@@ -220,10 +229,18 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 						</div>
 					</header>
 
-					{isDafeiyuSpoke && (
+					{isDafeiyuSpoke ? (
 						<DafeiyuClusterBanner
 							variant='top'
 							currentSlug={currentPost.slug}
+							downloads={downloads}
+							enabled={appDownloadsEnabled}
+						/>
+					) : (
+						<BlogTopActionBar
+							target={conversionTarget}
+							downloads={downloads}
+							enabled={appDownloadsEnabled}
 						/>
 					)}
 
@@ -235,25 +252,28 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 						<DafeiyuClusterBanner
 							variant='bottom'
 							currentSlug={currentPost.slug}
+							downloads={downloads}
+							enabled={appDownloadsEnabled}
 						/>
 					) : (
 						<DesktopConversionCta
 							ariaLabel='在 Sealos 上体验本文方案'
 							className='mt-14'
-							title='下载 Sealos Desktop，或一键部署 300+ 开源应用模板'
+							title={conversionTarget.headline}
 							description={
 								<>
-									下载桌面端首登实名即赠{' '}
+									打开网页即可注册部署，首登实名即赠{' '}
 									<strong className='text-foreground font-semibold'>¥10</strong>{' '}
-									永久体验金，按需付费、暂停不计费；也可以直接从应用商店一键拉起数据库、AI
-									与常用开发服务。
+									永久体验金，按需付费、暂停不计费；也可以下载 Sealos Desktop 桌面端直接管理。
 								</>
 							}
 							downloads={downloads}
 							enabled={appDownloadsEnabled}
-							templateSlug='blog-post-bottom-cta'
+							templateSlug={conversionTarget.trackTemplateSlug}
+							deployHref={conversionTarget.deployUrl}
+							deployButtonText={`${conversionTarget.primaryCtaLabel}（注册实名赠 ¥10）`}
 							appStoreTrackLabel='blog_post_bottom_appstore'
-							appStoreButtonText='浏览应用商店模板'
+							appStoreButtonText='浏览 300+ 应用商店模板'
 						/>
 					)}
 				</article>
@@ -262,6 +282,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 					<BlogSidebar
 						currentPost={currentPost}
 						locale={locale}
+						downloads={downloads}
+						downloadsEnabled={appDownloadsEnabled}
+						conversionTarget={conversionTarget}
 					/>
 				</div>
 			</div>

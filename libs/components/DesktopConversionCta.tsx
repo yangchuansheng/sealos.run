@@ -12,6 +12,8 @@ type DesktopConversionCtaProps = {
 	downloads: DesktopDownloads;
 	enabled: boolean;
 	templateSlug: string;
+	deployHref?: string;
+	deployButtonText?: string;
 	appStoreTrackLabel: string;
 	appStoreButtonText: string;
 	className?: string;
@@ -24,6 +26,8 @@ export function DesktopConversionCta({
 	downloads,
 	enabled,
 	templateSlug,
+	deployHref = TEMPLATE_CENTER_URL,
+	deployButtonText = '应用模板一键部署',
 	appStoreTrackLabel,
 	appStoreButtonText,
 	className,
@@ -48,14 +52,14 @@ export function DesktopConversionCta({
 					/>
 					<div className='flex flex-wrap items-center gap-3'>
 						<LandingOutlineButton
-							href={TEMPLATE_CENTER_URL}
+							href={deployHref}
 							target='_blank'
 							rel='noopener noreferrer'
 							size='md'
 							data-track='template_click'
 							data-template-slug={templateSlug}
 						>
-							应用模板一键部署
+							{deployButtonText}
 						</LandingOutlineButton>
 						<LandingOutlineButton
 							href='/products/app-store'

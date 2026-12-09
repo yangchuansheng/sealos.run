@@ -1615,3 +1615,73 @@ test('#102 adds legacy docs/blog 301s, retires higress post with 410, unblocks /
 	assert.ok(goneHeadRes);
 	assert.equal(goneHeadRes.status, 410);
 });
+
+test('P0-1 blog CRO exposes above-the-fold, sticky sidebar, and dynamic dual-path CTAs across all posts without MaiBot', async () => {
+	const [blogPostPage, dafeiyuBanner, blogSidebar, blogWidgets, desktopCta] = await Promise.all([
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/page.tsx'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/components/DafeiyuClusterBanner.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/components/BlogSidebar.tsx'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/components/BlogConversionWidgets.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'libs/components/DesktopConversionCta.tsx'), 'utf8'),
+	]);
+
+	assert.equal(
+		blogPostPage.includes('!isDafeiyuSpoke && appDownloadsEnabled'),
+		false,
+		'/blog/[slug] must fetch desktop downloads for Dafeiyu spoke articles as well',
+	);
+	assert.equal(
+		blogPostPage.includes('blog-post-bottom-cta'),
+		false,
+		'/blog/[slug] must pass dynamic conversion slug instead of hardcoded blog-post-bottom-cta',
+	);
+	assert.ok(
+		blogPostPage.includes('<BlogTopActionBar') &&
+			blogPostPage.indexOf('<BlogTopActionBar') < blogPostPage.indexOf('<FeishuBlogRenderer'),
+		'/blog/[slug] must render BlogTopActionBar above the article body',
+	);
+	assert.ok(
+		blogPostPage.includes('resolveBlogConversionTarget('),
+		'/blog/[slug] must resolve article-specific conversion target',
+	);
+	assert.ok(
+		blogSidebar.includes('<BlogSidebarConversionCard'),
+		'BlogSidebar must render sticky BlogSidebarConversionCard',
+	);
+	assert.ok(
+		blogWidgets.includes("data-track='template_click'") && blogWidgets.includes('download'),
+		'BlogConversionWidgets must expose both tracked web deploy CTA and direct desktop download links',
+	);
+	assert.equal(
+		blogWidgets.includes('<h2'),
+		false,
+		'BlogConversionWidgets must not use <h2> in conversion cards so article heading hierarchy stays clean',
+	);
+	assert.equal(
+		/maibot/i.test(dafeiyuBanner),
+		false,
+		'DafeiyuClusterBanner must not recommend deprecated low-success MaiBot template',
+	);
+	assert.equal(
+		/\butm(?:Source|Medium)\b|utm_(?:source|medium)=/i.test(dafeiyuBanner),
+		false,
+		'DafeiyuClusterBanner must not hardcode utm_source/utm_medium so AcquisitionObserver preserves first-touch channel',
+	);
+	assert.ok(
+		dafeiyuBanner.includes("templateName: 'astrbot'") &&
+			dafeiyuBanner.includes("templateName: 'deepseek-harness'") &&
+			dafeiyuBanner.includes("data-track='template_click'") &&
+			dafeiyuBanner.includes('<DownloadButtons'),
+		'DafeiyuClusterBanner must provide tracked AstrBot/DeepSeek Harness web deploy CTAs and desktop downloads',
+	);
+	assert.ok(
+		desktopCta.includes('deployHref = TEMPLATE_CENTER_URL') && desktopCta.includes('href={deployHref}'),
+		'DesktopConversionCta must accept custom deployHref while preserving TEMPLATE_CENTER_URL default',
+	);
+});

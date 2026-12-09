@@ -1,15 +1,27 @@
 import type { BlogPost } from '@/libs/blog/types';
 import { getTranslations } from '@/libs/i18n/server';
+import type { BlogConversionTarget } from '@/libs/utils/console-links';
+import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { RelatedPostsSection } from '../sections/RelatedPostsSection';
 import { RelatedResourcesSection } from '../sections/RelatedResourcesSection';
 import { SharePostsSection } from '../sections/SharePostsSection';
+import { BlogSidebarConversionCard } from './BlogConversionWidgets';
 
 interface BlogSidebarProps {
 	currentPost: BlogPost;
 	locale: string;
+	downloads: DesktopDownloads;
+	downloadsEnabled: boolean;
+	conversionTarget: BlogConversionTarget;
 }
 
-export async function BlogSidebar({ currentPost, locale }: BlogSidebarProps) {
+export async function BlogSidebar({
+	currentPost,
+	locale,
+	downloads,
+	downloadsEnabled,
+	conversionTarget,
+}: BlogSidebarProps) {
 	const t = await getTranslations({ locale, namespace: 'pages.blog' });
 
 	const defaultResources = [
@@ -44,7 +56,12 @@ export async function BlogSidebar({ currentPost, locale }: BlogSidebarProps) {
 	];
 
 	return (
-		<aside className='sticky top-20 shrink-0 space-y-12'>
+		<aside className='sticky top-20 shrink-0 space-y-10'>
+			<BlogSidebarConversionCard
+				target={conversionTarget}
+				downloads={downloads}
+				enabled={downloadsEnabled}
+			/>
 			<RelatedPostsSection
 				currentPost={currentPost}
 				locale={locale}

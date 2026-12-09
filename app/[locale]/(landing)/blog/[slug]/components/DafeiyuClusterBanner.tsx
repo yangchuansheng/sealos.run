@@ -1,55 +1,108 @@
-import { FlatArrowRightIcon } from '@/assets/icons';
+import { DownloadButtons } from '@/app/[locale]/(landing)/downloads/components/DownloadButtons';
+import { ArrowUpRightIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { Badge } from '@/libs/components/ui/badge';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { HUB_PATH, SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
+import { buildConsoleTemplateDeployUrl } from '@/libs/utils/console-links';
+import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { getDirectDesktopDownloadItems } from './BlogConversionWidgets';
 
 export interface DafeiyuClusterBannerProps {
 	variant: 'top' | 'bottom';
 	currentSlug: string;
+	downloads: DesktopDownloads;
+	enabled: boolean;
 }
 
-export function DafeiyuClusterBanner({ variant, currentSlug }: DafeiyuClusterBannerProps) {
+export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled }: DafeiyuClusterBannerProps) {
 	const currentArticle = SPOKE_ARTICLES.find((item) => item.slug === currentSlug);
 	const siblingArticles = SPOKE_ARTICLES.filter((item) => item.slug !== currentSlug);
+	const astrbotDeployUrl = buildConsoleTemplateDeployUrl({
+		templateName: 'astrbot',
+		utmContent: currentSlug,
+	});
+	const dshDeployUrl = buildConsoleTemplateDeployUrl({
+		templateName: 'deepseek-harness',
+		utmContent: currentSlug,
+	});
+	const directLinks = getDirectDesktopDownloadItems(downloads, enabled);
 
 	if (variant === 'top') {
 		return (
 			<aside
-				aria-label='DeepSeek 大肥鱼云端部署专题导航'
+				aria-label='DeepSeek 大肥鱼云端部署快速入口'
 				className='border-brand mb-10 rounded-xl border border-dashed bg-zinc-50 p-5'
 			>
-				<div className='flex flex-col justify-between gap-4 sm:flex-row sm:items-center'>
-					<div className='flex flex-col gap-1.5'>
-						<div className='flex flex-wrap items-center gap-2'>
-							<Badge
-								variant='outline'
-								size='sm'
-							>
-								<span className='bg-brand size-1.5 shrink-0 rounded-full' />
-								<span>DeepSeek 大肥鱼云端部署专题</span>
-							</Badge>
-							{currentArticle && (
-								<span className='text-muted-foreground text-xs'>{currentArticle.stage}</span>
-							)}
+				<div className='flex flex-col gap-4'>
+					<div className='flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
+						<div className='flex flex-col gap-1.5'>
+							<div className='flex flex-wrap items-center gap-2'>
+								<Badge
+									variant='outline'
+									size='sm'
+								>
+									<span className='bg-brand size-1.5 shrink-0 rounded-full' />
+									<span>DeepSeek 大肥鱼云端部署专题</span>
+								</Badge>
+								{currentArticle && (
+									<span className='text-muted-foreground text-xs'>{currentArticle.stage}</span>
+								)}
+							</div>
+							<p className='text-foreground text-sm leading-relaxed'>
+								免挂本地电脑，5 分钟把大肥鱼托管到云端 24 小时在线，注册实名即赠 ¥10 永久体验金。
+							</p>
 						</div>
-						<p className='text-foreground text-sm leading-relaxed'>
-							查看完整 5 分钟上线流程、四档按量计费估算与《大肥鱼观察日记》演示站。
-						</p>
+
+						<Link
+							href={HUB_PATH}
+							data-track='cta_click'
+							data-track-label='dafeiyu_top_hub'
+							className='border-border text-muted-foreground hover:border-brand hover:text-brand inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-white px-3.5 py-1.5 text-xs font-medium transition-colors'
+						>
+							<span>大肥鱼部署总览</span>
+							<Icon
+								src={FlatArrowRightIcon}
+								className='size-3.5'
+								aria-hidden
+							/>
+						</Link>
 					</div>
 
-					<Link
-						href={HUB_PATH}
-						className='border-brand text-brand hover:bg-blue-50/70 inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-white px-4 py-2 text-xs font-medium transition-colors sm:text-sm'
-					>
-						<span>返回大肥鱼部署总览页</span>
-						<Icon
-							src={FlatArrowRightIcon}
-							className='size-4'
-							aria-hidden
-						/>
-					</Link>
+					<div className='flex flex-wrap items-center gap-2.5'>
+						<a
+							href={astrbotDeployUrl}
+							target='_blank'
+							rel='noopener noreferrer'
+							data-track='template_click'
+							data-template-slug='astrbot'
+							className='bg-brand hover:bg-brand/90 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
+						>
+							<span>网页端一键部署 AstrBot（注册实名赠 ¥10）</span>
+							<Icon
+								src={ArrowUpRightIcon}
+								className='size-3.5 shrink-0'
+								aria-hidden
+							/>
+						</a>
+
+						{enabled && directLinks.length > 0 && (
+							<div className='flex flex-wrap items-center gap-1.5'>
+								<span className='text-muted-foreground text-xs'>或下载 Sealos Desktop：</span>
+								{directLinks.map((item) => (
+									<a
+										key={item.label}
+										href={item.href}
+										download
+										className='border-border text-foreground hover:border-brand hover:text-brand inline-flex items-center rounded-full border bg-white px-3 py-1.5 text-xs font-medium transition-colors'
+									>
+										{item.shortLabel}
+									</a>
+								))}
+							</div>
+						)}
+					</div>
 				</div>
 
 				<div className='border-border mt-4 flex flex-wrap items-center gap-2 border-t pt-3.5 text-xs'>
@@ -58,6 +111,8 @@ export function DafeiyuClusterBanner({ variant, currentSlug }: DafeiyuClusterBan
 						<Link
 							key={article.slug}
 							href={article.url}
+							data-track='cta_click'
+							data-track-label={`dafeiyu_top_spoke_${article.slug}`}
 							className='border-border text-foreground hover:border-brand hover:text-brand rounded-full border bg-white px-2.5 py-1 transition-colors'
 						>
 							{article.shortLabel}
@@ -73,22 +128,62 @@ export function DafeiyuClusterBanner({ variant, currentSlug }: DafeiyuClusterBan
 			aria-label='专题下一步行动与延伸阅读'
 			className='border-border mt-14 flex flex-col gap-6 rounded-xl border bg-zinc-50 p-6'
 		>
-			<div className='flex flex-col justify-between gap-4 border-b border-zinc-200 pb-5 sm:flex-row sm:items-center'>
-				<div className='flex flex-col gap-1'>
+			<div className='flex flex-col gap-5 border-b border-zinc-200 pb-6'>
+				<div className='flex flex-col gap-1.5'>
 					<p className='text-brand text-xs font-semibold'>下一步行动</p>
-					<p className='text-foreground text-lg font-semibold'>
-						用 Sealos Desktop 5 分钟部署 24 小时在线大肥鱼
-					</p>
-					<p className='text-muted-foreground text-sm'>
-						首登实名即领 ¥10 体验金（永久有效），一键拉起 AstrBot / MaiBot 持久化模板。
+					<p className='text-foreground text-lg font-semibold sm:text-xl'>5 分钟云端部署 24 小时在线大肥鱼</p>
+					<p className='text-muted-foreground text-sm leading-relaxed'>
+						注册实名即赠 <strong className='text-foreground font-semibold'>¥10</strong>{' '}
+						永久体验金，按量付费、暂停不计费；网页端一键拉起 AstrBot 或 DeepSeek Harness
+						持久化模板，也可下载 Sealos Desktop 桌面端直接管理。
 					</p>
 				</div>
-				<LandingOutlineButton
-					href={HUB_PATH}
-					size='md'
-				>
-					进入大肥鱼部署专题页
-				</LandingOutlineButton>
+
+				<div className='flex flex-col items-start gap-3'>
+					<div className='flex flex-wrap items-center gap-2.5'>
+						<a
+							href={astrbotDeployUrl}
+							target='_blank'
+							rel='noopener noreferrer'
+							data-track='template_click'
+							data-template-slug='astrbot'
+							className='bg-brand hover:bg-brand/90 inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-colors'
+						>
+							<span>网页端一键部署 AstrBot（注册实名赠 ¥10）</span>
+							<Icon
+								src={ArrowUpRightIcon}
+								className='size-4 shrink-0'
+								aria-hidden
+							/>
+						</a>
+						<LandingOutlineButton
+							href={dshDeployUrl}
+							target='_blank'
+							rel='noopener noreferrer'
+							size='md'
+							data-track='template_click'
+							data-template-slug='deepseek-harness'
+						>
+							部署 DeepSeek Harness
+						</LandingOutlineButton>
+						<LandingOutlineButton
+							href={HUB_PATH}
+							size='md'
+							borderStyle='dashed'
+							showIcon={false}
+							data-track='cta_click'
+							data-track-label='dafeiyu_bottom_hub'
+						>
+							进入大肥鱼部署专题页
+						</LandingOutlineButton>
+					</div>
+
+					<DownloadButtons
+						downloads={downloads}
+						enabled={enabled}
+						align='start'
+					/>
+				</div>
 			</div>
 
 			<div className='flex flex-col gap-3'>
@@ -98,6 +193,8 @@ export function DafeiyuClusterBanner({ variant, currentSlug }: DafeiyuClusterBan
 						<Link
 							key={article.slug}
 							href={article.url}
+							data-track='cta_click'
+							data-track-label={`dafeiyu_bottom_spoke_${article.slug}`}
 							className='border-border hover:border-brand flex flex-col gap-1 rounded-lg border bg-white p-3.5 transition-colors'
 						>
 							<span className='text-brand text-xs font-medium'>{article.stage}</span>
