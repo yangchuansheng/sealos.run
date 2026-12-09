@@ -11,56 +11,87 @@ test('buildBlogPublishUrls builds deduplicated canonical article URLs without du
 	assert.deepEqual(buildBlogPublishUrls([]), []);
 });
 
-test('notifySearchEnginesOnBlogPublish submits /blog+articles to IndexNow and article-only URLs to Baidu when configured', async () => {
+test('notifySearchEnginesOnBlogPublish submits /blog+articles to IndexNow and article-only URLs to Bing Webmaster & Baidu when configured', async () => {
 	const requests: Array<{ url: string; method?: string; body?: string; contentType?: string | null }> = [];
-	const report = await notifySearchEnginesOnBlogPublish(
-		['deploy-n8n', 'deploy-dify'],
-		{
-			INDEXNOW_KEY: 'test-indexnow-key-1234',
-			BAIDU_PUSH_TOKEN: 'test-baidu-token-1234',
-		},
-		async (input, init) => {
-			const headers = new Headers(init?.headers);
-			requests.push({
-				url: String(input),
-				method: init?.method,
-				body: typeof init?.body === 'string' ? init.body : undefined,
-				contentType: headers.get('content-type'),
-			});
-			return new Response(JSON.stringify({ success: 2 }), { status: 200 });
-		},
-	);
+	const warned: string[] = [];
+	const origWarn = console.warn;
+	console.warn = (...args: unknown[]) => {
+		warned.push(args.map(String).join(' '));
+	};
+	try {
+		const report = await notifySearchEnginesOnBlogPublish(
+			['deploy-n8n', 'deploy-dify'],
+			{
+				INDEXNOW_KEY: 'test-indexnow-key-1234',
+				BING_WEBMASTER_API_KEY: 'test-bing-api-key-9482',
+				BAIDU_PUSH_TOKEN: 'test-baidu-token-1234',
+			},
+			async (input, init) => {
+				const headers = new Headers(init?.headers);
+				requests.push({
+					url: String(input),
+					method: init?.method,
+					body: typeof init?.body === 'string' ? init.body : undefined,
+					contentType: headers.get('content-type'),
+				});
+				return new Response(JSON.stringify({ d: null, success: 2 }), { status: 200 });
+			},
+		);
 
-	assert.equal(report.indexNow.status, 'ok');
-	assert.equal(report.indexNow.submittedCount, 3);
-	assert.equal(report.baidu.status, 'ok');
-	assert.equal(report.baidu.submittedCount, 2);
-	assert.equal(requests.length, 2);
+		assert.equal(report.indexNow.status, 'ok');
+		assert.equal(report.indexNow.submittedCount, 3);
+		assert.equal(report.bingWebmaster.status, 'ok');
+		assert.equal(report.bingWebmaster.submittedCount, 2);
+		assert.equal(report.baidu.status, 'ok');
+		assert.equal(report.baidu.submittedCount, 2);
+		assert.equal(requests.length, 3);
+		assert.equal(warned.length, 0, 'configured all-ok run must not emit skip or error warnings');
 
-	const indexNowReq = requests[0];
-	assert.equal(indexNowReq?.url, 'https://api.indexnow.org/indexnow');
-	assert.equal(indexNowReq?.method, 'POST');
-	assert.deepEqual(JSON.parse(indexNowReq?.body ?? '{}'), {
-		host: 'sealos.cn',
-		key: 'test-indexnow-key-1234',
-		keyLocation: 'https://sealos.cn/test-indexnow-key-1234.txt',
-		urlList: ['https://sealos.cn/blog', 'https://sealos.cn/blog/deploy-n8n', 'https://sealos.cn/blog/deploy-dify'],
-	});
+		const indexNowReq = requests[0];
+		assert.equal(indexNowReq?.url, 'https://api.indexnow.org/indexnow');
+		assert.equal(indexNowReq?.method, 'POST');
+		assert.deepEqual(JSON.parse(indexNowReq?.body ?? '{}'), {
+			host: 'sealos.cn',
+			key: 'test-indexnow-key-1234',
+			keyLocation: 'https://sealos.cn/test-indexnow-key-1234.txt',
+			urlList: [
+				'https://sealos.cn/blog',
+				'https://sealos.cn/blog/deploy-n8n',
+				'https://sealos.cn/blog/deploy-dify',
+			],
+		});
 
-	const baiduReq = requests[1];
-	assert.equal(baiduReq?.url, 'https://data.zz.baidu.com/urls?site=sealos.cn&token=test-baidu-token-1234');
-	assert.equal(baiduReq?.method, 'POST');
-	assert.equal(baiduReq?.body, 'https://sealos.cn/blog/deploy-n8n\nhttps://sealos.cn/blog/deploy-dify');
+		const bingReq = requests[1];
+		assert.equal(
+			bingReq?.url,
+			'https://ssl.bing.com/webmaster/api.svc/json/SubmitUrlbatch?apikey=test-bing-api-key-9482',
+		);
+		assert.equal(bingReq?.method, 'POST');
+		assert.equal(bingReq?.contentType, 'application/json; charset=utf-8');
+		assert.deepEqual(JSON.parse(bingReq?.body ?? '{}'), {
+			siteUrl: 'https://sealos.cn',
+			urlList: ['https://sealos.cn/blog/deploy-n8n', 'https://sealos.cn/blog/deploy-dify'],
+		});
+
+		const baiduReq = requests[2];
+		assert.equal(baiduReq?.url, 'https://data.zz.baidu.com/urls?site=sealos.cn&token=test-baidu-token-1234');
+		assert.equal(baiduReq?.method, 'POST');
+		assert.equal(baiduReq?.body, 'https://sealos.cn/blog/deploy-n8n\nhttps://sealos.cn/blog/deploy-dify');
+	} finally {
+		console.warn = origWarn;
+	}
 });
 
 test('notifySearchEnginesOnBlogPublish chunks oversized URL lists per provider batch limit', async () => {
 	const indexNowBatches: string[][] = [];
+	const bingBatches: string[][] = [];
 	const baiduBatches: string[][] = [];
 
 	const report = await notifySearchEnginesOnBlogPublish(
 		['p1', 'p2', 'p3', 'p4', 'p5'],
 		{
 			INDEXNOW_KEY: 'test-batch-key-1234',
+			BING_WEBMASTER_API_KEY: 'test-bing-key-5120',
 			BAIDU_PUSH_TOKEN: 'test-baidu-token-1234',
 		},
 		async (input, init) => {
@@ -71,10 +102,15 @@ test('notifySearchEnginesOnBlogPublish chunks oversized URL lists per provider b
 				indexNowBatches.push(parsed.urlList);
 				return new Response('', { status: 200 });
 			}
+			if (url.includes('bing.com/webmaster')) {
+				const parsed = JSON.parse(body) as { urlList: string[] };
+				bingBatches.push(parsed.urlList);
+				return new Response(JSON.stringify({ d: null }), { status: 200 });
+			}
 			baiduBatches.push(body.split('\n'));
 			return new Response(JSON.stringify({ success: body.split('\n').length }), { status: 200 });
 		},
-		{ indexNowBatchSize: 2, baiduBatchSize: 2 },
+		{ indexNowBatchSize: 2, bingWebmasterBatchSize: 2, baiduBatchSize: 2 },
 	);
 
 	assert.equal(report.indexNow.status, 'ok');
@@ -83,6 +119,14 @@ test('notifySearchEnginesOnBlogPublish chunks oversized URL lists per provider b
 		['https://sealos.cn/blog', 'https://sealos.cn/blog/p1'],
 		['https://sealos.cn/blog/p2', 'https://sealos.cn/blog/p3'],
 		['https://sealos.cn/blog/p4', 'https://sealos.cn/blog/p5'],
+	]);
+
+	assert.equal(report.bingWebmaster.status, 'ok');
+	assert.equal(report.bingWebmaster.submittedCount, 5);
+	assert.deepEqual(bingBatches, [
+		['https://sealos.cn/blog/p1', 'https://sealos.cn/blog/p2'],
+		['https://sealos.cn/blog/p3', 'https://sealos.cn/blog/p4'],
+		['https://sealos.cn/blog/p5'],
 	]);
 
 	assert.equal(report.baidu.status, 'ok');
@@ -94,49 +138,106 @@ test('notifySearchEnginesOnBlogPublish chunks oversized URL lists per provider b
 	]);
 });
 
-test('notifySearchEnginesOnBlogPublish skips unconfigured channels, redacts secrets in logs/errors, and never throws', async () => {
-	const skipped = await notifySearchEnginesOnBlogPublish(['post-a'], {});
-	assert.equal(skipped.indexNow.status, 'skipped');
-	assert.equal(skipped.baidu.status, 'skipped');
-
-	const reservedSkipped = await notifySearchEnginesOnBlogPublish(
-		['post-a'],
-		{ INDEXNOW_KEY: 'api-key123' },
-		async () => {
-			throw new Error('fetch must not be called for reserved IndexNow keys');
-		},
-	);
-	assert.equal(reservedSkipped.indexNow.status, 'skipped');
-	assert.equal(reservedSkipped.indexNow.reason, 'missing_or_invalid_indexnow_key');
-
+test('notifySearchEnginesOnBlogPublish logs skipped unconfigured channels, isolates single-channel failures, redacts secrets, and never throws', async () => {
 	const warned: string[] = [];
 	const origWarn = console.warn;
 	console.warn = (...args: unknown[]) => {
 		warned.push(args.map(String).join(' '));
 	};
 	try {
-		const failed = await notifySearchEnginesOnBlogPublish(
+		const skipped = await notifySearchEnginesOnBlogPublish(['post-a'], {});
+		assert.equal(skipped.indexNow.status, 'skipped');
+		assert.equal(skipped.bingWebmaster.status, 'skipped');
+		assert.equal(skipped.baidu.status, 'skipped');
+		assert.ok(
+			warned.some(
+				(line) =>
+					line.includes('skipped unconfigured channel(s)') &&
+					line.includes('indexNow') &&
+					line.includes('bingWebmaster') &&
+					line.includes('baidu'),
+			),
+			'unconfigured channels must emit a warning log so skips are observable in production',
+		);
+
+		warned.length = 0;
+		const reservedSkipped = await notifySearchEnginesOnBlogPublish(
 			['post-a'],
-			{ INDEXNOW_KEY: 'dummy-indexnow-key-9999', BAIDU_PUSH_TOKEN: 'dummy-baidu-secret-9999' },
-			async (input) => {
-				if (String(input).includes('indexnow')) {
-					return new Response('rate limited for dummy-indexnow-key-9999', { status: 429 });
-				}
-				throw new Error(
-					'fetch failed: https://data.zz.baidu.com/urls?site=sealos.cn&token=dummy-baidu-secret-9999',
-				);
+			{ INDEXNOW_KEY: 'api-key123' },
+			async () => {
+				throw new Error('fetch must not be called for reserved IndexNow keys');
 			},
 		);
-		assert.equal(failed.indexNow.status, 'failed');
-		assert.equal(failed.baidu.status, 'failed');
-		assert.equal(
-			failed.baidu.error?.includes('dummy-baidu-secret-9999'),
-			false,
-			'returned error must redact token',
+		assert.equal(reservedSkipped.indexNow.status, 'skipped');
+		assert.equal(reservedSkipped.indexNow.reason, 'missing_or_invalid_indexnow_key');
+
+		warned.length = 0;
+		const partialFailure = await notifySearchEnginesOnBlogPublish(
+			['post-a'],
+			{
+				INDEXNOW_KEY: 'dummy-indexnow-key-9999',
+				BING_WEBMASTER_API_KEY: 'bing-secret-key-4411',
+				BAIDU_PUSH_TOKEN: 'dummy-baidu-secret-9999',
+			},
+			async (input) => {
+				const url = String(input);
+				if (url.includes('indexnow')) {
+					return new Response('rate limited for dummy-indexnow-key-9999', { status: 429 });
+				}
+				if (url.includes('bing.com/webmaster')) {
+					throw new Error(
+						'fetch failed: https://ssl.bing.com/webmaster/api.svc/json/SubmitUrlbatch?apikey=bing-secret-key-4411',
+					);
+				}
+				return new Response(JSON.stringify({ success: 1 }), { status: 200 });
+			},
 		);
-		assert.ok(failed.baidu.error?.includes('[REDACTED]'));
+		assert.equal(partialFailure.indexNow.status, 'failed');
+		assert.equal(partialFailure.bingWebmaster.status, 'failed');
+		assert.equal(partialFailure.baidu.status, 'ok', 'other channels must still succeed when one channel fails');
+		assert.equal(
+			partialFailure.bingWebmaster.error?.includes('bing-secret-key-4411'),
+			false,
+			'returned Bing error must redact apikey',
+		);
+		assert.ok(partialFailure.bingWebmaster.error?.includes('[REDACTED]'));
 		for (const line of warned) {
 			assert.equal(line.includes('dummy-indexnow-key-9999'), false, 'warning log must redact IndexNow key');
+			assert.equal(
+				line.includes('bing-secret-key-4411'),
+				false,
+				'warning log must redact Bing Webmaster API key',
+			);
+			assert.equal(line.includes('dummy-baidu-secret-9999'), false, 'warning log must redact Baidu token');
+		}
+
+		warned.length = 0;
+		const baiduFailed = await notifySearchEnginesOnBlogPublish(
+			['post-a'],
+			{
+				INDEXNOW_KEY: 'dummy-indexnow-key-9999',
+				BING_WEBMASTER_API_KEY: 'bing-secret-key-4411',
+				BAIDU_PUSH_TOKEN: 'dummy-baidu-secret-9999',
+			},
+			async (input) => {
+				if (String(input).includes('baidu.com')) {
+					throw new Error(
+						'fetch failed: https://data.zz.baidu.com/urls?site=sealos.cn&token=dummy-baidu-secret-9999',
+					);
+				}
+				return new Response(JSON.stringify({ d: null }), { status: 200 });
+			},
+		);
+		assert.equal(baiduFailed.indexNow.status, 'ok');
+		assert.equal(baiduFailed.bingWebmaster.status, 'ok');
+		assert.equal(baiduFailed.baidu.status, 'failed');
+		assert.equal(
+			baiduFailed.baidu.error?.includes('dummy-baidu-secret-9999'),
+			false,
+			'returned Baidu error must redact token',
+		);
+		assert.ok(baiduFailed.baidu.error?.includes('[REDACTED]'));
+		for (const line of warned) {
 			assert.equal(line.includes('dummy-baidu-secret-9999'), false, 'warning log must redact Baidu token');
 		}
 	} finally {

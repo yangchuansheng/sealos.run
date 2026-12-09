@@ -564,6 +564,15 @@ test('full-site ISR, 301 redirects, fail-closed RSS & dynamic llms.txt, and blog
 
 	const nextConfig = await fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8');
 	for (const expectedRedirect of [
+		"source: '/downloads'",
+		"source: '/zh/downloads'",
+		"source: '/en/downloads'",
+		"source: '/download'",
+		"source: '/zh/download'",
+		"source: '/en/download'",
+		"source: '/desktop'",
+		"source: '/zh/desktop'",
+		"source: '/en/desktop'",
 		"source: '/rss.xml'",
 		"destination: '/blog/rss.xml'",
 		"source: '/pricing'",
@@ -580,6 +589,11 @@ test('full-site ISR, 301 redirects, fail-closed RSS & dynamic llms.txt, and blog
 	]) {
 		assert.ok(nextConfig.includes(expectedRedirect), `next.config.ts missing redirect rule ${expectedRedirect}`);
 	}
+	assert.ok(
+		nextConfig.indexOf("source: '/en/download'") < nextConfig.indexOf("source: '/en/:path*'") &&
+			nextConfig.indexOf("source: '/en/desktop'") < nextConfig.indexOf("source: '/en/:path*'"),
+		'/en/download and /en/desktop must precede /en/:path* to avoid 2-hop redirect chains',
+	);
 
 	const rssRoute = await fs.readFile(path.join(repoRoot, 'app/blog/rss.xml/route.ts'), 'utf8');
 	assert.ok(rssRoute.includes('buildBlogRssXml'));
@@ -958,6 +972,7 @@ test('100x multi-engine SEO P0 upgrades and code review fixes', async () => {
 	const envExample = await fs.readFile(path.join(repoRoot, '.env.example'), 'utf8');
 	assert.ok(envExample.includes('BAIDU_VERIFICATION='), '.env.example must document BAIDU_VERIFICATION');
 	assert.ok(envExample.includes('BAIDU_PUSH_TOKEN='), '.env.example must document BAIDU_PUSH_TOKEN');
+	assert.ok(envExample.includes('BING_WEBMASTER_API_KEY='), '.env.example must document BING_WEBMASTER_API_KEY');
 
 	const pkgJson = await fs.readFile(path.join(repoRoot, 'package.json'), 'utf8');
 	assert.ok(pkgJson.includes('"indexnow:submit"'), 'package.json must declare indexnow:submit script');

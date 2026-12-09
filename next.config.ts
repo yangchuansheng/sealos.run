@@ -87,6 +87,26 @@ const config: NextConfig = {
 				statusCode: 301,
 			},
 			{
+				source: '/download',
+				destination: '/',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/download',
+				destination: '/',
+				statusCode: 301,
+			},
+			{
+				source: '/desktop',
+				destination: '/',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/desktop',
+				destination: '/',
+				statusCode: 301,
+			},
+			{
 				source: '/docs/overview/intro',
 				destination: '/docs/guides/devbox',
 				statusCode: 301,
@@ -350,6 +370,16 @@ const config: NextConfig = {
 			},
 			{
 				source: '/en/downloads',
+				destination: '/',
+				statusCode: 301,
+			},
+			{
+				source: '/en/download',
+				destination: '/',
+				statusCode: 301,
+			},
+			{
+				source: '/en/desktop',
 				destination: '/',
 				statusCode: 301,
 			},

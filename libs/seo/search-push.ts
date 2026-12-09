@@ -2,15 +2,18 @@ import { isValidIndexNowKey } from './indexnow.ts';
 import { SITE_DOMAIN, SITE_URL } from './site.ts';
 
 const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
+const BING_WEBMASTER_PUSH_ENDPOINT = 'https://ssl.bing.com/webmaster/api.svc/json/SubmitUrlbatch';
 const BAIDU_PUSH_ENDPOINT = 'https://data.zz.baidu.com/urls';
 const SEARCH_PUSH_TIMEOUT_MS = 8_000;
 export const INDEXNOW_MAX_URLS_PER_BATCH = 10_000;
+export const BING_WEBMASTER_MAX_URLS_PER_BATCH = 500;
 export const BAIDU_MAX_URLS_PER_BATCH = 2_000;
 
 export type SearchPushEnv = Record<string, string | undefined>;
 
 export type SearchPushOptions = {
 	indexNowBatchSize?: number;
+	bingWebmasterBatchSize?: number;
 	baiduBatchSize?: number;
 };
 
@@ -25,6 +28,7 @@ export type SearchPushChannelResult = {
 export type SearchPushReport = {
 	urls: string[];
 	indexNow: SearchPushChannelResult;
+	bingWebmaster: SearchPushChannelResult;
 	baidu: SearchPushChannelResult;
 };
 
@@ -51,7 +55,7 @@ function chunkUrls(urls: ReadonlyArray<string>, batchSize: number): string[][] {
 }
 
 function redactSecrets(text: string, secrets: ReadonlyArray<string | undefined>): string {
-	let sanitized = text.replace(/([?&]token=)[^&\s'"]+/gi, '$1[REDACTED]');
+	let sanitized = text.replace(/([?&](?:token|apikey)=)[^&\s'"]+/gi, '$1[REDACTED]');
 	for (const rawSecret of secrets) {
 		const secret = rawSecret?.trim();
 		if (!secret) continue;
@@ -185,9 +189,72 @@ async function pushBaidu(
 	};
 }
 
+async function pushBingWebmaster(
+	urls: string[],
+	rawApiKey: string | undefined,
+	fetchImpl: typeof fetch,
+	batchSize: number,
+): Promise<SearchPushChannelResult> {
+	const apiKey = rawApiKey?.trim();
+	if (!apiKey) {
+		return { status: 'skipped', reason: 'missing_bing_webmaster_api_key' };
+	}
+
+	const endpoint = new URL(BING_WEBMASTER_PUSH_ENDPOINT);
+	endpoint.searchParams.set('apikey', apiKey);
+
+	let submittedCount = 0;
+	let lastHttpStatus: number | undefined;
+	for (const batch of chunkUrls(urls, batchSize)) {
+		try {
+			const response = await fetchImpl(endpoint.toString(), {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json; charset=utf-8',
+				},
+				body: JSON.stringify({
+					siteUrl: SITE_URL,
+					urlList: batch,
+				}),
+				signal: AbortSignal.timeout(SEARCH_PUSH_TIMEOUT_MS),
+			});
+
+			lastHttpStatus = response.status;
+			if (!response.ok) {
+				const errorText = redactSecrets(await response.text().catch(() => ''), [apiKey]);
+				console.warn(
+					`[seo/search-push] Bing Webmaster URL push failed (${response.status}): ${errorText.slice(0, 200)}`,
+				);
+				return {
+					status: 'failed',
+					httpStatus: response.status,
+					...(submittedCount > 0 ? { submittedCount } : {}),
+					error: `HTTP ${response.status}`,
+				};
+			}
+
+			submittedCount += batch.length;
+		} catch (error) {
+			const message = redactSecrets(error instanceof Error ? error.message : String(error), [apiKey]);
+			console.warn(`[seo/search-push] Bing Webmaster URL push error: ${message}`);
+			return {
+				status: 'failed',
+				...(submittedCount > 0 ? { submittedCount } : {}),
+				error: message,
+			};
+		}
+	}
+
+	return {
+		status: 'ok',
+		httpStatus: lastHttpStatus,
+		submittedCount,
+	};
+}
+
 /**
- * Notify Bing IndexNow and Baidu Push API after blog articles are published.
- * Never throws: search engine push issues are logged as warnings so CMS publishing is never blocked.
+ * Notify Bing IndexNow, Bing Webmaster URL Submission API, and Baidu Push API after blog articles are published.
+ * Never throws: unconfigured channels are skipped with a warning log, and push failures never block CMS publishing.
  */
 export async function notifySearchEnginesOnBlogPublish(
 	slugs: ReadonlyArray<string>,
@@ -200,20 +267,43 @@ export async function notifySearchEnginesOnBlogPublish(
 		return {
 			urls: [],
 			indexNow: { status: 'skipped', reason: 'no_urls' },
+			bingWebmaster: { status: 'skipped', reason: 'no_urls' },
 			baidu: { status: 'skipped', reason: 'no_urls' },
 		};
 	}
 
 	const indexNowUrls = [`${SITE_URL}/blog`, ...articleUrls];
-	const [indexNow, baidu] = await Promise.all([
+	const [indexNow, bingWebmaster, baidu] = await Promise.all([
 		pushIndexNow(
 			indexNowUrls,
 			env['INDEXNOW_KEY'],
 			fetchImpl,
 			options.indexNowBatchSize ?? INDEXNOW_MAX_URLS_PER_BATCH,
 		),
+		pushBingWebmaster(
+			articleUrls,
+			env['BING_WEBMASTER_API_KEY'],
+			fetchImpl,
+			options.bingWebmasterBatchSize ?? BING_WEBMASTER_MAX_URLS_PER_BATCH,
+		),
 		pushBaidu(articleUrls, env['BAIDU_PUSH_TOKEN'], fetchImpl, options.baiduBatchSize ?? BAIDU_MAX_URLS_PER_BATCH),
 	]);
 
-	return { urls: articleUrls, indexNow, baidu };
+	const skippedChannels: string[] = [];
+	if (indexNow.status === 'skipped') {
+		skippedChannels.push(`indexNow (${indexNow.reason ?? 'unconfigured'})`);
+	}
+	if (bingWebmaster.status === 'skipped') {
+		skippedChannels.push(`bingWebmaster (${bingWebmaster.reason ?? 'unconfigured'})`);
+	}
+	if (baidu.status === 'skipped') {
+		skippedChannels.push(`baidu (${baidu.reason ?? 'unconfigured'})`);
+	}
+	if (skippedChannels.length > 0) {
+		console.warn(
+			`[seo/search-push] skipped unconfigured channel(s) for ${articleUrls.length} URL(s): ${skippedChannels.join(', ')}`,
+		);
+	}
+
+	return { urls: articleUrls, indexNow, bingWebmaster, baidu };
 }
