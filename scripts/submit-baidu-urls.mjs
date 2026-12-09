@@ -59,17 +59,13 @@ async function submitBaiduUrls() {
 	};
 }
 
-// Merge per-sitemap URL lists round-robin so a BAIDU_SUBMIT_LIMIT quota is shared fairly and
-// blog URLs (appended last by the generators) are never deterministically starved.
-export async function getAllSitemapUrls(sitemapUrls, fetchImpl = fetch) {
-	const perSitemap = [];
-	for (const sitemapUrl of sitemapUrls) {
-		perSitemap.push(await getSitemapUrls(sitemapUrl, fetchImpl));
-	}
+const MAX_SITEMAP_INDEX_DEPTH = 3;
+
+function mergeRoundRobin(urlLists) {
 	const merged = [];
 	for (let i = 0; ; i++) {
 		let exhausted = true;
-		for (const urls of perSitemap) {
+		for (const urls of urlLists) {
 			if (i < urls.length) {
 				exhausted = false;
 				merged.push(urls[i]);
@@ -80,7 +76,37 @@ export async function getAllSitemapUrls(sitemapUrls, fetchImpl = fetch) {
 	return [...new Set(merged)];
 }
 
-async function getSitemapUrls(sitemapUrl, fetchImpl = fetch) {
+// Merge per-sitemap URL lists round-robin so a BAIDU_SUBMIT_LIMIT quota is shared fairly and
+// blog URLs (appended last by the generators) are never deterministically starved.
+// Leaf urlset sitemaps are deduplicated by URL before merging so a child sitemap listed both
+// inside a <sitemapindex> and in SITEMAP_URLS is neither fetched twice nor double-weighted.
+export async function getAllSitemapUrls(sitemapUrls, fetchImpl = fetch) {
+	const leafUrlSets = new Map();
+	const visitedIndexes = new Set();
+	for (const sitemapUrl of sitemapUrls) {
+		await collectLeafSitemaps(sitemapUrl, fetchImpl, new Set(), visitedIndexes, leafUrlSets, 0);
+	}
+	return mergeRoundRobin([...leafUrlSets.values()]);
+}
+
+async function collectLeafSitemaps(
+	sitemapUrl,
+	fetchImpl = fetch,
+	activeStack = new Set(),
+	visitedIndexes = new Set(),
+	leafUrlSets = new Map(),
+	depth = 0,
+) {
+	if (leafUrlSets.has(sitemapUrl) || visitedIndexes.has(sitemapUrl)) {
+		return;
+	}
+	if (activeStack.has(sitemapUrl)) {
+		throw new Error(`cyclic sitemap index detected at ${sitemapUrl}`);
+	}
+	if (depth > MAX_SITEMAP_INDEX_DEPTH) {
+		throw new Error(`sitemap index nesting exceeded depth ${MAX_SITEMAP_INDEX_DEPTH} at ${sitemapUrl}`);
+	}
+
 	const response = await fetchImpl(sitemapUrl, {
 		headers: {
 			Accept: 'application/xml,text/xml,text/plain,*/*',
@@ -92,11 +118,21 @@ async function getSitemapUrls(sitemapUrl, fetchImpl = fetch) {
 	}
 
 	const sitemap = await response.text();
-	const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)]
+	const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)]
 		.map((match) => decodeXmlEntity(match[1]?.trim() ?? ''))
 		.filter((url) => url.startsWith(`${SITE_URL}/`) || url === SITE_URL);
 
-	return [...new Set(urls)];
+	if (/<sitemapindex\b/i.test(sitemap)) {
+		const nextStack = new Set(activeStack);
+		nextStack.add(sitemapUrl);
+		for (const childUrl of [...new Set(locs)]) {
+			await collectLeafSitemaps(childUrl, fetchImpl, nextStack, visitedIndexes, leafUrlSets, depth + 1);
+		}
+		visitedIndexes.add(sitemapUrl);
+		return;
+	}
+
+	leafUrlSets.set(sitemapUrl, [...new Set(locs)]);
 }
 
 function decodeXmlEntity(value) {

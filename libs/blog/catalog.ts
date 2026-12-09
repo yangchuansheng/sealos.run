@@ -1,11 +1,12 @@
 import {
+	BLOG_CATALOG_KEY,
+	BLOG_POST_KEY,
 	BLOG_SLUG_PATTERN,
 	type BlogCatalog,
 	type BlogPostSnapshot,
 	blogCatalogSchema,
 	blogPostSnapshotSchema,
 } from './schema.ts';
-import { BLOG_CATALOG_KEY, BLOG_POST_KEY } from './storage.ts';
 
 export const DEFAULT_BLOG_CACHE_TTL_MS = 30_000;
 export const DEFAULT_BLOG_POST_CACHE_MAX = 200;

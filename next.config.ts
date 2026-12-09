@@ -3,6 +3,57 @@ import { createMDX } from 'fumadocs-mdx/next';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
+const LEGACY_BLOG_REDIRECTS: ReadonlyArray<{ source: string; destination: string }> = [
+	{
+		source: '/blog/how-to-deploy-and-configure-meilisearch-using-docker',
+		destination: '/products/app-store/meilisearch',
+	},
+	{
+		source: '/blog/how-to-set-up-affine',
+		destination: '/products/app-store/affine',
+	},
+	{
+		source: '/blog/how-to-deploy-affine-open-source-notion-alternative',
+		destination: '/products/app-store/affine',
+	},
+	{
+		source: '/blog/how-to-deploy-your-own-mcp-server',
+		destination: '/products/app-store/mcphub',
+	},
+	{
+		source: '/blog/kubernetes-vs-docker',
+		destination: '/blog/kubernetes-cluster-management',
+	},
+	{
+		source: '/blog/what-is-kubernetes',
+		destination: '/blog/kubernetes-cluster-management',
+	},
+	{
+		source: '/blog/what-is-rustfs',
+		destination: '/products/app-store/rustfs',
+	},
+	{
+		source: '/blog/kubernetes%20with%20sealos',
+		destination: '/blog/kubernetes-cluster-management',
+	},
+	{
+		source: '/blog/using%20sh%20quick%20build%20a%20k8s%20cluster',
+		destination: '/blog/kubernetes-cluster-management',
+	},
+	{
+		source: '/blog/what-is-sealos',
+		destination: '/products',
+	},
+	{
+		source: '/blog/atom.xml',
+		destination: '/blog/rss.xml',
+	},
+	{
+		source: '/blog/what-is-vibe-coding',
+		destination: '/showcase',
+	},
+];
+
 const config: NextConfig = {
 	reactStrictMode: true,
 	pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
@@ -230,6 +281,23 @@ const config: NextConfig = {
 				destination: '/docs/guides/databases',
 				statusCode: 301,
 			},
+			...LEGACY_BLOG_REDIRECTS.flatMap(({ source, destination }) => [
+				{
+					source,
+					destination,
+					statusCode: 301 as const,
+				},
+				{
+					source: `/zh${source}`,
+					destination,
+					statusCode: 301 as const,
+				},
+				{
+					source: `/en${source}`,
+					destination,
+					statusCode: 301 as const,
+				},
+			]),
 			{
 				source: '/en/pricing',
 				destination: '/pricing/payg',

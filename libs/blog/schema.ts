@@ -3,6 +3,9 @@ import { z } from 'zod';
 /** Dedicated advisory lock ID for blog sync + views flush (distinct from showcase 7_301_533). */
 export const BLOG_SYNC_LOCK_ID = 7_301_601;
 
+export const BLOG_CATALOG_KEY = 'blog/catalog.json';
+export const BLOG_POST_KEY = (slug: string) => `blog/posts/${encodeURIComponent(slug)}.json`;
+
 export const BLOG_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const BLOG_DATE_YMD_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		description: content.description,
 		alternates: {
 			canonical: PAGE_PATH,
-			languages: { zh: PAGE_PATH },
+			languages: { 'zh-CN': PAGE_PATH, zh: PAGE_PATH },
 		},
 		openGraph: {
 			type: 'article',

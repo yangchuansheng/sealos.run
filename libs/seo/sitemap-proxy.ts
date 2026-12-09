@@ -1,0 +1,113 @@
+import { type BlogCatalogResult, defaultBlogCatalogReader } from '../blog/catalog.ts';
+import { SITE_URL } from './site.ts';
+import {
+	buildBlogSitemapEntries,
+	buildXmlSitemapResponse,
+	computeLatestLastModified,
+	DYNAMIC_SITEMAP_CACHE_CONTROL,
+	renderSitemapIndexXml,
+	renderSitemapUrlsetXml,
+} from './sitemap.ts';
+
+export const CHILD_SITEMAP_URLS = [`${SITE_URL}/sitemap-pages.xml`, `${SITE_URL}/blog/sitemap.xml`] as const;
+
+export type SitemapProxyDeps = {
+	getBlogCatalog?: () => Promise<BlogCatalogResult>;
+	defaultLocale?: string;
+	locales?: ReadonlyArray<string>;
+};
+
+const SITEMAP_INDEX_XML = renderSitemapIndexXml(CHILD_SITEMAP_URLS.map((loc) => ({ loc })));
+
+/**
+ * Serve `/sitemap.xml` (sitemapindex) and `/blog/sitemap.xml` directly from `proxy.ts`
+ * so Next.js App Router's `BaseServer.setVaryHeader` never attaches RSC `Vary` headers
+ * (`vary: rsc, next-router-state-tree, ...`) and crawlers receive stable caching, ETag,
+ * Last-Modified, 304 revalidation, and fail-closed 503 semantics.
+ */
+export async function createSitemapProxyResponse(
+	request: Request,
+	deps: SitemapProxyDeps = {},
+): Promise<Response | null> {
+	const { pathname } = new URL(request.url);
+
+	if (pathname === '/sitemap.xml') {
+		return buildXmlSitemapResponse({
+			xml: SITEMAP_INDEX_XML,
+			method: request.method,
+			cacheControl: DYNAMIC_SITEMAP_CACHE_CONTROL,
+			ifNoneMatch: request.headers.get('if-none-match'),
+			ifModifiedSince: request.headers.get('if-modified-since'),
+		});
+	}
+
+	if (pathname !== '/blog/sitemap.xml') {
+		return null;
+	}
+
+	const method = request.method.toUpperCase();
+	if (method !== 'GET' && method !== 'HEAD') {
+		return buildXmlSitemapResponse({
+			xml: '',
+			method,
+			cacheControl: DYNAMIC_SITEMAP_CACHE_CONTROL,
+		});
+	}
+
+	const getBlogCatalog = deps.getBlogCatalog ?? (() => defaultBlogCatalogReader.getCatalog());
+	const defaultLocale = deps.defaultLocale ?? 'zh';
+	const locales = deps.locales ?? ['zh'];
+
+	try {
+		const { catalog } = await getBlogCatalog();
+		const sortedPosts = [...catalog.posts].sort((a, b) => {
+			const dateDiff = b.date.localeCompare(a.date);
+			return dateDiff !== 0 ? dateDiff : a.slug.localeCompare(b.slug);
+		});
+
+		const blogPosts = locales.flatMap((locale) => {
+			const prefix = locale === defaultLocale ? '' : `/${locale}`;
+			return sortedPosts.map((post) => {
+				const rawUrl = post.url.startsWith('/') ? post.url : `/blog/${post.slug}`;
+				const localizedUrl =
+					prefix && rawUrl !== `/${locale}` && !rawUrl.startsWith(`/${locale}/`)
+						? `${prefix}${rawUrl}`
+						: rawUrl;
+				return {
+					url: localizedUrl,
+					date: post.date,
+				};
+			});
+		});
+
+		const entries = buildBlogSitemapEntries({
+			siteUrl: SITE_URL,
+			defaultLocale,
+			locales,
+			blogPosts,
+		});
+		const xml = renderSitemapUrlsetXml(entries);
+		const lastModified = computeLatestLastModified([
+			catalog.generatedAt,
+			...entries.map((entry) => entry.lastModified),
+		]);
+
+		return buildXmlSitemapResponse({
+			xml,
+			method,
+			cacheControl: DYNAMIC_SITEMAP_CACHE_CONTROL,
+			lastModified,
+			ifNoneMatch: request.headers.get('if-none-match'),
+			ifModifiedSince: request.headers.get('if-modified-since'),
+		});
+	} catch (error) {
+		console.error('[blog/sitemap.xml] failed to build blog sitemap from blog storage', error);
+		return new Response('Service Unavailable', {
+			status: 503,
+			headers: {
+				'Content-Type': 'text/plain; charset=utf-8',
+				'Cache-Control': 'no-store',
+			},
+		});
+	}
+}

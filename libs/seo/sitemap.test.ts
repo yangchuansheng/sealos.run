@@ -3,7 +3,16 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { buildBlogSitemapEntries, buildSitemapEntries, parseValidSitemapDate } from './sitemap.ts';
+import {
+	buildBlogSitemapEntries,
+	buildSitemapEntries,
+	buildXmlSitemapResponse,
+	computeLatestLastModified,
+	parseValidSitemapDate,
+	renderSitemapIndexXml,
+	renderSitemapUrlsetXml,
+} from './sitemap.ts';
+import { createSitemapProxyResponse } from './sitemap-proxy.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 
@@ -133,7 +142,7 @@ test('showcase detail pages are noindex and /showcase/sitemap.xml returns 410 Go
 	}
 });
 
-test('blog sitemap builds valid entries, stays isolated in /blog/sitemap.xml, and is declared in robots.ts', async () => {
+test('sitemap index, static /sitemap-pages.xml, and proxy /blog/sitemap.xml serve clean XML with caching, ETag, Last-Modified, 304, HEAD, and fail-closed 503', async () => {
 	const entries = buildBlogSitemapEntries({
 		siteUrl: 'https://sealos.cn',
 		blogPosts: [
@@ -154,19 +163,161 @@ test('blog sitemap builds valid entries, stays isolated in /blog/sitemap.xml, an
 	assert.equal(entries[1]?.changeFrequency, 'weekly');
 	assert.equal(entries[1]?.priority, 0.8);
 
-	const mainSitemap = await fs.readFile(path.join(repoRoot, 'app/sitemap.ts'), 'utf8');
-	assert.equal(mainSitemap.includes('getAllPosts'), false, 'main /sitemap.xml must not couple to dynamic blog S3');
-	assert.equal(mainSitemap.includes('force-dynamic'), false, 'main /sitemap.xml should remain static');
+	// Old App Router sitemap.ts routes must be removed so proxy.ts owns /sitemap.xml and /blog/sitemap.xml without RSC Vary
+	await assert.rejects(() => fs.stat(path.join(repoRoot, 'app/sitemap.ts')));
+	await assert.rejects(() => fs.stat(path.join(repoRoot, 'app/blog/sitemap.ts')));
 
-	const blogSitemap = await fs.readFile(path.join(repoRoot, 'app/blog/sitemap.ts'), 'utf8');
-	assert.ok(blogSitemap.includes("export const dynamic = 'force-dynamic'"));
-	assert.ok(blogSitemap.includes('getAllPosts'));
+	const staticPagesSitemap = await fs.readFile(path.join(repoRoot, 'app/sitemap-pages.xml/route.ts'), 'utf8');
+	assert.equal(
+		staticPagesSitemap.includes('getAllPosts'),
+		false,
+		'static /sitemap-pages.xml must not couple to dynamic blog S3',
+	);
+	assert.ok(
+		staticPagesSitemap.includes("export const dynamic = 'force-static'"),
+		'static /sitemap-pages.xml must stay force-static',
+	);
 
 	const robotsTs = await fs.readFile(path.join(repoRoot, 'app/robots.ts'), 'utf8');
+	assert.ok(robotsTs.includes('/sitemap.xml'));
 	assert.ok(robotsTs.includes('/blog/sitemap.xml'));
 
 	const proxyTs = await fs.readFile(path.join(repoRoot, 'proxy.ts'), 'utf8');
-	assert.ok(proxyTs.includes('blog/sitemap[.]xml'), 'proxy.ts must exclude blog/sitemap.xml from i18n rewrite');
+	assert.ok(
+		proxyTs.includes('createSitemapProxyResponse'),
+		'proxy.ts must handle /sitemap.xml and /blog/sitemap.xml',
+	);
+	assert.ok(proxyTs.includes('sitemap-pages[.]xml'), 'proxy.ts must exclude sitemap-pages.xml from i18n rewrite');
+	assert.equal(proxyTs.includes('|sitemap.xml|'), false, 'proxy.ts must intercept /sitemap.xml');
+	assert.equal(proxyTs.includes('blog/sitemap[.]xml'), false, 'proxy.ts must intercept /blog/sitemap.xml');
+
+	// Verify /sitemap.xml index response (200, ETag, Cache-Control, 304, HEAD, no RSC Vary)
+	const indexRes = await createSitemapProxyResponse(new Request('https://sealos.cn/sitemap.xml'));
+	assert.ok(indexRes);
+	assert.equal(indexRes.status, 200);
+	assert.equal(indexRes.headers.get('content-type'), 'application/xml; charset=utf-8');
+	assert.equal(indexRes.headers.get('vary'), null);
+	assert.ok(indexRes.headers.get('cache-control')?.includes('max-age=300'));
+	const indexEtag = indexRes.headers.get('etag');
+	assert.ok(indexEtag && indexEtag.startsWith('W/"'));
+	const indexBody = await indexRes.text();
+	assert.ok(indexBody.includes('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+	assert.ok(indexBody.includes('<loc>https://sealos.cn/sitemap-pages.xml</loc>'));
+	assert.ok(indexBody.includes('<loc>https://sealos.cn/blog/sitemap.xml</loc>'));
+
+	const index304 = await createSitemapProxyResponse(
+		new Request('https://sealos.cn/sitemap.xml', { headers: { 'if-none-match': indexEtag } }),
+	);
+	assert.equal(index304?.status, 304);
+	assert.equal(await index304?.text(), '');
+
+	const indexHead = await createSitemapProxyResponse(
+		new Request('https://sealos.cn/sitemap.xml', { method: 'HEAD' }),
+	);
+	assert.equal(indexHead?.status, 200);
+	assert.equal(await indexHead?.text(), '');
+	assert.equal(Number(indexHead?.headers.get('content-length')), Buffer.byteLength(indexBody, 'utf8'));
+
+	// Verify /blog/sitemap.xml proxy response (sorted, ETag, Last-Modified, 304, HEAD, 405, fail-closed 503)
+	const mockCatalog = {
+		version: 'v1',
+		catalog: {
+			version: 1 as const,
+			generatedAt: '2026-12-09T06:30:00Z',
+			posts: [
+				{
+					recordId: 'r1',
+					slug: 'older-post',
+					title: 'Older',
+					description: 'Desc',
+					date: '2026-12-01',
+					author: 'Sealos',
+					category: 'AI 实战',
+					categorySlug: 'ai-agent',
+					tags: [],
+					readingTime: 3,
+					views: 0,
+					featured: false,
+					url: '/blog/older-post',
+				},
+				{
+					recordId: 'r2',
+					slug: 'newer-post',
+					title: 'Newer',
+					description: 'Desc',
+					date: '2026-12-09',
+					author: 'Sealos',
+					category: 'AI 实战',
+					categorySlug: 'ai-agent',
+					tags: [],
+					readingTime: 4,
+					views: 0,
+					featured: true,
+					url: '/blog/newer-post',
+				},
+			],
+		},
+	};
+	const blogRes = await createSitemapProxyResponse(new Request('https://sealos.cn/blog/sitemap.xml'), {
+		getBlogCatalog: async () => mockCatalog,
+	});
+	assert.ok(blogRes);
+	assert.equal(blogRes.status, 200);
+	assert.equal(blogRes.headers.get('content-type'), 'application/xml; charset=utf-8');
+	assert.equal(blogRes.headers.get('vary'), null);
+	assert.equal(blogRes.headers.get('cache-control'), 'public, max-age=300, s-maxage=300, stale-while-revalidate=600');
+	const blogEtag = blogRes.headers.get('etag');
+	const blogLastMod = blogRes.headers.get('last-modified');
+	assert.ok(blogEtag && blogEtag.startsWith('W/"'));
+	assert.equal(blogLastMod, new Date('2026-12-09T06:30:00Z').toUTCString());
+	const blogXml = await blogRes.text();
+	assert.ok(
+		blogXml.indexOf('/blog/newer-post') < blogXml.indexOf('/blog/older-post'),
+		'blog sitemap entries must be ordered newest-first',
+	);
+	assert.ok(blogXml.includes('<priority>0.8</priority>'));
+
+	const blogIms304 = await createSitemapProxyResponse(
+		new Request('https://sealos.cn/blog/sitemap.xml', {
+			headers: { 'if-modified-since': blogLastMod ?? '' },
+		}),
+		{ getBlogCatalog: async () => mockCatalog },
+	);
+	assert.equal(blogIms304?.status, 304);
+
+	const blogPost405 = await createSitemapProxyResponse(
+		new Request('https://sealos.cn/blog/sitemap.xml', { method: 'POST' }),
+		{ getBlogCatalog: async () => mockCatalog },
+	);
+	assert.equal(blogPost405?.status, 405);
+	assert.equal(blogPost405?.headers.get('allow'), 'GET, HEAD');
+
+	const blogErr503 = await createSitemapProxyResponse(new Request('https://sealos.cn/blog/sitemap.xml'), {
+		getBlogCatalog: async () => {
+			throw new Error('S3 unavailable');
+		},
+	});
+	assert.equal(blogErr503?.status, 503);
+	assert.equal(blogErr503?.headers.get('cache-control'), 'no-store');
+
+	assert.equal(await createSitemapProxyResponse(new Request('https://sealos.cn/blog')), null);
+
+	// Direct unit check on XML renderers & latest lastmod
+	const renderedUrlset = renderSitemapUrlsetXml(entries);
+	assert.ok(renderedUrlset.includes('<loc>https://sealos.cn/blog/post-a</loc>'));
+	const renderedIndex = renderSitemapIndexXml([{ loc: 'https://sealos.cn/a&b.xml' }]);
+	assert.ok(renderedIndex.includes('<loc>https://sealos.cn/a&amp;b.xml</loc>'));
+	assert.equal(
+		computeLatestLastModified(['2026-12-01', '2026-12-09T02:00:00Z', 'bad'])?.toISOString(),
+		'2026-12-09T02:00:00.000Z',
+	);
+	const strongMatch304 = buildXmlSitemapResponse({
+		xml: '<urlset/>',
+		method: 'GET',
+		cacheControl: 'public, max-age=60',
+		ifNoneMatch: '*',
+	});
+	assert.equal(strongMatch304.status, 304);
 });
 
 test('Baidu URL submission script collects sealos.cn URLs from both sitemaps, interleaves them fairly, and fails closed', async () => {
@@ -236,5 +387,53 @@ test('Baidu URL submission script collects sealos.cn URLs from both sitemaps, in
 					: new Response('<urlset><url><loc>https://sealos.cn/</loc></url></urlset>', { status: 200 }),
 			),
 		/failed to fetch sitemap.*\/blog\/sitemap\.xml/,
+	);
+
+	// Recursive <sitemapindex> expansion with per-run deduplicated fetch and cycle guard
+	const indexFetched: string[] = [];
+	const expandedUrls = await getAllSitemapUrls(sitemapUrls, async (input) => {
+		const url = String(input);
+		const { pathname } = new URL(url);
+		indexFetched.push(url);
+		if (pathname === '/sitemap.xml') {
+			return new Response(
+				'<sitemapindex><sitemap><loc>https://sealos.cn/sitemap-pages.xml</loc></sitemap><sitemap><loc>https://sealos.cn/blog/sitemap.xml</loc></sitemap></sitemapindex>',
+				{ status: 200 },
+			);
+		}
+		if (pathname === '/sitemap-pages.xml') {
+			return new Response(
+				'<urlset><url><loc>https://sealos.cn/</loc></url><url><loc>https://sealos.cn/docs</loc></url></urlset>',
+				{ status: 200 },
+			);
+		}
+		return new Response(
+			'<urlset><url><loc>https://sealos.cn/blog/post-a</loc></url><url><loc>https://sealos.cn/blog/post-b</loc></url></urlset>',
+			{ status: 200 },
+		);
+	});
+	assert.deepEqual(indexFetched, [
+		'https://sealos.cn/sitemap.xml',
+		'https://sealos.cn/sitemap-pages.xml',
+		'https://sealos.cn/blog/sitemap.xml',
+	]);
+	assert.deepEqual(expandedUrls, [
+		'https://sealos.cn/',
+		'https://sealos.cn/blog/post-a',
+		'https://sealos.cn/docs',
+		'https://sealos.cn/blog/post-b',
+	]);
+
+	await assert.rejects(
+		() =>
+			getAllSitemapUrls(
+				['https://sealos.cn/sitemap.xml'],
+				async () =>
+					new Response(
+						'<sitemapindex><sitemap><loc>https://sealos.cn/sitemap.xml</loc></sitemap></sitemapindex>',
+						{ status: 200 },
+					),
+			),
+		/cyclic sitemap index/,
 	);
 });

@@ -235,6 +235,7 @@ export function buildRemoteSelfHostedMetadata(isIndexableLocale: boolean): Metad
 		alternates: {
 			canonical: REMOTE_SELF_HOSTED_PATH,
 			languages: {
+				'zh-CN': REMOTE_SELF_HOSTED_PATH,
 				zh: REMOTE_SELF_HOSTED_PATH,
 			},
 		},

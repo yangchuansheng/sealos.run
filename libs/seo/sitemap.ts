@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { MetadataRoute } from 'next';
 
 const STATIC_SITEMAP_ROUTES: ReadonlyArray<{
@@ -258,4 +259,160 @@ export function buildSitemapEntries(input: {
 	}
 
 	return entries;
+}
+
+const SITEMAP_XML_NAMESPACE = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+
+export const STATIC_SITEMAP_CACHE_CONTROL = 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400';
+export const DYNAMIC_SITEMAP_CACHE_CONTROL = 'public, max-age=300, s-maxage=300, stale-while-revalidate=600';
+
+function escapeXml(value: string): string {
+	return value
+		.replaceAll('&', '&amp;')
+		.replaceAll('<', '&lt;')
+		.replaceAll('>', '&gt;')
+		.replaceAll('"', '&quot;')
+		.replaceAll("'", '&apos;');
+}
+
+function formatSitemapLastModified(value: Date | string | undefined): string | undefined {
+	const parsed = parseValidSitemapDate(value);
+	return parsed ? parsed.toISOString() : undefined;
+}
+
+export function renderSitemapUrlsetXml(entries: ReadonlyArray<MetadataRoute.Sitemap[number]>): string {
+	const lines = ['<?xml version="1.0" encoding="UTF-8"?>', `<urlset xmlns="${SITEMAP_XML_NAMESPACE}">`];
+
+	for (const entry of entries) {
+		lines.push('<url>');
+		lines.push(`<loc>${escapeXml(entry.url)}</loc>`);
+		const lastmod = formatSitemapLastModified(entry.lastModified);
+		if (lastmod) {
+			lines.push(`<lastmod>${lastmod}</lastmod>`);
+		}
+		if (entry.changeFrequency) {
+			lines.push(`<changefreq>${escapeXml(entry.changeFrequency)}</changefreq>`);
+		}
+		if (typeof entry.priority === 'number' && Number.isFinite(entry.priority)) {
+			lines.push(`<priority>${entry.priority}</priority>`);
+		}
+		lines.push('</url>');
+	}
+
+	lines.push('</urlset>');
+	return `${lines.join('\n')}\n`;
+}
+
+export function renderSitemapIndexXml(sitemaps: ReadonlyArray<{ loc: string; lastModified?: Date | string }>): string {
+	const lines = ['<?xml version="1.0" encoding="UTF-8"?>', `<sitemapindex xmlns="${SITEMAP_XML_NAMESPACE}">`];
+
+	for (const sitemap of sitemaps) {
+		lines.push('<sitemap>');
+		lines.push(`<loc>${escapeXml(sitemap.loc)}</loc>`);
+		const lastmod = formatSitemapLastModified(sitemap.lastModified);
+		if (lastmod) {
+			lines.push(`<lastmod>${lastmod}</lastmod>`);
+		}
+		lines.push('</sitemap>');
+	}
+
+	lines.push('</sitemapindex>');
+	return `${lines.join('\n')}\n`;
+}
+
+export function computeLatestLastModified(values: ReadonlyArray<Date | string | undefined>): Date | undefined {
+	let latestMs = Number.NEGATIVE_INFINITY;
+	for (const value of values) {
+		const parsed = parseValidSitemapDate(value);
+		if (parsed && parsed.getTime() > latestMs) {
+			latestMs = parsed.getTime();
+		}
+	}
+	return Number.isFinite(latestMs) ? new Date(latestMs) : undefined;
+}
+
+export function computeWeakEtag(body: string): string {
+	const digest = createHash('sha256').update(body, 'utf8').digest('hex').slice(0, 16);
+	return `W/"${digest}"`;
+}
+
+function normalizeEtagForWeakComparison(token: string): string {
+	const trimmed = token.trim();
+	return trimmed.startsWith('W/') || trimmed.startsWith('w/') ? trimmed.slice(2).trim() : trimmed;
+}
+
+function isIfNoneMatchHit(ifNoneMatch: string | null | undefined, etag: string): boolean {
+	const raw = ifNoneMatch?.trim();
+	if (!raw) return false;
+	if (raw === '*') return true;
+	const target = normalizeEtagForWeakComparison(etag);
+	return raw.split(',').some((candidate) => normalizeEtagForWeakComparison(candidate) === target);
+}
+
+function isIfModifiedSinceNotModified(
+	ifModifiedSince: string | null | undefined,
+	lastModified: Date | undefined,
+): boolean {
+	if (!lastModified || !ifModifiedSince?.trim()) return false;
+	const parsedMs = Date.parse(ifModifiedSince);
+	if (Number.isNaN(parsedMs)) return false;
+	return Math.floor(lastModified.getTime() / 1000) <= Math.floor(parsedMs / 1000);
+}
+
+export function buildXmlSitemapResponse(options: {
+	xml: string;
+	method: string;
+	cacheControl: string;
+	lastModified?: Date;
+	ifNoneMatch?: string | null;
+	ifModifiedSince?: string | null;
+}): Response {
+	const method = options.method.toUpperCase();
+	if (method !== 'GET' && method !== 'HEAD') {
+		return new Response('Method Not Allowed', {
+			status: 405,
+			headers: {
+				Allow: 'GET, HEAD',
+				'Content-Type': 'text/plain; charset=utf-8',
+				'Cache-Control': 'no-store',
+			},
+		});
+	}
+
+	const etag = computeWeakEtag(options.xml);
+	const validLastModified =
+		options.lastModified instanceof Date && !Number.isNaN(options.lastModified.getTime())
+			? options.lastModified
+			: undefined;
+
+	const conditionalHeaders: Record<string, string> = {
+		'Cache-Control': options.cacheControl,
+		ETag: etag,
+		'X-Content-Type-Options': 'nosniff',
+	};
+	if (validLastModified) {
+		conditionalHeaders['Last-Modified'] = validLastModified.toUTCString();
+	}
+
+	const notModified = options.ifNoneMatch?.trim()
+		? isIfNoneMatchHit(options.ifNoneMatch, etag)
+		: isIfModifiedSinceNotModified(options.ifModifiedSince, validLastModified);
+
+	if (notModified) {
+		return new Response(null, {
+			status: 304,
+			headers: conditionalHeaders,
+		});
+	}
+
+	const headers: Record<string, string> = {
+		'Content-Type': 'application/xml; charset=utf-8',
+		'Content-Length': String(Buffer.byteLength(options.xml, 'utf8')),
+		...conditionalHeaders,
+	};
+
+	return new Response(method === 'HEAD' ? null : options.xml, {
+		status: 200,
+		headers,
+	});
 }

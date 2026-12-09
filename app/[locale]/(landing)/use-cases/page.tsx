@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		alternates: {
 			canonical: USE_CASES_PATH,
 			languages: {
+				'zh-CN': USE_CASES_PATH,
 				zh: USE_CASES_PATH,
 			},
 		},

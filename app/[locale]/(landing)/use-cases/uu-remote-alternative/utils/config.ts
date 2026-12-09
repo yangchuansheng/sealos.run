@@ -372,6 +372,7 @@ export function buildUuRemoteAlternativeMetadata(isIndexableLocale: boolean): Me
 		alternates: {
 			canonical: UU_REMOTE_ALTERNATIVE_PATH,
 			languages: {
+				'zh-CN': UU_REMOTE_ALTERNATIVE_PATH,
 				zh: UU_REMOTE_ALTERNATIVE_PATH,
 			},
 		},

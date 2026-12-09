@@ -7,6 +7,8 @@ import { DafeiyuCampaignBanner } from './components/DafeiyuCampaignBanner';
 const TITLE = 'Sealos — AI Agent 云端部署、应用商店与按量付费云服务';
 const DESCRIPTION =
 	'Sealos 是面向开发者的 AI 原生云平台，提供 Sealos Desktop 桌面端 Agent、网页端控制台、300+ 开源应用模板、托管数据库与按量付费云托管，首登实名即领 ¥10 体验金。';
+const HOME_CANONICAL_URL = `${SITE_URL}/`;
+const GLOBAL_HOME_URL = `${SEALOS_GLOBAL_URL}/`;
 
 const geist = Geist({ subsets: ['latin'], display: 'swap' });
 
@@ -27,19 +29,12 @@ export const metadata: Metadata = {
 		'数据库托管',
 		'AI Proxy',
 	],
-	alternates: {
-		canonical: '/',
-		languages: {
-			'zh-CN': '/',
-			zh: '/',
-			en: `${SEALOS_GLOBAL_URL}/`,
-			'x-default': `${SEALOS_GLOBAL_URL}/`,
-		},
-	},
+	// Root canonical, hreflang, and og:url tags are rendered directly in HomePage below so React 19
+	// hoists them into <head> with exact trailing slashes (`https://sealos.cn/` and `https://sealos.io/`),
+	// bypassing Next.js Metadata API's `resolve-url` stripping of `/` on root URLs.
 	openGraph: {
 		type: 'website',
 		siteName: SITE_NAME,
-		url: SITE_URL,
 		title: TITLE,
 		description: DESCRIPTION,
 		images: [DEFAULT_OG_IMAGE],
@@ -72,7 +67,7 @@ const jsonLd = {
 			'@type': 'Organization',
 			'@id': `${SITE_URL}/#organization`,
 			name: SITE_NAME,
-			url: SITE_URL,
+			url: HOME_CANONICAL_URL,
 			logo: `${SITE_URL}/favicon/favicon-96x96.png`,
 			description: DESCRIPTION,
 			sameAs: [
@@ -85,7 +80,7 @@ const jsonLd = {
 		{
 			'@type': 'WebSite',
 			'@id': `${SITE_URL}/#website`,
-			url: SITE_URL,
+			url: HOME_CANONICAL_URL,
 			name: TITLE,
 			description: DESCRIPTION,
 			inLanguage: 'zh-CN',
@@ -96,7 +91,7 @@ const jsonLd = {
 			name: 'Sealos Desktop',
 			applicationCategory: 'DeveloperApplication',
 			operatingSystem: 'macOS, Windows',
-			url: SITE_URL,
+			url: HOME_CANONICAL_URL,
 			description: DESCRIPTION,
 			offers: {
 				'@type': 'Offer',
@@ -112,6 +107,34 @@ const jsonLd = {
 export default async function HomePage() {
 	return (
 		<>
+			<link
+				rel='canonical'
+				href={HOME_CANONICAL_URL}
+			/>
+			<meta
+				property='og:url'
+				content={HOME_CANONICAL_URL}
+			/>
+			<link
+				rel='alternate'
+				hrefLang='zh-CN'
+				href={HOME_CANONICAL_URL}
+			/>
+			<link
+				rel='alternate'
+				hrefLang='zh'
+				href={HOME_CANONICAL_URL}
+			/>
+			<link
+				rel='alternate'
+				hrefLang='en'
+				href={GLOBAL_HOME_URL}
+			/>
+			<link
+				rel='alternate'
+				hrefLang='x-default'
+				href={GLOBAL_HOME_URL}
+			/>
 			<DafeiyuCampaignBanner />
 			<script
 				type='application/ld+json'

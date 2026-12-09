@@ -5,6 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { createIndexNowResponse } from './indexnow.ts';
+import { createGoneLegacyBlogResponse } from './legacy-blog-gone.ts';
 import {
 	buildCanonicalUrl,
 	DEFAULT_OG_IMAGE,
@@ -15,6 +16,7 @@ import {
 	SITE_URL,
 	serializeJsonLd,
 } from './site.ts';
+import { createSitemapProxyResponse } from './sitemap-proxy.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 
@@ -30,7 +32,8 @@ test('site canonical constants point to https://sealos.cn', () => {
 test('public SEO files do not hardcode https://sealos.run while preserving Baidu script and handoff contract', async () => {
 	const seoFiles = [
 		'app/robots.ts',
-		'app/sitemap.ts',
+		'app/sitemap-pages.xml/route.ts',
+		'libs/seo/sitemap-proxy.ts',
 		'app/showcase/sitemap.xml/route.ts',
 		'app/[locale]/(landing)/(home)/page.tsx',
 		'app/[locale]/(landing)/about-us/page.tsx',
@@ -105,22 +108,28 @@ test('Baidu Tongji and unused third-party head hints are removed while Baidu URL
 	assert.equal(rehearsal.includes('hm.baidu.com'), false);
 });
 
-test('proxy checks IndexNow verification before next-intl routing', async () => {
+test('proxy checks IndexNow and sitemap handlers before next-intl routing', async () => {
 	const proxySource = await fs.readFile(path.join(repoRoot, 'proxy.ts'), 'utf8');
-	const proxyBodyStart = proxySource.indexOf('export default function proxy');
-	assert.notEqual(proxyBodyStart, -1, 'proxy.ts must export default function proxy');
+	const proxyBodyStart = proxySource.indexOf('export default async function proxy');
+	assert.notEqual(proxyBodyStart, -1, 'proxy.ts must export default async function proxy');
 	const proxyBody = proxySource.slice(proxyBodyStart);
 	const indexNowCall = proxyBody.indexOf('createIndexNowResponse(');
+	const sitemapCall = proxyBody.indexOf('createSitemapProxyResponse(');
 	const intlCall = proxyBody.indexOf('handleI18nRouting(');
 	assert.ok(indexNowCall !== -1, 'proxy() must call createIndexNowResponse(');
+	assert.ok(sitemapCall !== -1, 'proxy() must call createSitemapProxyResponse(');
 	assert.ok(intlCall !== -1, 'proxy() must delegate to handleI18nRouting(');
-	assert.ok(indexNowCall < intlCall, 'IndexNow check must run before handleI18nRouting');
+	assert.ok(
+		indexNowCall < sitemapCall && sitemapCall < intlCall,
+		'IndexNow and sitemap checks must run before handleI18nRouting',
+	);
 
 	const transpiled = ts.transpileModule(proxySource, {
 		compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
 	}).outputText;
 	const intlCalls: string[] = [];
 	const makeRequest = (rawPath: string) => {
+		const absoluteUrl = new URL(rawPath, 'https://sealos.cn');
 		const makeNextUrl = (url: URL) => ({
 			get pathname() {
 				return url.pathname;
@@ -134,9 +143,14 @@ test('proxy checks IndexNow verification before next-intl routing', async () => 
 			clone: () => makeNextUrl(new URL(url.toString())),
 			toString: () => url.toString(),
 		});
-		return { nextUrl: makeNextUrl(new URL(rawPath, 'https://sealos.cn')) };
+		return {
+			url: absoluteUrl.toString(),
+			method: 'GET',
+			headers: new Headers(),
+			nextUrl: makeNextUrl(absoluteUrl),
+		};
 	};
-	const exportsObj: { default?: (req: ReturnType<typeof makeRequest>) => Response } = {};
+	const exportsObj: { default?: (req: ReturnType<typeof makeRequest>) => Promise<Response> | Response } = {};
 	const previousKey = process.env['INDEXNOW_KEY'];
 	process.env['INDEXNOW_KEY'] = 'indexnowkey1234';
 	try {
@@ -159,37 +173,60 @@ test('proxy checks IndexNow verification before next-intl routing', async () => 
 						return new Response('intl-delegated', { status: 404 });
 					};
 				}
-				if (name === '@/libs/i18n/routing') return { routing: {} };
+				if (name === '@/libs/i18n/routing') return { routing: { defaultLocale: 'zh', locales: ['zh'] } };
 				if (name === '@/libs/seo/indexnow') return { createIndexNowResponse };
+				if (name === '@/libs/seo/legacy-blog-gone') return { createGoneLegacyBlogResponse };
+				if (name === '@/libs/seo/sitemap-proxy') return { createSitemapProxyResponse };
 				throw new Error(`Unexpected require: ${name}`);
 			},
 			process,
 			Response,
 			URL,
 		});
-		const matched = exportsObj.default?.(makeRequest('/indexnowkey1234.txt'));
+		const matched = await exportsObj.default?.(makeRequest('/indexnowkey1234.txt'));
 		assert.equal(matched?.status, 200);
 		assert.equal(await matched?.text(), 'indexnowkey1234');
 		assert.deepEqual(intlCalls, []);
 
-		const zhRoot = exportsObj.default?.(makeRequest('/zh'));
+		const sitemapIndex = await exportsObj.default?.(makeRequest('/sitemap.xml'));
+		assert.equal(sitemapIndex?.status, 200);
+		assert.equal(sitemapIndex?.headers.get('vary'), null);
+		assert.ok((await sitemapIndex?.text())?.includes('<sitemapindex'));
+		assert.deepEqual(intlCalls, []);
+
+		for (const gonePath of [
+			'/blog/mdx-components-test',
+			'/zh/blog/mdx-components-test',
+			'/blog/the-ultimate-guide-to-making-ai-games',
+			'/blog/what-is-microvm',
+		]) {
+			const goneRes = await exportsObj.default?.(makeRequest(gonePath));
+			assert.equal(goneRes?.status, 410, `${gonePath} must return 410 Gone`);
+			assert.equal(goneRes?.headers.get('x-robots-tag'), 'noindex');
+		}
+		const goneHead = createGoneLegacyBlogResponse('/blog/what-is-microvm', 'HEAD');
+		assert.equal(goneHead?.status, 410);
+		assert.equal(await goneHead?.text(), '');
+		assert.deepEqual(intlCalls, []);
+
+		const zhRoot = await exportsObj.default?.(makeRequest('/zh'));
 		assert.equal(zhRoot?.status, 301);
 		assert.equal(zhRoot?.headers.get('location'), 'https://sealos.cn/');
 
-		const zhTrailing = exportsObj.default?.(makeRequest('/zh/?a=1'));
+		const zhTrailing = await exportsObj.default?.(makeRequest('/zh/?a=1'));
 		assert.equal(zhTrailing?.status, 301);
 		assert.equal(zhTrailing?.headers.get('location'), 'https://sealos.cn/?a=1');
 
-		const zhSub = exportsObj.default?.(makeRequest('/zh/docs?q=devbox'));
+		const zhSub = await exportsObj.default?.(makeRequest('/zh/docs?q=devbox'));
 		assert.equal(zhSub?.status, 301);
 		assert.equal(zhSub?.headers.get('location'), 'https://sealos.cn/docs?q=devbox');
 
-		const zhOpenRedirect = exportsObj.default?.(makeRequest('/zh//evil.com'));
+		const zhOpenRedirect = await exportsObj.default?.(makeRequest('/zh//evil.com'));
 		assert.equal(zhOpenRedirect?.status, 301);
 		assert.equal(zhOpenRedirect?.headers.get('location'), 'https://sealos.cn/evil.com');
 		assert.deepEqual(intlCalls, []);
 
-		const unmatched = exportsObj.default?.(makeRequest('/docs'));
+		const unmatched = await exportsObj.default?.(makeRequest('/docs'));
 		assert.equal(unmatched?.status, 404);
 		assert.deepEqual(intlCalls, ['/docs']);
 	} finally {
@@ -593,11 +630,63 @@ test('IA blog navigation, zero sealos.io reverse leaks, conversion CTAs, pricing
 		false,
 		'Homepage title/metadata must not use outdated 云操作系统 wording',
 	);
-	assert.ok(homePage.includes("'zh-CN'"), 'Homepage alternates must declare zh-CN hreflang');
-	assert.ok(
-		homePage.includes('en: `${SEALOS_GLOBAL_URL}/`') && homePage.includes("'x-default': `${SEALOS_GLOBAL_URL}/`"),
-		'Homepage alternates must declare bidirectional en and x-default hreflang pointing to sealos.io',
+	assert.equal(
+		homePage.includes('alternates:'),
+		false,
+		'Homepage must hoist root canonical/hreflang links directly so Next.js does not strip trailing /',
 	);
+	assert.ok(homePage.includes('const HOME_CANONICAL_URL = `${SITE_URL}/`;'));
+	assert.ok(homePage.includes('const GLOBAL_HOME_URL = `${SEALOS_GLOBAL_URL}/`;'));
+	assert.ok(homePage.includes("rel='canonical'") && homePage.includes('href={HOME_CANONICAL_URL}'));
+	assert.ok(homePage.includes("hrefLang='zh-CN'") && homePage.includes("hrefLang='zh'"));
+	assert.ok(
+		homePage.includes("hrefLang='en'") &&
+			homePage.includes("hrefLang='x-default'") &&
+			homePage.includes('href={GLOBAL_HOME_URL}'),
+		'Homepage must declare bidirectional en and x-default hreflang pointing to https://sealos.io/',
+	);
+
+	// All indexable routes that declare alternates must emit zh-CN hreflang (#96)
+	for (const rel of [
+		'app/[locale]/(landing)/products/page.tsx',
+		'app/[locale]/(landing)/products/database/page.tsx',
+		'app/[locale]/(landing)/products/launchpad/page.tsx',
+		'app/[locale]/(landing)/products/oss/page.tsx',
+		'app/[locale]/(landing)/about-us/page.tsx',
+		'app/[locale]/(landing)/solutions/page.tsx',
+		'app/[locale]/(landing)/use-cases/page.tsx',
+		'app/[locale]/(landing)/use-cases/zeabur-alternative/utils/config.ts',
+		'app/[locale]/(landing)/use-cases/uu-remote-alternative/utils/config.ts',
+		'app/[locale]/(landing)/use-cases/remote-self-hosted/utils/config.ts',
+		'app/[locale]/(landing)/legal/cookie-policy/page.tsx',
+		'app/[locale]/(landing)/legal/privacy-policy/page.tsx',
+		'app/[locale]/(landing)/legal/terms-of-service/page.tsx',
+	]) {
+		const routeSource = await fs.readFile(path.join(repoRoot, rel), 'utf8');
+		assert.ok(routeSource.includes("'zh-CN'"), `${rel} must declare zh-CN hreflang`);
+	}
+
+	// All confirmed legacy blog 301 redirects (#94) must appear before /en/:path* catch-all
+	const nextConfig = await fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8');
+	const enCatchAllIdx = nextConfig.indexOf("source: '/en/:path*'");
+	assert.ok(enCatchAllIdx > 0);
+	for (const legacyPath of [
+		'/blog/how-to-deploy-and-configure-meilisearch-using-docker',
+		'/blog/how-to-set-up-affine',
+		'/blog/how-to-deploy-affine-open-source-notion-alternative',
+		'/blog/how-to-deploy-your-own-mcp-server',
+		'/blog/kubernetes-vs-docker',
+		'/blog/what-is-kubernetes',
+		'/blog/what-is-rustfs',
+		'/blog/kubernetes%20with%20sealos',
+		'/blog/using%20sh%20quick%20build%20a%20k8s%20cluster',
+		'/blog/what-is-sealos',
+		'/blog/atom.xml',
+		'/blog/what-is-vibe-coding',
+	]) {
+		const idx = nextConfig.indexOf(`source: '${legacyPath}'`);
+		assert.ok(idx > 0 && idx < enCatchAllIdx, `next.config.ts must redirect ${legacyPath} before /en/:path*`);
+	}
 
 	const downloadButtons = await fs.readFile(
 		path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadButtons.tsx'),

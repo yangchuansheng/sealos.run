@@ -1,10 +1,16 @@
 import { createHash } from 'node:crypto';
 import { AwsClient } from 'aws4fetch';
 import sharp from 'sharp';
-import { type BlogCatalog, type BlogPostSnapshot, blogCatalogSchema, blogPostSnapshotSchema } from './schema.ts';
+import {
+	BLOG_CATALOG_KEY,
+	BLOG_POST_KEY,
+	type BlogCatalog,
+	type BlogPostSnapshot,
+	blogCatalogSchema,
+	blogPostSnapshotSchema,
+} from './schema.ts';
 
-export const BLOG_CATALOG_KEY = 'blog/catalog.json';
-export const BLOG_POST_KEY = (slug: string) => `blog/posts/${encodeURIComponent(slug)}.json`;
+export { BLOG_CATALOG_KEY, BLOG_POST_KEY };
 
 export type BlogStorageConfig = {
 	endpoint: string;

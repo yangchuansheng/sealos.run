@@ -303,6 +303,7 @@ export function buildZeaburAlternativeMetadata(isIndexableLocale: boolean): Meta
 		alternates: {
 			canonical: ZEABUR_ALTERNATIVE_PATH,
 			languages: {
+				'zh-CN': ZEABUR_ALTERNATIVE_PATH,
 				zh: ZEABUR_ALTERNATIVE_PATH,
 			},
 		},

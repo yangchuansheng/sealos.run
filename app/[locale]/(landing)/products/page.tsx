@@ -42,6 +42,10 @@ export const metadata: Metadata = {
 	],
 	alternates: {
 		canonical: PAGE_PATH,
+		languages: {
+			'zh-CN': PAGE_PATH,
+			zh: PAGE_PATH,
+		},
 	},
 	openGraph: {
 		type: 'website',

@@ -2,13 +2,28 @@ import { type NextRequest, NextResponse } from 'next/server';
 import createNextIntlMiddleware from 'next-intl/middleware';
 import { routing } from '@/libs/i18n/routing';
 import { createIndexNowResponse } from '@/libs/seo/indexnow';
+import { createGoneLegacyBlogResponse } from '@/libs/seo/legacy-blog-gone';
+import { createSitemapProxyResponse } from '@/libs/seo/sitemap-proxy';
 
 const handleI18nRouting = createNextIntlMiddleware(routing);
 
-export default function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
 	const indexNowResponse = createIndexNowResponse(request.nextUrl.pathname, process.env['INDEXNOW_KEY']);
 	if (indexNowResponse) {
 		return indexNowResponse;
+	}
+
+	const sitemapResponse = await createSitemapProxyResponse(request, {
+		defaultLocale: routing.defaultLocale,
+		locales: routing.locales,
+	});
+	if (sitemapResponse) {
+		return sitemapResponse;
+	}
+
+	const goneResponse = createGoneLegacyBlogResponse(request.nextUrl.pathname, request.method);
+	if (goneResponse) {
+		return goneResponse;
 	}
 
 	const { pathname } = request.nextUrl;
@@ -24,6 +39,6 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
 	matcher: [
-		'/((?!api|_next/static|_next/image|appstore/icons/|appstore/screenshots/|appstore/assets/|appstore/og/|images/|icons/|favicon/|favicon.ico|logo.svg|sealos.svg|sealos-full.svg|robots.txt|sitemap.xml|blog/sitemap[.]xml|blog/rss[.]xml|showcase/sitemap[.]xml|llms.txt|rss.xml).*)',
+		'/((?!api|_next/static|_next/image|appstore/icons/|appstore/screenshots/|appstore/assets/|appstore/og/|images/|icons/|favicon/|favicon.ico|logo.svg|sealos.svg|sealos-full.svg|robots.txt|sitemap-pages[.]xml|blog/rss[.]xml|showcase/sitemap[.]xml|llms.txt|rss.xml).*)',
 	],
 };
