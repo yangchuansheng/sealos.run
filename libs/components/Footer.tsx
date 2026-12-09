@@ -69,6 +69,7 @@ export async function Footer({
 					src={pattern}
 					alt=''
 					role='presentation'
+					aria-hidden='true'
 					fill
 					className={cn('object-cover object-bottom', isInvite && 'opacity-20')}
 					sizes='100vw'

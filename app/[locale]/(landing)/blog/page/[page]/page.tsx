@@ -146,7 +146,10 @@ export default async function BlogPaginatedPage({ params }: { params: Promise<{ 
 				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data requires raw HTML injection
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
-			<HeroSection />
+			<HeroSection
+				locale={locale}
+				isRoot={false}
+			/>
 			<CategoriesAndListSection
 				locale={locale}
 				currentPage={parsedPage}

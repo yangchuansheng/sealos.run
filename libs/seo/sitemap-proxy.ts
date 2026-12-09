@@ -80,11 +80,32 @@ export async function createSitemapProxyResponse(
 			});
 		});
 
+		const categoryLatestDate = new Map<string, string>();
+		for (const post of sortedPosts) {
+			const categorySlug = post.categorySlug?.trim();
+			if (!categorySlug) continue;
+			const existingDate = categoryLatestDate.get(categorySlug);
+			if (!existingDate || post.date.localeCompare(existingDate) > 0) {
+				categoryLatestDate.set(categorySlug, post.date);
+			}
+		}
+
+		const blogCategories = locales.flatMap((locale) => {
+			const prefix = locale === defaultLocale ? '' : `/${locale}`;
+			return Array.from(categoryLatestDate.entries())
+				.sort(([slugA], [slugB]) => slugA.localeCompare(slugB))
+				.map(([categorySlug, date]) => ({
+					url: `${prefix}/blog/category/${categorySlug}`,
+					date,
+				}));
+		});
+
 		const entries = buildBlogSitemapEntries({
 			siteUrl: SITE_URL,
 			defaultLocale,
 			locales,
 			blogPosts,
+			blogCategories,
 		});
 		const xml = renderSitemapUrlsetXml(entries);
 		const lastModified = computeLatestLastModified([

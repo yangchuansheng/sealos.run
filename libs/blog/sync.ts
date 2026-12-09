@@ -44,6 +44,8 @@ function revalidateBlogPaths(publishedSlugs: ReadonlyArray<string>, hasOffline: 
 	revalidatePath('/zh/blog');
 	revalidatePath('/blog');
 	revalidatePath('/[locale]/(landing)/blog/page/[page]', 'page');
+	revalidatePath('/[locale]/(landing)/blog/category/[category]', 'page');
+	revalidatePath('/[locale]/(landing)/blog/category/[category]/page/[page]', 'page');
 	for (const slug of publishedSlugs) {
 		const cleanSlug = slug.trim().replace(/^\/+|\/+$/g, '');
 		if (!cleanSlug) continue;

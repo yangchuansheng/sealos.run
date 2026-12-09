@@ -28,6 +28,12 @@ const blogFaqSchema = z.object({
 
 export const docs = defineDocs({
 	dir: 'content/docs',
+	docs: {
+		schema: pageSchema.extend({
+			seoTitle: z.string().optional(),
+			seoDescription: z.string().optional(),
+		}),
+	},
 });
 
 export const blog = defineDocs({

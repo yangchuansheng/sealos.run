@@ -73,7 +73,7 @@ export function HeroSection({ downloads, inviteHandoffHref }: HeroSectionProps) 
 				</div>
 
 				<h1 className='text-foreground mx-auto mt-6 max-w-3xl text-center text-[34px] leading-[1.2] font-semibold tracking-tight sm:text-[52px]'>
-					<span className='block'>{MIGRATION_META.h1Lead}</span>
+					<span className='block'>{MIGRATION_META.h1Lead}</span>{' '}
 					<span className='block'>
 						{MIGRATION_META.h1Prefix}
 						<span className='text-brand whitespace-nowrap'>{MIGRATION_META.h1Brand}</span>

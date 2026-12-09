@@ -24,11 +24,12 @@ function makeTemplate(overrides: Partial<AppStoreTemplate> = {}): AppStoreTempla
 describe('app-store detail seo', () => {
 	let tsxHooks: ReturnType<typeof registerTsxTestHooks> | undefined;
 	let buildAppDetailJsonLd: typeof import('./seo.ts').buildAppDetailJsonLd;
+	let buildAppDetailMetaDescription: typeof import('./seo.ts').buildAppDetailMetaDescription;
 	let buildAppDetailMetadata: typeof import('./seo.ts').buildAppDetailMetadata;
 
 	before(async () => {
 		tsxHooks = registerTsxTestHooks();
-		({ buildAppDetailJsonLd, buildAppDetailMetadata } = await import('./seo.ts'));
+		({ buildAppDetailJsonLd, buildAppDetailMetaDescription, buildAppDetailMetadata } = await import('./seo.ts'));
 	});
 
 	after(() => {
@@ -60,6 +61,37 @@ describe('app-store detail seo', () => {
 		});
 		const chromeMeta = buildAppDetailMetadata(chrome, 'zh');
 		assert.equal(chromeMeta.openGraph?.images, undefined);
+	});
+
+	test('buildAppDetailMetaDescription enriches short descriptions and clamps long ones within 70-115 chars', () => {
+		const shortDesc = buildAppDetailMetaDescription(
+			makeTemplate({ slug: 'halo', title: 'Halo', category: 'blog', description: '强大易用的开源建站工具' }),
+		);
+		assert.ok(
+			shortDesc.length >= 70 && shortDesc.length <= 115,
+			`unexpected shortDesc length: ${shortDesc.length}`,
+		);
+		assert.ok(shortDesc.includes('Halo') && shortDesc.includes('博客'));
+
+		const mediumDesc = buildAppDetailMetaDescription(
+			makeTemplate({
+				slug: 'wordpress',
+				title: 'WordPress',
+				category: 'blog',
+				description:
+					'WordPress 是一款功能强大、易于使用的开源内容管理系统，可用于发布网站、新闻、博客和其他互联网内容。',
+			}),
+		);
+		assert.ok(
+			mediumDesc.length >= 70 && mediumDesc.length <= 115,
+			`unexpected mediumDesc length: ${mediumDesc.length}`,
+		);
+
+		const longDesc = buildAppDetailMetaDescription(
+			makeTemplate({ description: '这是一段很长的中文应用介绍用于测试裁剪上限。'.repeat(10) }),
+		);
+		assert.equal(longDesc.length, 115);
+		assert.ok(longDesc.endsWith('…'));
 	});
 
 	test('buildAppDetailJsonLd builds SoftwareApplication + BreadcrumbList with mixed-case installUrl and optional screenshot/sameAs', () => {

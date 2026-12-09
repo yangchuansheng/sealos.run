@@ -14,7 +14,7 @@ const DATABASE_DOC_HREF = '/docs/getting-started/create-database';
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
-	const title = '云数据库 - 一键部署 MySQL、PostgreSQL、Redis、MongoDB - Sealos';
+	const title = 'Sealos 托管云数据库 — 一键部署 MySQL、PG、Redis';
 	const description =
 		'Sealos 云数据库支持一键部署 MySQL、PostgreSQL、Redis、MongoDB、Kafka 和 Milvus，内置自动备份、故障自愈、监控告警与按量计费，适合生产环境快速上线。';
 

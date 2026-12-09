@@ -19,8 +19,8 @@ const liteBjaEstimatedMonthly = formatEstimatedMonthlyPrice(liteBja.monthlyTotal
 const fullstackBjaEstimatedMonthly = formatEstimatedMonthlyPrice(fullstackBja.monthlyTotal);
 
 export const MIGRATION_META = {
-	title: '从 Zeabur 迁移到 Sealos — 桌面端 Agent 一句 Prompt 平滑迁入 | Sealos',
-	description: `面向 2026 年底 Zeabur 停服的一站式平滑迁移方案：打开 Sealos Desktop，粘贴一句 Prompt，由内置 Agent 自动盘点服务、重打私有镜像、通过内网隧道无损迁库并生成临时 HTTPS 验证，无月租按秒计费，${liteBjaEstimatedMonthly}，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金。`,
+	title: '从 Zeabur 迁移到 Sealos — 一句 Prompt 平滑迁入',
+	description: `面向 Zeabur 迁移的平滑方案：打开 Sealos Desktop 粘贴一句 Prompt，Agent 自动盘点服务、无损迁库并生成临时 HTTPS 验收，按量计费无月租（${liteBjaEstimatedMonthly}），首登送 ¥${ZEABUR_CREDIT_CNY}。`,
 	h1Lead: '从 Zeabur 迁入 Sealos',
 	h1Prefix: '仅需',
 	h1Brand: '一句 Prompt',

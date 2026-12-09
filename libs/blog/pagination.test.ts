@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
 	BLOG_LIST_PAGE_SIZE,
+	buildBlogCategoryPageHref,
 	buildBlogPageHref,
 	buildPaginationTokens,
 	getBlogTotalPages,
@@ -43,6 +44,13 @@ test('buildBlogPageHref maps page 1 to /blog and page >= 2 to /blog/page/[page]'
 	assert.equal(buildBlogPageHref(1), '/blog');
 	assert.equal(buildBlogPageHref(2), '/blog/page/2');
 	assert.equal(buildBlogPageHref(4), '/blog/page/4');
+});
+
+test('buildBlogCategoryPageHref maps page 1 to /blog/category/[slug] and page >= 2 to /blog/category/[slug]/page/[page]', () => {
+	assert.equal(buildBlogCategoryPageHref('ai-agent'), '/blog/category/ai-agent');
+	assert.equal(buildBlogCategoryPageHref('ai-agent', 1), '/blog/category/ai-agent');
+	assert.equal(buildBlogCategoryPageHref('devops', 2), '/blog/category/devops/page/2');
+	assert.equal(buildBlogCategoryPageHref('devops', 3), '/blog/category/devops/page/3');
 });
 
 test('buildPaginationTokens renders compact windows with ellipses for larger page counts', () => {

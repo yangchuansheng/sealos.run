@@ -4,12 +4,15 @@ import { notFound } from 'next/navigation';
 import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { DefaultBlogCoverImage } from '@/assets';
 import { FramedCalendarIcon, FramedClockIcon, PersonIcon } from '@/assets/icons';
+import { getBlogCategorySeoMeta } from '@/libs/blog/category-seo';
 import { formatDate } from '@/libs/blog/date-utils';
+import { buildBlogCategoryPageHref } from '@/libs/blog/pagination';
 import { buildBlogPostJsonLd, buildCanonicalBlogUrl } from '@/libs/blog/seo';
 import type { BlogPost } from '@/libs/blog/types';
 import { getPublishedPost, resolveBlogCategorySlug } from '@/libs/blog/utils';
 import { DesktopConversionCta } from '@/libs/components/DesktopConversionCta';
 import { Icon } from '@/libs/components/ui/icon';
+import { Link } from '@/libs/i18n/navigation';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { getTranslations } from '@/libs/i18n/server';
 import { SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
@@ -191,6 +194,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 											})}
 										</span>
 									</div>
+								)}
+								{!!currentPost.categorySlug && (
+									<Link
+										href={buildBlogCategoryPageHref(currentPost.categorySlug)}
+										className='border-border bg-secondary/40 text-foreground hover:border-brand hover:text-brand border px-2.5 py-0.5 text-xs transition-colors'
+									>
+										{getBlogCategorySeoMeta(currentPost.categorySlug).label}
+									</Link>
 								)}
 							</div>
 

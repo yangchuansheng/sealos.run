@@ -29,6 +29,11 @@ export function buildBlogPageHref(page: number): string {
 	return page <= 1 ? '/blog' : `/blog/page/${page}`;
 }
 
+export function buildBlogCategoryPageHref(categorySlug: string, page = 1): string {
+	const encoded = encodeURIComponent(categorySlug);
+	return page <= 1 ? `/blog/category/${encoded}` : `/blog/category/${encoded}/page/${page}`;
+}
+
 export type PaginationToken = number | 'ellipsis-start' | 'ellipsis-end';
 
 export function buildPaginationTokens(currentPage: number, totalPages: number): PaginationToken[] {

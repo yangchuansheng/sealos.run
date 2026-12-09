@@ -157,6 +157,21 @@ const config: NextConfig = {
 				statusCode: 301,
 			},
 			{
+				source: '/blog/category/:category/page/1',
+				destination: '/blog/category/:category',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/blog/category/:category/page/1',
+				destination: '/blog/category/:category',
+				statusCode: 301,
+			},
+			{
+				source: '/en/blog/category/:category/page/1',
+				destination: '/blog/category/:category',
+				statusCode: 301,
+			},
+			{
 				source: '/rss.xml',
 				destination: '/blog/rss.xml',
 				statusCode: 301,

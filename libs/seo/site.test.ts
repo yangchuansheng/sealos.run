@@ -1484,3 +1484,105 @@ test('#93 & #98 positioning alignment removes deprecated 云操作系统 phrasin
 
 	assert.deepEqual(offendingFiles, [], `Deprecated 云操作系统 phrasing found in: ${offendingFiles.join(', ')}`);
 });
+
+test('#97 Wave 3 fixes SSR blog category hubs, docs/core metadata hygiene, and homepage image semantics', async () => {
+	const [
+		sourceConfig,
+		docsPage,
+		docsIndexMdx,
+		zeaburConfig,
+		zeaburHero,
+		devboxPage,
+		databasePage,
+		blogHero,
+		blogListView,
+		blogPostPage,
+		blogCategoryPage,
+		blogCategoryPagedPage,
+		blogSync,
+		nextConfig,
+		marketplaceShowcase,
+		ctaBackdrop,
+		mobilePuzzle,
+		footer,
+	] = await Promise.all([
+		fs.readFile(path.join(repoRoot, 'source.config.ts'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/docs/[[...slug]]/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'content/docs/index.zh.mdx'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/use-cases/migrate-from-zeabur/utils/migration.config.ts'),
+			'utf8',
+		),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/use-cases/migrate-from-zeabur/sections/HeroSection.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/devbox/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/database/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/sections/HeroSection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/components/CategoriesAndListView.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/category/[category]/page.tsx'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/blog/category/[category]/page/[page]/page.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'libs/blog/sync.ts'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/MarketplaceShowcase.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadCtaBackdrop.tsx'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/MobileScenarioPuzzle.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'libs/components/Footer.tsx'), 'utf8'),
+	]);
+
+	// Pillar 1: crawlable SSR blog category hub routes, real <Link> navigation, sync revalidation, and 1-hop /page/1 redirect
+	assert.ok(
+		blogHero.includes('buildBlogCategoryPageHref'),
+		'blog HeroSection must render SSR category <Link> navigation',
+	);
+	assert.ok(
+		blogListView.includes('buildBlogCategoryPageHref'),
+		'CategoriesAndListView must link categories via <Link>',
+	);
+	assert.ok(blogPostPage.includes('buildBlogCategoryPageHref'), 'blog/[slug] must link back to its category hub');
+	assert.ok(blogCategoryPage.includes('buildBlogCategoryMetadata'), 'category hub page must emit dedicated metadata');
+	assert.ok(blogCategoryPagedPage.includes('permanentRedirect'), 'category paginated page must redirect page 1');
+	assert.ok(
+		blogSync.includes('/[locale]/(landing)/blog/category/[category]'),
+		'blog sync must revalidate category hubs',
+	);
+	assert.ok(
+		nextConfig.includes('/blog/category/:category/page/1'),
+		'next.config.ts must 301 /blog/category/:category/page/1',
+	);
+
+	// Pillar 2: Fumadocs seoTitle/seoDescription wiring and core page title/H1 hygiene
+	assert.ok(sourceConfig.includes('seoTitle: z.string().optional()'), 'docs schema must preserve seoTitle');
+	assert.ok(
+		sourceConfig.includes('seoDescription: z.string().optional()'),
+		'docs schema must preserve seoDescription',
+	);
+	assert.ok(docsPage.includes('page.data.seoTitle ?? page.data.title'), 'docs metadata must use seoTitle');
+	assert.ok(
+		docsPage.includes('page.data.seoDescription ?? page.data.description'),
+		'docs metadata must use seoDescription',
+	);
+	assert.ok(/^seoTitle:\s*.{20,}$/m.test(docsIndexMdx), '/docs index must define a substantive seoTitle');
+	assert.ok(/^seoDescription:\s*.{70,}$/m.test(docsIndexMdx), '/docs index must define a substantive seoDescription');
+	assert.ok(zeaburConfig.includes('从 Zeabur 迁移到 Sealos — 一句 Prompt 平滑迁入'));
+	assert.ok(zeaburHero.includes("{' '}"), 'Zeabur migration H1 must include explicit space between block spans');
+	assert.ok(devboxPage.includes('DevBox 云开发环境 — 开发测试上线一体云平台 - Sealos'));
+	assert.ok(databasePage.includes('Sealos 托管云数据库 — 一键部署 MySQL、PG、Redis'));
+
+	// Pillar 3: Homepage showcase/CTA/puzzle/footer image semantics (meaningful alt on primaries, aria-hidden on duplicates/decorations)
+	assert.ok(marketplaceShowcase.includes("aria-hidden={app.isPrimary ? undefined : 'true'}"));
+	assert.ok(marketplaceShowcase.includes("alt={app.isPrimary ? app.name : ''}"));
+	assert.ok(ctaBackdrop.includes("alt: isN8n ? 'n8n' : isPrimaryNginx ? 'Nginx' : ''"));
+	assert.ok(ctaBackdrop.includes("aria-hidden={card.decorative ? 'true' : undefined}"));
+	assert.ok(mobilePuzzle.includes("alt={isPrimary ? 'Sealos' : ''}"));
+	assert.ok(mobilePuzzle.includes("aria-hidden={isPrimary ? undefined : 'true'}"));
+	assert.ok(footer.includes("aria-hidden='true'"));
+});

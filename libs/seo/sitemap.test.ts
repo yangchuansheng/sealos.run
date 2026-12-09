@@ -151,10 +151,18 @@ test('sitemap index, static /sitemap-pages.xml, and proxy /blog/sitemap.xml serv
 			{ url: '/blog/bad-date', date: '2026-02-31' },
 			{ url: '/invite/NOPE', date: '2026-12-04' },
 		],
+		blogCategories: [
+			{ url: '/blog/category/ai-agent', date: '2026-12-04' },
+			{ url: '/zh/blog/category/ai-agent', date: '2026-12-04' },
+		],
 	});
 	assert.deepEqual(
 		entries.map((e) => e.url),
-		['https://sealos.cn/blog/post-a', 'https://sealos.cn/blog/bad-date'],
+		[
+			'https://sealos.cn/blog/post-a',
+			'https://sealos.cn/blog/bad-date',
+			'https://sealos.cn/blog/category/ai-agent',
+		],
 	);
 	assert.ok(entries[0]?.lastModified instanceof Date);
 	assert.equal(entries[0]?.changeFrequency, 'weekly');
@@ -162,6 +170,9 @@ test('sitemap index, static /sitemap-pages.xml, and proxy /blog/sitemap.xml serv
 	assert.equal(entries[1]?.lastModified, undefined);
 	assert.equal(entries[1]?.changeFrequency, 'weekly');
 	assert.equal(entries[1]?.priority, 0.8);
+	assert.ok(entries[2]?.lastModified instanceof Date);
+	assert.equal(entries[2]?.changeFrequency, 'weekly');
+	assert.equal(entries[2]?.priority, 0.7);
 
 	// Old App Router sitemap.ts routes must be removed so proxy.ts owns /sitemap.xml and /blog/sitemap.xml without RSC Vary
 	await assert.rejects(() => fs.stat(path.join(repoRoot, 'app/sitemap.ts')));
@@ -276,6 +287,12 @@ test('sitemap index, static /sitemap-pages.xml, and proxy /blog/sitemap.xml serv
 		'blog sitemap entries must be ordered newest-first',
 	);
 	assert.ok(blogXml.includes('<priority>0.8</priority>'));
+	assert.ok(
+		blogXml.includes('<loc>https://sealos.cn/blog/category/ai-agent</loc>'),
+		'blog sitemap must include populated category hub URLs',
+	);
+	assert.ok(blogXml.includes('<priority>0.7</priority>'));
+	assert.equal(blogXml.includes('/blog/category/security'), false, 'blog sitemap must exclude empty categories');
 
 	const blogIms304 = await createSitemapProxyResponse(
 		new Request('https://sealos.cn/blog/sitemap.xml', {

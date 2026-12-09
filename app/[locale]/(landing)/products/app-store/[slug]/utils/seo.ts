@@ -7,7 +7,7 @@ import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
 const DEFAULT_TEMPLATE_DEPLOY_URL =
 	'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3D<template_name>';
 
-function trimMetaDescription(text: string, maxLength: number = 160): string {
+function trimMetaDescription(text: string, maxLength: number = 115): string {
 	const normalized = text.replace(/\s+/gu, ' ').trim();
 	if (normalized.length <= maxLength) {
 		return normalized;
@@ -15,10 +15,39 @@ function trimMetaDescription(text: string, maxLength: number = 160): string {
 	return `${normalized.slice(0, maxLength - 1).trimEnd()}…`;
 }
 
+function ensureSentenceEnding(text: string): string {
+	if (!text) {
+		return '';
+	}
+	return /[。！？.!?]$/u.test(text) ? text : `${text}。`;
+}
+
+export function buildAppDetailMetaDescription(template: AppStoreTemplate): string {
+	const base = template.description.replace(/\s+/gu, ' ').trim();
+	if (base.length >= 70) {
+		return trimMetaDescription(base, 115);
+	}
+
+	const categoryLabel = APPSTORE_CATEGORY_LABELS[template.category];
+	const prefix = ensureSentenceEnding(base);
+	if (base.length >= 50) {
+		return trimMetaDescription(
+			`${prefix}在 Sealos 一键部署 ${template.title}，自动配置 HTTPS 与持久化存储，按量计费免运维。`,
+			115,
+		);
+	}
+
+	let enriched = `${prefix}在 Sealos 应用商店一键部署 ${template.title}（${categoryLabel}），免写 YAML 自动分配 HTTPS 域名与持久化存储，按量计费免运维。`;
+	if (enriched.length < 70) {
+		enriched = `${enriched}支持团队快速上线与弹性扩缩容。`;
+	}
+	return trimMetaDescription(enriched, 115);
+}
+
 export function buildAppDetailMetadata(template: AppStoreTemplate, locale: string): Metadata {
 	const canonicalPath = `/products/app-store/${template.slug}`;
 	const title = `${template.title} 一键部署与使用指南 - Sealos 应用商店`;
-	const description = trimMetaDescription(template.description, 160);
+	const description = buildAppDetailMetaDescription(template);
 	const isIndexableLocale = locale.trim().toLowerCase().startsWith('zh');
 	const ogImageUrl = template.screenshot ? `${SITE_URL}/appstore/og/${template.slug}.jpg` : undefined;
 

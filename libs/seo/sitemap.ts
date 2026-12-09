@@ -157,29 +157,38 @@ export function buildBlogSitemapEntries(input: {
 	defaultLocale?: string;
 	locales?: ReadonlyArray<string>;
 	blogPosts: ReadonlyArray<{ url: string; date?: string }>;
+	blogCategories?: ReadonlyArray<{ url: string; date?: string }>;
 }): MetadataRoute.Sitemap {
 	const defaultLocale = input.defaultLocale ?? 'zh';
 	const locales = input.locales && input.locales.length > 0 ? input.locales : [defaultLocale];
 	const entries: MetadataRoute.Sitemap = [];
 	const seen = new Set<string>();
 
-	for (const post of input.blogPosts) {
-		const path = normalizeRoutePath(post.url, defaultLocale);
+	const pushEntry = (item: { url: string; date?: string }, priority: number) => {
+		const path = normalizeRoutePath(item.url, defaultLocale);
 		if (isExcludedSitemapPath(path, locales)) {
-			continue;
+			return;
 		}
 		const url = `${input.siteUrl}${path}`;
 		if (seen.has(url)) {
-			continue;
+			return;
 		}
 		seen.add(url);
-		const lastModified = parseValidSitemapDate(post.date);
+		const lastModified = parseValidSitemapDate(item.date);
 		entries.push({
 			url,
 			...(lastModified ? { lastModified } : {}),
 			changeFrequency: 'weekly',
-			priority: 0.8,
+			priority,
 		});
+	};
+
+	for (const post of input.blogPosts) {
+		pushEntry(post, 0.8);
+	}
+
+	for (const category of input.blogCategories ?? []) {
+		pushEntry(category, 0.7);
 	}
 
 	return entries;

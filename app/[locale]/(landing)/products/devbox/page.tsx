@@ -18,9 +18,9 @@ const DEVBOX_DOC_HREF = '/docs/guides/devbox';
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
-	const title = 'DevBox 云开发环境 - 集开发、测试、上线于一体的云开发平台 - Sealos';
+	const title = 'DevBox 云开发环境 — 开发测试上线一体云平台 - Sealos';
 	const description =
-		'Sealos DevBox 提供云开发环境与在线开发平台能力，支持 Python、Java、Go、Node.js 等主流语言框架，可配合 VS Code、JetBrains 等 IDE 使用，具备环境隔离、团队协作、自动构建镜像和一键发布上线能力，帮助开发者减少本地配置成本，快速完成开发、测试与部署。';
+		'Sealos DevBox 提供云端开发环境，支持 Python、Java、Go、Node.js 与 VS Code、JetBrains 远程连接，环境隔离、自动构建镜像并一键上线，免本地配环境。';
 
 	return {
 		metadataBase: new URL(SITE_URL),

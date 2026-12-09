@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { DefaultBlogCoverImage } from '@/assets';
 import { FramedCalendarIcon, FramedClockIcon, PersonIcon, SearchIcon, XIcon } from '@/assets/icons';
 import { formatDate } from '@/libs/blog/date-utils';
-import { buildBlogPageHref, buildPaginationTokens } from '@/libs/blog/pagination';
+import { buildBlogCategoryPageHref, buildBlogPageHref, buildPaginationTokens } from '@/libs/blog/pagination';
 import type { BlogCategory, PublicBlogPost } from '@/libs/blog/types';
 import { Icon } from '@/libs/components/ui/icon';
 import { useTranslations } from '@/libs/i18n/client';
@@ -15,6 +15,7 @@ import { useCategoriesAndList } from '../utils/useCategoriesAndList';
 interface CategoriesAndListViewProps {
 	initialCategories: BlogCategory[];
 	initialPosts: PublicBlogPost[];
+	initialCategory?: string | null;
 	initialPage?: number;
 	locale: string;
 }
@@ -74,11 +75,9 @@ function SearchBox({
 function CategoryFilter({
 	categories,
 	selectedCategory,
-	onSelectCategory,
 }: {
 	categories: BlogCategory[];
 	selectedCategory: string | null;
-	onSelectCategory: (category: string | null) => void;
 }) {
 	const t = useTranslations('pages.blog.sections.categoriesAndList');
 
@@ -87,35 +86,40 @@ function CategoryFilter({
 		return t.has(key) ? t(key) : slug;
 	};
 
+	const visibleCategories = categories.filter((category) => category.count > 0 || selectedCategory === category.slug);
+
 	return (
 		<aside className='w-40 shrink-0'>
-			<nav className='sticky top-20 flex flex-col gap-5'>
-				<button
-					onClick={() => onSelectCategory(null)}
+			<nav
+				aria-label='文章分类导航'
+				className='sticky top-20 flex flex-col gap-5'
+			>
+				<Link
+					href='/blog'
+					aria-current={!selectedCategory ? 'page' : undefined}
 					className={cn(
 						'flex items-center justify-center rounded-full border px-4 py-2 text-base transition-colors',
 						!selectedCategory
 							? 'border-primary bg-muted text-primary font-medium'
 							: 'text-muted-foreground border-border bg-primary-foreground hover:border-primary',
 					)}
-					type='button'
 				>
 					{t('allCategories')}
-				</button>
-				{categories.map((category) => (
-					<button
+				</Link>
+				{visibleCategories.map((category) => (
+					<Link
 						key={category.slug}
-						onClick={() => onSelectCategory(category.slug)}
+						href={buildBlogCategoryPageHref(category.slug)}
+						aria-current={selectedCategory === category.slug ? 'page' : undefined}
 						className={cn(
 							'flex items-center justify-center rounded-full border px-4 py-2 text-base transition-colors',
 							selectedCategory === category.slug
 								? 'border-primary bg-muted text-primary font-medium'
 								: 'text-muted-foreground border-border bg-primary-foreground hover:border-primary',
 						)}
-						type='button'
 					>
 						{getCategoryLabel(category.slug)}
-					</button>
+					</Link>
 				))}
 			</nav>
 		</aside>
@@ -222,11 +226,13 @@ function PaginationNav({
 	activePage,
 	totalPages,
 	isServerPaginated,
+	categorySlug,
 	onSelectClientPage,
 }: {
 	activePage: number;
 	totalPages: number;
 	isServerPaginated: boolean;
+	categorySlug: string | null;
 	onSelectClientPage: (page: number) => void;
 }) {
 	const t = useTranslations('pages.blog.sections.categoriesAndList');
@@ -258,7 +264,11 @@ function PaginationNav({
 			return (
 				<Link
 					key={key}
-					href={buildBlogPageHref(targetPage)}
+					href={
+						categorySlug
+							? buildBlogCategoryPageHref(categorySlug, targetPage)
+							: buildBlogPageHref(targetPage)
+					}
 					className={cn(baseButtonClass, inactiveClass)}
 				>
 					{label}
@@ -325,6 +335,7 @@ function PaginationNav({
 export default function CategoriesAndListView({
 	initialCategories,
 	initialPosts,
+	initialCategory = null,
 	initialPage = 1,
 	locale,
 }: CategoriesAndListViewProps) {
@@ -342,8 +353,7 @@ export default function CategoriesAndListView({
 		setClientPage,
 		handleSearchInput,
 		handleCloseSearch,
-		handleSelectCategory,
-	} = useCategoriesAndList({ initialCategories, initialPosts, initialPage, locale });
+	} = useCategoriesAndList({ initialCategories, initialPosts, initialCategory, initialPage, locale });
 	const t = useTranslations('pages.blog.sections.categoriesAndList');
 
 	return (
@@ -364,7 +374,6 @@ export default function CategoriesAndListView({
 				<CategoryFilter
 					categories={initialCategories}
 					selectedCategory={selectedCategory}
-					onSelectCategory={handleSelectCategory}
 				/>
 
 				<div className='relative flex-1'>
@@ -383,6 +392,7 @@ export default function CategoriesAndListView({
 						activePage={activePage}
 						totalPages={totalPages}
 						isServerPaginated={isServerPaginated}
+						categorySlug={selectedCategory}
 						onSelectClientPage={setClientPage}
 					/>
 				</div>

@@ -1,0 +1,108 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { buildBlogCategoryJsonLd, buildBlogCategoryMetadata, getBlogCategorySeoMeta } from '@/libs/blog/category-seo';
+import { getAllCategories, getPostsByCategory } from '@/libs/blog/utils';
+import { Link } from '@/libs/i18n/navigation';
+import { serializeJsonLd } from '@/libs/seo/site';
+import CategoriesAndListSection from '../../sections/CategoriesAndListSection';
+import CTABannerSection from '../../sections/CTABannerSection';
+
+export const revalidate = 30;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+	return [];
+}
+
+function normalizeCategoryParam(raw: string): string {
+	try {
+		return decodeURIComponent(raw).trim();
+	} catch {
+		return raw.trim();
+	}
+}
+
+export async function generateMetadata({
+	params,
+}: {
+	params: Promise<{ locale: string; category: string }>;
+}): Promise<Metadata> {
+	const { locale, category: rawCategory } = await params;
+	const categorySlug = normalizeCategoryParam(rawCategory);
+	const categories = await getAllCategories(locale);
+	const matched = categories.find((item) => item.slug === categorySlug);
+	if (!matched) {
+		return {
+			robots: { index: false, follow: false },
+		};
+	}
+
+	return buildBlogCategoryMetadata({
+		categorySlug: matched.slug,
+		postCount: matched.count,
+		page: 1,
+		locale,
+	});
+}
+
+export default async function BlogCategoryPage({ params }: { params: Promise<{ locale: string; category: string }> }) {
+	const { locale, category: rawCategory } = await params;
+	const categorySlug = normalizeCategoryParam(rawCategory);
+	const [categories, categoryPosts] = await Promise.all([
+		getAllCategories(locale),
+		getPostsByCategory(categorySlug, locale),
+	]);
+	const matched = categories.find((item) => item.slug === categorySlug);
+	if (!matched) {
+		notFound();
+	}
+
+	const seoMeta = getBlogCategorySeoMeta(matched.slug);
+	const jsonLd = buildBlogCategoryJsonLd({ categorySlug: matched.slug, page: 1 });
+
+	return (
+		<div className='min-h-screen'>
+			<script
+				type='application/ld+json'
+				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data serialized with serializeJsonLd
+				dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+			/>
+			<section className='container pt-28 pb-12'>
+				<nav
+					aria-label='面包屑'
+					className='text-muted-foreground mb-6 flex items-center gap-2 text-sm'
+				>
+					<Link
+						href='/'
+						className='hover:text-foreground transition-colors'
+					>
+						首页
+					</Link>
+					<span aria-hidden='true'>/</span>
+					<Link
+						href='/blog'
+						className='hover:text-foreground transition-colors'
+					>
+						博客
+					</Link>
+					<span aria-hidden='true'>/</span>
+					<span
+						aria-current='page'
+						className='text-foreground font-medium'
+					>
+						{seoMeta.label}
+					</span>
+				</nav>
+				<h1 className='mb-4 text-4xl font-semibold sm:text-5xl'>{seoMeta.label}</h1>
+				<p className='text-muted-foreground max-w-3xl text-lg leading-relaxed'>{seoMeta.intro}</p>
+				<p className='text-muted-foreground mt-3 text-sm'>共 {categoryPosts.length} 篇文章</p>
+			</section>
+			<CategoriesAndListSection
+				locale={locale}
+				activeCategory={matched.slug}
+				currentPage={1}
+			/>
+			<CTABannerSection />
+		</div>
+	);
+}

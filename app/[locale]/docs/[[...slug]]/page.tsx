@@ -41,7 +41,7 @@ export default async function Page(props: DocsParams) {
 	const jsonLd = buildDocsJsonLd({
 		url: page.url,
 		title: page.data.title,
-		description: page.data.description,
+		description: page.data.seoDescription ?? page.data.description,
 		breadcrumbs,
 	});
 
@@ -85,8 +85,8 @@ export async function generateMetadata(props: DocsParams): Promise<Metadata> {
 
 	return buildDocsMetadata({
 		url: page.url,
-		title: page.data.title,
-		description: page.data.description,
+		title: page.data.seoTitle ?? page.data.title,
+		description: page.data.seoDescription ?? page.data.description,
 		locale: params.locale,
 	});
 }

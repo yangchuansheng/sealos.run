@@ -68,12 +68,13 @@ export function MobileScenarioPuzzle() {
 			</svg>
 			{pieces.map(({ d, x, y }, index) => {
 				const clipId = `download-mobile-puzzle-clip-${index}`;
+				const isPrimary = index === 0;
 				return (
 					<span
 						key={d}
 						className={styles['mobilePuzzleHighlight']}
 						data-mobile-scenario={index + 1}
-						aria-hidden='true'
+						aria-hidden={isPrimary ? undefined : 'true'}
 					>
 						<svg
 							className={styles['mobilePuzzleShape']}
@@ -95,7 +96,8 @@ export function MobileScenarioPuzzle() {
 						>
 							<img
 								src={puzzleLogoColor.src}
-								alt=''
+								alt={isPrimary ? 'Sealos' : ''}
+								aria-hidden={isPrimary ? undefined : 'true'}
 								width={500}
 								height={500}
 								loading='lazy'

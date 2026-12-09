@@ -9,6 +9,7 @@ import { isRoutingLocale } from '@/libs/i18n/routing';
 interface UseCategoriesAndListProps {
 	initialCategories: BlogCategory[];
 	initialPosts: PublicBlogPost[];
+	initialCategory?: string | null;
 	initialPage?: number;
 	locale: string;
 }
@@ -23,10 +24,11 @@ interface UseCategoriesAndListProps {
 export function useCategoriesAndList({
 	initialCategories: _initialCategories,
 	initialPosts,
+	initialCategory = null,
 	initialPage = 1,
 	locale,
 }: UseCategoriesAndListProps) {
-	const [selectedCategory, setSelectedCategory] = React.useState<string | null>(null);
+	const selectedCategory = initialCategory;
 	const [isSearchOpen, setIsSearchOpen] = React.useState(false);
 	const [searchQuery, setSearchQuery] = React.useState('');
 	const [searchResults, setSearchResults] = React.useState<PublicBlogPost[]>([]);
@@ -40,7 +42,7 @@ export function useCategoriesAndList({
 
 	const isSearching = searchQuery.trim().length > 0;
 	const displayPosts = isSearching ? searchResults : filteredPosts;
-	const isServerPaginated = !selectedCategory && !isSearching;
+	const isServerPaginated = !isSearching;
 	const totalPages = getBlogTotalPages(displayPosts.length);
 	const activePage = Math.min(isServerPaginated ? initialPage : clientPage, totalPages);
 	const paginatedPosts = React.useMemo(
@@ -194,18 +196,6 @@ export function useCategoriesAndList({
 		setClientPage(1);
 	}, [createDebouncedSearch]);
 
-	const handleSelectCategory = React.useCallback(
-		(category: string | null) => {
-			setSelectedCategory(category);
-			setClientPage(1);
-			if (!isSearchOpen || !searchQuery.trim()) {
-				setSearchQuery('');
-				setSearchResults([]);
-			}
-		},
-		[isSearchOpen, searchQuery],
-	);
-
 	return {
 		selectedCategory,
 		isSearchOpen,
@@ -220,6 +210,5 @@ export function useCategoriesAndList({
 		setClientPage,
 		handleSearchInput,
 		handleCloseSearch,
-		handleSelectCategory,
 	};
 }
