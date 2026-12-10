@@ -215,9 +215,17 @@ export function HeroActionClient({
 									onBlur={closeOnBlurOutside}
 								>
 									{[
-										{ label: 'Apple 芯片', url: downloads.macArm64 },
-										{ label: 'Intel 芯片', url: downloads.macX64 },
-									].map(({ label, url }) =>
+										{
+											label: 'Apple 芯片',
+											url: downloads.macArm64,
+											trackLabel: 'dafeiyu_hero_mac_arm64',
+										},
+										{
+											label: 'Intel 芯片',
+											url: downloads.macX64,
+											trackLabel: 'dafeiyu_hero_mac_x64',
+										},
+									].map(({ label, url, trackLabel }) =>
 										url ? (
 											<a
 												key={label}
@@ -226,6 +234,7 @@ export function HeroActionClient({
 												href={url}
 												download
 												data-desktop-download=''
+												data-track-label={trackLabel}
 												className={downloadStyles['macDownloadItem']}
 												onClick={() => setMacMenuOpen(false)}
 											>
@@ -252,6 +261,7 @@ export function HeroActionClient({
 								href={downloads.windows}
 								download
 								data-desktop-download=''
+								data-track-label='dafeiyu_hero_windows'
 								aria-label='Windows 版下载'
 							>
 								<PlatformIcon platform='windows' />
@@ -302,6 +312,7 @@ export function HeroActionClient({
 					href='https://cloud.sealos.run/'
 					target='_blank'
 					rel='noopener noreferrer'
+					data-track-label='dafeiyu_hero_web_console'
 					className='inline-flex h-[30px] items-center gap-1 rounded-full border border-zinc-200/80 bg-white/80 px-3 text-xs font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-[#005bff]/40 hover:bg-white hover:text-[#005bff]'
 				>
 					免安装 · 网页端直接部署 →

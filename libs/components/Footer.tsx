@@ -11,6 +11,7 @@ const ICP_FILING = '粤ICP备2023048773号';
 export interface MenuLink {
 	textI18nKey: string;
 	url: string;
+	trackLabel?: string;
 }
 
 export interface MenuItem {
@@ -126,11 +127,19 @@ export async function Footer({
 											<a
 												href={link.url}
 												target='_blank'
+												data-track={link.trackLabel ? 'cta_click' : undefined}
+												data-track-label={link.trackLabel}
 											>
 												{t(link.textI18nKey)}
 											</a>
 										) : (
-											<Link href={link.url}>{t(link.textI18nKey)}</Link>
+											<Link
+												href={link.url}
+												data-track={link.trackLabel ? 'cta_click' : undefined}
+												data-track-label={link.trackLabel}
+											>
+												{t(link.textI18nKey)}
+											</Link>
 										)}
 									</li>
 								))}

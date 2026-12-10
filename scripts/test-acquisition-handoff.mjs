@@ -7,17 +7,19 @@ import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import ts from 'typescript';
 
-// Transpile the real modules into a temp dir so the relative
-// ./desktop-download-feed import resolves exactly like production code.
+// Transpile the real modules into a temp dir so relative imports
+// resolve exactly like production code.
 const dir = await mkdtemp(join(tmpdir(), 'sealos-acquisition-'));
 const compile = async (file, name) => {
 	const code = ts
 		.transpileModule(await readFile(file, 'utf8'), {
 			compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
 		})
-		.outputText.replaceAll("'./desktop-download-feed'", "'./desktop-download-feed.mjs'");
+		.outputText.replaceAll("'./desktop-download-feed'", "'./desktop-download-feed.mjs'")
+		.replaceAll("'./console-links'", "'./console-links.mjs'");
 	await writeFile(join(dir, name), code);
 };
+await compile('libs/utils/console-links.ts', 'console-links.mjs');
 await compile('libs/utils/desktop-download-feed.ts', 'desktop-download-feed.mjs');
 await compile('libs/utils/acquisition-handoff.ts', 'acquisition-handoff.mjs');
 const api = await import(pathToFileURL(join(dir, 'acquisition-handoff.mjs')).href);
@@ -708,6 +710,14 @@ test('download pages remain ordinary installer anchors when acquisition UI and h
 			assert.ok(Object.values(downloads).includes(anchor.href));
 			assert.equal(anchor.download, true);
 			assert.equal(anchor.onClick, undefined);
+			assert.equal(anchor['data-desktop-download'], '', file);
+			assert.equal(typeof anchor['data-track-label'], 'string', file);
+		}
+		const labels = anchors.map((anchor) => anchor['data-track-label']);
+		if (file.includes('(invite)')) {
+			assert.deepEqual(labels, ['invite_download_mac_arm64', 'invite_download_windows']);
+		} else {
+			assert.deepEqual(labels, ['download_btn_mac_arm64', 'download_btn_mac_x64', 'download_btn_windows']);
 		}
 	}
 });
@@ -1676,6 +1686,7 @@ function funnelObserverHarness(prepare = () => {}, { clarityEnabled = false } = 
 	prepare(runtime);
 	const target = new EventTarget();
 	const doc = new EventTarget();
+	doc.referrer = runtime.referrer;
 	const docListeners = [];
 	const origDocAdd = doc.addEventListener.bind(doc);
 	doc.addEventListener = (type, listener, options) => {
@@ -1741,6 +1752,26 @@ function funnelObserverHarness(prepare = () => {}, { clarityEnabled = false } = 
 		href: runtime.href,
 		assign: (url) => assigned.push(url),
 	};
+	const updateUrl = (url) => {
+		if (url !== undefined && url !== null) {
+			const resolved = new URL(String(url), target.location.href).toString();
+			target.location.href = resolved;
+			runtime.href = resolved;
+		}
+	};
+	const nativePushCalls = [];
+	const nativeReplaceCalls = [];
+	const history = {
+		pushState(_state, _unused, url) {
+			nativePushCalls.push(url);
+			updateUrl(url);
+		},
+		replaceState(_state, _unused, url) {
+			nativeReplaceCalls.push(url);
+			updateUrl(url);
+		},
+	};
+	target.history = history;
 	target.dataLayer = runtime.consentUpdates;
 	const scheduleTimeout = (fn) => {
 		const id = nextTimerId++;
@@ -1784,6 +1815,9 @@ function funnelObserverHarness(prepare = () => {}, { clarityEnabled = false } = 
 		cookies,
 		window: target,
 		document: doc,
+		history,
+		nativePushCalls,
+		nativeReplaceCalls,
 		docListeners,
 		rybbitCalls,
 		clarityCalls,
@@ -2636,4 +2670,312 @@ test('AcquisitionObserver attaches same-site referrer_path on /downloads click v
 	assert.equal(h.rybbitCalls.length, 1);
 	assert.equal(h.rybbitCalls[0].properties.referrer_path, undefined);
 	h.cleanup();
+});
+
+test('decorateConsoleUrl passes sanitized landing_page without clobbering existing params or writing it into shared Cookie', () => {
+	const organicDecorated = api.decorateConsoleUrl(
+		'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Dastrbot',
+		{ source: 'www.baidu.com', medium: 'organic' },
+		'/blog/openclaw-guide',
+	);
+	const organicParsed = new URL(organicDecorated);
+	assert.equal(organicParsed.searchParams.get('openapp'), 'system-template?templateName=astrbot');
+	assert.equal(organicParsed.searchParams.get('utm_source'), 'www.baidu.com');
+	assert.equal(organicParsed.searchParams.get('utm_medium'), 'organic');
+	assert.equal(organicParsed.searchParams.get('landing_page'), '/blog/openclaw-guide');
+
+	// Direct visits pass landing_page without inventing utm_source=direct.
+	const directWithLanding = api.decorateConsoleUrl('https://cloud.sealos.run/', { source: 'direct' }, '/downloads');
+	const directParsed = new URL(directWithLanding);
+	assert.equal(directParsed.searchParams.get('utm_source'), null);
+	assert.equal(directParsed.searchParams.get('landing_page'), '/downloads');
+
+	// Existing landing_page on target URL is preserved.
+	const preserved = api.decorateConsoleUrl(
+		'https://cloud.sealos.run/?landing_page=%2Fcustom',
+		{ source: 'bing', medium: 'cpc' },
+		'/blog/other',
+	);
+	assert.equal(new URL(preserved).searchParams.get('landing_page'), '/custom');
+
+	// Unsafe landing_page values and non-console hosts are rejected.
+	const unsafeLanding = api.decorateConsoleUrl(
+		'https://cloud.sealos.run/',
+		{ source: 'direct' },
+		'/invite/13812345678',
+	);
+	assert.equal(unsafeLanding, 'https://cloud.sealos.run/');
+	assert.equal(
+		api.decorateConsoleUrl('https://example.com/', { source: 'bing' }, '/blog/guide'),
+		'https://example.com/',
+	);
+
+	// Observer end-to-end console click carries landing_page to console URL while keeping shared Cookie 3-field only.
+	const h = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href = 'https://sealos.cn/blog/openclaw-guide';
+		runtime.referrer = 'https://www.baidu.com/s?wd=openclaw';
+	});
+	h.ready();
+	const consoleAnchor = new h.MockAnchor(
+		'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Dopenclaw',
+	);
+	const ev = h.clickElement(consoleAnchor);
+	assert.equal(ev.defaultPrevented, true);
+	assert.equal(h.assigned.length, 1);
+	const handoff = new URL(h.assigned[0]);
+	const innerTo = new URL(handoff.searchParams.get('to'));
+	assert.equal(innerTo.searchParams.get('utm_source'), 'www.baidu.com');
+	assert.equal(innerTo.searchParams.get('utm_medium'), 'organic');
+	assert.equal(innerTo.searchParams.get('landing_page'), '/blog/openclaw-guide');
+	const resolved = api.resolveAcquisitionHandoff(h.assigned[0], 'sealos.run');
+	assert.equal(resolved.status, 302);
+	const cookiePayload = decodeSetCookie(resolved.setCookie);
+	assert.equal('landing_path' in cookiePayload, false);
+	assert.equal('landing_page' in cookiePayload, false);
+	assert.deepEqual(cookiePayload.source, { source: 'www.baidu.com', medium: 'organic' });
+	h.cleanup();
+});
+
+test('sanitizeTemplateSlug accepts valid template slugs and rejects circuit-broken slugs, numeric PII, control chars, and malformed values', () => {
+	for (const valid of ['dify', 'astrbot', 'deepseek-harness', 'Reactive-Resume', 'v2026-12-07']) {
+		assert.equal(api.sanitizeTemplateSlug(valid), valid, valid);
+	}
+	for (const invalid of [
+		'',
+		'   ',
+		'maibot',
+		'MAIBOT',
+		'13812345678',
+		'order-12345678',
+		'https://evil.test/dify',
+		'dify/sub',
+		'-leading-dash',
+		'a'.repeat(64),
+		'bad\nline',
+		null,
+		undefined,
+		123,
+	]) {
+		assert.equal(api.sanitizeTemplateSlug(invalid), undefined, String(invalid));
+	}
+});
+
+test('AcquisitionObserver tracks SPA previous path for downloads_page_view and download_click, dedupes views, enforces allowlist & circuit-breaker, supports Clarity-only delivery, and preserves third-party history wrappers', () => {
+	const makeHistoryObserver = (configure, opts) => {
+		const h = funnelObserverHarness((runtime) => {
+			runtime.analyticsEnabled = true;
+			configure?.(runtime);
+		}, opts);
+		h.ready();
+		return h;
+	};
+
+	// 1. Organic landing on blog -> SPA pushState to /downloads -> downloads_page_view carries SPA referrer_path & dedupes.
+	const h = makeHistoryObserver((runtime) => {
+		runtime.href = 'https://sealos.cn/blog/openclaw-guide';
+		runtime.referrer = 'https://www.baidu.com/s?wd=openclaw';
+	});
+	h.rybbitCalls.length = 0;
+
+	h.history.pushState({}, '', '/downloads');
+	h.window.dispatchEvent(new CustomEvent('sealos:track', { detail: { name: 'downloads_page_view' } }));
+	// Duplicate mount dispatch (e.g., React StrictMode) must be deduped.
+	h.window.dispatchEvent(new CustomEvent('sealos:track', { detail: { name: 'downloads_page_view' } }));
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].name, 'downloads_page_view');
+	assert.equal(h.rybbitCalls[0].properties.source, 'www.baidu.com');
+	assert.equal(h.rybbitCalls[0].properties.medium, 'organic');
+	assert.equal(h.rybbitCalls[0].properties.landing_path, '/blog/openclaw-guide');
+	assert.equal(h.rybbitCalls[0].properties.page_path, '/downloads');
+	assert.equal(h.rybbitCalls[0].properties.referrer_path, '/blog/openclaw-guide');
+
+	// 2. Navigate away to /pricing/payg then back to /downloads?template=dify -> strips extra PII keys, emits fresh view, enriches download_click & template_click.
+	h.rybbitCalls.length = 0;
+	h.history.pushState({}, '', '/pricing/payg');
+	h.history.pushState({}, '', '/downloads?template=dify');
+	h.window.dispatchEvent(
+		new CustomEvent('sealos:track', {
+			detail: {
+				name: 'downloads_page_view',
+				properties: {
+					referrer_path: 'https://evil.test/spoof',
+					template_slug: 'dify',
+					user_phone: '13812345678',
+				},
+			},
+		}),
+	);
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].name, 'downloads_page_view');
+	assert.equal(h.rybbitCalls[0].properties.referrer_path, '/pricing/payg');
+	assert.equal(h.rybbitCalls[0].properties.template_slug, 'dify');
+	assert.equal(
+		'user_phone' in h.rybbitCalls[0].properties,
+		false,
+		'downloads_page_view must allowlist only referrer_path and template_slug',
+	);
+
+	const macHref = 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg';
+	const macAnchor = new h.MockAnchor(macHref, {
+		download: '',
+		'data-desktop-download': '',
+		'data-track-label': 'downloads_hero_mac_arm64',
+	});
+	h.clickElement(macAnchor);
+	assert.equal(h.rybbitCalls.length, 2);
+	assert.equal(h.rybbitCalls[1].name, 'download_click');
+	assert.equal(h.rybbitCalls[1].properties.referrer_path, '/pricing/payg');
+	assert.equal(h.rybbitCalls[1].properties.template_slug, 'dify');
+	assert.equal(h.rybbitCalls[1].properties.cta_label, 'downloads_hero_mac_arm64');
+
+	const deeplinkAnchor = new h.MockAnchor('sealos://template/deploy?name=dify', {
+		'data-track': 'template_click',
+		'data-template-slug': 'dify',
+		'data-track-label': 'downloads_template_deeplink',
+	});
+	h.clickElement(deeplinkAnchor);
+	assert.equal(h.rybbitCalls.length, 3);
+	assert.equal(h.rybbitCalls[2].name, 'template_click');
+	assert.equal(h.rybbitCalls[2].properties.template_slug, 'dify');
+	assert.equal(h.rybbitCalls[2].properties.cta_label, 'downloads_template_deeplink');
+
+	// 2b. Search-only SPA navigation (/downloads?template=dify -> /downloads) emits fresh view without template_slug and keeps previousSpaPath.
+	h.rybbitCalls.length = 0;
+	h.history.pushState({}, '', '/downloads');
+	h.window.dispatchEvent(new CustomEvent('sealos:track', { detail: { name: 'downloads_page_view' } }));
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].properties.referrer_path, '/pricing/payg');
+	assert.equal(h.rybbitCalls[0].properties.template_slug, undefined);
+
+	// 2c. Circuit-broken ?template=maibot must not attach template_slug on downloads_page_view or download_click.
+	h.rybbitCalls.length = 0;
+	h.history.pushState({}, '', '/downloads?template=maibot');
+	h.window.dispatchEvent(new CustomEvent('sealos:track', { detail: { name: 'downloads_page_view' } }));
+	h.clickElement(macAnchor);
+	assert.equal(h.rybbitCalls.length, 2);
+	assert.equal(h.rybbitCalls[0].properties.template_slug, undefined);
+	assert.equal(h.rybbitCalls[1].properties.template_slug, undefined);
+
+	// 3. Unsafe SPA path before /downloads must NOT fall back to stale initial document.referrer, and unsafe ?template= is dropped.
+	h.rybbitCalls.length = 0;
+	h.document.referrer = 'https://sealos.cn/stale-initial';
+	h.history.pushState({}, '', '/invite/13812345678');
+	h.history.pushState({}, '', '/downloads?template=13812345678');
+	h.window.dispatchEvent(new CustomEvent('sealos:track', { detail: { name: 'downloads_page_view' } }));
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].properties.referrer_path, undefined);
+	assert.equal(h.rybbitCalls[0].properties.template_slug, undefined);
+
+	// 4. Third-party history wrapper (e.g., Rybbit SPA hook) installed AFTER mount survives observer cleanup intact.
+	const thirdPartyCalls = [];
+	const afterObserverPush = h.history.pushState;
+	h.history.pushState = function (...args) {
+		thirdPartyCalls.push(args[2]);
+		return afterObserverPush.apply(this, args);
+	};
+	h.cleanup();
+	h.history.pushState({}, '', '/after-cleanup');
+	assert.deepEqual(thirdPartyCalls, ['/after-cleanup']);
+	assert.equal(h.nativePushCalls.at(-1), '/after-cleanup');
+
+	// 5. Same-path hydration replaceState on initial /downloads load preserves same-site document.referrer.
+	const hardLoad = makeHistoryObserver((runtime) => {
+		runtime.href = 'https://sealos.cn/downloads';
+		runtime.referrer = 'https://sealos.cn/changelog';
+	});
+	hardLoad.rybbitCalls.length = 0;
+	hardLoad.history.replaceState({ hydrated: true }, '', '/downloads');
+	hardLoad.window.dispatchEvent(new CustomEvent('sealos:track', { detail: { name: 'downloads_page_view' } }));
+	assert.equal(hardLoad.rybbitCalls.length, 1);
+	assert.equal(hardLoad.rybbitCalls[0].properties.referrer_path, '/changelog');
+
+	// Consent denial blocks downloads_page_view.
+	hardLoad.rybbitCalls.length = 0;
+	hardLoad.consent(false);
+	hardLoad.history.pushState({}, '', '/pricing/payg');
+	hardLoad.history.pushState({}, '', '/downloads');
+	hardLoad.window.dispatchEvent(new CustomEvent('sealos:track', { detail: { name: 'downloads_page_view' } }));
+	assert.equal(hardLoad.rybbitCalls.length, 0);
+	hardLoad.cleanup();
+
+	// 6. Clarity-only delivery still works when acquisition storage is blocked (visitor_id undefined) and Clarity consent is granted.
+	const clarityOnly = makeHistoryObserver(
+		(runtime) => {
+			runtime.href = 'https://sealos.cn/downloads';
+			runtime.storage = {
+				getItem: () => {
+					throw new Error('blocked');
+				},
+				setItem: () => {
+					throw new Error('blocked');
+				},
+				removeItem: () => {
+					throw new Error('blocked');
+				},
+			};
+		},
+		{ clarityEnabled: true },
+	);
+	clarityOnly.rybbitCalls.length = 0;
+	clarityOnly.clarityCalls.length = 0;
+	clarityOnly.window.dispatchEvent(new CustomEvent('sealos:track', { detail: { name: 'downloads_page_view' } }));
+	assert.equal(
+		clarityOnly.rybbitCalls.length,
+		0,
+		'blocked storage leaves visitor_id undefined so Rybbit stays silent',
+	);
+	assert.ok(
+		clarityOnly.clarityCalls.some((call) => call[0] === 'event' && call[1] === 'downloads_page_view'),
+		'Clarity-only deployment must still emit downloads_page_view when Clarity consent is granted',
+	);
+	clarityOnly.cleanup();
+});
+
+test('downloads funnel entry points, layout mount order, and installer anchors keep clean SSR routes and explicit data-track-label contracts', async () => {
+	const [
+		layoutSource,
+		platformCards,
+		landingDownloadBtns,
+		inviteDownloadBtns,
+		footerSource,
+		configSource,
+		changelogSource,
+		modalSource,
+	] = await Promise.all([
+		readFile('app/[locale]/layout.tsx', 'utf8'),
+		readFile('app/[locale]/(landing)/downloads/components/DownloadsPlatformCards.tsx', 'utf8'),
+		readFile('app/[locale]/(landing)/downloads/components/DownloadButtons.tsx', 'utf8'),
+		readFile('app/[locale]/(invite)/invite/[code]/components/DownloadButtons.tsx', 'utf8'),
+		readFile('libs/components/Footer.tsx', 'utf8'),
+		readFile('libs/config.tsx', 'utf8'),
+		readFile('app/[locale]/(landing)/changelog/components/ChangelogPageView.tsx', 'utf8'),
+		readFile('libs/components/WebConsoleInterceptModal.tsx', 'utf8'),
+	]);
+
+	assert.ok(
+		layoutSource.indexOf('<AcquisitionObserver') > -1 &&
+			layoutSource.indexOf('<AcquisitionObserver') < layoutSource.indexOf('{children}'),
+		'AcquisitionObserver must mount before {children} so hard-load downloads_page_view reaches the listener',
+	);
+	assert.ok(platformCards.includes('useSearchParams()'));
+	assert.ok(platformCards.includes('<React.Suspense fallback={null}>'));
+	assert.ok(platformCards.includes("dispatchAcquisitionEvent('downloads_page_view'"));
+	assert.ok(platformCards.includes("data-track-label='downloads_template_deeplink'"));
+	assert.ok(landingDownloadBtns.includes("trackLabel: 'download_btn_mac_arm64'"));
+	assert.ok(landingDownloadBtns.includes("data-track-label='download_btn_windows'"));
+	assert.ok(inviteDownloadBtns.includes("data-desktop-download=''"));
+	assert.ok(inviteDownloadBtns.includes('data-track-label={trackLabel}'));
+	assert.ok(inviteDownloadBtns.includes("'invite_download_mac_arm64'"));
+	assert.ok(inviteDownloadBtns.includes("'invite_download_mac_x64'"));
+	assert.ok(inviteDownloadBtns.includes("trackLabel: 'invite_download_windows'"));
+	assert.ok(footerSource.includes('data-track-label={link.trackLabel}'));
+	assert.ok(configSource.includes("trackLabel: 'footer_downloads'"));
+	assert.ok(changelogSource.includes("data-track-label='changelog_header_downloads'"));
+	assert.equal(
+		changelogSource.includes('/downloads?from='),
+		false,
+		'SSR changelog links must stay clean without ?from=',
+	);
+	assert.ok(modalSource.includes("data-track-label='desktop_modal_web_continue'"));
 });

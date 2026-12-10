@@ -29,6 +29,7 @@ export function HeroSection({ modelCount }: { modelCount: number }) {
 					target='_blank'
 					rel='noopener noreferrer'
 					size='lg'
+					data-track-label='aiproxy_hero_console'
 				>
 					免费获取 API Key
 				</LandingOutlineButton>

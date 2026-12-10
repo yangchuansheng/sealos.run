@@ -389,6 +389,7 @@ export function WebConsoleInterceptModal() {
 									target='_blank'
 									rel='noopener noreferrer'
 									data-web-intercept='bypass'
+									data-track-label='desktop_modal_web_continue'
 									onClick={handleWebContinue}
 									className='group inline-flex items-center gap-1 rounded-md px-2 py-1 text-zinc-400 transition-colors hover:text-zinc-600'
 								>

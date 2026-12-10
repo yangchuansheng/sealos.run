@@ -29,6 +29,7 @@ export function CTASection({ docHref }: CTASectionProps) {
 					target='_blank'
 					rel='noopener noreferrer'
 					size='lg'
+					data-track-label='aiproxy_cta_console'
 					className='w-full sm:w-auto'
 				>
 					免费获取 API Key

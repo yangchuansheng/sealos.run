@@ -13,6 +13,7 @@ import {
 	readSyncedClarityConsent,
 	resolveAcquisitionSource,
 	sanitizeLandingPath,
+	sanitizeTemplateSlug,
 	subscribeAcquisitionConsent,
 } from '@/libs/utils/acquisition-handoff';
 
@@ -21,6 +22,7 @@ const ALLOWED_CUSTOM_EVENTS = new Set<string>([
 	'cta_click',
 	'template_click',
 	'console_click',
+	'downloads_page_view',
 	'migration_prompt_copy',
 	'desktop_modal_shown',
 	'desktop_modal_download_click',
@@ -61,9 +63,18 @@ function isSameFrameTarget(target: string | null | undefined): boolean {
 
 const SAME_SITE_REFERRER_HOSTS = new Set(['sealos.run', 'www.sealos.run', 'sealos.cn', 'www.sealos.cn']);
 
-function inferDownloadReferrerPath(page: URL | undefined, referrer: string): string | undefined {
+function inferDownloadReferrerPath(
+	page: URL | undefined,
+	referrer: string,
+	previousSpaPath?: string,
+	hasSpaNavigation = false,
+): string | undefined {
 	const fromParam = sanitizeLandingPath(page?.searchParams.get('from'));
 	if (fromParam && fromParam !== page?.pathname) return fromParam;
+	if (hasSpaNavigation) {
+		const safePrev = sanitizeLandingPath(previousSpaPath);
+		return safePrev && safePrev !== page?.pathname ? safePrev : undefined;
+	}
 	if (!referrer) return undefined;
 	const refUrl = parseUrl(referrer);
 	if (!refUrl) return undefined;
@@ -117,18 +128,57 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 		observedVisitor?: string;
 		observedClarityVisit: boolean;
 		observedClarityVisitor?: string;
+		currentRawPathname?: string;
+		currentSafePath?: string;
+		previousSpaPath?: string;
+		hasSpaNavigation: boolean;
+		lastDownloadsViewKey?: string;
 		rybbitPending: Array<{ name: string; properties: Record<string, string> }>;
 		clarityPending: Array<{ name: string; surface: string; source: string; visitorId?: string }>;
-	}>({ observedClarityVisit: false, rybbitPending: [], clarityPending: [] });
+	}>({ observedClarityVisit: false, hasSpaNavigation: false, rybbitPending: [], clarityPending: [] });
 
 	React.useEffect(() => {
 		const state = observations.current;
+		const initialPage = parseUrl(window.location.href);
+		if (state.currentRawPathname === undefined) {
+			state.currentRawPathname = initialPage?.pathname;
+			state.currentSafePath = sanitizeLandingPath(initialPage?.pathname);
+		}
 		const runtimeWindow = window as Window & {
 			dataLayer?: unknown[];
 			rybbit?: {
 				event?: (name: string, properties: Record<string, string>) => void;
 			};
 			clarity?: (...args: unknown[]) => void;
+		};
+
+		const buildDownloadContextExtras = (
+			page: URL | undefined,
+			explicitTemplateSlug?: unknown,
+		): Record<string, string> => {
+			const extras: Record<string, string> = {};
+			const referrerPath = inferDownloadReferrerPath(
+				page,
+				typeof document !== 'undefined' ? document.referrer : '',
+				state.previousSpaPath,
+				state.hasSpaNavigation,
+			);
+			if (referrerPath) extras['referrer_path'] = referrerPath;
+			const templateSlug =
+				sanitizeTemplateSlug(explicitTemplateSlug) ?? sanitizeTemplateSlug(page?.searchParams.get('template'));
+			if (templateSlug) extras['template_slug'] = templateSlug;
+			return extras;
+		};
+
+		const syncLocation = () => {
+			const nextRawPathname = parseUrl(window.location.href)?.pathname;
+			if (nextRawPathname && nextRawPathname !== state.currentRawPathname) {
+				state.previousSpaPath = state.currentSafePath;
+				state.currentRawPathname = nextRawPathname;
+				state.currentSafePath = sanitizeLandingPath(nextRawPathname);
+				state.hasSpaNavigation = true;
+				state.lastDownloadsViewKey = undefined;
+			}
 		};
 
 		const flush = () => {
@@ -197,11 +247,13 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 
 			if (!context.visitor_id) {
 				state.observedVisitor = undefined;
+				state.lastDownloadsViewKey = undefined;
 				state.rybbitPending.length = 0;
 			} else if (state.observedVisitor !== context.visitor_id) {
 				// Queued events from an older journey must not inherit the new visitor.
 				state.rybbitPending.length = 0;
 				state.observedVisitor = context.visitor_id;
+				state.lastDownloadsViewKey = undefined;
 				state.rybbitPending.push({
 					name: 'acquisition_visit',
 					properties: buildRybbitProperties(context),
@@ -242,6 +294,20 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 				detail.properties && typeof detail.properties === 'object' && !Array.isArray(detail.properties)
 					? (detail.properties as Record<string, unknown>)
 					: undefined;
+			if (detail.name === 'downloads_page_view') {
+				const runtime = createBrowserAcquisitionRuntime();
+				const context = readAcquisitionContext(runtime);
+				const clarityAllowed =
+					clarityEnabled && readClarityConsent(runtime, clarityEnabled).analytics_storage === 'granted';
+				if (!context.visitor_id && !clarityAllowed) return;
+				const page = parseUrl(window.location.href);
+				const viewKey = `${context.visitor_id ?? 'clarity'}|${page?.pathname ?? ''}|${page?.search ?? ''}`;
+				if (state.lastDownloadsViewKey === viewKey) return;
+				state.lastDownloadsViewKey = viewKey;
+				const downloadExtras = buildDownloadContextExtras(page, properties?.['template_slug']);
+				emit('downloads_page_view', downloadExtras);
+				return;
+			}
 			emit(detail.name, properties);
 		};
 
@@ -327,15 +393,17 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 								downloadHref,
 							)
 						: undefined;
-				const referrerPath = inferDownloadReferrerPath(
+				const downloadExtras = buildDownloadContextExtras(
 					page,
-					typeof document !== 'undefined' ? document.referrer : '',
+					typeof downloadTarget.getAttribute === 'function'
+						? downloadTarget.getAttribute('data-template-slug')
+						: undefined,
 				);
 				emit('download_click', {
 					installer_platform: inferInstallerPlatform(downloadHref),
 					cta_label: downloadLabel,
 					handoff_mode: handoff ? 'handoff' : 'direct',
-					...(referrerPath ? { referrer_path: referrerPath } : {}),
+					...downloadExtras,
 				});
 				if (!handoff) return;
 				event.preventDefault();
@@ -441,7 +509,7 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 			const context = readAcquisitionContext(createBrowserAcquisitionRuntime());
 			const decorated =
 				context.consent.analytics_storage === 'granted'
-					? decorateConsoleUrl(origHref, context.source)
+					? decorateConsoleUrl(origHref, context.source, context.landing_path)
 					: origHref;
 			const finalHref = isCnOrigin ? (buildAcquisitionHandoffUrl(context, decorated) ?? decorated) : decorated;
 			if (finalHref === origHref) return;
@@ -457,8 +525,34 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 			window.location.assign(finalHref);
 		};
 
+		let disposed = false;
+		const browserHistory = runtimeWindow.history;
+		const origPushState =
+			browserHistory && typeof browserHistory.pushState === 'function' ? browserHistory.pushState : undefined;
+		const origReplaceState =
+			browserHistory && typeof browserHistory.replaceState === 'function'
+				? browserHistory.replaceState
+				: undefined;
+		const wrappedPushState: History['pushState'] | undefined = origPushState
+			? function (this: History, ...args: Parameters<History['pushState']>) {
+					const result = origPushState.apply(this, args);
+					if (!disposed) syncLocation();
+					return result;
+				}
+			: undefined;
+		const wrappedReplaceState: History['replaceState'] | undefined = origReplaceState
+			? function (this: History, ...args: Parameters<History['replaceState']>) {
+					const result = origReplaceState.apply(this, args);
+					if (!disposed) syncLocation();
+					return result;
+				}
+			: undefined;
+		if (browserHistory && wrappedPushState) browserHistory.pushState = wrappedPushState;
+		if (browserHistory && wrappedReplaceState) browserHistory.replaceState = wrappedReplaceState;
+
 		visit();
 		const unsubscribeConsent = subscribeAcquisitionConsent(visit);
+		window.addEventListener('popstate', syncLocation);
 		window.addEventListener('sealos:analytics-ready', visit);
 		window.addEventListener('sealos:clarity-ready', visit);
 		window.addEventListener(TRACK_EVENT_NAME, onCustomTrack);
@@ -468,8 +562,21 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 		document.addEventListener('click', handlePointerActivation);
 		document.addEventListener('auxclick', handlePointerActivation);
 		return () => {
+			disposed = true;
+			if (browserHistory && wrappedPushState && browserHistory.pushState === wrappedPushState && origPushState) {
+				browserHistory.pushState = origPushState;
+			}
+			if (
+				browserHistory &&
+				wrappedReplaceState &&
+				browserHistory.replaceState === wrappedReplaceState &&
+				origReplaceState
+			) {
+				browserHistory.replaceState = origReplaceState;
+			}
 			restoreAllAnchorHrefs();
 			unsubscribeConsent();
+			window.removeEventListener('popstate', syncLocation);
 			window.removeEventListener('sealos:analytics-ready', visit);
 			window.removeEventListener('sealos:clarity-ready', visit);
 			window.removeEventListener(TRACK_EVENT_NAME, onCustomTrack);

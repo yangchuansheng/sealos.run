@@ -1,14 +1,10 @@
-import { isOfficialConsoleUrl, sanitizeLandingPath } from './acquisition-handoff';
-import { isCircuitBrokenTemplateSlug } from './console-links';
+import { isOfficialConsoleUrl, sanitizeLandingPath, sanitizeTemplateSlug } from './acquisition-handoff';
 
 /**
  * Verified client deep link for opening Sealos without a specific template
  * (labring/sealox 0.10.12: bare `sealos://` returns false; must be exact `sealos://sealos/open`).
  */
 export const SEALOS_OPEN_DEEPLINK = 'sealos://sealos/open';
-
-// Aligned with labring/sealox packages/shared/src/platform.ts TEMPLATE_LINK_NAME_PATTERN (v0.10.11+).
-const SAFE_TEMPLATE_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{0,62}$/;
 
 export type InterceptEntryType = 'template' | 'general';
 export type InterceptDeviceKind = 'mobile' | 'mac' | 'windows' | 'other';
@@ -22,11 +18,7 @@ export interface ConsoleInterceptTarget {
 }
 
 export function sanitizeTemplateName(raw: string | null | undefined): string | null {
-	if (!raw) return null;
-	const trimmed = raw.trim();
-	if (!SAFE_TEMPLATE_NAME_PATTERN.test(trimmed)) return null;
-	if (isCircuitBrokenTemplateSlug(trimmed)) return null;
-	return trimmed;
+	return sanitizeTemplateSlug(raw) ?? null;
 }
 
 export function buildSealosTemplateDeeplink(templateName: string): string | null {

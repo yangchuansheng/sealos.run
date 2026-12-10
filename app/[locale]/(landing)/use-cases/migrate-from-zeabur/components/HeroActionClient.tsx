@@ -192,9 +192,17 @@ export function HeroActionClient({ downloads, inviteHandoffHref, rewardLine }: H
 									onBlur={closeOnBlurOutside}
 								>
 									{[
-										{ label: 'Apple 芯片', url: downloads.macArm64 },
-										{ label: 'Intel 芯片', url: downloads.macX64 },
-									].map(({ label, url }) =>
+										{
+											label: 'Apple 芯片',
+											url: downloads.macArm64,
+											trackLabel: 'zeabur_hero_mac_arm64',
+										},
+										{
+											label: 'Intel 芯片',
+											url: downloads.macX64,
+											trackLabel: 'zeabur_hero_mac_x64',
+										},
+									].map(({ label, url, trackLabel }) =>
 										url ? (
 											<a
 												key={label}
@@ -203,6 +211,7 @@ export function HeroActionClient({ downloads, inviteHandoffHref, rewardLine }: H
 												href={url}
 												download
 												data-desktop-download=''
+												data-track-label={trackLabel}
 												className={downloadStyles['macDownloadItem']}
 												onClick={() => setMacMenuOpen(false)}
 											>
@@ -229,6 +238,7 @@ export function HeroActionClient({ downloads, inviteHandoffHref, rewardLine }: H
 								href={downloads.windows}
 								download
 								data-desktop-download=''
+								data-track-label='zeabur_hero_windows'
 								aria-label='Windows 版下载'
 							>
 								<PlatformIcon platform='windows' />

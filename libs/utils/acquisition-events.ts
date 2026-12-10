@@ -4,6 +4,7 @@ export type AcquisitionTrackEventName =
 	| 'cta_click'
 	| 'template_click'
 	| 'console_click'
+	| 'downloads_page_view'
 	| 'migration_prompt_copy'
 	| 'desktop_modal_shown'
 	| 'desktop_modal_download_click'

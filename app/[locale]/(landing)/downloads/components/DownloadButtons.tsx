@@ -210,9 +210,9 @@ export function DownloadButtons({
 							onClick={() => setMacMenuOpen(false)}
 						>
 							{[
-								{ label: 'Apple 芯片', url: downloads.macArm64 },
-								{ label: 'Intel 芯片', url: downloads.macX64 },
-							].map(({ label, url }) =>
+								{ label: 'Apple 芯片', url: downloads.macArm64, trackLabel: 'download_btn_mac_arm64' },
+								{ label: 'Intel 芯片', url: downloads.macX64, trackLabel: 'download_btn_mac_x64' },
+							].map(({ label, url, trackLabel }) =>
 								url ? (
 									<a
 										key={label}
@@ -221,6 +221,7 @@ export function DownloadButtons({
 										href={url}
 										download
 										data-desktop-download=''
+										data-track-label={trackLabel}
 										className={styles['macDownloadItem']}
 									>
 										{label}
@@ -246,6 +247,7 @@ export function DownloadButtons({
 						href={downloads.windows}
 						download
 						data-desktop-download=''
+						data-track-label='download_btn_windows'
 						aria-label='Windows 版下载'
 					>
 						<DownloadPlatformIcon platform='Windows' />

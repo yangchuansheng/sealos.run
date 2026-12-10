@@ -67,6 +67,8 @@ export function ChangelogPageView({
 					<span aria-hidden='true'>/</span>
 					<Link
 						href='/downloads'
+						data-track='cta_click'
+						data-track-label='changelog_breadcrumb_downloads'
 						className='transition-colors hover:text-[#171717]'
 					>
 						下载 Sealos
@@ -120,6 +122,8 @@ export function ChangelogPageView({
 					<div className='shrink-0'>
 						<Link
 							href='/downloads'
+							data-track='cta_click'
+							data-track-label='changelog_header_downloads'
 							className='inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-[14px] font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 						>
 							<span>下载最新版 Sealos</span>
@@ -191,6 +195,8 @@ export function ChangelogPageView({
 								{release.isLatest && (
 									<Link
 										href='/downloads'
+										data-track='cta_click'
+										data-track-label='changelog_release_downloads'
 										className='mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-[#005bff] hover:underline'
 									>
 										<span>下载此版本</span>
@@ -298,6 +304,8 @@ export function ChangelogPageView({
 					</div>
 					<Link
 						href='/downloads'
+						data-track='cta_click'
+						data-track-label='changelog_bottom_downloads'
 						className='inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-[14px] font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 					>
 						<span>前往下载页</span>

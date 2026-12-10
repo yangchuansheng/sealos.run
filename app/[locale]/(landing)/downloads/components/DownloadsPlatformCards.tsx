@@ -1,9 +1,11 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import React from 'react';
 import { ChevronDownIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
+import { dispatchAcquisitionEvent } from '@/libs/utils/acquisition-events';
 import { type DesktopDownloadKey, type DesktopReleaseInfo, formatReleaseDateZh } from '@/libs/utils/desktop-downloads';
 import { buildSealosTemplateDeeplink, sanitizeTemplateName } from '@/libs/utils/sealos-deeplink';
 import { cn } from '@/libs/utils/styling';
@@ -169,6 +171,23 @@ const PLATFORM_ROWS: readonly PlatformRowSpec[] = [
 	},
 ];
 
+function DownloadsTemplateSync({ onTemplateChange }: { onTemplateChange: (template: string | null) => void }) {
+	const searchParams = useSearchParams();
+	const searchKey = searchParams.toString();
+
+	// Dispatched inside a Suspense-isolated child so static SSR of /downloads stays intact while
+	// reacting to search-only SPA navigations (e.g. /downloads?template=dify -> /downloads).
+	// Depends on <AcquisitionObserver /> mounting before {children} in app/[locale]/layout.tsx.
+	React.useEffect(() => {
+		const rawTemplate = new URLSearchParams(searchKey).get('template');
+		const safeTemplate = sanitizeTemplateName(rawTemplate);
+		onTemplateChange(safeTemplate);
+		dispatchAcquisitionEvent('downloads_page_view', safeTemplate ? { template_slug: safeTemplate } : undefined);
+	}, [searchKey, onTemplateChange]);
+
+	return null;
+}
+
 export function DownloadsPlatformCards({
 	releaseInfo,
 	enabled = true,
@@ -189,8 +208,15 @@ export function DownloadsPlatformCards({
 
 	React.useEffect(() => {
 		setDetectedOs(detectClientOs());
-		const rawTemplate = new URLSearchParams(window.location.search).get('template');
-		setTemplateParam(sanitizeTemplateName(rawTemplate));
+	}, []);
+
+	const handleTemplateChange = React.useCallback((nextTemplate: string | null) => {
+		setTemplateParam((prev) => {
+			if (prev !== nextTemplate) {
+				setTemplateLaunchClicked(false);
+			}
+			return nextTemplate;
+		});
 	}, []);
 
 	const getHref = (key: DesktopDownloadKey) =>
@@ -254,6 +280,9 @@ export function DownloadsPlatformCards({
 
 	return (
 		<>
+			<React.Suspense fallback={null}>
+				<DownloadsTemplateSync onTemplateChange={handleTemplateChange} />
+			</React.Suspense>
 			{/* Section 1: Sealos-native Conversion Header + Live Interactive App Demo */}
 			<section
 				id='download'
@@ -403,6 +432,9 @@ export function DownloadsPlatformCards({
 								</span>
 								<a
 									href={templateDeeplink}
+									data-track='template_click'
+									data-template-slug={templateParam}
+									data-track-label='downloads_template_deeplink'
 									onClick={() => setTemplateLaunchClicked(true)}
 									className='inline-flex h-8 shrink-0 items-center rounded-full border border-[#005bff]/30 bg-white px-3.5 text-xs font-medium text-[#005bff] transition-colors hover:border-[#005bff] hover:bg-[#005bff] hover:text-white'
 								>

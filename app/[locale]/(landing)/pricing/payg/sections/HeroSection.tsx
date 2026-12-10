@@ -63,6 +63,7 @@ export function HeroSection({
 							target='_blank'
 							rel='noopener noreferrer'
 							size='md'
+							data-track-label='payg_hero_console'
 						>
 							立即免费开始（网页端）
 						</LandingOutlineButton>

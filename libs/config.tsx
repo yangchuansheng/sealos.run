@@ -136,6 +136,7 @@ export const Config = (() => {
 							{
 								textI18nKey: t('components.footer.menuItems.resources.links.downloads'),
 								url: '/downloads',
+								trackLabel: 'footer_downloads',
 							},
 							{
 								textI18nKey: t('components.footer.menuItems.resources.links.changelog'),

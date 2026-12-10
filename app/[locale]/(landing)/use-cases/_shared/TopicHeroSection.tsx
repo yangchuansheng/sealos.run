@@ -165,6 +165,7 @@ export function TopicHeroSection({ config, downloads = {}, downloadsEnabled = tr
 										href={item.href}
 										download
 										data-desktop-download=''
+										data-track-label={`topic_hero_download_${item.key}`}
 										className='inline-flex items-center rounded-full border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-[#005bff]/50 hover:text-[#005bff]'
 									>
 										{item.shortLabel}

@@ -54,6 +54,7 @@ export function CTASection({ contactFormConfig }: CTASectionProps) {
 						size='lg'
 						borderStyle='dashed'
 						showIcon={false}
+						data-track-label='private_cloud_public_console'
 						className='w-full sm:w-auto'
 					>
 						免费体验公有云

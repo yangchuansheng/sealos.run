@@ -127,6 +127,7 @@ export function TopicBottomCtaSection({ config, downloads = {}, downloadsEnabled
 									href={item.href}
 									download
 									data-desktop-download=''
+									data-track-label={`topic_bottom_download_${item.key}`}
 									className='inline-flex items-center rounded-full border border-zinc-200/90 bg-[#fafafa] px-3.5 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-[#005bff]/50 hover:bg-white hover:text-[#005bff] sm:text-sm'
 								>
 									{item.label}

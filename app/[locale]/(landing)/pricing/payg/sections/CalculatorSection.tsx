@@ -652,6 +652,7 @@ export function CalculatorSection({
 											target='_blank'
 											rel='noopener noreferrer'
 											size='md'
+											data-track-label='payg_calc_console'
 										>
 											按此配置立即部署
 										</LandingOutlineButton>

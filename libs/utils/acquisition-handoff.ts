@@ -1,3 +1,4 @@
+import { isCircuitBrokenTemplateSlug } from './console-links';
 import { isDesktopInstallerUrl } from './desktop-download-feed';
 
 export type ConsentValue = 'granted' | 'denied' | 'unspecified';
@@ -364,8 +365,21 @@ export function isAllowedHandoffTarget(value: string): boolean {
 	if (hasControlChars(value)) return false;
 	return isDesktopInstallerUrl(value) || isOfficialConsoleUrl(value);
 }
-export function decorateConsoleUrl(targetUrl: string, source?: AcquisitionSource): string {
-	if (!source || !isOfficialConsoleUrl(targetUrl)) return targetUrl;
+export const SAFE_TEMPLATE_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{0,62}$/;
+
+export function sanitizeTemplateSlug(value: unknown): string | undefined {
+	if (typeof value !== 'string') return undefined;
+	const trimmed = value.trim();
+	if (!SAFE_TEMPLATE_NAME_PATTERN.test(trimmed)) return undefined;
+	if (isCircuitBrokenTemplateSlug(trimmed)) return undefined;
+	if (hasPhoneOrLongDigits(trimmed)) return undefined;
+	return trimmed;
+}
+
+export function decorateConsoleUrl(targetUrl: string, source?: AcquisitionSource, landingPath?: string): string {
+	if (!isOfficialConsoleUrl(targetUrl)) return targetUrl;
+	const safeLandingPath = sanitizeLandingPath(landingPath);
+	if (!source && !safeLandingPath) return targetUrl;
 	const url = new URL(targetUrl);
 	let changed = false;
 	const setIfMissing = (key: string, value?: string) => {
@@ -374,12 +388,15 @@ export function decorateConsoleUrl(targetUrl: string, source?: AcquisitionSource
 			changed = true;
 		}
 	};
-	if (source.source && source.source !== 'direct') setIfMissing('utm_source', label(source.source));
-	setIfMissing('utm_medium', label(source.medium ?? null));
-	setIfMissing('utm_campaign', label(source.campaign ?? null));
-	setIfMissing('utm_term', adParam(source.term ?? null));
-	setIfMissing('utm_content', adParam(source.content ?? null));
-	setIfMissing('msclkid', clickId(source.msclkid ?? null));
+	if (source) {
+		if (source.source && source.source !== 'direct') setIfMissing('utm_source', label(source.source));
+		setIfMissing('utm_medium', label(source.medium ?? null));
+		setIfMissing('utm_campaign', label(source.campaign ?? null));
+		setIfMissing('utm_term', adParam(source.term ?? null));
+		setIfMissing('utm_content', adParam(source.content ?? null));
+		setIfMissing('msclkid', clickId(source.msclkid ?? null));
+	}
+	setIfMissing('landing_page', safeLandingPath);
 	return changed ? url.toString() : targetUrl;
 }
 const AI_REFERRAL_HOSTS = new Set([

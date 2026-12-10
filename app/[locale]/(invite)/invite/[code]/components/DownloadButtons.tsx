@@ -21,9 +21,21 @@ export function DownloadButtons({ downloads }: { downloads: DesktopDownloads }) 
 	}, []);
 
 	const buttons = [
-		{ label: t('mac'), href: downloads[macVariant], Icon: AppleIcon },
-		{ label: t('windows'), href: downloads.windows, Icon: WindowsIcon },
-	].filter((button): button is { label: string; href: string; Icon: typeof AppleIcon } => Boolean(button.href));
+		{
+			label: t('mac'),
+			href: downloads[macVariant],
+			Icon: AppleIcon,
+			trackLabel: macVariant === 'macX64' ? 'invite_download_mac_x64' : 'invite_download_mac_arm64',
+		},
+		{
+			label: t('windows'),
+			href: downloads.windows,
+			Icon: WindowsIcon,
+			trackLabel: 'invite_download_windows',
+		},
+	].filter((button): button is { label: string; href: string; Icon: typeof AppleIcon; trackLabel: string } =>
+		Boolean(button.href),
+	);
 
 	if (!buttons.length) {
 		return <p className='text-muted-foreground text-sm'>{t('unavailable')}</p>;
@@ -31,11 +43,13 @@ export function DownloadButtons({ downloads }: { downloads: DesktopDownloads }) 
 
 	return (
 		<div className='flex flex-wrap items-center justify-center gap-2.5'>
-			{buttons.map(({ label, href, Icon }) => (
+			{buttons.map(({ label, href, Icon, trackLabel }) => (
 				<a
 					key={label}
 					href={href}
 					download
+					data-desktop-download=''
+					data-track-label={trackLabel}
 					className='bg-zinc-900 border-zinc-200 flex items-center gap-2.5 rounded-full border border-solid px-5.5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90'
 				>
 					<Icon className='h-4.5 w-auto shrink-0' />

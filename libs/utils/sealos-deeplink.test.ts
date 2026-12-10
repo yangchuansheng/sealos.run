@@ -60,6 +60,7 @@ test('sealos:// deep link helpers classify Class A template and Class B general 
 		assert.equal(mod.sanitizeTemplateName('../etc/passwd'), null);
 		assert.equal(mod.sanitizeTemplateName('foo&bar=1'), null);
 		assert.equal(mod.sanitizeTemplateName('foo bar'), null);
+		assert.equal(mod.sanitizeTemplateName('order-12345678'), null);
 		assert.equal(mod.buildSealosTemplateDeeplink('maibot'), null);
 
 		// Class B: general official console URLs (Navbar, template center without templateName, workorder, regional hosts)

@@ -92,6 +92,7 @@ export function FaqAndCtaSection({ downloads = {} }: { downloads?: DesktopDownlo
 									href='https://cloud.sealos.run/'
 									target='_blank'
 									rel='noopener noreferrer'
+									data-track-label='dafeiyu_bottom_web_console'
 									className='inline-flex h-11 items-center justify-center rounded-full border border-zinc-300/90 bg-white px-6 text-sm font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-[#005bff]/50 hover:text-[#005bff]'
 								>
 									网页端直接部署
@@ -121,6 +122,7 @@ export function FaqAndCtaSection({ downloads = {} }: { downloads?: DesktopDownlo
 										href={item.href}
 										download
 										data-desktop-download=''
+										data-track-label={`dafeiyu_bottom_download_${item.key}`}
 										className='inline-flex items-center rounded-full border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-[#005bff]/50 hover:text-[#005bff] sm:text-sm'
 									>
 										{item.label}

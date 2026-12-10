@@ -32,6 +32,7 @@ export function CTASection({
 						target='_blank'
 						rel='noopener noreferrer'
 						size='md'
+						data-track-label='payg_cta_console'
 						className='w-full sm:w-auto'
 					>
 						立即免费开始（网页端）
