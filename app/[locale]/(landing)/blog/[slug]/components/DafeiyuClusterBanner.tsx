@@ -51,7 +51,8 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 								)}
 							</div>
 							<p className='text-foreground text-sm leading-relaxed'>
-								免挂本地电脑，5 分钟把大肥鱼托管到云端 24 小时在线，注册实名即赠 ¥10 永久体验金。
+								免挂本地电脑，5 分钟把大肥鱼托管到云端 24 小时在线，首次下载登录 Sealos 并完成实名，赠
+								¥10 余额。
 							</p>
 						</div>
 
@@ -79,7 +80,7 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 							data-template-slug='astrbot'
 							className='bg-brand hover:bg-brand/90 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
 						>
-							<span>网页端一键部署 AstrBot（注册实名赠 ¥10）</span>
+							<span>一键部署 AstrBot</span>
 							<Icon
 								src={ArrowUpRightIcon}
 								className='size-3.5 shrink-0'
@@ -89,7 +90,7 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 
 						{enabled && directLinks.length > 0 && (
 							<div className='flex flex-wrap items-center gap-1.5'>
-								<span className='text-muted-foreground text-xs'>或下载 Sealos Desktop：</span>
+								<span className='text-muted-foreground text-xs'>或下载 Sealos：</span>
 								{directLinks.map((item) => (
 									<a
 										key={item.label}
@@ -133,9 +134,10 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 					<p className='text-brand text-xs font-semibold'>下一步行动</p>
 					<p className='text-foreground text-lg font-semibold sm:text-xl'>5 分钟云端部署 24 小时在线大肥鱼</p>
 					<p className='text-muted-foreground text-sm leading-relaxed'>
-						注册实名即赠 <strong className='text-foreground font-semibold'>¥10</strong>{' '}
-						永久体验金，按量付费、暂停不计费；网页端一键拉起 AstrBot 或 DeepSeek Harness
-						持久化模板，也可下载 Sealos Desktop 桌面端直接管理。
+						首次下载登录 Sealos 并完成实名，赠{' '}
+						<strong className='text-foreground font-semibold'>¥10</strong>{' '}
+						余额，按量付费、暂停不计费；可一键拉起 AstrBot 或 DeepSeek Harness 持久化模板，也可直接下载
+						Sealos 管理。
 					</p>
 				</div>
 
@@ -149,7 +151,7 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 							data-template-slug='astrbot'
 							className='bg-brand hover:bg-brand/90 inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-colors'
 						>
-							<span>网页端一键部署 AstrBot（注册实名赠 ¥10）</span>
+							<span>一键部署 AstrBot</span>
 							<Icon
 								src={ArrowUpRightIcon}
 								className='size-4 shrink-0'

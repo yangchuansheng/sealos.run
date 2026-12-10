@@ -82,7 +82,7 @@ export function resolveBlogConversionTarget(post: BlogConversionPostInput): Blog
 			trackTemplateSlug: 'astrbot',
 			primaryCtaLabel: '网页端一键部署 AstrBot',
 			headline: '5 分钟上线 24 小时在线大肥鱼',
-			summary: '打开网页直接部署 AstrBot，注册实名即赠 ¥10 体验金，电脑关机也能持续在线。',
+			summary: '5 分钟把 AstrBot 托管到云端，电脑关机也能持续在线；首次下载登录 Sealos 并完成实名，赠 ¥10 余额。',
 		};
 	}
 
@@ -94,7 +94,7 @@ export function resolveBlogConversionTarget(post: BlogConversionPostInput): Blog
 			trackTemplateSlug: 'deepseek-harness',
 			primaryCtaLabel: '网页端一键部署 DeepSeek Harness',
 			headline: '免本地配置，一键启动 DeepSeek Harness',
-			summary: '自带持久化存储与公网 HTTPS 入口，注册实名即赠 ¥10 体验金。',
+			summary: '自带持久化存储与公网 HTTPS 入口；首次下载登录 Sealos 并完成实名，赠 ¥10 余额。',
 		};
 	}
 
@@ -106,7 +106,7 @@ export function resolveBlogConversionTarget(post: BlogConversionPostInput): Blog
 			trackTemplateSlug: 'affine',
 			primaryCtaLabel: '网页端一键部署 AFFiNE',
 			headline: '私有部署 AFFiNE 协作文档与白板',
-			summary: '网页端一键拉起并自带公网 HTTPS，注册实名即赠 ¥10 体验金。',
+			summary: '一键拉起并自带公网 HTTPS；首次下载登录 Sealos 并完成实名，赠 ¥10 余额。',
 		};
 	}
 
@@ -118,7 +118,7 @@ export function resolveBlogConversionTarget(post: BlogConversionPostInput): Blog
 			trackTemplateSlug: 'new-api',
 			primaryCtaLabel: '网页端一键部署 New API',
 			headline: '一键搭建统一大模型 API 网关',
-			summary: '兼容 OpenAI 接口、支持多模型路由与额度管理，注册实名即赠 ¥10 体验金。',
+			summary: '兼容 OpenAI 接口、支持多模型路由与额度管理；首次下载登录 Sealos 并完成实名，赠 ¥10 余额。',
 		};
 	}
 
@@ -130,7 +130,7 @@ export function resolveBlogConversionTarget(post: BlogConversionPostInput): Blog
 			trackTemplateSlug: 'full-stack-fastapi',
 			primaryCtaLabel: '网页端一键部署 FastAPI 全栈模板',
 			headline: '一键部署 FastAPI + PostgreSQL 线上环境',
-			summary: '自带公网 HTTPS 域名与弹性伸缩，注册实名即赠 ¥10 体验金。',
+			summary: '自带公网 HTTPS 域名与弹性伸缩；首次下载登录 Sealos 并完成实名，赠 ¥10 余额。',
 		};
 	}
 
@@ -138,7 +138,7 @@ export function resolveBlogConversionTarget(post: BlogConversionPostInput): Blog
 		deployUrl: buildUrl(undefined),
 		trackTemplateSlug: slug,
 		primaryCtaLabel: '网页端免费注册部署',
-		headline: '打开浏览器就能上线，注册实名赠 ¥10',
-		summary: '无需先装客户端，直接从 300+ 开源模板一键启动；也可下载 Sealos。',
+		headline: '一键上线 300+ 开源应用模板',
+		summary: '首次下载登录 Sealos 并完成实名，赠 ¥10 余额；支持从 300+ 开源模板一键启动。',
 	};
 }

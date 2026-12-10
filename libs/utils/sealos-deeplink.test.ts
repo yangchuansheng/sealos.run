@@ -50,7 +50,13 @@ test('sealos:// deep link helpers classify Class A template and Class B general 
 			webUrl: 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Dmaibot',
 		});
 
-		// Malicious / malformed template names must be rejected
+		// Malicious / malformed template names must be rejected (aligned with labring/sealox TEMPLATE_LINK_NAME_PATTERN)
+		assert.equal(mod.sanitizeTemplateName('AllinSSL'), 'AllinSSL');
+		assert.equal(mod.buildSealosTemplateDeeplink('AllinSSL'), 'sealos://template/deploy?name=AllinSSL');
+		assert.equal(mod.sanitizeTemplateName('a'.repeat(63)), 'a'.repeat(63));
+		assert.equal(mod.sanitizeTemplateName('a'.repeat(64)), null);
+		assert.equal(mod.sanitizeTemplateName('foo.bar'), null);
+		assert.equal(mod.sanitizeTemplateName('foo_bar'), null);
 		assert.equal(mod.sanitizeTemplateName('../etc/passwd'), null);
 		assert.equal(mod.sanitizeTemplateName('foo&bar=1'), null);
 		assert.equal(mod.sanitizeTemplateName('foo bar'), null);

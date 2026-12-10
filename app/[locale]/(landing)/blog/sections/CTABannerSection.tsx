@@ -20,7 +20,7 @@ export default async function CTABannerSection() {
 						<h2 className='text-xl font-medium lg:text-2xl'>{t('title')}</h2>
 						<p className='text-2xl font-semibold sm:text-3xl'>{renderRich(t, 'description')}</p>
 						<p className='text-muted-foreground text-sm sm:text-base'>
-							下载 Sealos Desktop 首登实名即赠 ¥10 体验金，或直接在应用商店一键部署 300+ 开源应用。
+							首次下载登录 Sealos 并完成实名，赠 ¥10 余额，或直接在应用商店一键部署 300+ 开源应用。
 						</p>
 					</div>
 					<div className='flex flex-col items-start gap-3'>

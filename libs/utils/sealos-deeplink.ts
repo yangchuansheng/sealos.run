@@ -7,7 +7,8 @@ import { isCircuitBrokenTemplateSlug } from './console-links';
  */
 export const SEALOS_OPEN_DEEPLINK = 'sealos://sealos/open';
 
-const SAFE_TEMPLATE_NAME_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/i;
+// Aligned with labring/sealox packages/shared/src/platform.ts TEMPLATE_LINK_NAME_PATTERN (v0.10.11+).
+const SAFE_TEMPLATE_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{0,62}$/;
 
 export type InterceptEntryType = 'template' | 'general';
 export type InterceptDeviceKind = 'mobile' | 'mac' | 'windows' | 'other';

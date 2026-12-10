@@ -102,13 +102,13 @@
 		"invite": {
 			"meta": {
 				"title": "Accept your invitation to Sealos",
-				"description": "Sign up through a friend's invite link and you both get ¥5 in cloud credits. New users earn another ¥10 by signing in to Sealos Desktop — ¥15 in total."
+				"description": "Sign up through a friend's invite link and you both get ¥5 in cloud credits. New users earn another ¥10 by downloading and signing in to Sealos — ¥15 in total."
 			},
 			"hero": {
-				"inviterLine": "invites you to try Sealos Desktop",
+				"inviterLine": "invites you to try Sealos",
 				"titleLine1": "One sentence,",
 				"titleLine2": "and your project is live.",
-				"subtitle": "Sealos Desktop brings an Agent into project deployment and management. From reading local projects and understanding your needs to deployment and ongoing operations, let the Agent handle it.",
+				"subtitle": "Sealos brings an Agent into project deployment and management. From reading local projects and understanding your needs to deployment and ongoing operations, let the Agent handle it.",
 				"invalid": {
 					"not_found": "This invite link is invalid or expired. You can still sign up and download as usual, but this registration will not be tied to a referral reward.",
 					"disabled": "This invite link has been disabled. You can still sign up and download as usual, but this registration will not be tied to a referral reward.",
@@ -118,15 +118,15 @@
 					"verify": "Register and verify your identity on the web",
 					"reward": "Get ¥10 welcome + ¥5 referral credits",
 					"deploy": "Deploy your first project with an Agent",
-					"download": "Download and sign in to Sealos Desktop"
+					"download": "Download and sign in to Sealos"
 				}
 			},
 			"steps": {
 				"title": "Three simple steps to more possibilities.",
 				"items": {
 					"download": {
-						"title": "Download Sealos Desktop",
-						"description": "Install Sealos Desktop on your computer and let your next idea start here."
+						"title": "Download Sealos",
+						"description": "Install Sealos on your computer and let your next idea start here."
 					},
 					"signin": {
 						"title": "Sign in & verify",
@@ -140,19 +140,19 @@
 			},
 			"download": {
 				"title": "Ship your next project in one sentence",
-				"subtitle": "Download Sealos Desktop and let the Agent handle deployment and operations, so you can focus on your project.",
+				"subtitle": "Download Sealos and let the Agent handle deployment and operations, so you can focus on your project.",
 				"mac": "Download for Mac",
 				"windows": "Download for Windows",
 				"unavailable": "Downloads are temporarily unavailable. Please refresh and try again later.",
-				"previewAlt": "Sealos Desktop new project screen with Agent, local project, repository, template, database, and Docker deployment options"
+				"previewAlt": "Sealos new project screen with Agent, local project, repository, template, database, and Docker deployment options"
 			},
 			"rules": {
 				"title": "Activity details",
 				"firstLogin": {
 					"title": "¥10 first-login gift",
 					"items": [
-						"Eligibility: Users who have not received the Sealos Desktop first-login gift.",
-						"How to qualify: Complete identity verification on the Sealos web console, then download and sign in to Sealos Desktop.",
+						"Eligibility: Users who have not received the Sealos first-login gift.",
+						"How to qualify: Complete identity verification on the Sealos web console, then download and sign in to Sealos.",
 						"Claim limit: Once per account."
 					]
 				},
@@ -161,7 +161,7 @@
 					"items": [
 						"Invitee: Must be a new Sealos user.",
 						"How to participate: Register on the Sealos web console through the personal invite link and complete identity verification.",
-						"How to qualify: Download and sign in to Sealos Desktop. Both the inviter and invitee receive ¥5 in Sealos balance.",
+						"How to qualify: Download and sign in to Sealos. Both the inviter and invitee receive ¥5 in Sealos balance.",
 						"Rewards: There is no limit on the number of invites. Rewards are credited automatically after eligibility checks."
 					]
 				},
@@ -184,7 +184,7 @@
 			"firstLoginGift": {
 				"eyebrow": "A welcome gift from Sealos",
 				"title": "First sign-in gift",
-				"description": "Download Sealos Desktop, sign in and verify your identity to get ¥10 in Sealos credits.",
+				"description": "Download Sealos, sign in and verify your identity to get ¥10 in Sealos credits.",
 				"validity": "Valid forever"
 			},
 			"navbar": {

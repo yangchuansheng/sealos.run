@@ -2560,8 +2560,45 @@ test('DownloadContent and Dafeiyu spoke navigation cards contain zero NapCat dep
 		'Dafeiyu cards must not promote deploying defunct NapCat',
 	);
 	assert.equal(
-		/Sealos Desktop|桌面端/i.test(consoleLinksSource),
+		/Sealos Desktop|桌面端|桌面版|桌面客户端|体验金/i.test(consoleLinksSource),
 		false,
-		'console-links.ts visible summaries must not emphasize Sealos Desktop/桌面端',
+		'console-links.ts visible summaries must not emphasize Sealos Desktop/桌面端 or 体验金',
 	);
+
+	const [
+		dafeiyuBannerSource,
+		blogWidgetsSource,
+		blogPostPageSource,
+		blogIndexBannerSource,
+		zhMessagesSource,
+		enMessagesSource,
+	] = await Promise.all([
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/components/DafeiyuClusterBanner.tsx'),
+			'utf8',
+		),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/components/BlogConversionWidgets.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/sections/CTABannerSection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/zh.json'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/en.json'), 'utf8'),
+	]);
+
+	for (const [label, source] of [
+		['DafeiyuClusterBanner.tsx', dafeiyuBannerSource],
+		['BlogConversionWidgets.tsx', blogWidgetsSource],
+		['blog/[slug]/page.tsx', blogPostPageSource],
+		['blog/sections/CTABannerSection.tsx', blogIndexBannerSource],
+		['libs/i18n/messages/zh.json', zhMessagesSource],
+		['libs/i18n/messages/en.json', enMessagesSource],
+	] as const) {
+		assert.equal(
+			/Sealos Desktop|桌面端|桌面版|桌面客户端|体验金/i.test(source),
+			false,
+			`${label} (#122) must not render legacy Sealos Desktop/桌面端 or 体验金 wording`,
+		);
+	}
 });

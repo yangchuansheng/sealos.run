@@ -102,13 +102,13 @@
 		"invite": {
 			"meta": {
 				"title": "接受邀请，加入 Sealos",
-				"description": "通过好友的专属邀请链接注册 Sealos，你和好友各得 ¥5 云资源券；新用户在 Sealos Desktop 登录再领 ¥10 首次登录礼，合计 ¥15。"
+				"description": "通过好友的专属邀请链接注册 Sealos，你和好友各得 ¥5 云资源券；新用户下载登录 Sealos 再领 ¥10 首次登录礼，合计 ¥15。"
 			},
 			"hero": {
-				"inviterLine": "邀请你一起体验 Sealos Desktop",
+				"inviterLine": "邀请你一起体验 Sealos",
 				"titleLine1": "一句话，",
 				"titleLine2": "帮你把项目部署上线！",
-				"subtitle": "Sealos Desktop 将 Agent 深度融入项目部署与管理：从读取你电脑里的本地项目、理解你的需求，到部署上线与后续管理，都可以交给 Agent。",
+				"subtitle": "Sealos 将 Agent 深度融入项目部署与管理：从读取你电脑里的本地项目、理解你的需求，到部署上线与后续管理，都可以交给 Agent。",
 				"invalid": {
 					"not_found": "邀请链接无效或已过期。你仍可以正常注册和下载，但本次注册不会关联邀请奖励。",
 					"disabled": "该邀请链接已被停用。你仍可以正常注册和下载，但本次注册不会关联邀请奖励。",
@@ -118,15 +118,15 @@
 					"verify": "注册 Web 端并实名",
 					"reward": "领取 ¥10 首登礼 + ¥5 邀请奖励",
 					"deploy": "用 Agent 部署首个项目",
-					"download": "下载登录 Sealos Desktop"
+					"download": "下载登录 Sealos"
 				}
 			},
 			"steps": {
 				"title": "简单三步，开启更多可能。",
 				"items": {
 					"download": {
-						"title": "下载 Sealos Desktop",
-						"description": "在电脑上安装 Sealos Desktop，让下一个想法从这里开始。"
+						"title": "下载 Sealos",
+						"description": "在电脑上安装 Sealos，让下一个想法从这里开始。"
 					},
 					"signin": {
 						"title": "登录，实名认证",
@@ -140,19 +140,19 @@
 			},
 			"download": {
 				"title": "你的下一个项目，一句话上线",
-				"subtitle": "下载 Sealos Desktop，让 Agent 负责上线与运维，你专注项目本身。",
+				"subtitle": "下载 Sealos，让 Agent 负责上线与运维，你专注项目本身。",
 				"mac": "Mac 版下载",
 				"windows": "Windows 版下载",
 				"unavailable": "下载暂时不可用，请稍后刷新重试。",
-				"previewAlt": "Sealos Desktop 新建项目界面，可通过 Agent、本地项目、代码仓库、模板、数据库或 Docker 部署应用"
+				"previewAlt": "Sealos 新建项目界面，可通过 Agent、本地项目、代码仓库、模板、数据库或 Docker 部署应用"
 			},
 			"rules": {
 				"title": "活动说明",
 				"firstLogin": {
 					"title": "¥10 首登礼",
 					"items": [
-						"适用对象：尚未领取过 Sealos Desktop 首登礼的用户。",
-						"领取条件：在 Sealos Web 端完成实名，并下载登录 Sealos Desktop 领取。",
+						"适用对象：尚未领取过 Sealos 首登礼的用户。",
+						"领取条件：在 Sealos Web 端完成实名，并下载登录 Sealos 领取。",
 						"领取次数：每个账号限领一次。"
 					]
 				},
@@ -161,7 +161,7 @@
 					"items": [
 						"被邀请人：须为 Sealos 新用户。",
 						"参与方式：通过专属链接注册 Sealos Web 端，完成实名认证。",
-						"达成条件：下载并登录 Sealos Desktop，邀请人和被邀请人各得 ¥5 Sealos 余额。",
+						"达成条件：下载并登录 Sealos，邀请人和被邀请人各得 ¥5 Sealos 余额。",
 						"发放规则：邀请人数不限，审核通过后自动到账。"
 					]
 				},
@@ -184,7 +184,7 @@
 			"firstLoginGift": {
 				"eyebrow": "Sealos 给你的见面礼",
 				"title": "首次登陆礼",
-				"description": "首次下载登录 Sealos Desktop，并完成实名，赠 ¥10 Sealos 余额。",
+				"description": "首次下载登录 Sealos，并完成实名，赠 ¥10 Sealos 余额。",
 				"validity": "有效期至：永久"
 			},
 			"navbar": {

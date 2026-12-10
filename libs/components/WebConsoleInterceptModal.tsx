@@ -360,7 +360,7 @@ export function WebConsoleInterceptModal() {
 
 									{deeplinkAttempted && (
 										<p className='animate-in fade-in-0 mt-3 text-center text-[12.5px] leading-relaxed text-zinc-500 duration-150'>
-											没有弹出？可能尚未安装，
+											没有弹出？可能尚未安装或版本过旧，
 											<Link
 												href={target.downloadsHref}
 												onClick={handleDownloadClick}

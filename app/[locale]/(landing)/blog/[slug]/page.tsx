@@ -262,16 +262,16 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 							title={conversionTarget.headline}
 							description={
 								<>
-									打开网页即可注册部署，首登实名即赠{' '}
+									首次下载登录 Sealos 并完成实名，赠{' '}
 									<strong className='text-foreground font-semibold'>¥10</strong>{' '}
-									永久体验金，按需付费、暂停不计费；也可以下载 Sealos Desktop 桌面端直接管理。
+									余额，按需付费、暂停不计费；也可以直接下载 Sealos 管理。
 								</>
 							}
 							downloads={downloads}
 							enabled={appDownloadsEnabled}
 							templateSlug={conversionTarget.trackTemplateSlug}
 							deployHref={conversionTarget.deployUrl}
-							deployButtonText={`${conversionTarget.primaryCtaLabel}（注册实名赠 ¥10）`}
+							deployButtonText={conversionTarget.primaryCtaLabel}
 							appStoreTrackLabel='blog_post_bottom_appstore'
 							appStoreButtonText='浏览 300+ 应用商店模板'
 						/>

@@ -37,7 +37,7 @@ export function BlogTopActionBar({
 						data-template-slug={target.trackTemplateSlug}
 						className='bg-brand hover:bg-brand/90 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
 					>
-						<span>{target.primaryCtaLabel}（首登赠 ¥10）</span>
+						<span>{target.primaryCtaLabel}</span>
 						<Icon
 							src={ArrowUpRightIcon}
 							className='size-3.5 shrink-0'
@@ -47,7 +47,7 @@ export function BlogTopActionBar({
 
 					{enabled && directLinks.length > 0 && (
 						<div className='flex flex-wrap items-center gap-1.5'>
-							<span className='text-muted-foreground text-xs'>或下载 Sealos Desktop：</span>
+							<span className='text-muted-foreground text-xs'>或下载 Sealos：</span>
 							{directLinks.map((item) => (
 								<a
 									key={item.label}
@@ -82,7 +82,7 @@ export function BlogSidebarConversionCard({
 			aria-label='立即在 Sealos 部署'
 			className='border-border rounded-xl border bg-zinc-50/90 p-4'
 		>
-			<p className='text-brand text-xs font-medium'>零安装上手 · 首登赠 ¥10</p>
+			<p className='text-brand text-xs font-medium'>首次下载登录并实名，赠 ¥10 余额</p>
 			<p className='text-foreground mt-1 text-base leading-snug font-semibold'>{target.headline}</p>
 			<p className='text-muted-foreground mt-1.5 text-xs leading-relaxed'>{target.summary}</p>
 
@@ -106,7 +106,7 @@ export function BlogSidebarConversionCard({
 				{enabled &&
 					(directLinks.length > 0 ? (
 						<div className='border-border mt-1 flex flex-col gap-1.5 border-t pt-2.5'>
-							<p className='text-muted-foreground text-[11px] font-medium'>下载 Sealos Desktop</p>
+							<p className='text-muted-foreground text-[11px] font-medium'>下载 Sealos</p>
 							{directLinks.map((item) => (
 								<a
 									key={item.label}
