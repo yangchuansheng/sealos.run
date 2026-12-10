@@ -1,5 +1,27 @@
 import { createHash } from 'node:crypto';
 import type { MetadataRoute } from 'next';
+import { COMPARE_HUB_PATH, COMPARE_LAST_MODIFIED_ISO } from '../compare/constants.ts';
+import { COMPARE_PAGES, getComparePagePath } from '../compare/registry.ts';
+
+const COMPARE_SITEMAP_ROUTES: ReadonlyArray<{
+	path: string;
+	lastModified: string;
+	changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'];
+	priority: number;
+}> = [
+	{
+		path: COMPARE_HUB_PATH,
+		lastModified: COMPARE_LAST_MODIFIED_ISO,
+		changeFrequency: 'weekly',
+		priority: 0.9,
+	},
+	...COMPARE_PAGES.map((entry) => ({
+		path: getComparePagePath(entry.slug),
+		lastModified: entry.lastModified,
+		changeFrequency: 'weekly' as const,
+		priority: 0.9,
+	})),
+];
 
 const STATIC_SITEMAP_ROUTES: ReadonlyArray<{
 	path: string;
@@ -10,6 +32,7 @@ const STATIC_SITEMAP_ROUTES: ReadonlyArray<{
 	{ path: '/', lastModified: '2026-12-08T11:50:00Z', changeFrequency: 'weekly', priority: 1 },
 	{ path: '/downloads', lastModified: '2026-12-10T00:00:00Z', changeFrequency: 'weekly', priority: 0.9 },
 	{ path: '/products', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'weekly', priority: 0.9 },
+	...COMPARE_SITEMAP_ROUTES,
 	{ path: '/showcase', lastModified: '2026-12-07T23:57:42Z', changeFrequency: 'daily', priority: 0.8 },
 	{ path: '/about-us', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.7 },
 	{ path: '/pricing/payg', lastModified: '2026-12-08T03:44:36Z', changeFrequency: 'monthly', priority: 0.8 },

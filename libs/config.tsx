@@ -150,6 +150,10 @@ export const Config = (() => {
 								url: '/use-cases',
 							},
 							{
+								textI18nKey: t('components.footer.menuItems.resources.links.compare'),
+								url: '/compare',
+							},
+							{
 								textI18nKey: t('components.footer.menuItems.resources.links.deepseekHarness'),
 								url: '/use-cases/deepseek-harness',
 							},

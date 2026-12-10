@@ -1,3 +1,4 @@
+import { COMPARE_PAGES } from '@/libs/compare/registry';
 import { ASTRBOT_BASIC_BJA_COST, calculateTierCost, DAFEIYU_TIERS } from '@/libs/pricing/deepseek-harness';
 import { calculateZeaburTierCost } from '@/libs/pricing/migrate-from-zeabur';
 import { formatCny } from '@/libs/pricing/payg-prices';
@@ -9,6 +10,7 @@ import {
 	ZEABUR_ALTERNATIVE_CANONICAL_URL,
 	ZEABUR_ALTERNATIVE_GEO_BLOCK,
 } from '@/libs/seo/ad-use-cases';
+import { buildCompareCanonicalUrl, COMPARE_HUB_CANONICAL_URL } from '@/libs/seo/compare';
 import {
 	GEO_DEFINITION_BLOCK,
 	HUB_CANONICAL_URL,
@@ -57,6 +59,10 @@ function sanitizeMarkdownUrlPath(pathname: string): string {
 }
 
 export function buildLlmsTxt(options?: LlmsTxtOptions): string {
+	const compareLines = COMPARE_PAGES.map(
+		(entry) =>
+			`- [${entry.card.title}（${entry.card.verdict.label}）](${buildCompareCanonicalUrl(entry.slug)}): ${entry.card.summary}`,
+	);
 	const spokeLines = SPOKE_ARTICLES.map(
 		(article) => `- [${article.seoTitle}](${SITE_URL}${article.url}): ${article.summary}`,
 	);
@@ -108,6 +114,11 @@ export function buildLlmsTxt(options?: LlmsTxtOptions): string {
 		`- [AI Gateway（AI Proxy）](${SITE_URL}/products/aiproxy): 统一管理大模型 API 密钥、用量统计与预算控制。`,
 		`- [Sealos 技术博客](${SITE_URL}/blog): 云原生、AI Agent 部署、数据库与成本优化实践。`,
 		`- [Sealos 技术博客 RSS 订阅](${SITE_URL}/blog/rss.xml): 实时更新的中文技术博客 RSS 2.0 订阅源。`,
+		'',
+		'## Compare',
+		'',
+		`- [Sealos 云部署平台对比中心](${COMPARE_HUB_CANONICAL_URL}): 客观对比 Sealos、Zeabur、Vercel 与 Railway 的架构边界、国内访问延迟、托管数据库与按量月账单。`,
+		...compareLines,
 		'',
 		'## 热门使用场景（Use Cases）',
 		'',

@@ -218,6 +218,7 @@
 						"docs": "文档",
 						"blog": "博客",
 						"useCases": "使用场景",
+						"compare": "平台对比",
 						"deepseekHarness": "DeepSeek 大肥鱼云端部署",
 						"migrateFromZeabur": "从 Zeabur 迁移"
 					}
