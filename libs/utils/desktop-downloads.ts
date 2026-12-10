@@ -10,6 +10,23 @@ export type DesktopDownloadKey = 'macArm64' | 'macX64' | 'windows';
 
 export type DesktopDownloads = Partial<Record<DesktopDownloadKey, string>>;
 
+export interface DesktopInstallerAsset {
+	key: DesktopDownloadKey;
+	url: string;
+	fileName: string;
+	sha512?: string;
+	size?: number;
+	version?: string;
+	releaseDate?: string;
+}
+
+export interface DesktopReleaseInfo {
+	downloads: DesktopDownloads;
+	assets: Partial<Record<DesktopDownloadKey, DesktopInstallerAsset>>;
+	version?: string;
+	releaseDate?: string;
+}
+
 export interface DirectDesktopDownloadItem {
 	key: DesktopDownloadKey;
 	platform: 'mac' | 'windows';
@@ -54,7 +71,11 @@ const MANIFEST_REVALIDATE_SECONDS = 300;
 // Line-scoped matching keeps values with spaces (e.g. `Sealos Setup 1.2.3.exe`)
 // intact while releaseNotes blocks containing "- url:" prose are ignored
 // because their indented continuation lines never match.
+const VERSION_LINE_PATTERN = /^version:\s*([0-9]+\.[0-9]+\.[0-9]+(?:[.-][A-Za-z0-9]+)*)\s*$/;
+const RELEASE_DATE_LINE_PATTERN = /^releaseDate:\s*['"]?([^\r\n'"]+)['"]?\s*$/;
 const FILE_URL_LINE_PATTERN = /^\s*-\s*url:\s*(.+?)\s*$/;
+const FILE_SHA512_LINE_PATTERN = /^\s+sha512:\s*([A-Za-z0-9+/=]{20,})\s*$/;
+const FILE_SIZE_LINE_PATTERN = /^\s+size:\s*(\d+)\s*$/;
 
 const classifyInstaller = (fileName: string): DesktopDownloadKey | null => {
 	const lower = fileName.toLowerCase();
@@ -67,24 +88,125 @@ const classifyInstaller = (fileName: string): DesktopDownloadKey | null => {
 	return null;
 };
 
-const parseManifestInstallers = (manifest: string): DesktopDownloads => {
+export function parseManifestReleaseInfo(manifest: string): DesktopReleaseInfo {
 	const downloads: DesktopDownloads = {};
-	for (const line of manifest.split('\n')) {
-		const relativeUrl = line.match(FILE_URL_LINE_PATTERN)?.[1];
-		if (!relativeUrl) {
+	const assets: Partial<Record<DesktopDownloadKey, DesktopInstallerAsset>> = {};
+	let version: string | undefined;
+	let releaseDate: string | undefined;
+	let inFilesBlock = false;
+	let inReleaseNotes = false;
+	let currentKey: DesktopDownloadKey | null = null;
+
+	for (const rawLine of manifest.split(/\r?\n/)) {
+		if (/^releaseNotes:\s*/.test(rawLine)) {
+			inFilesBlock = false;
+			inReleaseNotes = true;
+			currentKey = null;
 			continue;
 		}
-		// Only asset paths published by the release pipeline are accepted.
-		if (!relativeUrl.startsWith('releases/')) {
+		if (inReleaseNotes) {
+			if (/^\S/.test(rawLine)) {
+				inReleaseNotes = false;
+			} else {
+				continue;
+			}
+		}
+		if (!version) {
+			const versionMatch = rawLine.match(VERSION_LINE_PATTERN);
+			if (versionMatch?.[1]) {
+				version = versionMatch[1];
+				inFilesBlock = false;
+				currentKey = null;
+				continue;
+			}
+		}
+
+		if (!releaseDate) {
+			const releaseDateMatch = rawLine.match(RELEASE_DATE_LINE_PATTERN);
+			if (releaseDateMatch?.[1] && !Number.isNaN(Date.parse(releaseDateMatch[1]))) {
+				releaseDate = releaseDateMatch[1].trim();
+				inFilesBlock = false;
+				currentKey = null;
+				continue;
+			}
+		}
+
+		if (/^files:\s*$/.test(rawLine)) {
+			inFilesBlock = true;
+			currentKey = null;
 			continue;
 		}
-		const key = classifyInstaller(relativeUrl.split('/').pop() ?? '');
-		if (key && !downloads[key]) {
-			downloads[key] = desktopDownloadAssetUrl(relativeUrl);
+
+		if (inFilesBlock && /^\S/.test(rawLine)) {
+			inFilesBlock = false;
+			currentKey = null;
+		}
+
+		const relativeUrl = rawLine.match(FILE_URL_LINE_PATTERN)?.[1];
+		if (relativeUrl) {
+			currentKey = null;
+			// Only asset paths published by the release pipeline are accepted.
+			if (!relativeUrl.startsWith('releases/')) {
+				continue;
+			}
+			const fileName = relativeUrl.split('/').pop() ?? '';
+			const key = classifyInstaller(fileName);
+			if (key && !downloads[key]) {
+				const url = desktopDownloadAssetUrl(relativeUrl);
+				downloads[key] = url;
+				assets[key] = { key, url, fileName };
+				currentKey = key;
+			}
+			continue;
+		}
+
+		const currentAsset = inFilesBlock && currentKey ? assets[currentKey] : undefined;
+		if (currentAsset) {
+			const sha512Match = rawLine.match(FILE_SHA512_LINE_PATTERN);
+			if (sha512Match?.[1] && !currentAsset.sha512) {
+				currentAsset.sha512 = sha512Match[1];
+				continue;
+			}
+			const sizeMatch = rawLine.match(FILE_SIZE_LINE_PATTERN);
+			if (sizeMatch?.[1] && currentAsset.size === undefined) {
+				const parsedSize = Number(sizeMatch[1]);
+				if (Number.isSafeInteger(parsedSize) && parsedSize > 0) {
+					currentAsset.size = parsedSize;
+				}
+			}
 		}
 	}
-	return downloads;
-};
+
+	for (const asset of Object.values(assets)) {
+		if (!asset) continue;
+		if (version) asset.version = version;
+		if (releaseDate) asset.releaseDate = releaseDate;
+	}
+
+	return {
+		downloads,
+		assets,
+		...(version ? { version } : {}),
+		...(releaseDate ? { releaseDate } : {}),
+	};
+}
+
+export function formatInstallerFileSize(bytes?: number): string | undefined {
+	if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes <= 0) {
+		return undefined;
+	}
+	const mb = bytes / (1024 * 1024);
+	return `${mb.toFixed(1)} MB`;
+}
+
+export function formatReleaseDateZh(iso?: string): string | undefined {
+	if (!iso) return undefined;
+	const match = /^(\d{4}-\d{2}-\d{2})/.exec(iso.trim());
+	if (!match?.[1] || Number.isNaN(Date.parse(iso))) {
+		return undefined;
+	}
+	return match[1];
+}
 
 const fetchManifest = async (manifest: 'latest-mac.yml' | 'latest.yml') => {
 	const response = await fetch(desktopDownloadManifestUrl(manifest), {
@@ -98,22 +220,54 @@ const fetchManifest = async (manifest: 'latest-mac.yml' | 'latest.yml') => {
 };
 
 /**
- * Resolve direct installer links from the desktop release feed manifests.
- * Returns an empty object when the feed is unreachable so the page can show a
- * retry hint instead of broken download buttons.
+ * Resolve direct installer links and official release metadata (version, releaseDate,
+ * file size, SHA-512) from the desktop release feed manifests.
+ * Missing or unreachable feeds leave fields unset instead of fabricating fallback data.
  */
-export async function getDesktopDownloads(): Promise<DesktopDownloads> {
-	// One unreachable feed must not fail the whole invite page SSR: fetch rejections
+export async function getDesktopReleaseInfo(): Promise<DesktopReleaseInfo> {
+	// One unreachable feed must not fail the whole page SSR: fetch rejections
 	// (timeout, DNS) degrade that source to an empty manifest so only its own
 	// download buttons show the retry hint. Non-2xx already degrades in fetchManifest.
 	const manifests = await Promise.allSettled([fetchManifest('latest-mac.yml'), fetchManifest('latest.yml')]).then(
 		(results) => results.map((result) => (result.status === 'fulfilled' ? result.value : '')),
 	);
 	const downloads: DesktopDownloads = {};
+	const assets: Partial<Record<DesktopDownloadKey, DesktopInstallerAsset>> = {};
+	let version: string | undefined;
+	let releaseDate: string | undefined;
+
 	for (const manifest of manifests) {
-		for (const [key, url] of Object.entries(parseManifestInstallers(manifest))) {
-			downloads[key as DesktopDownloadKey] ??= url;
+		const parsed = parseManifestReleaseInfo(manifest);
+		version ??= parsed.version;
+		if (parsed.releaseDate && (!releaseDate || Date.parse(parsed.releaseDate) > Date.parse(releaseDate))) {
+			releaseDate = parsed.releaseDate;
+		}
+		for (const [key, url] of Object.entries(parsed.downloads)) {
+			const typedKey = key as DesktopDownloadKey;
+			downloads[typedKey] ??= url;
+		}
+		for (const [key, asset] of Object.entries(parsed.assets)) {
+			const typedKey = key as DesktopDownloadKey;
+			if (asset && !assets[typedKey]) {
+				assets[typedKey] = asset;
+			}
 		}
 	}
+
+	return {
+		downloads,
+		assets,
+		...(version ? { version } : {}),
+		...(releaseDate ? { releaseDate } : {}),
+	};
+}
+
+/**
+ * Resolve direct installer links from the desktop release feed manifests.
+ * Returns an empty object when the feed is unreachable so the page can show a
+ * retry hint instead of broken download buttons.
+ */
+export async function getDesktopDownloads(): Promise<DesktopDownloads> {
+	const { downloads } = await getDesktopReleaseInfo();
 	return downloads;
 }

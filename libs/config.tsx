@@ -134,6 +134,10 @@ export const Config = (() => {
 						titleI18nKey: t('components.footer.menuItems.resources.title'),
 						links: [
 							{
+								textI18nKey: t('components.footer.menuItems.resources.links.downloads'),
+								url: '/downloads',
+							},
+							{
 								textI18nKey: t('components.footer.menuItems.resources.links.docs'),
 								url: '/docs',
 							},

@@ -284,6 +284,7 @@ test('GET /llms.txt and GET /sitemap.xml expose /use-cases, Hub, and all 5 Spoke
 	const sitemapResponse = await fetch(`${baseUrl}/sitemap.xml`);
 	assert.equal(sitemapResponse.status, 200);
 	const sitemapXml = await sitemapResponse.text();
+	assert.ok(sitemapXml.includes('<loc>https://sealos.cn/downloads</loc>'));
 	assert.ok(sitemapXml.includes('<loc>https://sealos.cn/use-cases</loc>'));
 	assert.ok(sitemapXml.includes('<loc>https://sealos.cn/use-cases/deepseek-harness</loc>'));
 
@@ -305,8 +306,16 @@ test('Internal link topology connects /, /downloads redirect, /products/app-stor
 	assert.equal(homeHtml.includes('data-dafeiyu-campaign-banner'), false, 'campaign banner must default to off');
 
 	const downloadsRes = await fetch(`${baseUrl}/downloads`, { redirect: 'manual' });
-	assert.equal(downloadsRes.status, 301, '/downloads should permanently redirect to /');
-	assert.equal(downloadsRes.headers.get('location'), '/', '/downloads should redirect to /');
+	assert.equal(downloadsRes.status, 200, '/downloads should render standalone download hub with HTTP 200');
+	const downloadsHtml = await downloadsRes.text();
+	assert.ok(
+		downloadsHtml.includes('https://sealos.cn/downloads'),
+		'/downloads should emit self-referencing canonical URL',
+	);
+
+	const downloadAliasRes = await fetch(`${baseUrl}/download`, { redirect: 'manual' });
+	assert.equal(downloadAliasRes.status, 301, '/download should permanently redirect to /downloads');
+	assert.equal(downloadAliasRes.headers.get('location'), '/downloads', '/download should redirect to /downloads');
 
 	const appstoreRedirectRes = await fetch(`${baseUrl}/products/appstore`, { redirect: 'manual' });
 	assert.equal(

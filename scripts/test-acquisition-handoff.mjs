@@ -2579,3 +2579,61 @@ test('AcquisitionObserver emits landing_path across multi-page clicks and enrich
 	assert.equal(h.rybbitCalls[2].properties.cta_label, 'safe_label');
 	h.cleanup();
 });
+
+test('AcquisitionObserver attaches same-site referrer_path on /downloads click via document.referrer or ?from= while rejecting unsafe values', () => {
+	const h = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href = 'https://sealos.cn/';
+		runtime.referrer = 'https://cn.bing.com/search?q=sealos';
+	});
+	h.ready();
+	h.rybbitCalls.length = 0;
+
+	// Case 1: User navigated from a blog article to /downloads (same-site document.referrer)
+	h.window.location.href = 'https://sealos.cn/downloads';
+	h.runtime.href = 'https://sealos.cn/downloads';
+	h.document.referrer = 'https://sealos.cn/blog/what-is-sealos?utm_source=ignored';
+	const macArmHref = 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg';
+	const macAnchor = new h.MockAnchor(macArmHref, {
+		download: '',
+		'data-desktop-download': '',
+		'data-track-label': 'downloads_card_mac_arm64',
+	});
+	const macEvent = h.clickElement(macAnchor);
+	assert.equal(macEvent.defaultPrevented, true);
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].name, 'download_click');
+	assert.equal(h.rybbitCalls[0].properties.page_path, '/downloads');
+	assert.equal(h.rybbitCalls[0].properties.landing_path, '/');
+	assert.equal(h.rybbitCalls[0].properties.referrer_path, '/blog/what-is-sealos');
+	assert.equal(h.rybbitCalls[0].properties.installer_platform, 'mac_arm64');
+	assert.equal(h.rybbitCalls[0].properties.cta_label, 'downloads_card_mac_arm64');
+	assert.equal(h.rybbitCalls[0].properties.handoff_mode, 'handoff');
+
+	// Case 2: Explicit ?from= query parameter takes precedence for in-site SPA navigation
+	h.rybbitCalls.length = 0;
+	h.window.location.href = 'https://sealos.cn/downloads?from=%2Fblog%2Fopenclaw-guide';
+	h.runtime.href = 'https://sealos.cn/downloads?from=%2Fblog%2Fopenclaw-guide';
+	h.document.referrer = '';
+	const winHref = 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-win-x64.exe';
+	const winAnchor = new h.MockAnchor(winHref, {
+		download: '',
+		'data-desktop-download': '',
+		'data-track-label': 'downloads_card_windows',
+	});
+	h.clickElement(winAnchor, { metaKey: true });
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].properties.referrer_path, '/blog/openclaw-guide');
+	assert.equal(h.rybbitCalls[0].properties.installer_platform, 'windows');
+	assert.equal(h.rybbitCalls[0].properties.handoff_mode, 'direct');
+
+	// Case 3: External referrer and unsafe ?from= (phone/long digits or full URL) are omitted
+	h.rybbitCalls.length = 0;
+	h.window.location.href = 'https://sealos.cn/downloads?from=https://evil.example/13800138000';
+	h.runtime.href = 'https://sealos.cn/downloads?from=https://evil.example/13800138000';
+	h.document.referrer = 'https://www.google.com/search?q=sealos+download';
+	h.clickElement(winAnchor, { metaKey: true });
+	assert.equal(h.rybbitCalls.length, 1);
+	assert.equal(h.rybbitCalls[0].properties.referrer_path, undefined);
+	h.cleanup();
+});

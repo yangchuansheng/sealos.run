@@ -83,33 +83,23 @@ const config: NextConfig = {
 	async redirects() {
 		return [
 			{
-				source: '/downloads',
-				destination: '/',
-				statusCode: 301,
-			},
-			{
-				source: '/zh/downloads',
-				destination: '/',
-				statusCode: 301,
-			},
-			{
 				source: '/download',
-				destination: '/',
+				destination: '/downloads',
 				statusCode: 301,
 			},
 			{
 				source: '/zh/download',
-				destination: '/',
+				destination: '/downloads',
 				statusCode: 301,
 			},
 			{
 				source: '/desktop',
-				destination: '/',
+				destination: '/downloads',
 				statusCode: 301,
 			},
 			{
 				source: '/zh/desktop',
-				destination: '/',
+				destination: '/downloads',
 				statusCode: 301,
 			},
 			{
@@ -378,17 +368,17 @@ const config: NextConfig = {
 			},
 			{
 				source: '/en/downloads',
-				destination: '/',
+				destination: '/downloads',
 				statusCode: 301,
 			},
 			{
 				source: '/en/download',
-				destination: '/',
+				destination: '/downloads',
 				statusCode: 301,
 			},
 			{
 				source: '/en/desktop',
-				destination: '/',
+				destination: '/downloads',
 				statusCode: 301,
 			},
 			{

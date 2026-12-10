@@ -430,7 +430,7 @@ function deriveReferrerMedium(referrerHost: string): 'organic' | 'ai_referral' |
 	return undefined;
 }
 
-function sanitizeLandingPath(value: unknown): string | undefined {
+export function sanitizeLandingPath(value: unknown): string | undefined {
 	if (typeof value !== 'string') return undefined;
 	const safe = bounded(value, 160);
 	if (!safe || !safe.startsWith('/')) return undefined;

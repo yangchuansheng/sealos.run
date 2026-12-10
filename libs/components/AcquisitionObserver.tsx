@@ -12,6 +12,7 @@ import {
 	readClarityConsent,
 	readSyncedClarityConsent,
 	resolveAcquisitionSource,
+	sanitizeLandingPath,
 	subscribeAcquisitionConsent,
 } from '@/libs/utils/acquisition-handoff';
 
@@ -52,6 +53,22 @@ function parseUrl(href: string, base?: string): URL | undefined {
 function isSameFrameTarget(target: string | null | undefined): boolean {
 	const normalized = (target ?? '').trim().toLowerCase();
 	return normalized === '' || normalized === '_self';
+}
+
+const SAME_SITE_REFERRER_HOSTS = new Set(['sealos.run', 'www.sealos.run', 'sealos.cn', 'www.sealos.cn']);
+
+function inferDownloadReferrerPath(page: URL | undefined, referrer: string): string | undefined {
+	const fromParam = sanitizeLandingPath(page?.searchParams.get('from'));
+	if (fromParam && fromParam !== page?.pathname) return fromParam;
+	if (!referrer) return undefined;
+	const refUrl = parseUrl(referrer);
+	if (!refUrl) return undefined;
+	const isSameSite = Boolean(
+		(page?.hostname && refUrl.hostname === page.hostname) || SAME_SITE_REFERRER_HOSTS.has(refUrl.hostname),
+	);
+	if (!isSameSite) return undefined;
+	const refPath = sanitizeLandingPath(refUrl.pathname);
+	return refPath && refPath !== page?.pathname ? refPath : undefined;
 }
 
 function inferInstallerPlatform(href: string | undefined): string | undefined {
@@ -306,10 +323,15 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 								downloadHref,
 							)
 						: undefined;
+				const referrerPath = inferDownloadReferrerPath(
+					page,
+					typeof document !== 'undefined' ? document.referrer : '',
+				);
 				emit('download_click', {
 					installer_platform: inferInstallerPlatform(downloadHref),
 					cta_label: downloadLabel,
 					handoff_mode: handoff ? 'handoff' : 'direct',
+					...(referrerPath ? { referrer_path: referrerPath } : {}),
 				});
 				if (!handoff) return;
 				event.preventDefault();

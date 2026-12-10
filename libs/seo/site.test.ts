@@ -232,6 +232,10 @@ test('proxy checks IndexNow and sitemap handlers before next-intl routing', asyn
 		assert.equal(zhSub?.status, 301);
 		assert.equal(zhSub?.headers.get('location'), 'https://sealos.cn/docs?q=devbox');
 
+		const zhDownloads = await exportsObj.default?.(makeRequest('/zh/downloads?from=/blog/what-is-sealos'));
+		assert.equal(zhDownloads?.status, 301);
+		assert.equal(zhDownloads?.headers.get('location'), 'https://sealos.cn/downloads?from=/blog/what-is-sealos');
+
 		const zhOpenRedirect = await exportsObj.default?.(makeRequest('/zh//evil.com'));
 		assert.equal(zhOpenRedirect?.status, 301);
 		assert.equal(zhOpenRedirect?.headers.get('location'), 'https://sealos.cn/evil.com');
@@ -597,9 +601,17 @@ test('full-site ISR, 301 redirects, fail-closed RSS & dynamic llms.txt, and blog
 	assert.ok(proxySource.includes('blog/rss[.]xml'), 'proxy.ts must exclude /blog/rss.xml from i18n routing');
 
 	const nextConfig = await fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8');
+	assert.equal(
+		nextConfig.includes("source: '/downloads'"),
+		false,
+		'next.config.ts must not redirect bare /downloads now that standalone /downloads page is live',
+	);
+	assert.equal(
+		nextConfig.includes("source: '/zh/downloads'"),
+		false,
+		'next.config.ts must not redirect /zh/downloads because next-intl rewrites /downloads to /zh/downloads internally (proxy.ts handles /zh/downloads -> /downloads)',
+	);
 	for (const expectedRedirect of [
-		"source: '/downloads'",
-		"source: '/zh/downloads'",
 		"source: '/en/downloads'",
 		"source: '/download'",
 		"source: '/zh/download'",
@@ -624,9 +636,10 @@ test('full-site ISR, 301 redirects, fail-closed RSS & dynamic llms.txt, and blog
 		assert.ok(nextConfig.includes(expectedRedirect), `next.config.ts missing redirect rule ${expectedRedirect}`);
 	}
 	assert.ok(
-		nextConfig.indexOf("source: '/en/download'") < nextConfig.indexOf("source: '/en/:path*'") &&
+		nextConfig.indexOf("source: '/en/downloads'") < nextConfig.indexOf("source: '/en/:path*'") &&
+			nextConfig.indexOf("source: '/en/download'") < nextConfig.indexOf("source: '/en/:path*'") &&
 			nextConfig.indexOf("source: '/en/desktop'") < nextConfig.indexOf("source: '/en/:path*'"),
-		'/en/download and /en/desktop must precede /en/:path* to avoid 2-hop redirect chains',
+		'/en/downloads, /en/download, and /en/desktop must precede /en/:path* to avoid 2-hop redirect chains',
 	);
 
 	const rssRoute = await fs.readFile(path.join(repoRoot, 'app/blog/rss.xml/route.ts'), 'utf8');
@@ -2078,7 +2091,7 @@ test('exact legacy 301 allowlist maps every target to real docs/templates with z
 			`Allowlist rule must be exact without wildcards: ${source} -> ${destination}`,
 		);
 		assert.notEqual(source, '/blog/what-is-sealos', 'Must not shadow live /blog/what-is-sealos article');
-		assert.notEqual(source, '/downloads', 'Must not modify #87 /downloads redirect');
+		assert.notEqual(source, '/downloads', 'Must not shadow live standalone /downloads page');
 		if (destination === '/docs' || destination.startsWith('/docs/')) {
 			assert.ok(
 				docRoutes.has(destination),
@@ -2205,5 +2218,189 @@ test('exact legacy 301 allowlist maps every target to real docs/templates with z
 	assert.ok(
 		canonicalCheckIdx !== -1 && canonicalCheckIdx < zhStripIdx,
 		'proxy.ts must apply case-sensitive canonical doc redirects before /zh/ stripping',
+	);
+});
+
+test('desktop release manifest parser extracts version, releaseDate, size, and SHA-512 without fabricating missing fields', async () => {
+	registerTsxTestHooks();
+	const { parseManifestReleaseInfo, formatInstallerFileSize, formatReleaseDateZh } = await import(
+		'../utils/desktop-downloads.ts'
+	);
+
+	const macManifest = [
+		'version: 0.10.12',
+		'files:',
+		'  - url: releases/0.10.12/Sealos-0.10.12-mac-arm64.zip',
+		'    sha512: kE4tvW3eTkN7Q5OkF/c2TXR1AoIta3Uyfgvh0ObcFNlSxnYVbK/bCjttlv2Amjw7YLnxKCvvs9X+0lFRJxg9yQ==',
+		'    size: 185184517',
+		'  - url: releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg',
+		'    sha512: 2T6DkLeXntU+ULSJaxzLPkezmT0GEa9eqN4rpKBxrX0IluRz8RAe4KHsXqiOSVFv60fIvjEMgQ/XWCfwUgb7hw==',
+		'    size: 186207869',
+		'  - url: releases/0.10.12/Sealos-0.10.12-mac-x64.dmg',
+		'    sha512: +OEen8X7wTf7ZXc7IN/TNU7dnJ4RCLYMM+wBW+17KYArzStMWHEEEfY45cNzzCly6h/RoKS48F0BYJJuMva62A==',
+		'    size: 196966994',
+		'releaseDate: 2026-12-10T00:15:07+08:00',
+		'releaseNotes: >-',
+		'  - url: releases/9.9.9/fake-in-notes.dmg',
+	].join('\n');
+
+	const parsed = parseManifestReleaseInfo(macManifest);
+	assert.equal(parsed.version, '0.10.12');
+	assert.equal(parsed.releaseDate, '2026-12-10T00:15:07+08:00');
+	assert.equal(
+		parsed.downloads.macArm64,
+		'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg',
+	);
+	assert.equal(
+		parsed.downloads.macX64,
+		'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-x64.dmg',
+	);
+	assert.equal(
+		parsed.assets.macArm64?.sha512,
+		'2T6DkLeXntU+ULSJaxzLPkezmT0GEa9eqN4rpKBxrX0IluRz8RAe4KHsXqiOSVFv60fIvjEMgQ/XWCfwUgb7hw==',
+	);
+	assert.equal(parsed.assets.macArm64?.size, 186207869);
+	assert.equal(formatInstallerFileSize(parsed.assets.macArm64?.size), '177.6 MB');
+	assert.equal(formatReleaseDateZh(parsed.releaseDate), '2026-12-10');
+
+	const emptyParsed = parseManifestReleaseInfo('');
+	assert.deepEqual(emptyParsed.downloads, {});
+	assert.deepEqual(emptyParsed.assets, {});
+	assert.equal(emptyParsed.version, undefined);
+	assert.equal(emptyParsed.releaseDate, undefined);
+	assert.equal(formatInstallerFileSize(undefined), undefined);
+	assert.equal(formatReleaseDateZh('not-a-date'), undefined);
+});
+
+test('standalone /downloads page satisfies SSR, canonical, hreflang, JSON-LD, sitemap, and copy gates', async () => {
+	registerTsxTestHooks();
+	const [
+		{ buildDownloadsJsonLd, DOWNLOADS_CANONICAL_URL, DOWNLOADS_FAQS, DOWNLOADS_META },
+		{ buildSitemapEntries, renderSitemapUrlsetXml },
+		{ DownloadsPlatformCards },
+	] = await Promise.all([
+		import('./downloads.ts'),
+		import('./sitemap.ts'),
+		import('../../app/[locale]/(landing)/downloads/components/DownloadsPlatformCards.tsx'),
+	]);
+
+	const [pageSource, cardsSource, nextConfigSource] = await Promise.all([
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/page.tsx'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadsPlatformCards.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8'),
+	]);
+
+	assert.ok(pageSource.includes('export const revalidate = 300;'), '/downloads must stay ISR-cacheable');
+	assert.equal(pageSource.includes('searchParams'), false, '/downloads must not await searchParams on server');
+	assert.equal(
+		pageSource.includes('云操作系统') ||
+			cardsSource.includes('云操作系统') ||
+			DOWNLOADS_META.description.includes('云操作系统'),
+		false,
+		'/downloads copy must not use forbidden term 云操作系统',
+	);
+	const generatedSitemapXml = renderSitemapUrlsetXml(
+		buildSitemapEntries({
+			siteUrl: SITE_URL,
+			docsPages: [],
+			blogPosts: [],
+			appStoreTemplates: [],
+		}),
+	);
+	assert.ok(
+		generatedSitemapXml.includes('<loc>https://sealos.cn/downloads</loc>'),
+		'STATIC_SITEMAP_ROUTES must emit /downloads in sitemap XML',
+	);
+
+	// All 7 non-/zh/downloads redirect variants must point single-hop to /downloads in next.config.ts
+	// (/zh/downloads -> /downloads is handled by proxy.ts so next-intl internal rewrite /downloads -> /zh/downloads never loops)
+	assert.equal(
+		nextConfigSource.includes("source: '/zh/downloads'"),
+		false,
+		'/zh/downloads must stay out of next.config.ts to avoid next-intl rewrite loop',
+	);
+	for (const source of [
+		'/en/downloads',
+		'/download',
+		'/zh/download',
+		'/en/download',
+		'/desktop',
+		'/zh/desktop',
+		'/en/desktop',
+	]) {
+		const pattern = new RegExp(
+			`source:\\s*'${source.replace('/', '\\/')}'\\s*,\\s*destination:\\s*'\\/downloads'\\s*,\\s*statusCode:\\s*301`,
+		);
+		assert.ok(pattern.test(nextConfigSource), `Expected single-hop 301 ${source} -> /downloads in next.config.ts`);
+	}
+
+	const jsonLdWithRelease = buildDownloadsJsonLd({ version: '0.10.12', releaseDate: '2026-12-10' });
+	const softwareNode = jsonLdWithRelease['@graph'].find(
+		(item) => (item as { '@type'?: string })['@type'] === 'SoftwareApplication',
+	) as Record<string, unknown> | undefined;
+	const faqNode = jsonLdWithRelease['@graph'].find((item) => (item as { '@type'?: string })['@type'] === 'FAQPage') as
+		| { mainEntity?: unknown[] }
+		| undefined;
+	assert.equal(softwareNode?.['url'], DOWNLOADS_CANONICAL_URL);
+	assert.equal(softwareNode?.['softwareVersion'], '0.10.12');
+	assert.equal(softwareNode?.['datePublished'], '2026-12-10');
+	assert.equal(faqNode?.mainEntity?.length, DOWNLOADS_FAQS.length);
+
+	const jsonLdWithoutRelease = buildDownloadsJsonLd({});
+	const bareSoftwareNode = jsonLdWithoutRelease['@graph'].find(
+		(item) => (item as { '@type'?: string })['@type'] === 'SoftwareApplication',
+	) as Record<string, unknown> | undefined;
+	assert.equal(
+		'softwareVersion' in (bareSoftwareNode ?? {}),
+		false,
+		'Must not fabricate softwareVersion when absent',
+	);
+
+	const html = renderToStaticMarkup(
+		React.createElement(DownloadsPlatformCards, {
+			enabled: true,
+			releaseInfo: {
+				version: '0.10.12',
+				releaseDate: '2026-12-10T00:15:07+08:00',
+				downloads: {
+					macArm64:
+						'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg',
+					macX64: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-x64.dmg',
+					windows:
+						'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-win-x64.exe',
+				},
+				assets: {
+					macArm64: {
+						key: 'macArm64',
+						url: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg',
+						fileName: 'Sealos-0.10.12-mac-arm64.dmg',
+						sha512: '2T6DkLeXntU+ULSJaxzLPkezmT0GEa9eqN4rpKBxrX0IluRz8RAe4KHsXqiOSVFv60fIvjEMgQ/XWCfwUgb7hw==',
+						size: 186207869,
+					},
+					macX64: {
+						key: 'macX64',
+						url: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-x64.dmg',
+						fileName: 'Sealos-0.10.12-mac-x64.dmg',
+					},
+					windows: {
+						key: 'windows',
+						url: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-win-x64.exe',
+						fileName: 'Sealos-0.10.12-win-x64.exe',
+					},
+				},
+			},
+		}),
+	);
+	assert.ok(html.includes('Sealos-0.10.12-mac-arm64.dmg'), 'SSR must include macOS Apple Silicon .dmg link');
+	assert.ok(html.includes('Sealos-0.10.12-mac-x64.dmg'), 'SSR must include macOS Intel .dmg link');
+	assert.ok(html.includes('Sealos-0.10.12-win-x64.exe'), 'SSR must include Windows .exe link');
+	assert.ok(html.includes('data-desktop-download=""'), 'SSR links must carry data-desktop-download for handoff');
+	assert.ok(html.includes('data-track-label="downloads_card_mac_arm64"'), 'SSR links must carry track labels');
+	assert.ok(html.includes('177.6 MB'), 'SSR must display live file size');
+	assert.ok(
+		html.includes('2T6DkLeXntU+ULSJaxzLPkezmT0GEa9eqN4rpKBxrX0IluRz8RAe4KHsXqiOSVFv60fIvjEMgQ/XWCfwUgb7hw=='),
 	);
 });

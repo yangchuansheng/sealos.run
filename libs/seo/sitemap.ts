@@ -8,6 +8,7 @@ const STATIC_SITEMAP_ROUTES: ReadonlyArray<{
 	priority: number;
 }> = [
 	{ path: '/', lastModified: '2026-12-08T11:50:00Z', changeFrequency: 'weekly', priority: 1 },
+	{ path: '/downloads', lastModified: '2026-12-10T00:00:00Z', changeFrequency: 'weekly', priority: 0.9 },
 	{ path: '/products', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'weekly', priority: 0.9 },
 	{ path: '/showcase', lastModified: '2026-12-07T23:57:42Z', changeFrequency: 'daily', priority: 0.8 },
 	{ path: '/about-us', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.7 },

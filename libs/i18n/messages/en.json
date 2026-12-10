@@ -214,6 +214,7 @@
 				"resources": {
 					"title": "资源",
 					"links": {
+						"downloads": "桌面端下载",
 						"docs": "文档",
 						"blog": "博客",
 						"useCases": "使用场景",
