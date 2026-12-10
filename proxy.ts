@@ -3,6 +3,7 @@ import createNextIntlMiddleware from 'next-intl/middleware';
 import { routing } from '@/libs/i18n/routing';
 import { createIndexNowResponse } from '@/libs/seo/indexnow';
 import { createGoneLegacyBlogResponse } from '@/libs/seo/legacy-blog-gone';
+import { resolveCaseSensitiveCanonicalRedirect } from '@/libs/seo/legacy-redirects';
 import { createSitemapProxyResponse } from '@/libs/seo/sitemap-proxy';
 
 const handleI18nRouting = createNextIntlMiddleware(routing);
@@ -24,6 +25,13 @@ export default async function proxy(request: NextRequest) {
 	const goneResponse = createGoneLegacyBlogResponse(request.nextUrl.pathname, request.method);
 	if (goneResponse) {
 		return goneResponse;
+	}
+
+	const canonicalDocPath = resolveCaseSensitiveCanonicalRedirect(request.nextUrl.pathname);
+	if (canonicalDocPath) {
+		const redirectUrl = request.nextUrl.clone();
+		redirectUrl.pathname = canonicalDocPath;
+		return NextResponse.redirect(redirectUrl, 301);
 	}
 
 	const { pathname } = request.nextUrl;

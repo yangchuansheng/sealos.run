@@ -10,6 +10,13 @@ import { registerTsxTestHooks } from '../../scripts/register-tsx-hooks.ts';
 import { createIndexNowResponse } from './indexnow.ts';
 import { createGoneLegacyBlogResponse } from './legacy-blog-gone.ts';
 import {
+	buildLocaleExpandedRedirects,
+	buildLocalePrefixedOnlyRedirects,
+	CASE_SENSITIVE_CANONICAL_REDIRECTS,
+	LEGACY_EXACT_REDIRECTS,
+	resolveCaseSensitiveCanonicalRedirect,
+} from './legacy-redirects.ts';
+import {
 	buildCanonicalUrl,
 	DEFAULT_OG_IMAGE,
 	DEFAULT_OG_IMAGE_PATH,
@@ -179,6 +186,7 @@ test('proxy checks IndexNow and sitemap handlers before next-intl routing', asyn
 				if (name === '@/libs/i18n/routing') return { routing: { defaultLocale: 'zh', locales: ['zh'] } };
 				if (name === '@/libs/seo/indexnow') return { createIndexNowResponse };
 				if (name === '@/libs/seo/legacy-blog-gone') return { createGoneLegacyBlogResponse };
+				if (name === '@/libs/seo/legacy-redirects') return { resolveCaseSensitiveCanonicalRedirect };
 				if (name === '@/libs/seo/sitemap-proxy') return { createSitemapProxyResponse };
 				throw new Error(`Unexpected require: ${name}`);
 			},
@@ -227,11 +235,37 @@ test('proxy checks IndexNow and sitemap handlers before next-intl routing', asyn
 		const zhOpenRedirect = await exportsObj.default?.(makeRequest('/zh//evil.com'));
 		assert.equal(zhOpenRedirect?.status, 301);
 		assert.equal(zhOpenRedirect?.headers.get('location'), 'https://sealos.cn/evil.com');
+
+		const qaLower = await exportsObj.default?.(makeRequest('/docs/advanced/k8s/qa?utm_source=test'));
+		assert.equal(qaLower?.status, 301);
+		assert.equal(qaLower?.headers.get('location'), 'https://sealos.cn/docs/advanced/k8s/QA?utm_source=test');
+
+		const installFailedLower = await exportsObj.default?.(
+			makeRequest('/docs/private-cloud/operations/installation-failed'),
+		);
+		assert.equal(installFailedLower?.status, 301);
+		assert.equal(
+			installFailedLower?.headers.get('location'),
+			'https://sealos.cn/docs/private-cloud/operations/Installation-failed',
+		);
+
+		const forgetPasswordLower = await exportsObj.default?.(
+			makeRequest('/docs/private-cloud/operations/forget-password'),
+		);
+		assert.equal(forgetPasswordLower?.status, 301);
+		assert.equal(
+			forgetPasswordLower?.headers.get('location'),
+			'https://sealos.cn/docs/private-cloud/operations/Forget-password',
+		);
 		assert.deepEqual(intlCalls, []);
+
+		const qaCanonical = await exportsObj.default?.(makeRequest('/docs/advanced/k8s/QA'));
+		assert.equal(qaCanonical?.status, 404);
+		assert.deepEqual(intlCalls, ['/docs/advanced/k8s/QA']);
 
 		const unmatched = await exportsObj.default?.(makeRequest('/docs'));
 		assert.equal(unmatched?.status, 404);
-		assert.deepEqual(intlCalls, ['/docs']);
+		assert.deepEqual(intlCalls, ['/docs/advanced/k8s/QA', '/docs']);
 	} finally {
 		if (previousKey === undefined) delete process.env['INDEXNOW_KEY'];
 		else process.env['INDEXNOW_KEY'] = previousKey;
@@ -1998,4 +2032,178 @@ test('P0-3 (#111) exposes SSR .dmg/.exe direct links sitewide and desktop CTAs o
 		assert.ok(source.includes('getDesktopDownloads()'), `${label} must fetch desktop downloads`);
 		assert.ok(source.includes('downloads={downloads}'), `${label} must pass downloads to CTA components`);
 	}
+});
+
+async function collectDocRoutesCaseSensitive(dir: string, prefix = ''): Promise<Set<string>> {
+	const routes = new Set<string>();
+	const entries = await fs.readdir(dir, { withFileTypes: true });
+	for (const entry of entries) {
+		const fullPath = path.join(dir, entry.name);
+		if (entry.isDirectory()) {
+			const nested = await collectDocRoutesCaseSensitive(fullPath, `${prefix}/${entry.name}`);
+			for (const route of nested) {
+				routes.add(route);
+			}
+			continue;
+		}
+		if (!entry.name.endsWith('.zh.mdx')) continue;
+		const base = entry.name.slice(0, -'.zh.mdx'.length);
+		if (base === 'index') {
+			routes.add(prefix === '' ? '/docs' : `/docs${prefix}`);
+		} else {
+			routes.add(`/docs${prefix}/${base}`);
+		}
+	}
+	return routes;
+}
+
+test('exact legacy 301 allowlist maps every target to real docs/templates with zero wildcards, loops, or chains', async () => {
+	const [docRoutes, appTemplateEntries, nextConfigSource, proxySource] = await Promise.all([
+		collectDocRoutesCaseSensitive(path.join(repoRoot, 'content/docs')),
+		fs.readdir(path.join(repoRoot, 'content/appstore/templates')),
+		fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'proxy.ts'), 'utf8'),
+	]);
+	const appTemplateSlugs = new Set(
+		appTemplateEntries.filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -'.md'.length)),
+	);
+
+	const allAllowlistRules = [...LEGACY_EXACT_REDIRECTS, ...CASE_SENSITIVE_CANONICAL_REDIRECTS];
+	assert.ok(allAllowlistRules.length > 50, 'Expected exact legacy redirect allowlist to cover moved docs and routes');
+
+	for (const { source, destination } of allAllowlistRules) {
+		assert.equal(
+			source.includes('*') || source.includes(':') || destination.includes('*') || destination.includes(':'),
+			false,
+			`Allowlist rule must be exact without wildcards: ${source} -> ${destination}`,
+		);
+		assert.notEqual(source, '/blog/what-is-sealos', 'Must not shadow live /blog/what-is-sealos article');
+		assert.notEqual(source, '/downloads', 'Must not modify #87 /downloads redirect');
+		if (destination === '/docs' || destination.startsWith('/docs/')) {
+			assert.ok(
+				docRoutes.has(destination),
+				`Docs redirect target must match an existing .zh.mdx route with exact casing: ${source} -> ${destination}`,
+			);
+		}
+		if (destination.startsWith('/products/app-store/')) {
+			const slug = destination.slice('/products/app-store/'.length);
+			assert.ok(
+				appTemplateSlugs.has(slug),
+				`App-store redirect target must match an existing template slug: ${source} -> ${destination}`,
+			);
+		}
+	}
+
+	const nextConfigExpanded = [
+		...buildLocaleExpandedRedirects(LEGACY_EXACT_REDIRECTS),
+		...buildLocalePrefixedOnlyRedirects(CASE_SENSITIVE_CANONICAL_REDIRECTS),
+	];
+	const seenLowerSources = new Set<string>();
+	for (const { source, destination, statusCode } of nextConfigExpanded) {
+		assert.equal(statusCode, 301);
+		assert.notEqual(
+			source.toLowerCase(),
+			destination.toLowerCase(),
+			`next.config.ts redirect must not case-insensitively self-loop: ${source} -> ${destination}`,
+		);
+		const lowerSource = source.toLowerCase();
+		assert.equal(
+			seenLowerSources.has(lowerSource),
+			false,
+			`Duplicate redirect source (case-insensitive): ${source}`,
+		);
+		seenLowerSources.add(lowerSource);
+	}
+
+	// Zero multi-hop chains within the allowlist
+	const exactSourceSet = new Set(allAllowlistRules.map((rule) => rule.source));
+	for (const { source, destination } of allAllowlistRules) {
+		assert.equal(
+			exactSourceSet.has(destination),
+			false,
+			`Redirect destination must not chain into another redirect source: ${source} -> ${destination}`,
+		);
+	}
+
+	// Spot-check priority P0 & high-traffic single-hop mappings across bare, /zh, /en
+	const expandedBySource = new Map(nextConfigExpanded.map((r) => [r.source, r.destination]));
+	const expectedMappings: Array<[string, string]> = [
+		['/docs/overview/about-sealos', '/docs'],
+		['/zh/docs/overview/about-sealos', '/docs'],
+		['/en/docs/overview/about-sealos', '/docs'],
+		['/docs/overview/what-is-sealos', '/blog/what-is-sealos'],
+		['/docs/k8s/quick-start/deploy-kubernetes', '/docs/advanced/k8s/getting-started/deploy-kubernetes'],
+		['/docs/k8s/reference/sealos/commands/add', '/docs/advanced/k8s/command-reference/sealos-cli/commands/add'],
+		[
+			'/docs/k8s/advanced-guide/image-build-standardized',
+			'/docs/advanced/k8s/cluster-image/image-build-standardized',
+		],
+		['/docs/self-hosting/install', '/docs/advanced/self-hosting/install'],
+		['/docs/self-hosting/faq', '/docs/advanced/self-hosting/faq'],
+		['/docs/system-design/billing-system', '/docs/advanced/system-design/billing-system'],
+		['/blog/how-to-deploy-and-configure-flarum-using-docker', '/products/app-store/flarum'],
+		['/docker', '/docs/getting-started/deploy-docker-image'],
+		['/price', '/pricing/payg'],
+		['/case', '/showcase'],
+		['/docs/guides/fundamentals/create-a-project', '/docs/guides/devbox'],
+		['/docs/guides/fundamentals/release', '/docs/guides/devbox'],
+		['/docs/guides/app-launchpad/add-a-domain', '/docs/guides/app-management'],
+		['/docs/guides/applaunchpad/add-domain', '/docs/guides/app-management'],
+		['/docs/5.0.0/user-guide/app-launchpad/add-domain', '/docs/guides/app-management'],
+		[
+			'/docs/self-hosting/lifecycle-management/quick-start/deploy-kubernetes-cluster',
+			'/docs/advanced/k8s/getting-started/deploy-kubernetes',
+		],
+		[
+			'/docs/advanced/self-hosting/lifecycle-management/advanced-guide/image-build-standardized',
+			'/docs/advanced/k8s/cluster-image/image-build-standardized',
+		],
+		[
+			'/en/docs/5.0.0/developer-guide/lifecycle-management/reference/sealos/commands/exec',
+			'/docs/advanced/k8s/command-reference/sealos-cli/commands/exec',
+		],
+		['/en/docs/5.0.0/user-guide/ai-proxy', '/docs/guides/ai-proxy'],
+		['/en/docs/advanced/k8s/qa', '/docs/advanced/k8s/QA'],
+		['/zh/docs/private-cloud/operations/installation-failed', '/docs/private-cloud/operations/Installation-failed'],
+	];
+	for (const [source, destination] of expectedMappings) {
+		assert.equal(expandedBySource.get(source), destination, `Expected single-hop 301 ${source} -> ${destination}`);
+	}
+	assert.equal(expandedBySource.has('/release'), false, 'Root /release must not be hijacked by fundamentals docs');
+	assert.equal(
+		expandedBySource.has('/create-a-project'),
+		false,
+		'Root /create-a-project must not be hijacked by fundamentals docs',
+	);
+
+	// Bare case-only doc routes must stay out of next.config.ts and resolve case-sensitively in proxy.ts
+	for (const { source, destination } of CASE_SENSITIVE_CANONICAL_REDIRECTS) {
+		assert.equal(
+			expandedBySource.has(source),
+			false,
+			`Case-only bare path ${source} must not be placed in case-insensitive next.config.ts redirects`,
+		);
+		assert.equal(resolveCaseSensitiveCanonicalRedirect(source), destination);
+		assert.equal(resolveCaseSensitiveCanonicalRedirect(destination), null);
+	}
+
+	const expandedCallIdx = nextConfigSource.indexOf('buildLocaleExpandedRedirects(LEGACY_EXACT_REDIRECTS)');
+	const prefixedCallIdx = nextConfigSource.indexOf(
+		'buildLocalePrefixedOnlyRedirects(CASE_SENSITIVE_CANONICAL_REDIRECTS)',
+	);
+	const enCatchAllIdx = nextConfigSource.indexOf("source: '/en/:path*'");
+	assert.ok(
+		expandedCallIdx !== -1 &&
+			prefixedCallIdx !== -1 &&
+			expandedCallIdx < enCatchAllIdx &&
+			prefixedCallIdx < enCatchAllIdx,
+		'Exact legacy redirects must be registered before /en/:path* in next.config.ts',
+	);
+
+	const canonicalCheckIdx = proxySource.indexOf('resolveCaseSensitiveCanonicalRedirect(');
+	const zhStripIdx = proxySource.indexOf("pathname.startsWith('/zh/')");
+	assert.ok(
+		canonicalCheckIdx !== -1 && canonicalCheckIdx < zhStripIdx,
+		'proxy.ts must apply case-sensitive canonical doc redirects before /zh/ stripping',
+	);
 });

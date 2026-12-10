@@ -2,6 +2,12 @@ import NextBundleAnalyzer from '@next/bundle-analyzer';
 import { createMDX } from 'fumadocs-mdx/next';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import {
+	buildLocaleExpandedRedirects,
+	buildLocalePrefixedOnlyRedirects,
+	CASE_SENSITIVE_CANONICAL_REDIRECTS,
+	LEGACY_EXACT_REDIRECTS,
+} from './libs/seo/legacy-redirects';
 
 const LEGACY_BLOG_REDIRECTS: ReadonlyArray<{ source: string; destination: string }> = [
 	{
@@ -363,6 +369,8 @@ const config: NextConfig = {
 					statusCode: 301 as const,
 				},
 			]),
+			...buildLocaleExpandedRedirects(LEGACY_EXACT_REDIRECTS),
+			...buildLocalePrefixedOnlyRedirects(CASE_SENSITIVE_CANONICAL_REDIRECTS),
 			{
 				source: '/en/pricing',
 				destination: '/pricing/payg',
