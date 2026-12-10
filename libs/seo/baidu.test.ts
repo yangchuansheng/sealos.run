@@ -264,6 +264,23 @@ test('#123 unifies open-source and commercial cluster scale copy across private-
 	assert.ok(privateCloudDoc.includes('适合 5 台以下测试集群使用'));
 	assert.ok(privateCloudDoc.includes('商业版集群规模不限'));
 	assert.equal(privateCloudDoc.includes('128台物理机'), false);
+	assert.equal(
+		privateCloudDoc.includes('oss-install.sh'),
+		false,
+		'private-cloud doc must not reference removed 404 oss-install.sh',
+	);
+	assert.equal(privateCloudDoc.includes('```ts'), false, 'private-cloud shell commands must not use ts code fence');
+	assert.equal(
+		privateCloudDoc.includes('ghfast.top'),
+		false,
+		'private-cloud root install doc must not pipe unverified third-party mirrors to bash',
+	);
+	assert.ok(
+		privateCloudDoc.includes(
+			'```bash\ncurl -fsSL https://raw.githubusercontent.com/labring/sealos/main/scripts/cloud/install-v5.1.sh -o /tmp/install-v5.1.sh && bash /tmp/install-v5.1.sh\n```',
+		),
+		'private-cloud doc must provide the verified official download-then-execute install-v5.1.sh bash command',
+	);
 
 	assert.match(
 		featureListDoc,

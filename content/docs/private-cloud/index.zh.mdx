@@ -19,12 +19,13 @@ keywords:
 
 ## 开源版部署
 
-支持一条命令安装 Sealos，仅包含基础底座及 Kite 应用，适合 5 台以下测试集群使用。
+支持一条命令安装 Sealos，仅包含基础底座及 Kite 应用，适合 5 台以下测试集群使用（需在 Linux 服务器上以 `root` 用户执行）：
 
-```ts
-curl https://objectstorageapi.hzh.sealos.run/paxilf30-static/oss-install.sh | bash -s --
-
+```bash
+curl -fsSL https://raw.githubusercontent.com/labring/sealos/main/scripts/cloud/install-v5.1.sh -o /tmp/install-v5.1.sh && bash /tmp/install-v5.1.sh
 ```
+
+如需自定义域名、配置 HTTPS 证书或查看服务器环境要求，请参考 [自托管安装部署指南](/docs/advanced/self-hosting/install)。
 
 ![Sealos开源版](./img/kaiyuanban.jpg)
 

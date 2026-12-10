@@ -9,8 +9,22 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // or the sealos.run host filter silently drops every URL.
 const SITE_URL = 'https://sealos.cn';
 const BAIDU_PUSH_SITE = 'sealos.cn';
-const BAIDU_PUSH_ENDPOINT = 'https://data.zz.baidu.com/urls';
+// Baidu Link Submit officially serves plain HTTP; HTTPS fails TLS hostname verification for data.zz.baidu.com.
+export const BAIDU_PUSH_ENDPOINT = 'http://data.zz.baidu.com/urls';
 export const SITEMAP_URLS = [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/blog/sitemap.xml`];
+
+export function redactBaiduSecrets(text, token) {
+	let sanitized = String(text).replace(/([?&]token=)[^&\s'"]+/gi, '$1[REDACTED]');
+	const trimmed = typeof token === 'string' ? token.trim() : '';
+	if (trimmed) {
+		sanitized = sanitized.replaceAll(trimmed, '[REDACTED]');
+		const encoded = encodeURIComponent(trimmed);
+		if (encoded !== trimmed) {
+			sanitized = sanitized.replaceAll(encoded, '[REDACTED]');
+		}
+	}
+	return sanitized;
+}
 
 export function getBaiduPushToken(env = process.env) {
 	const token = env.BAIDU_PUSH_TOKEN?.trim();
@@ -41,15 +55,16 @@ async function submitBaiduUrls() {
 	});
 
 	const responseText = await response.text();
+	const sanitizedResponseText = redactBaiduSecrets(responseText, token);
 	let result;
 	try {
-		result = JSON.parse(responseText);
+		result = JSON.parse(sanitizedResponseText);
 	} catch {
-		result = responseText;
+		result = sanitizedResponseText;
 	}
 
 	if (!response.ok) {
-		throw new Error(`baidu url submit failed with ${response.status}: ${responseText}`);
+		throw new Error(`baidu url submit failed with ${response.status}: ${sanitizedResponseText}`);
 	}
 
 	return {
@@ -188,7 +203,8 @@ if (isDirectExecution(import.meta.url, process.argv[1])) {
 			console.log(JSON.stringify(result, null, 2));
 		})
 		.catch((error) => {
-			console.error(error instanceof Error ? error.message : String(error));
+			const message = error instanceof Error ? error.message : String(error);
+			console.error(redactBaiduSecrets(message, process.env.BAIDU_PUSH_TOKEN));
 			process.exit(1);
 		});
 }

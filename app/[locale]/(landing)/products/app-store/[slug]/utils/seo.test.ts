@@ -138,4 +138,42 @@ describe('app-store detail seo', () => {
 		assert.equal(kodSoftware?.['screenshot'], undefined);
 		assert.deepEqual(kodSoftware?.['sameAs'], ['https://kodcloud.com/']);
 	});
+
+	test('buildAppDetailJsonLd omits installUrl for circuit-broken templates while keeping SoftwareApplication and BreadcrumbList', () => {
+		for (const variant of [
+			{ slug: 'maibot', templateName: 'maibot', title: 'MaiBot' },
+			{ slug: 'maibot', templateName: 'MaiBot', title: 'MaiBot' },
+			{ slug: 'custom-slug', templateName: 'MaiBot', title: 'MaiBot' },
+		]) {
+			const maibot = makeTemplate({
+				...variant,
+				category: 'ai',
+				github: 'https://github.com/MaiM-with-u/MaiBot',
+				website: 'https://docs.mai-mai.org/',
+			});
+			const graph = buildAppDetailJsonLd(maibot)['@graph'] as Array<Record<string, unknown>>;
+			assert.deepEqual(
+				graph.map((node) => node['@type']),
+				['SoftwareApplication', 'BreadcrumbList'],
+			);
+			const software = graph[0];
+			assert.equal(software && 'installUrl' in software, false, 'circuit-broken template must omit installUrl');
+			assert.equal(software?.['url'], `https://sealos.cn/products/app-store/${variant.slug}`);
+			assert.deepEqual(software?.['sameAs'], [
+				'https://docs.mai-mai.org/',
+				'https://github.com/MaiM-with-u/MaiBot',
+			]);
+		}
+
+		const astrbot = makeTemplate({
+			slug: 'astrbot',
+			templateName: 'astrbot',
+			title: 'AstrBot',
+		});
+		const astrbotGraph = buildAppDetailJsonLd(astrbot)['@graph'] as Array<Record<string, unknown>>;
+		assert.equal(
+			astrbotGraph[0]?.['installUrl'],
+			'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Dastrbot',
+		);
+	});
 });

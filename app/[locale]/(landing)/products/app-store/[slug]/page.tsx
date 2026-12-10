@@ -71,7 +71,8 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
 	]);
 	const relatedTemplates = getRelatedAppStoreTemplates(allTemplates, template, 4);
-	const isCircuitBroken = isCircuitBrokenTemplateSlug(template.slug);
+	const isCircuitBroken =
+		isCircuitBrokenTemplateSlug(template.slug) || isCircuitBrokenTemplateSlug(template.templateName);
 	const templateDeeplink = isCircuitBroken ? null : buildSealosTemplateDeeplink(template.templateName);
 	const downloadsHref = buildDownloadsHrefForIntercept(
 		`/products/app-store/${template.slug}`,

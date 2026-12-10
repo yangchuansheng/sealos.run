@@ -4,6 +4,7 @@ import { buildTemplateDeployUrl } from '@/libs/appstore/helpers';
 import type { AppStoreTemplate } from '@/libs/appstore/types';
 import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
+import { isCircuitBrokenTemplateSlug } from '@/libs/utils/console-links';
 
 const DEFAULT_TEMPLATE_DEPLOY_URL =
 	'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3D<template_name>';
@@ -98,7 +99,11 @@ export function buildAppDetailJsonLd(
 ): Record<string, unknown> {
 	const canonicalUrl = `${SITE_URL}/products/app-store/${template.slug}`;
 	const categoryLabel = APPSTORE_CATEGORY_LABELS[template.category];
-	const installUrl = buildTemplateDeployUrl(templateDeployUrlTemplate, template.templateName);
+	const isCircuitBroken =
+		isCircuitBrokenTemplateSlug(template.slug) || isCircuitBrokenTemplateSlug(template.templateName);
+	const installUrl = isCircuitBroken
+		? undefined
+		: buildTemplateDeployUrl(templateDeployUrlTemplate, template.templateName);
 	const sameAs = [
 		...new Set(
 			[template.website, template.github]
@@ -120,7 +125,7 @@ export function buildAppDetailJsonLd(
 				applicationCategory: categoryLabel,
 				operatingSystem: 'Cloud, Linux, Docker, Kubernetes',
 				url: canonicalUrl,
-				installUrl,
+				...(installUrl ? { installUrl } : {}),
 				...(ogImageUrl ? { image: ogImageUrl } : {}),
 				...(screenshotUrl ? { screenshot: screenshotUrl } : {}),
 				...(sameAs.length > 0 ? { sameAs } : {}),

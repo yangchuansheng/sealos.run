@@ -84,7 +84,7 @@ test('notifySearchEnginesOnBlogPublish submits /blog+articles to IndexNow and ar
 		});
 
 		const baiduReq = requests[2];
-		assert.equal(baiduReq?.url, 'https://data.zz.baidu.com/urls?site=sealos.cn&token=test-baidu-token-1234');
+		assert.equal(baiduReq?.url, 'http://data.zz.baidu.com/urls?site=sealos.cn&token=test-baidu-token-1234');
 		assert.equal(baiduReq?.method, 'POST');
 		assert.equal(baiduReq?.body, 'https://sealos.cn/blog/deploy-n8n\nhttps://sealos.cn/blog/deploy-dify');
 	} finally {
@@ -232,7 +232,7 @@ test('notifySearchEnginesOnBlogPublish logs skipped unconfigured channels, isola
 			async (input) => {
 				if (String(input).includes('baidu.com')) {
 					throw new Error(
-						'fetch failed: https://data.zz.baidu.com/urls?site=sealos.cn&token=dummy-baidu-secret-9999',
+						'fetch failed: http://data.zz.baidu.com/urls?site=sealos.cn&token=dummy-baidu-secret-9999',
 					);
 				}
 				return new Response(JSON.stringify({ d: null }), { status: 200 });
@@ -401,6 +401,10 @@ test('submitStaticSitemapPages supports dry-run, 3-engine push from sitemap-page
 			},
 		});
 		assert.equal(pushCalls.length, 3);
+		assert.ok(
+			pushCalls.some((url) => url.startsWith('http://data.zz.baidu.com/urls?')),
+			'static push must submit Baidu URLs over HTTP',
+		);
 		assert.equal(liveSummary.report?.indexNow.submittedCount, 3);
 		assert.equal(liveSummary.report?.bingWebmaster.submittedCount, 3);
 		assert.equal(liveSummary.report?.baidu.submittedCount, 2);

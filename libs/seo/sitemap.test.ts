@@ -396,13 +396,32 @@ test('Baidu URL submission script collects sealos.cn URLs from both sitemaps, in
 		'Baidu push token must not be hardcoded as a string literal',
 	);
 	assert.ok(baiduSource.includes('env.BAIDU_PUSH_TOKEN'), 'Baidu push script must read BAIDU_PUSH_TOKEN from env');
-	assert.ok(baiduSource.includes('https://data.zz.baidu.com/urls'), 'Baidu push endpoint should use HTTPS');
+	assert.equal(
+		baiduSource.includes('https://data.zz.baidu.com/urls'),
+		false,
+		'Baidu push endpoint must not use HTTPS',
+	);
 
 	const baiduModule = (await import(scriptHref)) as {
+		BAIDU_PUSH_ENDPOINT?: string;
 		SITEMAP_URLS?: string[];
 		getAllSitemapUrls?: (sitemapUrls: string[], fetchImpl?: typeof fetch) => Promise<string[]>;
 		getBaiduPushToken?: (env?: Record<string, string | undefined>) => string;
+		redactBaiduSecrets?: (text: string, token?: string) => string;
 	};
+	assert.equal(
+		baiduModule.BAIDU_PUSH_ENDPOINT,
+		'http://data.zz.baidu.com/urls',
+		'Baidu push runtime endpoint must use HTTP because data.zz.baidu.com fails TLS hostname verification',
+	);
+	assert.ok(typeof baiduModule.redactBaiduSecrets === 'function', 'redactBaiduSecrets must be exported');
+	assert.equal(
+		baiduModule.redactBaiduSecrets?.(
+			'proxy error for http://data.zz.baidu.com/urls?site=sealos.cn&token=tok+123 and tok%2B123',
+			'tok+123',
+		),
+		'proxy error for http://data.zz.baidu.com/urls?site=sealos.cn&token=[REDACTED] and [REDACTED]',
+	);
 	assert.ok(typeof baiduModule.getBaiduPushToken === 'function', 'getBaiduPushToken must be exported');
 	assert.throws(() => baiduModule.getBaiduPushToken?.({}), /BAIDU_PUSH_TOKEN/);
 	assert.equal(baiduModule.getBaiduPushToken?.({ BAIDU_PUSH_TOKEN: ' tok-xyz ' }), 'tok-xyz');

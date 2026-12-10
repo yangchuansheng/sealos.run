@@ -3,7 +3,8 @@ import { SITE_DOMAIN, SITE_URL } from './site.ts';
 
 const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 const BING_WEBMASTER_PUSH_ENDPOINT = 'https://ssl.bing.com/webmaster/api.svc/json/SubmitUrlbatch';
-const BAIDU_PUSH_ENDPOINT = 'https://data.zz.baidu.com/urls';
+// Baidu Link Submit officially serves http://data.zz.baidu.com/urls; https:// fails TLS hostname verification.
+const BAIDU_PUSH_ENDPOINT = 'http://data.zz.baidu.com/urls';
 const SEARCH_PUSH_TIMEOUT_MS = 8_000;
 export const INDEXNOW_MAX_URLS_PER_BATCH = 10_000;
 export const BING_WEBMASTER_MAX_URLS_PER_BATCH = 500;
