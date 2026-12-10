@@ -54,6 +54,7 @@ export async function generateMetadata({
 		postCount: categoryPosts.length,
 		page: parsedPage,
 		locale,
+		latestPostDate: categoryPosts[0]?.date,
 	});
 }
 

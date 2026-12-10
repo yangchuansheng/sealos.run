@@ -88,5 +88,6 @@ export async function generateMetadata(props: DocsParams): Promise<Metadata> {
 		title: page.data.seoTitle ?? page.data.title,
 		description: page.data.seoDescription ?? page.data.description,
 		locale: params.locale,
+		lastModified: page.data.lastModified,
 	});
 }

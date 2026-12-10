@@ -3,6 +3,7 @@ import { ClockCounterIcon, CloudBoxIcon, CubesIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { VerticalDashedLine } from '@/libs/components/VerticalDashedLine';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { buildStaticRouteBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SEALOS_GLOBAL_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { DEVBOX_CREATE_URL } from '@/libs/utils/console-links';
 import { StepsSectionLine } from './components/StepsSectionLine';
@@ -62,6 +63,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 				'max-video-preview': -1,
 			},
 		},
+		other: buildStaticRouteBaiduDateUpdateMeta(PAGE_PATH),
 	};
 }
 

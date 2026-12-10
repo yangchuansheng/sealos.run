@@ -7,6 +7,7 @@ import {
 } from '../compare/constants.ts';
 import { getComparePagePath } from '../compare/registry.ts';
 import type { ComparePageEntry } from '../compare/types.ts';
+import { buildBaiduDateUpdateMeta } from './baidu.ts';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from './site.ts';
 
 export const COMPARE_HUB_CANONICAL_URL = `${SITE_URL}${COMPARE_HUB_PATH}`;
@@ -16,6 +17,7 @@ export function buildCompareCanonicalUrl(slug: string): string {
 }
 
 export function buildCompareHubMetadata(isIndexableLocale: boolean): Metadata {
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(COMPARE_LAST_MODIFIED_ISO);
 	return {
 		metadataBase: new URL(SITE_URL),
 		title: COMPARE_HUB_META.title,
@@ -55,12 +57,14 @@ export function buildCompareHubMetadata(isIndexableLocale: boolean): Metadata {
 				'max-video-preview': -1,
 			},
 		},
+		...(dateUpdateMeta ? { other: dateUpdateMeta } : {}),
 	};
 }
 
 export function buildCompareDetailMetadata(entry: ComparePageEntry, isIndexableLocale: boolean): Metadata {
 	const pathname = getComparePagePath(entry.slug);
 	const canonicalUrl = buildCompareCanonicalUrl(entry.slug);
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(entry.lastModified);
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -101,6 +105,7 @@ export function buildCompareDetailMetadata(entry: ComparePageEntry, isIndexableL
 				'max-video-preview': -1,
 			},
 		},
+		...(dateUpdateMeta ? { other: dateUpdateMeta } : {}),
 	};
 }
 

@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
-import { buildBlogPublishUrls, notifySearchEnginesOnBlogPublish } from './search-push.ts';
+import { parseStaticPagesPushArgs, submitStaticSitemapPages } from '../../scripts/submit-static-pages.ts';
+import {
+	buildBlogPublishUrls,
+	extractSitemapLocUrls,
+	normalizeSearchPushUrls,
+	notifySearchEnginesForUrls,
+	notifySearchEnginesOnBlogPublish,
+} from './search-push.ts';
 
 test('buildBlogPublishUrls builds deduplicated canonical article URLs without duplicating /blog', () => {
 	assert.deepEqual(buildBlogPublishUrls(['post-a', ' post-b ', 'post-a', '/blog/post-c/', '']), [
@@ -242,5 +252,159 @@ test('notifySearchEnginesOnBlogPublish logs skipped unconfigured channels, isola
 		}
 	} finally {
 		console.warn = origWarn;
+	}
+});
+
+test('normalizeSearchPushUrls and extractSitemapLocUrls keep only canonical site HTTPS URLs and reject sitemapindex XML', () => {
+	assert.deepEqual(
+		normalizeSearchPushUrls([
+			'https://sealos.cn/',
+			'https://sealos.cn/downloads',
+			'https://sealos.cn/downloads',
+			'http://sealos.cn/insecure',
+			'https://sealos.io/foreign',
+			'not-a-url',
+			'',
+		]),
+		['https://sealos.cn/', 'https://sealos.cn/downloads'],
+	);
+
+	const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://sealos.cn/</loc></url>
+  <url><loc><![CDATA[https://sealos.cn/compare/zeabur]]></loc></url>
+  <url><loc>https://sealos.cn/products/app-store/dify?a=1&amp;b=2&#38;c=3&#x26;d=4</loc></url>
+  <url><loc>https://evil.example/ignored</loc></url>
+</urlset>`;
+	assert.deepEqual(extractSitemapLocUrls(xml), [
+		'https://sealos.cn/',
+		'https://sealos.cn/compare/zeabur',
+		'https://sealos.cn/products/app-store/dify?a=1&b=2&c=3&d=4',
+	]);
+
+	assert.throws(
+		() =>
+			extractSitemapLocUrls(
+				'<sitemapindex><sitemap><loc>https://sealos.cn/sitemap-pages.xml</loc></sitemap></sitemapindex>',
+			),
+		/Expected a leaf <urlset> sitemap XML/u,
+	);
+});
+
+test('notifySearchEnginesForUrls submits static URLs across all 3 engines with optional per-channel caps', async () => {
+	const indexNowUrls: string[] = [];
+	const bingUrls: string[] = [];
+	const baiduUrls: string[] = [];
+
+	const report = await notifySearchEnginesForUrls(
+		[
+			'https://sealos.cn/',
+			'https://sealos.cn/downloads',
+			'https://sealos.cn/compare/zeabur',
+			'https://sealos.cn/products/app-store/dify',
+		],
+		{
+			INDEXNOW_KEY: 'test-key-static-1234',
+			BING_WEBMASTER_API_KEY: 'test-bing-static-key',
+			BAIDU_PUSH_TOKEN: 'test-baidu-static-tok',
+		},
+		async (input, init) => {
+			const url = String(input);
+			const body = typeof init?.body === 'string' ? init.body : '';
+			if (url.includes('indexnow')) {
+				const parsed = JSON.parse(body) as { urlList: string[] };
+				indexNowUrls.push(...parsed.urlList);
+				return new Response('', { status: 200 });
+			}
+			if (url.includes('bing.com/webmaster')) {
+				const parsed = JSON.parse(body) as { urlList: string[] };
+				bingUrls.push(...parsed.urlList);
+				return new Response(JSON.stringify({ d: null }), { status: 200 });
+			}
+			baiduUrls.push(...body.split('\n'));
+			return new Response(JSON.stringify({ success: body.split('\n').length }), { status: 200 });
+		},
+		{ bingWebmasterMaxUrls: 2, baiduMaxUrls: 3 },
+	);
+
+	assert.equal(report.urls.length, 4);
+	assert.equal(report.indexNow.status, 'ok');
+	assert.equal(report.indexNow.submittedCount, 4);
+	assert.equal(report.bingWebmaster.status, 'ok');
+	assert.equal(report.bingWebmaster.submittedCount, 2);
+	assert.equal(report.baidu.status, 'ok');
+	assert.equal(report.baidu.submittedCount, 3);
+	assert.equal(indexNowUrls.length, 4);
+	assert.equal(bingUrls.length, 2);
+	assert.equal(baiduUrls.length, 3);
+});
+
+test('submitStaticSitemapPages supports dry-run, 3-engine push from sitemap-pages.xml, arg parsing, and fails loud when sitemap file is missing', async () => {
+	const parsedArgs = parseStaticPagesPushArgs(['--dry-run', '--limit', '10', '--baidu-limit', '5'], {
+		BING_SUBMIT_LIMIT: '8',
+	});
+	assert.equal(parsedArgs.dryRun, true);
+	assert.equal(parsedArgs.limit, 10);
+	assert.equal(parsedArgs.baiduLimit, 5);
+	assert.equal(parsedArgs.bingLimit, 8);
+	assert.throws(() => parseStaticPagesPushArgs(['--limit', '0']), /positive integer/u);
+	assert.throws(() => parseStaticPagesPushArgs(['--unknown']), /Unknown argument/u);
+
+	const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sealos-static-push-'));
+	try {
+		const missingPath = path.join(tmpDir, 'missing.xml');
+		await assert.rejects(() => submitStaticSitemapPages({ sitemapPath: missingPath }), /generate:sitemap-pages/u);
+
+		const sitemapPath = path.join(tmpDir, 'sitemap-pages.xml');
+		await fs.writeFile(
+			sitemapPath,
+			`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://sealos.cn/</loc></url>
+  <url><loc>https://sealos.cn/downloads</loc></url>
+  <url><loc>https://sealos.cn/compare/zeabur</loc></url>
+</urlset>`,
+			'utf8',
+		);
+
+		const drySummary = await submitStaticSitemapPages({
+			sitemapPath,
+			dryRun: true,
+			limit: 2,
+			env: { INDEXNOW_KEY: 'valid-indexnow-key-1234', BAIDU_PUSH_TOKEN: 'secret-token-value' },
+			fetchImpl: async () => {
+				throw new Error('dry-run must never issue network calls');
+			},
+		});
+		assert.equal(drySummary.totalSitemapUrls, 3);
+		assert.equal(drySummary.selectedUrls, 2);
+		assert.deepEqual(drySummary.configuredChannels, {
+			indexNow: true,
+			bingWebmaster: false,
+			baidu: true,
+		});
+		assert.equal(JSON.stringify(drySummary).includes('secret-token-value'), false);
+
+		const pushCalls: string[] = [];
+		const liveSummary = await submitStaticSitemapPages({
+			sitemapPath,
+			dryRun: false,
+			baiduLimit: 2,
+			env: {
+				INDEXNOW_KEY: 'valid-indexnow-key-1234',
+				BING_WEBMASTER_API_KEY: 'bing-key-test',
+				BAIDU_PUSH_TOKEN: 'baidu-token-test',
+			},
+			fetchImpl: async (input) => {
+				pushCalls.push(String(input));
+				return new Response(JSON.stringify({ d: null, success: 2 }), { status: 200 });
+			},
+		});
+		assert.equal(pushCalls.length, 3);
+		assert.equal(liveSummary.report?.indexNow.submittedCount, 3);
+		assert.equal(liveSummary.report?.bingWebmaster.submittedCount, 3);
+		assert.equal(liveSummary.report?.baidu.submittedCount, 2);
+	} finally {
+		await fs.rm(tmpDir, { recursive: true, force: true });
 	}
 });

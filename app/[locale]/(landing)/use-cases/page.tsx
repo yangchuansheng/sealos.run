@@ -9,8 +9,10 @@ import { Badge } from '@/libs/components/ui/badge';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { HUB_PATH, SITE_NAME, SITE_URL, USE_CASES_PATH } from '@/libs/seo/deepseek-harness';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL } from '@/libs/seo/site';
+import { getStaticRouteLastModified } from '@/libs/seo/sitemap';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
 import { buildUseCasesIndexJsonLd, USE_CASE_CARDS, USE_CASES_META } from './utils/use-cases.config';
@@ -20,6 +22,7 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(getStaticRouteLastModified(USE_CASES_PATH));
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -59,6 +62,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 				'max-video-preview': -1,
 			},
 		},
+		...(dateUpdateMeta ? { other: dateUpdateMeta } : {}),
 	};
 }
 

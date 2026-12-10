@@ -37,12 +37,12 @@ const STATIC_SITEMAP_ROUTES: ReadonlyArray<{
 	{ path: '/showcase', lastModified: '2026-12-07T23:57:42Z', changeFrequency: 'daily', priority: 0.8 },
 	{ path: '/about-us', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.7 },
 	{ path: '/pricing/payg', lastModified: '2026-12-08T03:44:36Z', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/private-cloud', lastModified: '2026-12-07T23:57:42Z', changeFrequency: 'monthly', priority: 0.8 },
+	{ path: '/private-cloud', lastModified: '2026-12-10T14:30:00Z', changeFrequency: 'monthly', priority: 0.8 },
 	{ path: '/solutions', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.8 },
-	{ path: '/use-cases', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'weekly', priority: 0.8 },
+	{ path: '/use-cases', lastModified: '2026-12-10T14:30:00Z', changeFrequency: 'weekly', priority: 0.8 },
 	{
 		path: '/use-cases/deepseek-harness',
-		lastModified: '2026-12-08T10:12:32Z',
+		lastModified: '2026-12-10T14:30:00Z',
 		changeFrequency: 'weekly',
 		priority: 0.9,
 	},
@@ -66,7 +66,7 @@ const STATIC_SITEMAP_ROUTES: ReadonlyArray<{
 	},
 	{
 		path: '/use-cases/uu-remote-alternative',
-		lastModified: '2026-12-08T10:12:32Z',
+		lastModified: '2026-12-10T14:30:00Z',
 		changeFrequency: 'weekly',
 		priority: 0.8,
 	},
@@ -86,6 +86,20 @@ const STATIC_SITEMAP_ROUTES: ReadonlyArray<{
 	{ path: '/legal/privacy-policy', lastModified: '2026-12-03T06:44:42Z', changeFrequency: 'yearly', priority: 0.3 },
 	{ path: '/legal/cookie-policy', lastModified: '2026-12-03T06:44:42Z', changeFrequency: 'yearly', priority: 0.3 },
 ];
+
+const STATIC_ROUTE_LAST_MODIFIED_MAP: ReadonlyMap<string, string> = new Map(
+	STATIC_SITEMAP_ROUTES.map((route) => [route.path, route.lastModified]),
+);
+
+export function getStaticRouteLastModified(pathname: string): string | undefined {
+	const trimmed = pathname.trim();
+	if (!trimmed) {
+		return undefined;
+	}
+	const withSlash = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+	const normalized = withSlash.length > 1 ? withSlash.replace(/\/+$/u, '') : '/';
+	return STATIC_ROUTE_LAST_MODIFIED_MAP.get(normalized);
+}
 
 function normalizeRoutePath(pathname: string, defaultLocale = 'zh'): string {
 	const withSlash = pathname.startsWith('/') ? pathname : `/${pathname}`;

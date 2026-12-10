@@ -8,6 +8,7 @@ import {
 import { getAppStoreTemplates, getAppStoreTrends } from '@/libs/appstore/utils';
 import { Config } from '@/libs/config';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { buildStaticRouteBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import {
 	DEFAULT_OG_IMAGE,
 	DEFAULT_OG_IMAGE_URL,
@@ -75,6 +76,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 				'max-video-preview': -1,
 			},
 		},
+		other: buildStaticRouteBaiduDateUpdateMeta(PAGE_PATH),
 	};
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { buildBaiduDateUpdateMeta } from '../seo/baidu.ts';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '../seo/site.ts';
 
 export interface DocsBreadcrumbItem {
@@ -30,11 +31,13 @@ export function buildDocsMetadata(input: {
 	title: string;
 	description?: string;
 	locale: string;
+	lastModified?: Date | string;
 }): Metadata {
 	const canonicalPath = input.url.startsWith('/') ? input.url : `/${input.url}`;
 	const description = input.description?.trim();
 	const isIndexableLocale = input.locale.trim().toLowerCase().startsWith('zh');
 	const formattedTitle = formatDocsTitle(input.title);
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(input.lastModified);
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -67,6 +70,7 @@ export function buildDocsMetadata(input: {
 			index: isIndexableLocale,
 			follow: true,
 		},
+		...(dateUpdateMeta ? { other: dateUpdateMeta } : {}),
 	};
 }
 

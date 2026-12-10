@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { buildBlogPageHref, getBlogTotalPages, parseBlogPageParam } from '@/libs/blog/pagination';
 import { getAllPosts } from '@/libs/blog/utils';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import CategoriesAndListSection from '../../sections/CategoriesAndListSection';
 import CTABannerSection from '../../sections/CTABannerSection';
@@ -38,9 +39,10 @@ export async function generateMetadata({
 
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
 	const pagePath = buildBlogPageHref(parsedPage);
-	const title = `Sealos 博客（第 ${parsedPage} 页） - 云原生、Kubernetes、AI 与产品实践 - Sealos`;
+	const title = `Sealos 博客（第 ${parsedPage} 页）- 云原生与 AI 实践 - Sealos`;
 	const description =
 		'Sealos 博客分享云原生、Kubernetes、AI 应用、数据库、运维实践与产品更新，帮助开发者和团队更高效地完成开发、部署与交付。';
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(posts[0]?.date);
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -80,6 +82,7 @@ export async function generateMetadata({
 				'max-video-preview': -1,
 			},
 		},
+		...(dateUpdateMeta ? { other: dateUpdateMeta } : {}),
 	};
 }
 

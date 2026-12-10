@@ -65,7 +65,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 	},
 	highlightColumn: 'none',
 	seo: {
-		title: 'Vercel vs Railway 全面对比（2026）：架构定位、月账单与选型指南 | Sealos',
+		title: 'Vercel vs Railway 对比（2026）：架构与月账单选型 | Sealos',
 		description:
 			'客观对比 Vercel 与 Railway：从 126 节点全球边缘 CDN、Fluid compute 到常驻 Docker 容器、托管数据库与 $5/$20 账单曲线，并在国内直连与人民币按量场景给出 Sealos 参考。',
 		keywords: [

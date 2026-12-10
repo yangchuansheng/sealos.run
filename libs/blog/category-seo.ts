@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { buildBaiduDateUpdateMeta } from '../seo/baidu.ts';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '../seo/site.ts';
 import { buildBlogCategoryPageHref } from './pagination.ts';
 
@@ -100,6 +101,7 @@ export function buildBlogCategoryMetadata(input: {
 	postCount: number;
 	page?: number;
 	locale: string;
+	latestPostDate?: string;
 }): Metadata {
 	const page = input.page ?? 1;
 	const meta = getBlogCategorySeoMeta(input.categorySlug);
@@ -107,6 +109,7 @@ export function buildBlogCategoryMetadata(input: {
 	const title = page > 1 ? `${meta.label}（第 ${page} 页） - Sealos 博客` : meta.title;
 	const description = meta.description;
 	const isIndexable = input.locale.trim().toLowerCase().startsWith('zh') && input.postCount > 0;
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(input.latestPostDate);
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -146,6 +149,7 @@ export function buildBlogCategoryMetadata(input: {
 				'max-video-preview': -1,
 			},
 		},
+		...(dateUpdateMeta ? { other: dateUpdateMeta } : {}),
 	};
 }
 

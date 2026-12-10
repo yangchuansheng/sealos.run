@@ -15,6 +15,9 @@ export type SearchPushOptions = {
 	indexNowBatchSize?: number;
 	bingWebmasterBatchSize?: number;
 	baiduBatchSize?: number;
+	indexNowMaxUrls?: number;
+	bingWebmasterMaxUrls?: number;
+	baiduMaxUrls?: number;
 };
 
 export type SearchPushChannelResult = {
@@ -32,6 +35,83 @@ export type SearchPushReport = {
 	baidu: SearchPushChannelResult;
 };
 
+const XML_ENTITY_MAP: Readonly<Record<string, string>> = {
+	'&amp;': '&',
+	'&lt;': '<',
+	'&gt;': '>',
+	'&quot;': '"',
+	'&apos;': "'",
+};
+
+function decodeXmlEntities(value: string): string {
+	return value
+		.replace(/&(amp|lt|gt|quot|apos);/gu, (entity) => XML_ENTITY_MAP[entity] ?? entity)
+		.replace(/&#x([0-9a-fA-F]+);/gu, (entity, hex: string) => {
+			const codePoint = Number.parseInt(hex, 16);
+			if (
+				!Number.isInteger(codePoint) ||
+				codePoint < 0 ||
+				codePoint > 0x10ffff ||
+				(codePoint >= 0xd800 && codePoint <= 0xdfff)
+			) {
+				return entity;
+			}
+			return String.fromCodePoint(codePoint);
+		})
+		.replace(/&#(\d+);/gu, (entity, dec: string) => {
+			const codePoint = Number.parseInt(dec, 10);
+			if (
+				!Number.isInteger(codePoint) ||
+				codePoint < 0 ||
+				codePoint > 0x10ffff ||
+				(codePoint >= 0xd800 && codePoint <= 0xdfff)
+			) {
+				return entity;
+			}
+			return String.fromCodePoint(codePoint);
+		});
+}
+
+/**
+ * Filter and deduplicate candidate URLs to valid canonical `https://` URLs on `SITE_DOMAIN`.
+ */
+export function normalizeSearchPushUrls(urls: ReadonlyArray<string>): string[] {
+	const normalized: string[] = [];
+	const seen = new Set<string>();
+	for (const raw of urls) {
+		const trimmed = raw.trim();
+		if (!trimmed) continue;
+		let parsed: URL;
+		try {
+			parsed = new URL(trimmed);
+		} catch {
+			continue;
+		}
+		if (parsed.protocol !== 'https:' || parsed.hostname !== SITE_DOMAIN) {
+			continue;
+		}
+		const canonical = parsed.toString();
+		if (seen.has(canonical)) continue;
+		seen.add(canonical);
+		normalized.push(canonical);
+	}
+	return normalized;
+}
+
+/**
+ * Extract canonical site URLs from a leaf `<urlset>` sitemap XML (such as `public/sitemap-pages.xml`).
+ */
+export function extractSitemapLocUrls(xml: string): string[] {
+	if (/<sitemapindex\b/iu.test(xml)) {
+		throw new Error('Expected a leaf <urlset> sitemap XML, received <sitemapindex>');
+	}
+	const locMatches = [...xml.matchAll(/<loc>\s*(?:<!\[CDATA\[([\s\S]*?)\]\]>|([^<]+?))\s*<\/loc>/giu)];
+	const rawUrls = locMatches.map((match) =>
+		(match[1] !== undefined ? match[1] : decodeXmlEntities(match[2] ?? '')).trim(),
+	);
+	return normalizeSearchPushUrls(rawUrls);
+}
+
 export function buildBlogPublishUrls(slugs: ReadonlyArray<string>): string[] {
 	const urls: string[] = [];
 	for (const rawSlug of slugs) {
@@ -43,6 +123,16 @@ export function buildBlogPublishUrls(slugs: ReadonlyArray<string>): string[] {
 		}
 	}
 	return [...new Set(urls)];
+}
+
+function applyMaxUrls(urls: ReadonlyArray<string>, maxUrls: number | undefined): string[] {
+	if (maxUrls === undefined) {
+		return [...urls];
+	}
+	if (!Number.isInteger(maxUrls) || maxUrls < 0) {
+		throw new Error(`maxUrls must be a non-negative integer, received: ${String(maxUrls)}`);
+	}
+	return urls.slice(0, maxUrls);
 }
 
 function chunkUrls(urls: ReadonlyArray<string>, batchSize: number): string[][] {
@@ -252,6 +342,96 @@ async function pushBingWebmaster(
 	};
 }
 
+async function dispatchSearchEnginePush(input: {
+	reportedUrls: string[];
+	indexNowUrls: string[];
+	bingWebmasterUrls: string[];
+	baiduUrls: string[];
+	env: SearchPushEnv;
+	fetchImpl: typeof fetch;
+	options: SearchPushOptions;
+}): Promise<SearchPushReport> {
+	const indexNowBatchUrls = applyMaxUrls(input.indexNowUrls, input.options.indexNowMaxUrls);
+	const bingBatchUrls = applyMaxUrls(input.bingWebmasterUrls, input.options.bingWebmasterMaxUrls);
+	const baiduBatchUrls = applyMaxUrls(input.baiduUrls, input.options.baiduMaxUrls);
+
+	const [indexNow, bingWebmaster, baidu] = await Promise.all([
+		indexNowBatchUrls.length === 0
+			? Promise.resolve<SearchPushChannelResult>({ status: 'skipped', reason: 'no_urls' })
+			: pushIndexNow(
+					indexNowBatchUrls,
+					input.env['INDEXNOW_KEY'],
+					input.fetchImpl,
+					input.options.indexNowBatchSize ?? INDEXNOW_MAX_URLS_PER_BATCH,
+				),
+		bingBatchUrls.length === 0
+			? Promise.resolve<SearchPushChannelResult>({ status: 'skipped', reason: 'no_urls' })
+			: pushBingWebmaster(
+					bingBatchUrls,
+					input.env['BING_WEBMASTER_API_KEY'],
+					input.fetchImpl,
+					input.options.bingWebmasterBatchSize ?? BING_WEBMASTER_MAX_URLS_PER_BATCH,
+				),
+		baiduBatchUrls.length === 0
+			? Promise.resolve<SearchPushChannelResult>({ status: 'skipped', reason: 'no_urls' })
+			: pushBaidu(
+					baiduBatchUrls,
+					input.env['BAIDU_PUSH_TOKEN'],
+					input.fetchImpl,
+					input.options.baiduBatchSize ?? BAIDU_MAX_URLS_PER_BATCH,
+				),
+	]);
+
+	const skippedChannels: string[] = [];
+	if (indexNow.status === 'skipped') {
+		skippedChannels.push(`indexNow (${indexNow.reason ?? 'unconfigured'})`);
+	}
+	if (bingWebmaster.status === 'skipped') {
+		skippedChannels.push(`bingWebmaster (${bingWebmaster.reason ?? 'unconfigured'})`);
+	}
+	if (baidu.status === 'skipped') {
+		skippedChannels.push(`baidu (${baidu.reason ?? 'unconfigured'})`);
+	}
+	if (skippedChannels.length > 0) {
+		console.warn(
+			`[seo/search-push] skipped unconfigured channel(s) for ${input.reportedUrls.length} URL(s): ${skippedChannels.join(', ')}`,
+		);
+	}
+
+	return { urls: input.reportedUrls, indexNow, bingWebmaster, baidu };
+}
+
+/**
+ * Notify Bing IndexNow, Bing Webmaster URL Submission API, and Baidu Push API for an explicit list of canonical
+ * site URLs (for example non-blog static pages extracted from `public/sitemap-pages.xml`).
+ */
+export async function notifySearchEnginesForUrls(
+	urls: ReadonlyArray<string>,
+	env: SearchPushEnv = process.env,
+	fetchImpl: typeof fetch = fetch,
+	options: SearchPushOptions = {},
+): Promise<SearchPushReport> {
+	const canonicalUrls = normalizeSearchPushUrls(urls);
+	if (canonicalUrls.length === 0) {
+		return {
+			urls: [],
+			indexNow: { status: 'skipped', reason: 'no_urls' },
+			bingWebmaster: { status: 'skipped', reason: 'no_urls' },
+			baidu: { status: 'skipped', reason: 'no_urls' },
+		};
+	}
+
+	return dispatchSearchEnginePush({
+		reportedUrls: canonicalUrls,
+		indexNowUrls: canonicalUrls,
+		bingWebmasterUrls: canonicalUrls,
+		baiduUrls: canonicalUrls,
+		env,
+		fetchImpl,
+		options,
+	});
+}
+
 /**
  * Notify Bing IndexNow, Bing Webmaster URL Submission API, and Baidu Push API after blog articles are published.
  * Never throws: unconfigured channels are skipped with a warning log, and push failures never block CMS publishing.
@@ -273,37 +453,13 @@ export async function notifySearchEnginesOnBlogPublish(
 	}
 
 	const indexNowUrls = [`${SITE_URL}/blog`, ...articleUrls];
-	const [indexNow, bingWebmaster, baidu] = await Promise.all([
-		pushIndexNow(
-			indexNowUrls,
-			env['INDEXNOW_KEY'],
-			fetchImpl,
-			options.indexNowBatchSize ?? INDEXNOW_MAX_URLS_PER_BATCH,
-		),
-		pushBingWebmaster(
-			articleUrls,
-			env['BING_WEBMASTER_API_KEY'],
-			fetchImpl,
-			options.bingWebmasterBatchSize ?? BING_WEBMASTER_MAX_URLS_PER_BATCH,
-		),
-		pushBaidu(articleUrls, env['BAIDU_PUSH_TOKEN'], fetchImpl, options.baiduBatchSize ?? BAIDU_MAX_URLS_PER_BATCH),
-	]);
-
-	const skippedChannels: string[] = [];
-	if (indexNow.status === 'skipped') {
-		skippedChannels.push(`indexNow (${indexNow.reason ?? 'unconfigured'})`);
-	}
-	if (bingWebmaster.status === 'skipped') {
-		skippedChannels.push(`bingWebmaster (${bingWebmaster.reason ?? 'unconfigured'})`);
-	}
-	if (baidu.status === 'skipped') {
-		skippedChannels.push(`baidu (${baidu.reason ?? 'unconfigured'})`);
-	}
-	if (skippedChannels.length > 0) {
-		console.warn(
-			`[seo/search-push] skipped unconfigured channel(s) for ${articleUrls.length} URL(s): ${skippedChannels.join(', ')}`,
-		);
-	}
-
-	return { urls: articleUrls, indexNow, bingWebmaster, baidu };
+	return dispatchSearchEnginePush({
+		reportedUrls: articleUrls,
+		indexNowUrls,
+		bingWebmasterUrls: articleUrls,
+		baiduUrls: articleUrls,
+		env,
+		fetchImpl,
+		options,
+	});
 }

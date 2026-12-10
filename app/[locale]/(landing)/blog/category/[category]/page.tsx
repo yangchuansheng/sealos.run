@@ -29,7 +29,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
 	const { locale, category: rawCategory } = await params;
 	const categorySlug = normalizeCategoryParam(rawCategory);
-	const categories = await getAllCategories(locale);
+	const [categories, categoryPosts] = await Promise.all([
+		getAllCategories(locale),
+		getPostsByCategory(categorySlug, locale),
+	]);
 	const matched = categories.find((item) => item.slug === categorySlug);
 	if (!matched) {
 		return {
@@ -42,6 +45,7 @@ export async function generateMetadata({
 		postCount: matched.count,
 		page: 1,
 		locale,
+		latestPostDate: categoryPosts[0]?.date,
 	});
 }
 

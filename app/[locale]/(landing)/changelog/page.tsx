@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getChangelogTotalPages, sliceChangelogReleasesForPage } from '@/libs/changelog/pagination';
 import { getChangelogReleases } from '@/libs/changelog/releases';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import {
 	buildChangelogJsonLd,
 	CHANGELOG_CANONICAL_URL,
@@ -16,8 +17,9 @@ import { ChangelogPageView } from './components/ChangelogPageView';
 export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-	const { locale } = await params;
+	const [{ locale }, releases] = await Promise.all([params, getChangelogReleases()]);
 	const isZh = getPrimaryLocale(locale) === 'zh';
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(releases[0]?.publishedAt);
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -67,6 +69,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		},
 		other: {
 			'sealos-canonical-path': CHANGELOG_PATH,
+			...(dateUpdateMeta ?? {}),
 		},
 	};
 }

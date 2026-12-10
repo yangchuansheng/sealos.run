@@ -8,6 +8,7 @@ import {
 } from '@/libs/changelog/pagination';
 import { getChangelogReleases } from '@/libs/changelog/releases';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import {
 	buildChangelogCanonicalUrl,
 	buildChangelogJsonLd,
@@ -51,6 +52,7 @@ export async function generateMetadata({
 	const pagePath = buildChangelogPageHref(parsedPage);
 	const canonicalUrl = buildChangelogCanonicalUrl(parsedPage);
 	const title = buildChangelogPageTitle(parsedPage);
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(releases[0]?.publishedAt);
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -100,6 +102,7 @@ export async function generateMetadata({
 		},
 		other: {
 			'sealos-canonical-path': pagePath,
+			...(dateUpdateMeta ?? {}),
 		},
 	};
 }

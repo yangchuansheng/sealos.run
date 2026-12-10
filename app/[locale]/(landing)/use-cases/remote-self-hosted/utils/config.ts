@@ -12,6 +12,7 @@ import {
 	USE_CASES_PATH,
 	UU_REMOTE_ALTERNATIVE_PATH,
 } from '@/libs/seo/ad-use-cases';
+import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL } from '@/libs/seo/site';
 import type { TopicPageConfig } from '../../_shared/types';
 
@@ -228,6 +229,7 @@ export const REMOTE_SELF_HOSTED_PAGE_CONFIG: TopicPageConfig = {
 };
 
 export function buildRemoteSelfHostedMetadata(isIndexableLocale: boolean): Metadata {
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(REMOTE_SELF_HOSTED_META.dateModified);
 	return {
 		metadataBase: new URL(SITE_URL),
 		title: REMOTE_SELF_HOSTED_META.title,
@@ -266,6 +268,7 @@ export function buildRemoteSelfHostedMetadata(isIndexableLocale: boolean): Metad
 				'max-video-preview': -1,
 			},
 		},
+		...(dateUpdateMeta ? { other: dateUpdateMeta } : {}),
 	};
 }
 

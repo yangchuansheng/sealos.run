@@ -5,6 +5,7 @@ import { ReleaseNotesBody } from '@/libs/components/ReleaseNotesBody';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import {
 	buildDownloadsJsonLd,
 	DOWNLOADS_CANONICAL_URL,
@@ -27,8 +28,14 @@ const geist = Geist({ subsets: ['latin'], display: 'swap' });
 export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-	const { locale } = await params;
+	const [{ locale }, releaseInfo] = await Promise.all([
+		params,
+		appDownloadsEnabled
+			? getDesktopReleaseInfo()
+			: Promise.resolve<DesktopReleaseInfo>({ downloads: {}, assets: {} }),
+	]);
 	const isZh = getPrimaryLocale(locale) === 'zh';
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(releaseInfo.releaseDate);
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -78,6 +85,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		},
 		other: {
 			'sealos-canonical-path': DOWNLOADS_PATH,
+			...(dateUpdateMeta ?? {}),
 		},
 	};
 }

@@ -14,7 +14,7 @@ const crossdeskBja = calculateRemoteDesktopCost('crossdesk-server', 'bja');
 const trafficGiBBja = getNetworkPricePerGiB('bja');
 
 export const USE_CASES_META = {
-	title: 'Sealos 热门使用场景 — AI 伴侣、开源 Agent 与平滑迁云 5 分钟上线 | Sealos',
+	title: 'Sealos 热门使用场景 — AI Agent 部署与平滑迁云 | Sealos',
 	description:
 		'探索 Sealos Desktop 高频实战场景：从 Zeabur 平滑迁移与替代选型、开源远程桌面（RustDesk / CrossDesk）一键自建、DeepSeek 大肥鱼（AstrBot / MaiBot）24 小时云端托管与本地 HTML 轻应用公网分享。',
 	h1: '用 Sealos Desktop 5 分钟上线高频云端场景',

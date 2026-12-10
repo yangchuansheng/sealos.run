@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { APPSTORE_CATEGORY_LABELS } from '@/libs/appstore/constants';
 import { buildTemplateDeployUrl } from '@/libs/appstore/helpers';
 import type { AppStoreTemplate } from '@/libs/appstore/types';
+import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
 
 const DEFAULT_TEMPLATE_DEPLOY_URL =
@@ -50,6 +51,7 @@ export function buildAppDetailMetadata(template: AppStoreTemplate, locale: strin
 	const description = buildAppDetailMetaDescription(template);
 	const isIndexableLocale = locale.trim().toLowerCase().startsWith('zh');
 	const ogImageUrl = template.screenshot ? `${SITE_URL}/appstore/og/${template.slug}.jpg` : undefined;
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(template.updatedAt);
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -86,6 +88,7 @@ export function buildAppDetailMetadata(template: AppStoreTemplate, locale: strin
 				'max-video-preview': -1,
 			},
 		},
+		...(dateUpdateMeta ? { other: dateUpdateMeta } : {}),
 	};
 }
 

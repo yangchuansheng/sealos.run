@@ -15,6 +15,7 @@ import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { getTranslations } from '@/libs/i18n/server';
+import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL, serializeJsonLd } from '@/libs/seo/site';
 import { resolveBlogConversionTarget } from '@/libs/utils/console-links';
@@ -65,6 +66,7 @@ export async function generateMetadata({
 			: undefined;
 	const ogImages = rasterThumb ? [{ url: rasterThumb, alt: post.title || SITE_NAME }] : [DEFAULT_OG_IMAGE];
 	const twitterImage = rasterThumb ?? DEFAULT_OG_IMAGE_URL;
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(post.date);
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -106,6 +108,7 @@ export async function generateMetadata({
 				'max-video-preview': -1,
 			},
 		},
+		...(dateUpdateMeta ? { other: dateUpdateMeta } : {}),
 	};
 }
 

@@ -14,6 +14,7 @@ import {
 	ZEABUR_ALTERNATIVE_DISCLAIMER,
 	ZEABUR_ALTERNATIVE_PATH,
 } from '@/libs/seo/ad-use-cases';
+import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { ZEABUR_MIGRATION_PATH } from '@/libs/seo/migrate-from-zeabur';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL } from '@/libs/seo/site';
 import type { TopicPageConfig } from '../../_shared/types';
@@ -296,6 +297,7 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 };
 
 export function buildZeaburAlternativeMetadata(isIndexableLocale: boolean): Metadata {
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(ZEABUR_ALTERNATIVE_META.dateModified);
 	return {
 		metadataBase: new URL(SITE_URL),
 		title: ZEABUR_ALTERNATIVE_META.title,
@@ -334,6 +336,7 @@ export function buildZeaburAlternativeMetadata(isIndexableLocale: boolean): Meta
 				'max-video-preview': -1,
 			},
 		},
+		...(dateUpdateMeta ? { other: dateUpdateMeta } : {}),
 	};
 }
 

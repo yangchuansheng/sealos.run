@@ -11,6 +11,7 @@ import {
 	UU_REMOTE_ALTERNATIVE_DISCLAIMER,
 	UU_REMOTE_ALTERNATIVE_PATH,
 } from '@/libs/seo/ad-use-cases';
+import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL } from '@/libs/seo/site';
 import type { TopicPageConfig } from '../../_shared/types';
 
@@ -48,10 +49,10 @@ const sharedStorageText =
 const trafficPerGiB = formatCny(getNetworkPricePerGiB(REGION_ID));
 
 export const UU_REMOTE_ALTERNATIVE_META = {
-	title: '寻找 UU 远程开源替代？RustDesk 与 CrossDesk 自建路径对比 | Sealos',
+	title: 'UU 远程开源替代：RustDesk 与 CrossDesk 自建对比 | Sealos',
 	description: `想寻找 UU 远程的开源自建替代方案？从客户端形态、服务端架构（hbbs/hbbr vs 信令/Coturn/Web 后台）、公网端口与按量费用全面对比 RustDesk 与 CrossDesk，在 Sealos 领 ¥${ZEABUR_CREDIT_CNY} 体验金先用两台设备实测。`,
 	datePublished: '2026-12-07',
-	dateModified: '2026-12-07',
+	dateModified: '2026-12-10',
 } as const;
 
 export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
@@ -365,6 +366,7 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 };
 
 export function buildUuRemoteAlternativeMetadata(isIndexableLocale: boolean): Metadata {
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(UU_REMOTE_ALTERNATIVE_META.dateModified);
 	return {
 		metadataBase: new URL(SITE_URL),
 		title: UU_REMOTE_ALTERNATIVE_META.title,
@@ -403,6 +405,7 @@ export function buildUuRemoteAlternativeMetadata(isIndexableLocale: boolean): Me
 				'max-video-preview': -1,
 			},
 		},
+		...(dateUpdateMeta ? { other: dateUpdateMeta } : {}),
 	};
 }
 

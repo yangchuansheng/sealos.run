@@ -44,7 +44,7 @@ export const COMPARE_VERCEL_ENTRY: ComparePageEntry = {
 	},
 	highlightColumn: 'left',
 	seo: {
-		title: 'Sealos vs Vercel 全面对比（2026）：架构边界、国内访问与月账单对照 | Sealos',
+		title: 'Sealos vs Vercel 对比（2026）：国内访问与月账单对照 | Sealos',
 		description: `Vercel 擅长全球 126 个边缘节点的静态站与 Next.js 预览流；Sealos 聚焦全栈常驻容器、同内网托管数据库、国内直连节点与人民币按量计费（北京区全栈含端口 ${fullstackBja.formattedMonthly}）。逐项对照帮你避开选型盲区。`,
 		keywords: [
 			'Sealos vs Vercel',

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { buildStaticRouteBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_URL } from '@/libs/seo/site';
 import { DATABASE_CREATE_URL } from '@/libs/utils/console-links';
 import { CapsSection } from './sections/CapsSection';
@@ -53,6 +54,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 				'max-video-preview': -1,
 			},
 		},
+		other: buildStaticRouteBaiduDateUpdateMeta(PAGE_PATH),
 	};
 }
 

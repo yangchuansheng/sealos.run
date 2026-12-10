@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
+import { buildStaticRouteBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { parseAuthConfig, parsePhoneLoginConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { buildBoardPage } from '@/libs/showcase/board';
@@ -75,6 +76,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 				'max-video-preview': -1,
 			},
 		},
+		other: buildStaticRouteBaiduDateUpdateMeta('/showcase'),
 	};
 }
 

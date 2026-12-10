@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { calculateZeaburTierCost, ZEABUR_CREDIT_CNY } from '@/libs/pricing/migrate-from-zeabur';
 import { formatEstimatedMonthlyPrice, MONTHLY_HOURS, unitPricesByRegion } from '@/libs/pricing/payg-prices';
+import { buildStaticRouteBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { ComparisonSection } from './sections/ComparisonSection';
 import { CTASection } from './sections/CTASection';
@@ -54,6 +55,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 				'max-video-preview': -1,
 			},
 		},
+		other: buildStaticRouteBaiduDateUpdateMeta(PAGE_PATH),
 	};
 }
 

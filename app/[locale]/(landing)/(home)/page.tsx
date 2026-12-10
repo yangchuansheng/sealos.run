@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Geist } from 'next/font/google';
+import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SEALOS_GLOBAL_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
+import { getStaticRouteLastModified } from '@/libs/seo/sitemap';
 import { DownloadContent } from '../downloads/sections/DownloadContent';
 import { DafeiyuCampaignBanner } from './components/DafeiyuCampaignBanner';
 
@@ -48,6 +50,7 @@ export const metadata: Metadata = {
 			'max-video-preview': -1,
 		},
 	},
+	other: buildBaiduDateUpdateMeta(getStaticRouteLastModified('/')),
 };
 
 const jsonLd = {

@@ -45,7 +45,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 	},
 	highlightColumn: 'left',
 	seo: {
-		title: 'Sealos vs Zeabur 全面对比（2026）：停服迁出、托管能力与月账单对照 | Sealos',
+		title: 'Sealos vs Zeabur 对比（2026）：停服迁出与月账单对照 | Sealos',
 		description: `Zeabur 云服务将于 2026 年 12 月 31 日永久停服。本文从全托管体验、Zeabur OSS 自运维边界、国内与新加坡节点、托管数据库及按量月账单（北京区轻量含端口 ${liteBja.formattedMonthly}）逐项对比 Sealos 与 Zeabur。`,
 		keywords: ['Sealos vs Zeabur', 'Zeabur 替代', 'Zeabur 停服迁移', 'Zeabur OSS 对比', '全栈云部署平台'],
 	},

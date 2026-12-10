@@ -4,6 +4,7 @@ import { ArchitectureBoxIcon, FramedCheckIcon, MoreIcon, SealosBoxIcon } from '@
 import { Icon } from '@/libs/components/ui/icon';
 import { VerticalDashedLine } from '@/libs/components/VerticalDashedLine';
 import { Config } from '@/libs/config';
+import { buildStaticRouteBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { FeaturesSectionWrapper } from '../(home)/components/FeaturesSectionWrapper';
@@ -74,6 +75,7 @@ export const metadata: Metadata = {
 			'max-video-preview': -1,
 		},
 	},
+	other: buildStaticRouteBaiduDateUpdateMeta(PAGE_PATH),
 };
 
 const jsonLd = {
