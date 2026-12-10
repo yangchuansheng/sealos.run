@@ -138,6 +138,10 @@ export const Config = (() => {
 								url: '/downloads',
 							},
 							{
+								textI18nKey: t('components.footer.menuItems.resources.links.changelog'),
+								url: '/changelog',
+							},
+							{
 								textI18nKey: t('components.footer.menuItems.resources.links.docs'),
 								url: '/docs',
 							},

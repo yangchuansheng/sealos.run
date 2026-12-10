@@ -1,6 +1,6 @@
 import { DESKTOP_DOWNLOAD_FEED_BASE_URL } from './desktop-download-feed';
 
-const desktopDownloadManifestUrl = (manifest: 'latest-mac.yml' | 'latest.yml') =>
+const desktopDownloadManifestUrl = (manifest: 'latest-mac.yml' | 'latest.yml' | 'latest-release-notes.md') =>
 	new URL(manifest, DESKTOP_DOWNLOAD_FEED_BASE_URL).toString();
 
 const desktopDownloadAssetUrl = (relativeUrl: string) =>
@@ -20,11 +20,22 @@ export interface DesktopInstallerAsset {
 	releaseDate?: string;
 }
 
+export interface DesktopReleaseNoteSection {
+	heading: string;
+	items: string[];
+}
+
+export interface DesktopReleaseNotes {
+	title?: string;
+	sections: DesktopReleaseNoteSection[];
+}
+
 export interface DesktopReleaseInfo {
 	downloads: DesktopDownloads;
 	assets: Partial<Record<DesktopDownloadKey, DesktopInstallerAsset>>;
 	version?: string;
 	releaseDate?: string;
+	releaseNotes?: DesktopReleaseNotes;
 }
 
 export interface DirectDesktopDownloadItem {
@@ -208,29 +219,105 @@ export function formatReleaseDateZh(iso?: string): string | undefined {
 	return match[1];
 }
 
-const fetchManifest = async (manifest: 'latest-mac.yml' | 'latest.yml') => {
-	const response = await fetch(desktopDownloadManifestUrl(manifest), {
-		next: { revalidate: MANIFEST_REVALIDATE_SECONDS },
-		signal: AbortSignal.timeout(5000),
+export function parseReleaseNotesMarkdown(markdown: string): DesktopReleaseNotes | undefined {
+	if (!markdown.trim()) return undefined;
+	let title: string | undefined;
+	const sections: DesktopReleaseNoteSection[] = [];
+	let currentSection: DesktopReleaseNoteSection | null = null;
+
+	for (const rawLine of markdown.split(/\r?\n/)) {
+		const trimmed = rawLine.trim();
+		if (!trimmed) continue;
+
+		const h1Match = /^#\s+(.+)$/.exec(trimmed);
+		if (h1Match?.[1] && !title) {
+			title = h1Match[1].trim();
+			continue;
+		}
+
+		const headingMatch = /^#{2,3}\s+(.+)$/.exec(trimmed);
+		if (headingMatch?.[1]) {
+			currentSection = { heading: headingMatch[1].trim(), items: [] };
+			sections.push(currentSection);
+			continue;
+		}
+
+		const bulletMatch = /^[-*]\s+(.+)$/.exec(trimmed);
+		if (bulletMatch?.[1]) {
+			if (!currentSection) {
+				currentSection = { heading: '更新内容', items: [] };
+				sections.push(currentSection);
+			}
+			currentSection.items.push(bulletMatch[1].trim());
+			continue;
+		}
+
+		if (currentSection && currentSection.items.length > 0) {
+			const lastIndex = currentSection.items.length - 1;
+			const prev = currentSection.items[lastIndex] ?? '';
+			const separator = /[A-Za-z0-9`)]$/.test(prev) && /^[A-Za-z0-9`(]/.test(trimmed) ? ' ' : '';
+			currentSection.items[lastIndex] = `${prev}${separator}${trimmed}`;
+		}
+	}
+
+	const nonEmptySections = sections.filter((section) => section.items.length > 0);
+	if (nonEmptySections.length === 0) return undefined;
+
+	return {
+		...(title ? { title } : {}),
+		sections: nonEmptySections,
+	};
+}
+
+const MANIFEST_FETCH_TIMEOUT_MS = 5000;
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+	return new Promise<T>((resolve, reject) => {
+		const timer = setTimeout(() => reject(new Error(`Request timed out after ${timeoutMs}ms`)), timeoutMs);
+		promise.then(
+			(value) => {
+				clearTimeout(timer);
+				resolve(value);
+			},
+			(error) => {
+				clearTimeout(timer);
+				reject(error);
+			},
+		);
 	});
+}
+
+const fetchManifest = async (manifest: 'latest-mac.yml' | 'latest.yml' | 'latest-release-notes.md') => {
+	// Next.js 16 strips init.signal during stale background ISR revalidation, so pair
+	// AbortSignal.timeout with an explicit Promise timeout bound.
+	const response = await withTimeout(
+		fetch(desktopDownloadManifestUrl(manifest), {
+			next: { revalidate: MANIFEST_REVALIDATE_SECONDS },
+			signal: AbortSignal.timeout(MANIFEST_FETCH_TIMEOUT_MS),
+		}),
+		MANIFEST_FETCH_TIMEOUT_MS,
+	);
 	if (!response.ok) {
 		return '';
 	}
-	return response.text();
+	return withTimeout(response.text(), MANIFEST_FETCH_TIMEOUT_MS);
 };
 
 /**
  * Resolve direct installer links and official release metadata (version, releaseDate,
- * file size, SHA-512) from the desktop release feed manifests.
+ * file size, SHA-512, and release notes) from the desktop release feed manifests.
  * Missing or unreachable feeds leave fields unset instead of fabricating fallback data.
  */
 export async function getDesktopReleaseInfo(): Promise<DesktopReleaseInfo> {
 	// One unreachable feed must not fail the whole page SSR: fetch rejections
 	// (timeout, DNS) degrade that source to an empty manifest so only its own
 	// download buttons show the retry hint. Non-2xx already degrades in fetchManifest.
-	const manifests = await Promise.allSettled([fetchManifest('latest-mac.yml'), fetchManifest('latest.yml')]).then(
-		(results) => results.map((result) => (result.status === 'fulfilled' ? result.value : '')),
-	);
+	const [macManifest, winManifest, releaseNotesRaw] = await Promise.allSettled([
+		fetchManifest('latest-mac.yml'),
+		fetchManifest('latest.yml'),
+		fetchManifest('latest-release-notes.md'),
+	]).then((results) => results.map((result) => (result.status === 'fulfilled' ? result.value : '')));
+	const manifests = [macManifest ?? '', winManifest ?? ''];
 	const downloads: DesktopDownloads = {};
 	const assets: Partial<Record<DesktopDownloadKey, DesktopInstallerAsset>> = {};
 	let version: string | undefined;
@@ -254,11 +341,14 @@ export async function getDesktopReleaseInfo(): Promise<DesktopReleaseInfo> {
 		}
 	}
 
+	const releaseNotes = parseReleaseNotesMarkdown(releaseNotesRaw ?? '');
+
 	return {
 		downloads,
 		assets,
 		...(version ? { version } : {}),
 		...(releaseDate ? { releaseDate } : {}),
+		...(releaseNotes ? { releaseNotes } : {}),
 	};
 }
 

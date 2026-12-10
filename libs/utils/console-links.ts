@@ -69,6 +69,8 @@ export function resolveBlogConversionTarget(post: BlogConversionPostInput): Blog
 			utmContent: slug,
 		});
 
+	// Retain `napcat` strictly as an inbound slug/keyword matcher so readers landing on
+	// historical or NapCat-alternative articles are routed to the compliant AstrBot template.
 	if (
 		post.isDafeiyuSpoke ||
 		/\bastrbot\b|大肥鱼|napcat|deepseek-(?:whale|bot)|qq\s*(?:机器人|bot)/iu.test(haystack)
@@ -137,6 +139,6 @@ export function resolveBlogConversionTarget(post: BlogConversionPostInput): Blog
 		trackTemplateSlug: slug,
 		primaryCtaLabel: '网页端免费注册部署',
 		headline: '打开浏览器就能上线，注册实名赠 ¥10',
-		summary: '无需先装客户端，直接从 300+ 开源模板一键启动；也可下载 Sealos Desktop 桌面端。',
+		summary: '无需先装客户端，直接从 300+ 开源模板一键启动；也可下载 Sealos。',
 	};
 }

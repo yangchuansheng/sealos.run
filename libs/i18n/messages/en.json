@@ -214,7 +214,8 @@
 				"resources": {
 					"title": "资源",
 					"links": {
-						"downloads": "桌面端下载",
+						"downloads": "下载 Sealos",
+						"changelog": "更新日志",
 						"docs": "文档",
 						"blog": "博客",
 						"useCases": "使用场景",

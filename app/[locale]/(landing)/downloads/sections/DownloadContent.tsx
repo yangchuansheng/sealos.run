@@ -126,7 +126,7 @@ export async function DownloadContent() {
 					))}
 					<div className={cn(styles['scenario'], styles['scenarioSummary'])}>
 						<p>
-							来用 Sealos Desktop <strong>自然语言描述，直接上线，以及后续的一切运维。</strong> Agent
+							来用 Sealos <strong>自然语言描述，直接上线，以及后续的一切运维。</strong> Agent
 							会自动创建项目依赖的所有资源—模型的 API
 							Key、数据库、缓存、对象存储，帮你一键上线、持续运维。
 						</p>
@@ -137,7 +137,7 @@ export async function DownloadContent() {
 			<DownloadDeepseekBanner />
 
 			<section className={cn(styles['section'], styles['container'])}>
-				<SectionTitle title='为什么是桌面端？'>
+				<SectionTitle title='为什么选择 Sealos？'>
 					环境安装交给 AI，让内置 Agent 与云端协作，无缝承接本地代码以及其他 Agent 写出的项目。
 				</SectionTitle>
 				<div className={cn(styles['threeColumns'], styles['desktopColumns'])}>
@@ -220,7 +220,7 @@ export async function DownloadContent() {
 
 			<section className={cn(styles['section'], styles['container'], styles['specialistSection'])}>
 				<SectionTitle title='为什么不直接用通用 Agent？'>
-					Codex、Claude Code、千问办公、豆包工作，它们是优秀的通用 Agent，但 Sealos Desktop 做的是另一件事。
+					Codex、Claude Code、千问办公、豆包工作，它们是优秀的通用 Agent，但 Sealos 做的是另一件事。
 				</SectionTitle>
 				<div className={cn(styles['threeColumns'], styles['specialistColumns'])}>
 					{specialistBenefits.map((item, index) => {
@@ -397,7 +397,7 @@ export async function DownloadContent() {
 					aria-hidden='true'
 				/>
 				<SectionTitle title='你的下一个业务，一句话上线'>
-					下载 Sealos Desktop，让 Agent 负责上线与运维，你专注业务本身。
+					下载 Sealos，让 Agent 负责上线与运维，你专注业务本身。
 				</SectionTitle>
 				<DownloadButtons
 					downloads={downloads}
@@ -426,7 +426,7 @@ export async function DownloadContent() {
 						{
 							tag: '平滑迁移',
 							title: '从 Zeabur 迁移到 Sealos',
-							summary: '用桌面端 Agent 一句 Prompt 迁移容器与数据库，按量计费更省心。',
+							summary: '用内置 Agent 一句 Prompt 迁移容器与数据库，按量计费更省心。',
 							href: '/use-cases/migrate-from-zeabur',
 						},
 						{
@@ -438,7 +438,7 @@ export async function DownloadContent() {
 						{
 							tag: 'AI 实战',
 							title: 'DeepSeek AI 机器人 24 小时云端托管',
-							summary: '覆盖 OpenClaw、AstrBot、DeepSeek Harness 与 NapCat，免挂本地电脑持久化运行。',
+							summary: '覆盖 OpenClaw、AstrBot 与 DeepSeek Harness，免挂本地电脑持久化运行。',
 							href: '/use-cases/deepseek-harness',
 						},
 						{

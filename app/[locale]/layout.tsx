@@ -7,6 +7,7 @@ import type React from 'react';
 import { AcquisitionObserver } from '@/libs/components/AcquisitionObserver';
 import { ClarityAnalytics } from '@/libs/components/ClarityAnalytics';
 import { RybbitAnalytics } from '@/libs/components/RybbitAnalytics';
+import { WebConsoleInterceptModal } from '@/libs/components/WebConsoleInterceptModal';
 import { i18nUIProvider } from '@/libs/i18n/fumadocs';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { readClarityProjectId, readVerificationEnv } from '@/libs/seo/runtime-config';
@@ -182,6 +183,7 @@ export default async function RootLayout({ children, params }: Props) {
 				<NextIntlClientProvider>
 					<ClarityAnalytics projectId={clarityProjectId} />
 					<AcquisitionObserver clarityEnabled={Boolean(clarityProjectId)} />
+					<WebConsoleInterceptModal />
 					<RybbitAnalytics />
 					<RootProvider
 						i18n={i18nUIProvider(actualLocale)}

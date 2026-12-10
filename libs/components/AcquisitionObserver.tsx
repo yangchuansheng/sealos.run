@@ -22,6 +22,10 @@ const ALLOWED_CUSTOM_EVENTS = new Set<string>([
 	'template_click',
 	'console_click',
 	'migration_prompt_copy',
+	'desktop_modal_shown',
+	'desktop_modal_download_click',
+	'desktop_modal_deeplink_click',
+	'desktop_modal_web_continue',
 ]);
 const ALLOWED_CLICK_TRACK_EVENTS = new Set<string>(['cta_click', 'template_click', 'console_click']);
 const RESERVED_RYBBIT_KEYS = new Set<string>([

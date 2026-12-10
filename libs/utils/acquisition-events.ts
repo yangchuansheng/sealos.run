@@ -1,6 +1,14 @@
 export const ACQUISITION_TRACK_EVENT = 'sealos:track';
 
-export type AcquisitionTrackEventName = 'cta_click' | 'template_click' | 'console_click' | 'migration_prompt_copy';
+export type AcquisitionTrackEventName =
+	| 'cta_click'
+	| 'template_click'
+	| 'console_click'
+	| 'migration_prompt_copy'
+	| 'desktop_modal_shown'
+	| 'desktop_modal_download_click'
+	| 'desktop_modal_deeplink_click'
+	| 'desktop_modal_web_continue';
 
 export interface AcquisitionTrackDetail {
 	name: AcquisitionTrackEventName;

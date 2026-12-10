@@ -6,7 +6,7 @@ export const USE_CASES_PATH = '/use-cases';
 export const HUB_PATH = '/use-cases/deepseek-harness';
 export const HUB_CANONICAL_URL = `${SITE_URL}${HUB_PATH}`;
 
-export const GEO_DEFINITION_BLOCK = `通过 Sealos Desktop 部署 DeepSeek 大肥鱼，可从应用模板一键部署 AstrBot（v4.29.4）、DeepSeek Harness（v0.2.2-rc.5）或 MaiBot（v1.4.5），并由内置 Agent 辅助接 QQ、装插件与挂载记忆数据库，北京区${ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY}，电脑关机 24 小时在线。`;
+export const GEO_DEFINITION_BLOCK = `通过 Sealos 云端部署 DeepSeek 大肥鱼，可从应用模板一键部署 AstrBot（v4.29.4）或 DeepSeek Harness（v0.2.2-rc.5），并由内置 Agent 辅助对接 QQ 官方开放平台、飞书、Telegram 等合规渠道、装插件与挂载记忆数据库，北京区${ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY}，电脑关机 24 小时在线。`;
 
 export const DAFEIYU_TEMPLATE_SLUGS = ['astrbot', 'maibot'] as const;
 
@@ -43,13 +43,13 @@ export const SPOKE_ARTICLES: readonly SpokeArticleMeta[] = [
 	{
 		slug: 'deploy-deepseek-qq-bot-astrbot-napcat',
 		url: '/blog/deploy-deepseek-qq-bot-astrbot-napcat',
-		stage: '02 实操 · QQ 接入',
-		shortLabel: '02 AstrBot + NapCat 接 QQ',
-		title: '大肥鱼怎么接入 QQ？5 分钟用 Sealos Desktop 部署 AstrBot + NapCat',
-		seoTitle: '大肥鱼怎么接入 QQ？免挂电脑 5 分钟用 Sealos Desktop 部署 AstrBot + NapCat 保姆级教程',
+		stage: '02 实操 · 合规多渠道接入',
+		shortLabel: '02 实操 · QQ 官方与多渠道接入',
+		title: '大肥鱼怎么接入 QQ？AstrBot 合规多渠道云端部署（含 NapCat 停更替代）',
+		seoTitle: '大肥鱼怎么接入 QQ？免挂电脑用 Sealos 云端部署 AstrBot 合规多渠道教程（含 NapCat 停更替代）',
 		summary:
-			'完整保姆级实操：AstrBot v4.29.4 模板初始化、同 Canvas 追加 NapCat 联通 QQ、配置 DeepSeek API 及 MaiBot v1.4.5 备选路径。',
-		keywords: ['AstrBot', 'NapCat', 'QQ 接入'],
+			'客观说明 NapCat 已停更不可用，提供完整合规替代实操：一键部署 AstrBot v4.29.4 模板，接入 QQ 官方开放平台、飞书与 Telegram 渠道并配置 DeepSeek API。',
+		keywords: ['AstrBot', 'QQ 官方机器人', 'NapCat 替代'],
 		readingTime: 10,
 	},
 	{
@@ -72,8 +72,8 @@ export const SPOKE_ARTICLES: readonly SpokeArticleMeta[] = [
 		title: '养大肥鱼一个月多少钱？本地电脑 vs 旧手机 vs 云服务器 vs Sealos 实测对比',
 		seoTitle: '养大肥鱼一个月多少钱？本地电脑 vs 安卓旧手机 vs 云服务器 vs Sealos 云端实测对比',
 		summary:
-			'拆清云端算力费与 DeepSeek API 白饭钱，横评四种挂机方案与三大框架（DSH / AstrBot / MaiBot），给出北京/广东/杭州区四档透明明细。',
-		keywords: ['养大肥鱼多少钱', 'AstrBot vs MaiBot', '按量付费'],
+			'拆清云端算力费与 DeepSeek API 白饭钱，横评四种挂机方案与主流框架（DeepSeek Harness / AstrBot），给出北京/广东/杭州区四档透明明细。',
+		keywords: ['养大肥鱼多少钱', 'AstrBot 托管成本', '按量付费'],
 		readingTime: 8,
 	},
 	{

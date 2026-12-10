@@ -203,6 +203,21 @@ const config: NextConfig = {
 				statusCode: 301,
 			},
 			{
+				source: '/changelog/page/1',
+				destination: '/changelog',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/changelog/page/1',
+				destination: '/changelog',
+				statusCode: 301,
+			},
+			{
+				source: '/en/changelog/page/1',
+				destination: '/changelog',
+				statusCode: 301,
+			},
+			{
 				source: '/blog/category/:category/page/1',
 				destination: '/blog/category/:category',
 				statusCode: 301,

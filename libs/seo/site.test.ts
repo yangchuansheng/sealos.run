@@ -2223,9 +2223,8 @@ test('exact legacy 301 allowlist maps every target to real docs/templates with z
 
 test('desktop release manifest parser extracts version, releaseDate, size, and SHA-512 without fabricating missing fields', async () => {
 	registerTsxTestHooks();
-	const { parseManifestReleaseInfo, formatInstallerFileSize, formatReleaseDateZh } = await import(
-		'../utils/desktop-downloads.ts'
-	);
+	const { parseManifestReleaseInfo, parseReleaseNotesMarkdown, formatInstallerFileSize, formatReleaseDateZh } =
+		await import('../utils/desktop-downloads.ts');
 
 	const macManifest = [
 		'version: 0.10.12',
@@ -2270,137 +2269,299 @@ test('desktop release manifest parser extracts version, releaseDate, size, and S
 	assert.equal(emptyParsed.releaseDate, undefined);
 	assert.equal(formatInstallerFileSize(undefined), undefined);
 	assert.equal(formatReleaseDateZh('not-a-date'), undefined);
+
+	const notes = parseReleaseNotesMarkdown(
+		[
+			'# Sealos 0.10.12',
+			'',
+			'### 账号与集群凭据',
+			'- 适配 1 小时短效会话 kubeconfig：自动静默续期。',
+			'  切换 Workspace 时优先采用最新凭据。',
+			'',
+			'### 修复',
+			'- 补齐 `api.<可用区域名>:443` 外部网关归一化。',
+		].join('\n'),
+	);
+	assert.deepEqual(notes, {
+		title: 'Sealos 0.10.12',
+		sections: [
+			{
+				heading: '账号与集群凭据',
+				items: ['适配 1 小时短效会话 kubeconfig：自动静默续期。切换 Workspace 时优先采用最新凭据。'],
+			},
+			{
+				heading: '修复',
+				items: ['补齐 `api.<可用区域名>:443` 外部网关归一化。'],
+			},
+		],
+	});
+	assert.equal(parseReleaseNotesMarkdown('   '), undefined);
 });
 
 test('standalone /downloads page satisfies SSR, canonical, hreflang, JSON-LD, sitemap, and copy gates', async () => {
-	registerTsxTestHooks();
-	const [
-		{ buildDownloadsJsonLd, DOWNLOADS_CANONICAL_URL, DOWNLOADS_FAQS, DOWNLOADS_META },
-		{ buildSitemapEntries, renderSitemapUrlsetXml },
-		{ DownloadsPlatformCards },
-	] = await Promise.all([
-		import('./downloads.ts'),
-		import('./sitemap.ts'),
-		import('../../app/[locale]/(landing)/downloads/components/DownloadsPlatformCards.tsx'),
-	]);
+	const tsxHooks = registerTsxTestHooks({ stubNavigation: true });
+	try {
+		const [
+			{ buildDownloadsJsonLd, DOWNLOADS_CANONICAL_URL, DOWNLOADS_FAQS, DOWNLOADS_META },
+			{ buildSitemapEntries, renderSitemapUrlsetXml },
+			{ DownloadsPlatformCards },
+		] = await Promise.all([
+			import('./downloads.ts'),
+			import('./sitemap.ts'),
+			import('../../app/[locale]/(landing)/downloads/components/DownloadsPlatformCards.tsx'),
+		]);
 
-	const [pageSource, cardsSource, nextConfigSource] = await Promise.all([
-		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/page.tsx'), 'utf8'),
-		fs.readFile(
-			path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadsPlatformCards.tsx'),
-			'utf8',
-		),
-		fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8'),
-	]);
+		const [pageSource, cardsSource, nextConfigSource] = await Promise.all([
+			fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/page.tsx'), 'utf8'),
+			fs.readFile(
+				path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadsPlatformCards.tsx'),
+				'utf8',
+			),
+			fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8'),
+		]);
 
-	assert.ok(pageSource.includes('export const revalidate = 300;'), '/downloads must stay ISR-cacheable');
-	assert.equal(pageSource.includes('searchParams'), false, '/downloads must not await searchParams on server');
-	assert.equal(
-		pageSource.includes('云操作系统') ||
-			cardsSource.includes('云操作系统') ||
-			DOWNLOADS_META.description.includes('云操作系统'),
-		false,
-		'/downloads copy must not use forbidden term 云操作系统',
-	);
-	const generatedSitemapXml = renderSitemapUrlsetXml(
-		buildSitemapEntries({
-			siteUrl: SITE_URL,
-			docsPages: [],
-			blogPosts: [],
-			appStoreTemplates: [],
-		}),
-	);
-	assert.ok(
-		generatedSitemapXml.includes('<loc>https://sealos.cn/downloads</loc>'),
-		'STATIC_SITEMAP_ROUTES must emit /downloads in sitemap XML',
-	);
-
-	// All 7 non-/zh/downloads redirect variants must point single-hop to /downloads in next.config.ts
-	// (/zh/downloads -> /downloads is handled by proxy.ts so next-intl internal rewrite /downloads -> /zh/downloads never loops)
-	assert.equal(
-		nextConfigSource.includes("source: '/zh/downloads'"),
-		false,
-		'/zh/downloads must stay out of next.config.ts to avoid next-intl rewrite loop',
-	);
-	for (const source of [
-		'/en/downloads',
-		'/download',
-		'/zh/download',
-		'/en/download',
-		'/desktop',
-		'/zh/desktop',
-		'/en/desktop',
-	]) {
-		const pattern = new RegExp(
-			`source:\\s*'${source.replace('/', '\\/')}'\\s*,\\s*destination:\\s*'\\/downloads'\\s*,\\s*statusCode:\\s*301`,
+		assert.ok(pageSource.includes('export const revalidate = 300;'), '/downloads must stay ISR-cacheable');
+		assert.equal(pageSource.includes('searchParams'), false, '/downloads must not await searchParams on server');
+		assert.equal(
+			pageSource.includes('云操作系统') ||
+				cardsSource.includes('云操作系统') ||
+				DOWNLOADS_META.description.includes('云操作系统'),
+			false,
+			'/downloads copy must not use forbidden term 云操作系统',
 		);
-		assert.ok(pattern.test(nextConfigSource), `Expected single-hop 301 ${source} -> /downloads in next.config.ts`);
+		const downloadsCopyText = [
+			DOWNLOADS_META.title,
+			DOWNLOADS_META.description,
+			DOWNLOADS_META.h1,
+			DOWNLOADS_META.lead,
+			...DOWNLOADS_FAQS.flatMap((faq) => [faq.question, faq.answer]),
+		].join('\n');
+		assert.equal(
+			/Desktop|桌面端|桌面版/i.test(downloadsCopyText),
+			false,
+			'/downloads user-facing metadata and FAQ copy must not emphasize Desktop/桌面端',
+		);
+		assert.equal(DOWNLOADS_META.h1, '下载 Sealos', '/downloads H1 must simply say 下载 Sealos');
+		const generatedSitemapXml = renderSitemapUrlsetXml(
+			buildSitemapEntries({
+				siteUrl: SITE_URL,
+				docsPages: [],
+				blogPosts: [],
+				appStoreTemplates: [],
+			}),
+		);
+		assert.ok(
+			generatedSitemapXml.includes('<loc>https://sealos.cn/downloads</loc>'),
+			'STATIC_SITEMAP_ROUTES must emit /downloads in sitemap XML',
+		);
+
+		// All 7 non-/zh/downloads redirect variants must point single-hop to /downloads in next.config.ts
+		// (/zh/downloads -> /downloads is handled by proxy.ts so next-intl internal rewrite /downloads -> /zh/downloads never loops)
+		assert.equal(
+			nextConfigSource.includes("source: '/zh/downloads'"),
+			false,
+			'/zh/downloads must stay out of next.config.ts to avoid next-intl rewrite loop',
+		);
+		for (const source of [
+			'/en/downloads',
+			'/download',
+			'/zh/download',
+			'/en/download',
+			'/desktop',
+			'/zh/desktop',
+			'/en/desktop',
+		]) {
+			const pattern = new RegExp(
+				`source:\\s*'${source.replace('/', '\\/')}'\\s*,\\s*destination:\\s*'\\/downloads'\\s*,\\s*statusCode:\\s*301`,
+			);
+			assert.ok(
+				pattern.test(nextConfigSource),
+				`Expected single-hop 301 ${source} -> /downloads in next.config.ts`,
+			);
+		}
+
+		const jsonLdWithRelease = buildDownloadsJsonLd({ version: '0.10.12', releaseDate: '2026-12-10' });
+		const softwareNode = jsonLdWithRelease['@graph'].find(
+			(item) => (item as { '@type'?: string })['@type'] === 'SoftwareApplication',
+		) as Record<string, unknown> | undefined;
+		const faqNode = jsonLdWithRelease['@graph'].find(
+			(item) => (item as { '@type'?: string })['@type'] === 'FAQPage',
+		) as { mainEntity?: unknown[] } | undefined;
+		assert.equal(softwareNode?.['url'], DOWNLOADS_CANONICAL_URL);
+		assert.equal(softwareNode?.['name'], 'Sealos');
+		assert.equal(softwareNode?.['softwareVersion'], '0.10.12');
+		assert.equal(softwareNode?.['datePublished'], '2026-12-10');
+		assert.equal(faqNode?.mainEntity?.length, DOWNLOADS_FAQS.length);
+
+		const jsonLdWithoutRelease = buildDownloadsJsonLd({});
+		const bareSoftwareNode = jsonLdWithoutRelease['@graph'].find(
+			(item) => (item as { '@type'?: string })['@type'] === 'SoftwareApplication',
+		) as Record<string, unknown> | undefined;
+		assert.equal(
+			'softwareVersion' in (bareSoftwareNode ?? {}),
+			false,
+			'Must not fabricate softwareVersion when absent',
+		);
+
+		assert.equal(DOWNLOADS_FAQS.length, 4, '/downloads must keep the 4 streamlined FAQs');
+		assert.equal(
+			DOWNLOADS_FAQS.some((faq) => /无法验证|安全提醒/.test(faq.question)),
+			false,
+			'Removed security-warning FAQ must stay deleted',
+		);
+		assert.equal(
+			DOWNLOADS_FAQS.find((faq) => faq.question.includes('Linux'))?.answer,
+			'暂不支持，目前仅提供 macOS（Apple 芯片 / Intel）与 Windows（64 位）版本。',
+			'Linux FAQ answer must directly state not supported yet without extra tangents',
+		);
+		assert.ok(pageSource.includes('<HeroDemo />'), '/downloads must reuse homepage HeroDemo interactive animation');
+
+		const html = renderToStaticMarkup(
+			React.createElement(DownloadsPlatformCards, {
+				enabled: true,
+				h1: DOWNLOADS_META.h1,
+				lead: DOWNLOADS_META.lead,
+				preview: React.createElement('div', { 'data-testid': 'hero-demo-slot' }),
+				releaseInfo: {
+					version: '0.10.12',
+					releaseDate: '2026-12-10T00:15:07+08:00',
+					downloads: {
+						macArm64:
+							'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg',
+						macX64: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-x64.dmg',
+						windows:
+							'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-win-x64.exe',
+					},
+					assets: {
+						macArm64: {
+							key: 'macArm64',
+							url: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg',
+							fileName: 'Sealos-0.10.12-mac-arm64.dmg',
+							sha512: '2T6DkLeXntU+ULSJaxzLPkezmT0GEa9eqN4rpKBxrX0IluRz8RAe4KHsXqiOSVFv60fIvjEMgQ/XWCfwUgb7hw==',
+							size: 186207869,
+						},
+						macX64: {
+							key: 'macX64',
+							url: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-x64.dmg',
+							fileName: 'Sealos-0.10.12-mac-x64.dmg',
+						},
+						windows: {
+							key: 'windows',
+							url: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-win-x64.exe',
+							fileName: 'Sealos-0.10.12-win-x64.exe',
+						},
+					},
+				},
+			}),
+		);
+		assert.ok(html.includes('Sealos-0.10.12-mac-arm64.dmg'), 'SSR must include macOS Apple Silicon .dmg link');
+		assert.ok(html.includes('Sealos-0.10.12-mac-x64.dmg'), 'SSR must include macOS Intel .dmg link');
+		assert.ok(html.includes('Sealos-0.10.12-win-x64.exe'), 'SSR must include Windows .exe link');
+		assert.ok(html.includes('data-desktop-download=""'), 'SSR links must carry data-desktop-download for handoff');
+		assert.ok(html.includes('data-track-label="downloads_card_mac_arm64"'), 'SSR links must carry track labels');
+		assert.ok(
+			html.includes('data-track-label="downloads_card_mac_x64"'),
+			'SSR secondary links must include Intel Mac',
+		);
+		assert.ok(
+			html.includes('data-track-label="downloads_card_windows"'),
+			'SSR secondary links must include Windows',
+		);
+		assert.ok(
+			html.includes('aria-controls="downloads-version-matrix"') && html.includes('全部安装包'),
+			'Sealos-native /downloads must include collapsible unified release matrix',
+		);
+		assert.ok(
+			html.includes('首次下载登录并完成实名，赠') && html.includes('¥10') && html.includes('余额'),
+			'Hero welcome credit line must clearly state download, login, real-name, and ¥10 balance',
+		);
+		assert.equal(
+			/Sealos Desktop|桌面端|桌面版/i.test(html),
+			false,
+			'Rendered downloads component must not mention Sealos Desktop/桌面端',
+		);
+		assert.equal(
+			/cloud\.sealos\.run|Start in web|网页端|网页版/i.test(`${html}\n${pageSource}\n${cardsSource}`),
+			false,
+			'/downloads page must not expose any web console entry',
+		);
+		assert.equal(html.includes('177.6 MB'), false, '/downloads must not render installer file sizes');
+		assert.ok(pageSource.includes("id='changelog'"), '/downloads must include official changelog section');
+		assert.ok(pageSource.includes("href='/changelog'"), '/downloads changelog must link internally to /changelog');
+		assert.equal(
+			pageSource.includes('github.com/sealox/sealox-releases'),
+			false,
+			'/downloads must not redirect release notes out to GitHub',
+		);
+		assert.ok(
+			html.includes('2T6DkLeXntU+ULSJaxzLPkezmT0GEa9eqN4rpKBxrX0IluRz8RAe4KHsXqiOSVFv60fIvjEMgQ/XWCfwUgb7hw=='),
+		);
+	} finally {
+		tsxHooks.deregister();
 	}
+});
 
-	const jsonLdWithRelease = buildDownloadsJsonLd({ version: '0.10.12', releaseDate: '2026-12-10' });
-	const softwareNode = jsonLdWithRelease['@graph'].find(
-		(item) => (item as { '@type'?: string })['@type'] === 'SoftwareApplication',
-	) as Record<string, unknown> | undefined;
-	const faqNode = jsonLdWithRelease['@graph'].find((item) => (item as { '@type'?: string })['@type'] === 'FAQPage') as
-		| { mainEntity?: unknown[] }
-		| undefined;
-	assert.equal(softwareNode?.['url'], DOWNLOADS_CANONICAL_URL);
-	assert.equal(softwareNode?.['softwareVersion'], '0.10.12');
-	assert.equal(softwareNode?.['datePublished'], '2026-12-10');
-	assert.equal(faqNode?.mainEntity?.length, DOWNLOADS_FAQS.length);
+test('DownloadContent and Dafeiyu spoke navigation cards contain zero NapCat deployment endorsements, MaiBot promos, or Sealos Desktop wording', async (t) => {
+	const tsxHooks = registerTsxTestHooks();
+	t.after(() => tsxHooks.deregister());
 
-	const jsonLdWithoutRelease = buildDownloadsJsonLd({});
-	const bareSoftwareNode = jsonLdWithoutRelease['@graph'].find(
-		(item) => (item as { '@type'?: string })['@type'] === 'SoftwareApplication',
-	) as Record<string, unknown> | undefined;
+	const [
+		{ GEO_DEFINITION_BLOCK, SPOKE_ARTICLES },
+		downloadContentSource,
+		consoleLinksSource,
+		llmsSource,
+		changelogViewSource,
+	] = await Promise.all([
+		import('./deepseek-harness.ts'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/sections/DownloadContent.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/utils/console-links.ts'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/seo/llms.ts'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/changelog/components/ChangelogPageView.tsx'), 'utf8'),
+	]);
+
+	assert.equal(/napcat/i.test(downloadContentSource), false, 'DownloadContent.tsx must not endorse defunct NapCat');
 	assert.equal(
-		'softwareVersion' in (bareSoftwareNode ?? {}),
+		/Sealos Desktop|桌面端|桌面版/i.test(downloadContentSource),
 		false,
-		'Must not fabricate softwareVersion when absent',
+		'DownloadContent.tsx visible copy must not emphasize Sealos Desktop/桌面端',
+	);
+	assert.equal(
+		/Sealos Desktop|桌面端|桌面版|MaiBot/i.test(llmsSource),
+		false,
+		'llms.ts must not emphasize Sealos Desktop/桌面端 or promote circuit-broken MaiBot',
+	);
+	assert.equal(
+		/<main\b/i.test(changelogViewSource),
+		false,
+		'ChangelogPageView must not nest a duplicate <main> inside (landing)/layout.tsx',
 	);
 
-	const html = renderToStaticMarkup(
-		React.createElement(DownloadsPlatformCards, {
-			enabled: true,
-			releaseInfo: {
-				version: '0.10.12',
-				releaseDate: '2026-12-10T00:15:07+08:00',
-				downloads: {
-					macArm64:
-						'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg',
-					macX64: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-x64.dmg',
-					windows:
-						'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-win-x64.exe',
-				},
-				assets: {
-					macArm64: {
-						key: 'macArm64',
-						url: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg',
-						fileName: 'Sealos-0.10.12-mac-arm64.dmg',
-						sha512: '2T6DkLeXntU+ULSJaxzLPkezmT0GEa9eqN4rpKBxrX0IluRz8RAe4KHsXqiOSVFv60fIvjEMgQ/XWCfwUgb7hw==',
-						size: 186207869,
-					},
-					macX64: {
-						key: 'macX64',
-						url: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-mac-x64.dmg',
-						fileName: 'Sealos-0.10.12-mac-x64.dmg',
-					},
-					windows: {
-						key: 'windows',
-						url: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.12/Sealos-0.10.12-win-x64.exe',
-						fileName: 'Sealos-0.10.12-win-x64.exe',
-					},
-				},
-			},
-		}),
+	const spoke2 = SPOKE_ARTICLES.find((item) => item.slug === 'deploy-deepseek-qq-bot-astrbot-napcat');
+	assert.ok(spoke2, 'Spoke 2 must keep its canonical slug/URL to avoid broken links');
+	assert.equal(spoke2.url, '/blog/deploy-deepseek-qq-bot-astrbot-napcat');
+
+	const visibleSpokeText = [
+		GEO_DEFINITION_BLOCK,
+		...SPOKE_ARTICLES.flatMap((article) => [
+			article.stage,
+			article.shortLabel,
+			article.title,
+			article.seoTitle,
+			article.summary,
+			...article.keywords,
+		]),
+	].join('\n');
+
+	assert.equal(/Sealos Desktop/i.test(visibleSpokeText), false, 'Dafeiyu cards must not say Sealos Desktop');
+	assert.equal(/MaiBot/i.test(visibleSpokeText), false, 'Dafeiyu cards must not promote circuit-broken MaiBot');
+	assert.equal(
+		/部署\s*AstrBot\s*\+\s*NapCat|追加\s*NapCat|NapCat\s*接\s*QQ|NapCat\s*联通/i.test(visibleSpokeText),
+		false,
+		'Dafeiyu cards must not promote deploying defunct NapCat',
 	);
-	assert.ok(html.includes('Sealos-0.10.12-mac-arm64.dmg'), 'SSR must include macOS Apple Silicon .dmg link');
-	assert.ok(html.includes('Sealos-0.10.12-mac-x64.dmg'), 'SSR must include macOS Intel .dmg link');
-	assert.ok(html.includes('Sealos-0.10.12-win-x64.exe'), 'SSR must include Windows .exe link');
-	assert.ok(html.includes('data-desktop-download=""'), 'SSR links must carry data-desktop-download for handoff');
-	assert.ok(html.includes('data-track-label="downloads_card_mac_arm64"'), 'SSR links must carry track labels');
-	assert.ok(html.includes('177.6 MB'), 'SSR must display live file size');
-	assert.ok(
-		html.includes('2T6DkLeXntU+ULSJaxzLPkezmT0GEa9eqN4rpKBxrX0IluRz8RAe4KHsXqiOSVFv60fIvjEMgQ/XWCfwUgb7hw=='),
+	assert.equal(
+		/Sealos Desktop|桌面端/i.test(consoleLinksSource),
+		false,
+		'console-links.ts visible summaries must not emphasize Sealos Desktop/桌面端',
 	);
 });
