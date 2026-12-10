@@ -3,10 +3,10 @@
 import { useSearchParams } from 'next/navigation';
 import React from 'react';
 import downloadStyles from '@/app/[locale]/(landing)/downloads/sections/DownloadContent.module.css';
-import { CheckIcon } from '@/assets/icons';
+import { CheckIcon, ChevronDownIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
-import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
+import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { renderHighlightedPriceText } from '../../_shared/highlight-price-text';
 import { copyToClipboard } from '../utils/clipboard';
 import { buildInviteHandoffHref, buildShareCopyPayload, parseValidInviteCode } from '../utils/invite';
@@ -92,15 +92,60 @@ export function HeroActionClient({
 	inviteRewardLine,
 }: HeroActionClientProps) {
 	const [copied, setCopied] = React.useState(false);
+	const [macMenuOpen, setMacMenuOpen] = React.useState(false);
 	const [clientInviteCode, setClientInviteCode] = React.useState<string | null>(null);
+	const wrapperRef = React.useRef<HTMLDivElement>(null);
+	const triggerRef = React.useRef<HTMLButtonElement>(null);
+	const lastPointerType = React.useRef<string>('');
 	const resetTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const closeTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const cancelClose = () => clearTimeout(closeTimer.current);
+	const openOnMouseHover = (event: React.PointerEvent) => {
+		if (event.pointerType !== 'mouse') return;
+		cancelClose();
+		setMacMenuOpen(true);
+	};
+	const scheduleClose = (event: React.PointerEvent) => {
+		if (event.pointerType !== 'mouse') return;
+		cancelClose();
+		closeTimer.current = setTimeout(() => setMacMenuOpen(false), 250);
+	};
+	const closeOnBlurOutside = (event: React.FocusEvent) => {
+		if (!wrapperRef.current?.contains(event.relatedTarget as Node | null)) {
+			setMacMenuOpen(false);
+		}
+	};
 
 	React.useEffect(() => () => clearTimeout(resetTimer.current), []);
+	React.useEffect(() => () => clearTimeout(closeTimer.current), []);
+	React.useEffect(() => {
+		if (!macMenuOpen) return;
+		const handlePointerDown = (event: PointerEvent) => {
+			if (!wrapperRef.current?.contains(event.target as Node)) {
+				setMacMenuOpen(false);
+			}
+		};
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') {
+				const shouldRestoreFocus = wrapperRef.current?.contains(document.activeElement);
+				setMacMenuOpen(false);
+				if (shouldRestoreFocus) {
+					triggerRef.current?.focus();
+				}
+			}
+		};
+		document.addEventListener('pointerdown', handlePointerDown);
+		document.addEventListener('keydown', handleKeyDown);
+		return () => {
+			document.removeEventListener('pointerdown', handlePointerDown);
+			document.removeEventListener('keydown', handleKeyDown);
+		};
+	}, [macMenuOpen]);
 
 	const activeInviteHref = clientInviteCode ? buildInviteHandoffHref(clientInviteCode) : inviteHandoffHref;
 	const activeShareCopyPayload = clientInviteCode ? buildShareCopyPayload(clientInviteCode) : shareCopyPayload;
 	const activeRewardLine = activeInviteHref && inviteRewardLine ? inviteRewardLine : rewardLine;
-	const directDownloads = getDirectDesktopDownloadItems(downloads);
+	const macUrl = downloads.macArm64 ?? downloads.macX64;
 
 	const handleCopy = async () => {
 		const ok = await copyToClipboard(activeShareCopyPayload);
@@ -118,19 +163,102 @@ export function HeroActionClient({
 			<div className={downloadStyles['downloadButtons']}>
 				{activeInviteHref ? (
 					<Link href={activeInviteHref}>领取邀请礼并下载</Link>
-				) : directDownloads.length > 0 ? (
-					directDownloads.map((item) => (
-						<a
-							key={item.key}
-							href={item.href}
-							download
-							data-desktop-download=''
-							aria-label={`${item.label}下载`}
-						>
-							<PlatformIcon platform={item.platform} />
-							{item.label}
-						</a>
-					))
+				) : macUrl || downloads.windows ? (
+					<>
+						{macUrl && (
+							<div
+								ref={wrapperRef}
+								className={downloadStyles['macDownloadWrapper']}
+								data-open={macMenuOpen ? 'true' : 'false'}
+							>
+								<button
+									ref={triggerRef}
+									type='button'
+									aria-label='Mac 版下载，选择芯片'
+									aria-haspopup='menu'
+									aria-expanded={macMenuOpen}
+									onPointerEnter={openOnMouseHover}
+									onPointerLeave={scheduleClose}
+									onBlur={closeOnBlurOutside}
+									onPointerDown={(event) => {
+										lastPointerType.current = event.pointerType;
+										if (event.pointerType === 'mouse') {
+											cancelClose();
+											setMacMenuOpen(true);
+										}
+									}}
+									onClick={() => {
+										if (lastPointerType.current === 'mouse') {
+											lastPointerType.current = '';
+											return;
+										}
+										lastPointerType.current = '';
+										cancelClose();
+										setMacMenuOpen((open) => !open);
+									}}
+								>
+									<PlatformIcon platform='mac' />
+									Mac 版下载
+									<Icon
+										src={ChevronDownIcon}
+										className={`size-4 ${downloadStyles['macDownloadChevron']}`}
+										aria-hidden
+									/>
+								</button>
+								<div
+									role='menu'
+									aria-label='选择 Mac 芯片版本'
+									aria-hidden={!macMenuOpen}
+									className={downloadStyles['macDownloadMenu']}
+									onPointerEnter={openOnMouseHover}
+									onPointerLeave={scheduleClose}
+									onBlur={closeOnBlurOutside}
+								>
+									{[
+										{ label: 'Apple 芯片', url: downloads.macArm64 },
+										{ label: 'Intel 芯片', url: downloads.macX64 },
+									].map(({ label, url }) =>
+										url ? (
+											<a
+												key={label}
+												role='menuitem'
+												tabIndex={macMenuOpen ? 0 : -1}
+												href={url}
+												download
+												data-desktop-download=''
+												className={downloadStyles['macDownloadItem']}
+												onClick={() => setMacMenuOpen(false)}
+											>
+												{label}
+											</a>
+										) : (
+											<span
+												key={label}
+												role='menuitem'
+												aria-disabled='true'
+												tabIndex={-1}
+												className={downloadStyles['macDownloadItemDisabled']}
+											>
+												{label}
+												<span>暂不可用</span>
+											</span>
+										),
+									)}
+								</div>
+							</div>
+						)}
+						{downloads.windows && (
+							<a
+								href={downloads.windows}
+								download
+								data-desktop-download=''
+								aria-label='Windows 版下载'
+							>
+								<PlatformIcon platform='windows' />
+								Windows 版下载
+							</a>
+						)}
+					</>
 				) : (
 					<Link href='/'>下载 Sealos Desktop</Link>
 				)}

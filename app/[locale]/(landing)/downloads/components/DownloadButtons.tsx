@@ -1,6 +1,9 @@
 'use client';
 
 import { Tooltip } from 'radix-ui';
+import React from 'react';
+import { ChevronDownIcon } from '@/assets/icons';
+import { Icon } from '@/libs/components/ui/icon';
 import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import styles from '../sections/DownloadContent.module.css';
 
@@ -72,6 +75,51 @@ export function DownloadButtons({
 		align === 'start'
 			? `${styles['downloadControls']} ${styles['downloadControlsStart']}`
 			: styles['downloadControls'];
+	const [macMenuOpen, setMacMenuOpen] = React.useState(false);
+	const wrapperRef = React.useRef<HTMLDivElement>(null);
+	const triggerRef = React.useRef<HTMLButtonElement>(null);
+	const lastPointerType = React.useRef<string>('');
+	const closeTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const cancelClose = () => clearTimeout(closeTimer.current);
+	const openOnMouseHover = (event: React.PointerEvent) => {
+		if (event.pointerType !== 'mouse') return;
+		cancelClose();
+		setMacMenuOpen(true);
+	};
+	const scheduleClose = (event: React.PointerEvent) => {
+		if (event.pointerType !== 'mouse') return;
+		cancelClose();
+		closeTimer.current = setTimeout(() => setMacMenuOpen(false), 250);
+	};
+	const closeOnBlurOutside = (event: React.FocusEvent) => {
+		if (!wrapperRef.current?.contains(event.relatedTarget as Node | null)) {
+			setMacMenuOpen(false);
+		}
+	};
+	React.useEffect(() => () => clearTimeout(closeTimer.current), []);
+	React.useEffect(() => {
+		if (!macMenuOpen) return;
+		const handlePointerDown = (event: PointerEvent) => {
+			if (!wrapperRef.current?.contains(event.target as Node)) {
+				setMacMenuOpen(false);
+			}
+		};
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') {
+				const shouldRestoreFocus = wrapperRef.current?.contains(document.activeElement);
+				setMacMenuOpen(false);
+				if (shouldRestoreFocus) {
+					triggerRef.current?.focus();
+				}
+			}
+		};
+		document.addEventListener('pointerdown', handlePointerDown);
+		document.addEventListener('keydown', handleKeyDown);
+		return () => {
+			document.removeEventListener('pointerdown', handlePointerDown);
+			document.removeEventListener('keydown', handleKeyDown);
+		};
+	}, [macMenuOpen]);
 	if (!enabled) {
 		return (
 			<div className={controlsClassName}>
@@ -111,27 +159,87 @@ export function DownloadButtons({
 	return (
 		<div className={controlsClassName}>
 			<div className={styles['downloadButtons']}>
-				{downloads.macArm64 && (
-					<a
-						href={downloads.macArm64}
-						download
-						data-desktop-download=''
-						aria-label='Mac (Apple 芯片) 版下载'
+				{macUrl && (
+					<div
+						ref={wrapperRef}
+						className={styles['macDownloadWrapper']}
+						data-open={macMenuOpen ? 'true' : 'false'}
 					>
-						<DownloadPlatformIcon platform='Mac' />
-						Mac (Apple 芯片)
-					</a>
-				)}
-				{downloads.macX64 && (
-					<a
-						href={downloads.macX64}
-						download
-						data-desktop-download=''
-						aria-label='Mac (Intel) 版下载'
-					>
-						<DownloadPlatformIcon platform='Mac' />
-						Mac (Intel)
-					</a>
+						<button
+							ref={triggerRef}
+							type='button'
+							aria-label='Mac 版下载，选择芯片'
+							aria-haspopup='menu'
+							aria-expanded={macMenuOpen}
+							onPointerEnter={openOnMouseHover}
+							onPointerLeave={scheduleClose}
+							onBlur={closeOnBlurOutside}
+							onPointerDown={(event) => {
+								lastPointerType.current = event.pointerType;
+								if (event.pointerType === 'mouse') {
+									cancelClose();
+									setMacMenuOpen(true);
+								}
+							}}
+							onClick={() => {
+								if (lastPointerType.current === 'mouse') {
+									lastPointerType.current = '';
+									return;
+								}
+								lastPointerType.current = '';
+								cancelClose();
+								setMacMenuOpen((open) => !open);
+							}}
+						>
+							<DownloadPlatformIcon platform='Mac' />
+							Mac 版下载
+							<Icon
+								src={ChevronDownIcon}
+								className={`size-4 ${styles['macDownloadChevron']}`}
+								aria-hidden
+							/>
+						</button>
+						<div
+							role='menu'
+							aria-label='选择 Mac 芯片版本'
+							aria-hidden={!macMenuOpen}
+							className={styles['macDownloadMenu']}
+							onPointerEnter={openOnMouseHover}
+							onPointerLeave={scheduleClose}
+							onBlur={closeOnBlurOutside}
+							onClick={() => setMacMenuOpen(false)}
+						>
+							{[
+								{ label: 'Apple 芯片', url: downloads.macArm64 },
+								{ label: 'Intel 芯片', url: downloads.macX64 },
+							].map(({ label, url }) =>
+								url ? (
+									<a
+										key={label}
+										role='menuitem'
+										tabIndex={macMenuOpen ? 0 : -1}
+										href={url}
+										download
+										data-desktop-download=''
+										className={styles['macDownloadItem']}
+									>
+										{label}
+									</a>
+								) : (
+									<span
+										key={label}
+										role='menuitem'
+										aria-disabled='true'
+										tabIndex={-1}
+										className={styles['macDownloadItemDisabled']}
+									>
+										{label}
+										<span>暂不可用</span>
+									</span>
+								),
+							)}
+						</div>
+					</div>
 				)}
 				{downloads.windows && (
 					<a

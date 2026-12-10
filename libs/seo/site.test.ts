@@ -1757,6 +1757,14 @@ test('P0-3 (#111) exposes SSR .dmg/.exe direct links sitewide and desktop CTAs o
 		downloadButtonsHtml.includes('data-desktop-download=""') && downloadButtonsHtml.includes('download=""'),
 		'DownloadButtons SSR anchors must declare download and data-desktop-download for AcquisitionObserver',
 	);
+	assert.ok(
+		downloadButtonsHtml.includes('Mac 版下载') &&
+			downloadButtonsHtml.includes('Windows 版下载') &&
+			downloadButtonsHtml.includes('role="menu"') &&
+			downloadButtonsHtml.includes('Apple 芯片') &&
+			downloadButtonsHtml.includes('Intel 芯片'),
+		'DownloadButtons must keep the 2-button Mac dropdown + Windows layout with inline SSR menu items',
+	);
 
 	const { AppDetailHero } = await import(
 		'../../app/[locale]/(landing)/products/app-store/[slug]/components/AppDetailHero.tsx'
@@ -1884,23 +1892,32 @@ test('P0-3 (#111) exposes SSR .dmg/.exe direct links sitewide and desktop CTAs o
 		'../../app/[locale]/(landing)/use-cases/deepseek-harness/sections/FaqAndCtaSection.tsx'
 	);
 
+	const zeaburHeroHtml = renderToStaticMarkup(
+		React.createElement(ZeaburHeroAction, {
+			downloads: sampleDownloads,
+			inviteHandoffHref: null,
+			rewardLine: '首登送 ¥10',
+		}),
+	);
+	const dshHeroHtml = renderToStaticMarkup(
+		React.createElement(DshHeroAction, {
+			downloads: sampleDownloads,
+			inviteHandoffHref: null,
+			shareCopyPayload: 'https://sealos.cn/use-cases/deepseek-harness',
+			rewardLine: '首登送 ¥10',
+		}),
+	);
+	for (const html of [zeaburHeroHtml, dshHeroHtml]) {
+		assert.ok(
+			html.includes('Mac 版下载') && html.includes('Windows 版下载') && html.includes('role="menu"'),
+			'use-case HeroActionClient must preserve 2-button Mac dropdown + Windows layout',
+		);
+		assert.equal(html.includes('Windows 版下载下载'), false, 'HeroActionClient aria-label must not duplicate 下载');
+	}
 	const useCaseSsrOutputs = [
-		renderToStaticMarkup(
-			React.createElement(ZeaburHeroAction, {
-				downloads: sampleDownloads,
-				inviteHandoffHref: null,
-				rewardLine: '首登送 ¥10',
-			}),
-		),
+		zeaburHeroHtml,
 		renderToStaticMarkup(React.createElement(ZeaburFaqCta, { downloads: sampleDownloads })),
-		renderToStaticMarkup(
-			React.createElement(DshHeroAction, {
-				downloads: sampleDownloads,
-				inviteHandoffHref: null,
-				shareCopyPayload: 'https://sealos.cn/use-cases/deepseek-harness',
-				rewardLine: '首登送 ¥10',
-			}),
-		),
+		dshHeroHtml,
 		renderToStaticMarkup(React.createElement(DshFaqCta, { downloads: sampleDownloads })),
 	];
 	for (const html of useCaseSsrOutputs) {
