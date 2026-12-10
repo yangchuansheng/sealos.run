@@ -400,6 +400,7 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 						emit('template_click', {
 							template_slug: trackedEl.getAttribute('data-template-slug') ?? undefined,
 							destination_host: dest?.hostname,
+							cta_label: trackedLabel ?? anchorLabel,
 						});
 						tracked = true;
 					} else if (trackName === 'console_click') {

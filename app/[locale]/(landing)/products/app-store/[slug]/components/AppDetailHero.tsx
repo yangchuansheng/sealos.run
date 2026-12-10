@@ -1,11 +1,13 @@
 import { ArrowUpRightIcon, ChevronRightIcon, StarIcon } from '@/assets/icons';
 import { APPSTORE_CATEGORY_LABELS } from '@/libs/appstore/constants';
 import type { AppStoreTemplate } from '@/libs/appstore/types';
+import { SealosTemplateDeeplinkAnchor } from '@/libs/components/SealosTemplateDeeplinkAnchor';
 import { Badge } from '@/libs/components/ui/badge';
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
+import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 import { AppStoreIcon } from '../../components/AppStoreIcon';
 
 function formatUpdatedDate(isoDate?: string): string | undefined {
@@ -36,6 +38,11 @@ export function AppDetailHero({
 	const updatedDate = formatUpdatedDate(template.updatedAt);
 	const showWebsite = Boolean(template.website && template.website !== template.github);
 	const directDownloads = getDirectDesktopDownloadItems(downloads, downloadsEnabled);
+	const templateDeeplink = isCircuitBroken ? null : buildSealosTemplateDeeplink(template.templateName);
+	const downloadsHref = buildDownloadsHrefForIntercept(
+		`/products/app-store/${template.slug}`,
+		isCircuitBroken ? null : template.templateName,
+	);
 
 	return (
 		<section className='border-border border-b-hairline bg-linear-to-b from-zinc-50 via-blue-50/40 to-white'>
@@ -144,6 +151,43 @@ export function AppDetailHero({
 									<span>浏览其他应用模板</span>
 								</Link>
 							</Button>
+						) : templateDeeplink ? (
+							<>
+								<Button
+									asChild
+									size='lg'
+									className='rounded-full px-6'
+								>
+									<SealosTemplateDeeplinkAnchor
+										deeplinkHref={templateDeeplink}
+										mobileHref={deployUrl}
+										data-track='template_click'
+										data-template-slug={template.templateName}
+										data-track-label='appstore_hero_deeplink'
+									>
+										<span>在 Sealos 中一键部署</span>
+										<Icon
+											src={ArrowUpRightIcon}
+											className='size-4'
+											aria-hidden
+										/>
+									</SealosTemplateDeeplinkAnchor>
+								</Button>
+								<Button
+									asChild
+									variant='outline'
+									size='lg'
+									className='border-brand/40 text-brand hover:bg-blue-50/70 rounded-full bg-white px-5'
+								>
+									<Link
+										href={downloadsHref}
+										data-track='cta_click'
+										data-track-label='appstore_hero_download_guide'
+									>
+										<span>还没安装？立即下载 Sealos</span>
+									</Link>
+								</Button>
+							</>
 						) : (
 							<Button
 								asChild
@@ -243,17 +287,34 @@ export function AppDetailHero({
 						)}
 					</div>
 
+					{!isCircuitBroken && templateDeeplink && (
+						<p className='text-muted-foreground text-xs'>
+							已安装 Sealos 将直接唤起部署计划页（不自动扣费）；也可{' '}
+							<a
+								href={deployUrl}
+								target='_blank'
+								rel='noopener noreferrer'
+								data-track='console_click'
+								data-template-slug={template.templateName}
+								data-track-label='appstore_hero_web_deploy'
+								data-web-intercept='bypass'
+								className='hover:text-foreground underline underline-offset-4 transition-colors'
+							>
+								继续在网页控制台部署 →
+							</a>
+						</p>
+					)}
+
 					{isCircuitBroken && (
 						<p className='text-muted-foreground text-xs sm:text-sm'>
-							当前模板维护中，建议优先前往应用商店选用同类模板，或下载 Sealos Desktop
-							一键部署其他开源应用。
+							当前模板维护中，建议优先前往应用商店选用同类模板，或下载 Sealos 一键部署其他开源应用。
 						</p>
 					)}
 
 					{directDownloads.length > 0 && (
 						<div className='border-border/80 flex flex-wrap items-center gap-2 rounded-xl border bg-white/90 px-4 py-3'>
 							<span className='text-muted-foreground text-xs font-medium sm:text-sm'>
-								下载 Sealos Desktop 客户端（首登赠 ¥10）：
+								直接下载 Sealos（首次下载登录并完成实名，赠 ¥10 余额）：
 							</span>
 							{directDownloads.map((item) => (
 								<a

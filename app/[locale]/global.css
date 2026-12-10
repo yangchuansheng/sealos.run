@@ -176,3 +176,9 @@
 		will-change: transform;
 	}
 }
+
+@media (max-width: 1023px) {
+	body:has([data-mobile-sticky-bar]) footer {
+		padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+	}
+}

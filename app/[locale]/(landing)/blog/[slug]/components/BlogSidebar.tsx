@@ -59,6 +59,7 @@ export async function BlogSidebar({
 		<aside className='sticky top-20 shrink-0 space-y-10'>
 			<BlogSidebarConversionCard
 				target={conversionTarget}
+				sourcePath={currentPost.url}
 				downloads={downloads}
 				enabled={downloadsEnabled}
 			/>

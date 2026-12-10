@@ -6,7 +6,7 @@ import { DafeiyuCampaignBanner } from './components/DafeiyuCampaignBanner';
 
 const TITLE = 'Sealos — AI Agent 云端部署、应用商店与按量付费云服务';
 const DESCRIPTION =
-	'Sealos 是面向开发者的 AI 原生云平台，提供 Sealos Desktop 桌面端 Agent、网页端控制台、300+ 开源应用模板、托管数据库与按量付费云托管，首登实名即领 ¥10 体验金。';
+	'Sealos 是面向开发者的 AI 原生云平台，提供内置云端部署 Agent、网页控制台、300+ 开源应用模板、托管数据库与按量付费云托管，首次下载登录并完成实名，赠 ¥10 余额。';
 const HOME_CANONICAL_URL = `${SITE_URL}/`;
 const GLOBAL_HOME_URL = `${SEALOS_GLOBAL_URL}/`;
 
@@ -18,17 +18,7 @@ export const metadata: Metadata = {
 	metadataBase: new URL(SITE_URL),
 	title: TITLE,
 	description: DESCRIPTION,
-	keywords: [
-		'Sealos',
-		'Sealos Desktop',
-		'Sealos Agent',
-		'AI 代码上线',
-		'云端部署',
-		'Kubernetes',
-		'应用部署',
-		'数据库托管',
-		'AI Proxy',
-	],
+	keywords: ['Sealos', 'Sealos Agent', 'AI 代码上线', '云端部署', 'Kubernetes', '应用部署', '数据库托管', 'AI Proxy'],
 	// Root canonical, hreflang, and og:url tags are rendered directly in HomePage below so React 19
 	// hoists them into <head> with exact trailing slashes (`https://sealos.cn/` and `https://sealos.io/`),
 	// bypassing Next.js Metadata API's `resolve-url` stripping of `/` on root URLs.
@@ -88,7 +78,7 @@ const jsonLd = {
 		},
 		{
 			'@type': 'SoftwareApplication',
-			name: 'Sealos Desktop',
+			name: 'Sealos',
 			applicationCategory: 'DeveloperApplication',
 			operatingSystem: 'macOS, Windows',
 			url: HOME_CANONICAL_URL,

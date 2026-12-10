@@ -143,7 +143,7 @@ export const workflows = [
 		image: 'agent-flow',
 		title: '运行你自己的 Agent',
 		description:
-			'把 Sealos 当成 Agent 的运行平台。针对 Agent 需要调用大模型的特性，Sealos Desktop 直接为你创建 API 访问密钥并自动挂载到应用中。',
+			'把 Sealos 当成 Agent 的运行平台。针对 Agent 需要调用大模型的特性，Sealos 直接为你创建 API 访问密钥并自动挂载到应用中。',
 		alt: '为 Agent 创建 AI Token，将其挂载到应用环境变量，并在云端运行。',
 	},
 ] as const;
@@ -166,13 +166,13 @@ export const milestones = [
 	{
 		stage: '探索',
 		title: '在实践中复盘',
-		description: 'Sealos Desktop 花了我们很多的精力、思考和探索，才做出今天我们相当满意的产品。',
+		description: 'Sealos 花了我们很多的精力、思考和探索，才做出今天我们相当满意的产品。',
 	},
 	{
 		stage: '今天',
 		title: 'AI 拼上最后一块拼图',
 		description:
-			'AI 可以把整个用户界面简化到极致。Sealos Desktop 的诞生，把整个拼图的最后一块完整拼上了——这是里程碑意义的一步。',
+			'AI 可以把整个用户界面简化到极致。Sealos 的诞生，把整个拼图的最后一块完整拼上了——这是里程碑意义的一步。',
 	},
 	{
 		stage: '未来',

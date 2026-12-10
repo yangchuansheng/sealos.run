@@ -539,7 +539,7 @@ test('DownloadContent pricing blocks render SSOT daily/monthly estimates, compar
 		await import('../../downloads/utils/download.config.tsx');
 
 	const bannerHtml = renderToStaticMarkup(React.createElement(DownloadDeepseekBanner));
-	const expectedDailyBadge = `首登实名领 ¥${DAFEIYU_CREDIT_CNY} · 北京区预估 ${formatCny(ASTRBOT_BASIC_BJA_COST.dailyAverage)}/天起`;
+	const expectedDailyBadge = `首次下载登录并完成实名，赠 ¥${DAFEIYU_CREDIT_CNY} 余额 · 北京区预估 ${formatCny(ASTRBOT_BASIC_BJA_COST.dailyAverage)}/天起`;
 	assert.ok(
 		bannerHtml.includes(expectedDailyBadge),
 		`DownloadDeepseekBanner must render computed dailyAverage "${expectedDailyBadge}", got: ${bannerHtml}`,

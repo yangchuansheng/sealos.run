@@ -109,7 +109,7 @@ export function WorkflowDiagram({ kind, label }: { kind: 'deploy-flow' | 'debug-
 							<div>收集现象</div>
 							<div>
 								<span>
-									Sealos Desktop
+									Sealos Agent
 									<br />
 									分析与部署
 								</span>

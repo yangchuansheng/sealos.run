@@ -257,7 +257,7 @@ export function DownloadButtons({
 				<p className={styles['downloadReward']}>
 					<DownloadRewardIcon />
 					<span>
-						现在下载即赠 <strong className={styles['downloadRewardAmount']}>¥10</strong> Sealos 额度
+						首次下载登录并完成实名，赠 <strong className={styles['downloadRewardAmount']}>¥10</strong> 余额
 					</span>
 				</p>
 			)}

@@ -21,6 +21,7 @@ import { HUB_PATH, isDafeiyuTemplateSlug } from '@/libs/seo/deepseek-harness';
 import { serializeJsonLd } from '@/libs/seo/site';
 import { buildConsoleTemplateDeployUrl, isCircuitBrokenTemplateSlug } from '@/libs/utils/console-links';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 import { getMDXComponents } from '@/mdx-components';
 import { AppDetailHero } from './components/AppDetailHero';
 import { AppDetailSidebar } from './components/AppDetailSidebar';
@@ -71,6 +72,11 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 	]);
 	const relatedTemplates = getRelatedAppStoreTemplates(allTemplates, template, 4);
 	const isCircuitBroken = isCircuitBrokenTemplateSlug(template.slug);
+	const templateDeeplink = isCircuitBroken ? null : buildSealosTemplateDeeplink(template.templateName);
+	const downloadsHref = buildDownloadsHrefForIntercept(
+		`/products/app-store/${template.slug}`,
+		isCircuitBroken ? null : template.templateName,
+	);
 	const deployUrl = buildConsoleTemplateDeployUrl({
 		templateName: template.templateName,
 		utmContent: template.slug,
@@ -137,8 +143,8 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 									</p>
 									<p className='text-muted-foreground text-xs leading-relaxed sm:text-sm'>
 										{cost.regionLabel}按上限含 {cost.preset.ports} 端口预估 {monthlyPrice}
-										/月起（首登实名送 ¥{ZEABUR_CREDIT_CNY} 体验金，中继流量 {trafficRate}
-										/GiB 另计）
+										/月起（首次下载登录并完成实名，赠 ¥{ZEABUR_CREDIT_CNY} 余额，中继流量{' '}
+										{trafficRate}/GiB 另计）
 									</p>
 								</div>
 								<div className='flex flex-wrap items-center gap-x-4 gap-y-2 shrink-0'>
@@ -222,32 +228,35 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
 				<div className='container mx-auto px-6'>
 					<DesktopConversionCta
-						ariaLabel={`使用 Sealos Desktop 部署 ${template.title}`}
+						ariaLabel={`使用 Sealos 部署 ${template.title}`}
 						title={
 							isCircuitBroken
-								? '下载 Sealos Desktop，浏览 300+ 开源应用模板'
-								: `用 Sealos Desktop 一键部署 ${template.title}`
+								? '下载 Sealos，浏览 300+ 开源应用模板'
+								: `在 Sealos 中一键部署 ${template.title}`
 						}
 						description={
 							isCircuitBroken ? (
 								<>
-									当前模板维护中，建议前往应用商店选用同类模板，或下载 Sealos Desktop
-									客户端一键部署其他开源应用，首登实名即赠{' '}
-									<strong className='text-foreground font-semibold'>¥10</strong> 永久体验金。
+									当前模板维护中，建议前往应用商店选用同类模板，或下载 Sealos
+									一键部署其他开源应用，首次下载登录并完成实名，赠{' '}
+									<strong className='text-foreground font-semibold'>¥10</strong> 余额。
 								</>
 							) : (
 								<>
-									下载 Sealos Desktop 一句话上线与运维 {template.title}
-									，也可直接在网页端一键启动，首登实名即赠{' '}
-									<strong className='text-foreground font-semibold'>¥10</strong> 永久体验金。
+									已安装 Sealos 可直接一键唤起 {template.title}{' '}
+									部署计划页；未安装可立即下载，首次下载登录并完成实名，赠{' '}
+									<strong className='text-foreground font-semibold'>¥10</strong> 余额。
 								</>
 							)
 						}
 						downloads={downloads}
 						enabled={appDownloadsEnabled}
 						templateSlug={isCircuitBroken ? undefined : template.templateName}
+						deeplinkHref={templateDeeplink}
+						deeplinkButtonText={`在 Sealos 中一键部署 ${template.title}`}
+						downloadsHref={downloadsHref}
 						deployHref={isCircuitBroken ? null : deployUrl}
-						deployButtonText={`网页端一键部署 ${template.title}`}
+						deployButtonText='继续在网页控制台部署 →'
 						appStoreTrackLabel='appstore_detail_bottom_browse'
 						appStoreButtonText='浏览全部应用商店模板'
 						className='bg-white'

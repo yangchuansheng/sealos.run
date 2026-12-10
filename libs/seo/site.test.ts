@@ -2602,3 +2602,401 @@ test('DownloadContent and Dafeiyu spoke navigation cards contain zero NapCat dep
 		);
 	}
 });
+
+test('Fast Pack 1A (#109/#111/#120) enforces homepage hero download CTA, app-store dual-path sealos://, and blog lg+ sidebar + mobile sticky bar', async (t) => {
+	const sampleDownloads = {
+		macArm64: 'https://download.sealos.run/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg',
+		macX64: 'https://download.sealos.run/releases/0.10.12/Sealos-0.10.12-mac-x64.dmg',
+		windows: 'https://download.sealos.run/releases/0.10.12/Sealos-0.10.12-win-x64.exe',
+	};
+
+	const tsxHooks = registerTsxTestHooks({ stubNavigation: true, stubSvg: true, stubCss: true });
+	t.after(() => tsxHooks.deregister());
+
+	const legacyCopyPattern = /Sealos Desktop|Desktop Agent|桌面端|桌面版|桌面客户端|体验金/i;
+
+	// 1. Homepage Hero CTA + legacy copy zeroing + Navbar "网页登录"
+	const { HomeHeroDownloadCta } = await import(
+		'../../app/[locale]/(landing)/downloads/components/HomeHeroDownloadCta.tsx'
+	);
+	const heroCtaHtml = renderToStaticMarkup(
+		React.createElement(HomeHeroDownloadCta, {
+			downloads: sampleDownloads,
+			enabled: true,
+			webConsoleHref: 'https://cloud.sealos.run/',
+		}),
+	);
+	const heroCtaPlainText = heroCtaHtml.replace(/<[^>]+>/g, '');
+	assert.ok(heroCtaHtml.includes('下载 Sealos'), 'HomeHeroDownloadCta must render primary 下载 Sealos CTA');
+	assert.ok(
+		heroCtaPlainText.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'HomeHeroDownloadCta must display unified ¥10 balance reward copy',
+	);
+	assert.ok(
+		heroCtaHtml.includes('网页登录') &&
+			heroCtaHtml.includes('href="https://cloud.sealos.run/"') &&
+			heroCtaHtml.includes('data-web-intercept="bypass"'),
+		'HomeHeroDownloadCta must expose explicit secondary 网页登录 entry with intercept bypass',
+	);
+	for (const url of Object.values(sampleDownloads)) {
+		assert.ok(heroCtaHtml.includes(`href="${url}"`), `HomeHeroDownloadCta SSR must expose ${url}`);
+	}
+	assert.ok(heroCtaHtml.includes('data-desktop-download=""'), 'HomeHeroDownloadCta must mark direct downloads');
+	assert.equal(legacyCopyPattern.test(heroCtaHtml), false, 'HomeHeroDownloadCta must contain zero legacy copy');
+
+	const [
+		homePageSource,
+		homeBannerSource,
+		downloadButtonsSource,
+		downloadPricingSource,
+		workflowDiagramSource,
+		downloadConfigSource,
+		appHeroSource,
+		appSidebarSource,
+		appPageSource,
+		blogPageSource,
+		blogWidgetsSource,
+		dafeiyuBannerSource,
+		zhMessagesRaw,
+		enMessagesRaw,
+	] = await Promise.all([
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/(home)/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/(home)/components/DafeiyuCampaignBanner.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadButtons.tsx'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadPricingBlocks.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/WorkflowDiagram.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/utils/download.config.tsx'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/[slug]/components/AppDetailHero.tsx'),
+			'utf8',
+		),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/[slug]/components/AppDetailSidebar.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/[slug]/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/page.tsx'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/components/BlogConversionWidgets.tsx'),
+			'utf8',
+		),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/blog/[slug]/components/DafeiyuClusterBanner.tsx'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/zh.json'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/en.json'), 'utf8'),
+	]);
+
+	for (const [label, source] of [
+		['(home)/page.tsx', homePageSource],
+		['DafeiyuCampaignBanner.tsx', homeBannerSource],
+		['DownloadButtons.tsx', downloadButtonsSource],
+		['DownloadPricingBlocks.tsx', downloadPricingSource],
+		['WorkflowDiagram.tsx', workflowDiagramSource],
+		['download.config.tsx', downloadConfigSource],
+		['AppDetailHero.tsx', appHeroSource],
+		['AppDetailSidebar.tsx', appSidebarSource],
+		['app-store/[slug]/page.tsx', appPageSource],
+	] as const) {
+		assert.equal(legacyCopyPattern.test(source), false, `${label} must contain zero legacy Desktop/体验金 copy`);
+	}
+
+	assert.equal(JSON.parse(zhMessagesRaw).components.navbar.buttons.webConsole, '网页登录');
+	assert.equal(JSON.parse(enMessagesRaw).components.navbar.buttons.webConsole, '网页登录');
+
+	// 2. App Store 346 template pages explicit dual-path sealos:// + zero silent fallback
+	for (const [label, source] of [
+		['AppDetailHero.tsx', appHeroSource],
+		['AppDetailSidebar.tsx', appSidebarSource],
+		['BlogConversionWidgets.tsx', blogWidgetsSource],
+		['DafeiyuClusterBanner.tsx', dafeiyuBannerSource],
+	] as const) {
+		assert.equal(
+			/\bsetTimeout\b|window\.location/.test(source),
+			false,
+			`${label} must not implement silent timer/blur fallback redirects`,
+		);
+	}
+
+	const { AppDetailHero } = await import(
+		'../../app/[locale]/(landing)/products/app-store/[slug]/components/AppDetailHero.tsx'
+	);
+	const { AppDetailSidebar } = await import(
+		'../../app/[locale]/(landing)/products/app-store/[slug]/components/AppDetailSidebar.tsx'
+	);
+	const { DesktopConversionCta } = await import('../components/DesktopConversionCta.tsx');
+	const { buildSealosTemplateDeeplink, buildDownloadsHrefForIntercept } = await import('../utils/sealos-deeplink.ts');
+
+	const difyTemplate = {
+		slug: 'dify',
+		templateName: 'dify',
+		title: 'Dify',
+		description: '开源 LLM 应用开发平台',
+		category: 'ai' as const,
+		categories: ['ai' as const],
+		thumbnail: '/images/appstore/default.svg',
+		stars: 90000,
+		starsText: '90k',
+		forksText: '12k',
+		licenseText: 'Apache-2.0',
+		inputs: [],
+		tags: ['AI'],
+	};
+	const difyDeployUrl = 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Ddify&utm_content=dify';
+	const difyDeeplink = buildSealosTemplateDeeplink('dify');
+	const difyDownloadsHref = buildDownloadsHrefForIntercept('/products/app-store/dify', 'dify');
+	assert.equal(difyDeeplink, 'sealos://template/deploy?name=dify');
+
+	const difyHeroHtml = renderToStaticMarkup(
+		React.createElement(AppDetailHero, {
+			template: difyTemplate,
+			deployUrl: difyDeployUrl,
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+			isCircuitBroken: false,
+		}),
+	);
+	const difySidebarHtml = renderToStaticMarkup(
+		React.createElement(AppDetailSidebar, {
+			template: difyTemplate,
+			deployUrl: difyDeployUrl,
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+			isCircuitBroken: false,
+		}),
+	);
+	const difyBottomHtml = renderToStaticMarkup(
+		React.createElement(DesktopConversionCta, {
+			ariaLabel: '使用 Sealos 部署 Dify',
+			title: '在 Sealos 中一键部署 Dify',
+			description: '已安装可直接唤起',
+			downloads: sampleDownloads,
+			enabled: true,
+			templateSlug: 'dify',
+			deeplinkHref: difyDeeplink,
+			deeplinkButtonText: '在 Sealos 中一键部署 Dify',
+			downloadsHref: difyDownloadsHref,
+			deployHref: difyDeployUrl,
+			deployButtonText: '继续在网页控制台部署 →',
+			appStoreTrackLabel: 'appstore_detail_bottom_browse',
+			appStoreButtonText: '浏览全部应用商店模板',
+		}),
+	);
+	for (const html of [difyHeroHtml, difySidebarHtml, difyBottomHtml]) {
+		assert.ok(
+			html.includes('href="sealos://template/deploy?name=dify"'),
+			'App store detail CTA must expose direct sealos://template/deploy deep link',
+		);
+		assert.ok(
+			html.includes('还没安装？立即下载 Sealos') &&
+				html.includes('from=%2Fproducts%2Fapp-store%2Fdify') &&
+				html.includes('template=dify'),
+			'App store detail CTA must expose explicit /downloads companion path',
+		);
+		assert.ok(
+			html.includes('data-web-intercept="bypass"') && html.includes('继续在网页控制台部署'),
+			'App store detail CTA must expose muted web deploy option with intercept bypass',
+		);
+		assert.equal(legacyCopyPattern.test(html), false, 'App store detail SSR must contain zero legacy copy');
+	}
+
+	const maibotTemplate = { ...difyTemplate, slug: 'maibot', templateName: 'maibot', title: 'MaiBot' };
+	const maibotHeroHtml = renderToStaticMarkup(
+		React.createElement(AppDetailHero, {
+			template: maibotTemplate,
+			deployUrl: 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Dmaibot&utm_content=maibot',
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+			isCircuitBroken: true,
+		}),
+	);
+	assert.equal(
+		maibotHeroHtml.includes('sealos://template/deploy'),
+		false,
+		'Circuit-broken template must never render sealos://template/deploy',
+	);
+
+	// 3. Blog detail sticky sidebar visibility (lg+), mobile sticky bar (zero dead sealos://), and verified template deeplinks
+	assert.equal(
+		blogPageSource.includes('hidden pr-4 2xl:block'),
+		false,
+		'/blog/[slug]/page.tsx must not hide BlogSidebar below 2xl (1536px)',
+	);
+	assert.ok(
+		blogPageSource.includes("className='hidden lg:block'") && blogPageSource.includes('lg:grid-cols-'),
+		'/blog/[slug]/page.tsx must render BlogSidebar starting at lg (1024px+)',
+	);
+	assert.ok(
+		blogPageSource.includes('<BlogMobileStickyBar'),
+		'/blog/[slug]/page.tsx must render BlogMobileStickyBar for viewports below lg',
+	);
+
+	const { resolveBlogConversionTarget } = await import('../utils/console-links.ts');
+	const { BlogTopActionBar, BlogSidebarConversionCard, BlogMobileStickyBar } = await import(
+		'../../app/[locale]/(landing)/blog/[slug]/components/BlogConversionWidgets.tsx'
+	);
+	const { DafeiyuClusterBanner } = await import(
+		'../../app/[locale]/(landing)/blog/[slug]/components/DafeiyuClusterBanner.tsx'
+	);
+
+	const matchedTarget = resolveBlogConversionTarget({
+		slug: 'deploy-astrbot-guide',
+		title: 'AstrBot 24 小时云端部署教程',
+	});
+	const genericTarget = resolveBlogConversionTarget({
+		slug: 'kubernetes-networking-basics',
+		title: 'Kubernetes 网络模型解析',
+	});
+
+	const matchedTopHtml = renderToStaticMarkup(
+		React.createElement(BlogTopActionBar, {
+			target: matchedTarget,
+			sourcePath: '/blog/deploy-astrbot-guide',
+			downloads: sampleDownloads,
+			enabled: true,
+		}),
+	);
+	const matchedSidebarHtml = renderToStaticMarkup(
+		React.createElement(BlogSidebarConversionCard, {
+			target: matchedTarget,
+			sourcePath: '/blog/deploy-astrbot-guide',
+			downloads: sampleDownloads,
+			enabled: true,
+		}),
+	);
+	for (const html of [matchedTopHtml, matchedSidebarHtml]) {
+		assert.ok(
+			html.includes('href="sealos://template/deploy?name=astrbot"'),
+			'Matched blog post CTA must expose verified template sealos:// deep link',
+		);
+		assert.ok(
+			html.includes('还没安装？立即下载 Sealos') && html.includes('data-desktop-download=""'),
+			'Matched blog post CTA must expose /downloads companion and direct installer links',
+		);
+		assert.ok(html.includes('data-web-intercept="bypass"'), 'Matched blog web link must bypass modal');
+		assert.equal(html.includes('<h2'), false, 'Blog conversion widgets must never emit <h2>');
+	}
+
+	const genericTopHtml = renderToStaticMarkup(
+		React.createElement(BlogTopActionBar, {
+			target: genericTarget,
+			sourcePath: '/blog/kubernetes-networking-basics',
+			downloads: sampleDownloads,
+			enabled: true,
+		}),
+	);
+	const genericSidebarHtml = renderToStaticMarkup(
+		React.createElement(BlogSidebarConversionCard, {
+			target: genericTarget,
+			sourcePath: '/blog/kubernetes-networking-basics',
+			downloads: sampleDownloads,
+			enabled: true,
+		}),
+	);
+	for (const html of [genericTopHtml, genericSidebarHtml]) {
+		assert.equal(
+			html.includes('sealos://template/deploy'),
+			false,
+			'Unmatched generic blog post must never leak post slug into sealos://template/deploy',
+		);
+		assert.ok(
+			html.includes('下载 Sealos') &&
+				html.includes('from=%2Fblog%2Fkubernetes-networking-basics') &&
+				html.includes('data-desktop-download=""'),
+			'Unmatched blog post must emphasize /downloads and direct installer links',
+		);
+	}
+
+	const mobileStickyMatchedHtml = renderToStaticMarkup(
+		React.createElement(BlogMobileStickyBar, {
+			target: matchedTarget,
+			sourcePath: '/blog/deploy-astrbot-guide',
+		}),
+	);
+	assert.ok(
+		mobileStickyMatchedHtml.includes('lg:hidden') &&
+			mobileStickyMatchedHtml.includes('下载 Sealos') &&
+			mobileStickyMatchedHtml.includes('首次下载登录并完成实名，赠 ¥10 余额') &&
+			mobileStickyMatchedHtml.includes('from=%2Fblog%2Fdeploy-astrbot-guide'),
+		'BlogMobileStickyBar must render below lg with /downloads CTA and ¥10 balance copy',
+	);
+	assert.equal(
+		mobileStickyMatchedHtml.includes('sealos://'),
+		false,
+		'BlogMobileStickyBar must never render dead sealos:// links on mobile',
+	);
+	assert.equal(mobileStickyMatchedHtml.includes('<h2'), false, 'BlogMobileStickyBar must never emit <h2>');
+
+	const dafeiyuTopHtml = renderToStaticMarkup(
+		React.createElement(DafeiyuClusterBanner, {
+			variant: 'top',
+			currentSlug: 'deploy-deepseek-qq-bot-astrbot-napcat',
+			downloads: sampleDownloads,
+			enabled: true,
+		}),
+	);
+	const dafeiyuBottomHtml = renderToStaticMarkup(
+		React.createElement(DafeiyuClusterBanner, {
+			variant: 'bottom',
+			currentSlug: 'deploy-deepseek-qq-bot-astrbot-napcat',
+			downloads: sampleDownloads,
+			enabled: true,
+		}),
+	);
+	assert.ok(
+		dafeiyuTopHtml.includes('href="sealos://template/deploy?name=astrbot"') &&
+			dafeiyuTopHtml.includes('还没安装？立即下载 Sealos') &&
+			dafeiyuTopHtml.includes('data-desktop-download=""'),
+		'DafeiyuClusterBanner top must wire astrbot sealos:// deep link and /downloads companion',
+	);
+	assert.ok(
+		dafeiyuBottomHtml.includes('href="sealos://template/deploy?name=astrbot"') &&
+			dafeiyuBottomHtml.includes('href="sealos://template/deploy?name=deepseek-harness"') &&
+			dafeiyuBottomHtml.includes('还没安装？立即下载 Sealos') &&
+			dafeiyuBottomHtml.includes('data-web-intercept="bypass"'),
+		'DafeiyuClusterBanner bottom must wire both astrbot and deepseek-harness sealos:// deep links',
+	);
+
+	// 4. Adversarial review regressions locked: mobile-gated deeplink anchor, footer clearance, template_click cta_label, Safari Mac Intel option
+	assert.ok(
+		mobileStickyMatchedHtml.includes('data-mobile-sticky-bar=""'),
+		'BlogMobileStickyBar must emit data-mobile-sticky-bar marker for scoped mobile footer clearance',
+	);
+	const [globalCssSource, observerSource, desktopCtaSource, homeHeroSource] = await Promise.all([
+		fs.readFile(path.join(repoRoot, 'app/[locale]/global.css'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/components/AcquisitionObserver.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/components/DesktopConversionCta.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/HomeHeroDownloadCta.tsx'), 'utf8'),
+	]);
+	assert.ok(
+		globalCssSource.includes('body:has([data-mobile-sticky-bar]) footer'),
+		'global.css must add mobile footer padding when BlogMobileStickyBar is present',
+	);
+	for (const [label, source] of [
+		['AppDetailHero.tsx', appHeroSource],
+		['AppDetailSidebar.tsx', appSidebarSource],
+		['DesktopConversionCta.tsx', desktopCtaSource],
+		['BlogConversionWidgets.tsx', blogWidgetsSource],
+		['DafeiyuClusterBanner.tsx', dafeiyuBannerSource],
+	] as const) {
+		assert.ok(
+			source.includes('<SealosTemplateDeeplinkAnchor'),
+			`${label} must gate inline sealos:// CTAs through SealosTemplateDeeplinkAnchor so mobile visitors never hit dead URI schemes`,
+		);
+	}
+	assert.ok(
+		observerSource.includes("emit('template_click'") &&
+			observerSource
+				.slice(observerSource.indexOf("emit('template_click'"), observerSource.indexOf("emit('console_click'"))
+				.includes('cta_label: trackedLabel ?? anchorLabel'),
+		'AcquisitionObserver must forward cta_label on template_click events',
+	);
+	assert.ok(
+		homeHeroSource.includes('showInlineMacIntelOption') && homeHeroSource.includes('Mac (Intel 芯片)'),
+		'HomeHeroDownloadCta must surface inline Mac (Intel) option when browser lacks userAgentData architecture',
+	);
+});

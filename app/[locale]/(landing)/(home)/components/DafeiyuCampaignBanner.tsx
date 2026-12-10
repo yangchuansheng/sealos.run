@@ -45,7 +45,8 @@ export function DafeiyuCampaignBanner() {
 				<div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
 					<span className='bg-brand size-1.5 shrink-0 rounded-full' />
 					<span className='text-foreground font-medium'>
-						DeepSeek 大肥鱼（AstrBot / DeepSeek Harness）24 小时云端部署专题上线 · 首登实名领 ¥10 体验金
+						DeepSeek 大肥鱼（AstrBot / DeepSeek Harness）24 小时云端部署专题上线 ·
+						首次下载登录并完成实名，赠 ¥10 余额
 					</span>
 					<Link
 						href={HUB_PATH}

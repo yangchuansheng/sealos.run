@@ -19,7 +19,8 @@ import { SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL, serializeJsonLd } from '@/libs/seo/site';
 import { resolveBlogConversionTarget } from '@/libs/utils/console-links';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
-import { BlogTopActionBar } from './components/BlogConversionWidgets';
+import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
+import { BlogMobileStickyBar, BlogTopActionBar } from './components/BlogConversionWidgets';
 import { BlogSidebar } from './components/BlogSidebar';
 import { BlogViewTracker } from './components/BlogViewTracker';
 import { DafeiyuClusterBanner } from './components/DafeiyuClusterBanner';
@@ -144,6 +145,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 		tags: currentPost.tags,
 		isDafeiyuSpoke,
 	});
+	const templateDeeplink = conversionTarget.templateName
+		? buildSealosTemplateDeeplink(conversionTarget.templateName)
+		: null;
+	const downloadsHref = buildDownloadsHrefForIntercept(currentPost.url, conversionTarget.templateName ?? null);
 	const jsonLd = buildBlogPostJsonLd({
 		title: currentPost.title,
 		description: currentPost.description,
@@ -162,8 +167,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 				dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
 			/>
 			<BlogViewTracker slug={currentPost.slug} />
-			<div className='grid w-full grid-cols-1 px-4 py-14 sm:px-6 xl:w-auto xl:grid-cols-[20rem_56rem] xl:gap-8 xl:px-0 2xl:grid-cols-[20rem_56rem_20rem] 2xl:gap-16'>
-				<div className='hidden pl-4 xl:block'>
+			<div className='grid w-full grid-cols-1 px-4 pt-14 pb-28 sm:px-6 lg:max-w-7xl lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8 lg:pb-14 xl:max-w-[90rem] xl:grid-cols-[14rem_minmax(0,1fr)_18rem] xl:gap-8 2xl:max-w-[96rem] 2xl:grid-cols-[18rem_minmax(0,52rem)_19rem] 2xl:gap-12'>
+				<div className='hidden xl:block'>
 					<TableOfContents />
 				</div>
 
@@ -239,6 +244,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 					) : (
 						<BlogTopActionBar
 							target={conversionTarget}
+							sourcePath={currentPost.url}
 							downloads={downloads}
 							enabled={appDownloadsEnabled}
 						/>
@@ -264,21 +270,30 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 								<>
 									首次下载登录 Sealos 并完成实名，赠{' '}
 									<strong className='text-foreground font-semibold'>¥10</strong>{' '}
-									余额，按需付费、暂停不计费；也可以直接下载 Sealos 管理。
+									余额，按需付费、暂停不计费；也可直接下载 Sealos 一键启动模板。
 								</>
 							}
 							downloads={downloads}
 							enabled={appDownloadsEnabled}
 							templateSlug={conversionTarget.trackTemplateSlug}
+							deeplinkHref={templateDeeplink}
+							deeplinkButtonText={
+								conversionTarget.templateLabel
+									? `在 Sealos 中一键部署 ${conversionTarget.templateLabel}`
+									: undefined
+							}
+							downloadsHref={downloadsHref}
 							deployHref={conversionTarget.deployUrl}
-							deployButtonText={conversionTarget.primaryCtaLabel}
+							deployButtonText={
+								templateDeeplink ? '继续在网页控制台部署 →' : conversionTarget.primaryCtaLabel
+							}
 							appStoreTrackLabel='blog_post_bottom_appstore'
 							appStoreButtonText='浏览 300+ 应用商店模板'
 						/>
 					)}
 				</article>
 
-				<div className='hidden pr-4 2xl:block'>
+				<div className='hidden lg:block'>
 					<BlogSidebar
 						currentPost={currentPost}
 						locale={locale}
@@ -288,6 +303,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 					/>
 				</div>
 			</div>
+			<BlogMobileStickyBar
+				target={conversionTarget}
+				sourcePath={currentPost.url}
+			/>
 		</div>
 	);
 }
