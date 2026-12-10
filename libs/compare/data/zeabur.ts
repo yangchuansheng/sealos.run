@@ -81,7 +81,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 				'需要在 2026 年 12 月 31 日停服前平滑迁出现有服务，且不想从全托管退回手工维护 VPS',
 				'需要国内低延迟直连（北京、广东、杭州可用区）或免备案新加坡可用区，并偏好微信、支付宝与国内开票',
 				'项目包含 PostgreSQL、MySQL、Redis 与持久卷，希望与业务容器在同工作空间内网互通并开启定时自动备份',
-				'偏好无固定月租的按量计费，并希望通过 Sealos Desktop Agent 自动盘点旧项目、重打镜像与内网迁库',
+				'偏好无固定月租的按量计费，并希望通过 Sealos 内置 Agent 自动盘点旧项目、重打镜像与内网迁库',
 			],
 		},
 		right: {
@@ -109,7 +109,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			{
 				dimension: 'Git 零配置自动识别',
 				leftValue:
-					'支持 Git 仓库、Docker 镜像、应用商店模板与 Desktop Agent 构建，复杂多语言项目偶尔需确认端口或 Dockerfile',
+					'支持 Git 仓库、Docker 镜像、应用商店模板与内置 Agent 构建，复杂多语言项目偶尔需确认端口或 Dockerfile',
 				rightValue: '原生多语言源码自动探测（ZBP）开箱体验轻量，历史 Git Push 零配置口碑突出',
 				winner: 'right',
 				winnerLabel: '更优',
@@ -131,7 +131,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			},
 			{
 				dimension: '计费结构与付款方式',
-				leftValue: `无固定月租订阅费，按实际资源用量计费，支持微信、支付宝与对公人民币开票，首次下载登录 Sealos Desktop 并实名赠 ¥${COMPARE_WELCOME_CREDIT_CNY}`,
+				leftValue: `无固定月租订阅费，按实际资源用量计费，支持微信、支付宝与对公人民币开票，首次下载登录 Sealos 并完成实名，赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 余额`,
 				rightValue:
 					'官网定价页已改版为「管理自有服务器」订阅（Free $0 / Dev $5 / Pro $19 / Team $79，仅管理自有主机、不含云算力）；Zeabur OSS 软件免费但需自购整机 VPS',
 				winner: 'left',
@@ -146,7 +146,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			},
 			{
 				dimension: '停服迁出与内网脱钩',
-				leftValue: 'Sealos Desktop Agent 可按迁移清单只读盘点、重打私有镜像、经加密隧道迁库并先验临时 HTTPS',
+				leftValue: 'Sealos 内置 Agent 可按迁移清单只读盘点、重打私有镜像、经加密隧道迁库并先验临时 HTTPS',
 				rightValue: '停服后 .zeabur.internal 域名与私有镜像仓库不可继续依赖，需手工核对环境变量与数据卷',
 				winner: 'left',
 				winnerLabel: '更优',
@@ -214,7 +214,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 					'Zeabur 官方提醒「12 月 31 日是全部停止的最终日期，并不代表每项服务都能运行到当天」；12 月 1 日起独立服务器已停续费、共享集群已暂停。',
 				leftTitle: 'Sealos 迁移路径',
 				leftBody:
-					'无需把线上流量直接暴露在风险中：先用 Sealos Desktop Agent 按官方指南只读盘点服务与环境变量，在 Sealos 重建镜像并导入数据库，利用自动签发的临时 HTTPS 域名完整跑通测试后再改 CNAME，原环境在到期前始终可作为回滚保障。',
+					'无需把线上流量直接暴露在风险中：先用 Sealos 内置 Agent 按官方指南只读盘点服务与环境变量，在 Sealos 重建镜像并导入数据库，利用自动签发的临时 HTTPS 域名完整跑通测试后再改 CNAME，原环境在到期前始终可作为回滚保障。',
 				rightTitle: 'Zeabur 当前状态与数据删除说明',
 				rightBody:
 					'共享集群自 12 月 1 日起已暂停（可临时恢复用于备份数据），独立服务器按各自到期日停机。关于数据删除，两份官方公告并存两种表述：停服公告写明数据删除与最晚导出期限「目前尚未最终确定，另行公告」，而发布更晚的退款与安全事件说明则明确写明「2026 年 12 月 31 日｜所有服务停止，服务数据一并删除」（专用服务器于到期日关机并删除数据）。停服后 *.zeabur.app、私有镜像与 .zeabur.internal 均将失效，务必按更早的到期日或 12 月 31 日时间节点完成迁出。',
@@ -250,7 +250,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 				summary: '多数 Zeabur 项目同时包含 Web 服务、关系型数据库与持久化上传目录。',
 				leftTitle: 'Sealos 托管数据库',
 				leftBody:
-					'PostgreSQL、MySQL、Redis、MongoDB 均作为独立托管实例运行在同工作空间内网中，默认不暴露公网数据库端口；Sealos Desktop 通过本地加密隧道按逻辑分库导入数据并逐表校验行数，迁完即可开启自动备份。',
+					'PostgreSQL、MySQL、Redis、MongoDB 均作为独立托管实例运行在同工作空间内网中，默认不暴露公网数据库端口；Sealos 通过本地加密隧道按逻辑分库导入数据并逐表校验行数，迁完即可开启自动备份。',
 				rightTitle: 'Zeabur OSS 单机部署',
 				rightBody:
 					'在单台 VPS 上同时跑应用和数据库虽然省去了跨机网络配置，但应用内存峰值与数据库缓存共享同一宿主机资源，一旦磁盘写满或宿主机宕机，应用与数据会同时受影响。',
@@ -259,7 +259,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 	},
 	contextualLink: {
 		label: '已经决定从 Zeabur 迁出？',
-		description: '查看完整迁移操作清单：打开 Sealos Desktop 粘贴一句 Prompt，按拓扑自动盘点、重打镜像并无损迁库。',
+		description: '查看完整迁移操作清单：打开 Sealos 粘贴一句 Prompt，按拓扑自动盘点、重打镜像并无损迁库。',
 		ctaLabel: '查看一句 Prompt 迁移实操',
 		href: '/use-cases/migrate-from-zeabur',
 	},
@@ -282,7 +282,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 		},
 		{
 			question: '迁移过程中，Zeabur 的私有镜像和 .zeabur.internal 地址怎么处理？',
-			answer: '不要直接照搬旧镜像地址或 .zeabur.internal 环境变量，停服后两者均会失效。使用 Sealos Desktop Agent 会直接从源码重打 linux/amd64 镜像推送至你的 Sealos 私有仓库，并把内网服务地址替换为同工作空间内部域名。',
+			answer: '不要直接照搬旧镜像地址或 .zeabur.internal 环境变量，停服后两者均会失效。使用 Sealos 内置 Agent 会直接从源码重打 linux/amd64 镜像推送至你的 Sealos 私有仓库，并把内网服务地址替换为同工作空间内部域名。',
 		},
 	],
 	sources: [
@@ -320,7 +320,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			label: 'Sealos 按量付费实时估算器',
 			publisher: 'Sealos 官网',
 			url: `${SITE_URL}/pricing/payg`,
-			note: '按规格与可用区交互式核对 720 小时/月账单及首次下载登录 Sealos Desktop 并实名赠 ¥10 体验金',
+			note: `按规格与可用区交互式核对 720 小时/月账单，首次下载登录 Sealos 并完成实名，赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 余额`,
 		},
 	],
 	relatedReads: [

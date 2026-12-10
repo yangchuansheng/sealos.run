@@ -126,7 +126,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 				'Vercel 与 Railway 均面向欧美开发者体系打造：两者都没有中国大陆直连节点，且均以美元信用卡结算、无法开具国内增值税发票。如果你的核心用户在国内，或希望兼得全栈容器、同内网托管数据库与无月租人民币按量计费，Sealos 会是更贴地的方案。',
 			points: [
 				'网络双覆盖：北京、广东、杭州国内直连可用区 + 新加坡免备案可用区，不再受跨境抖动困扰',
-				`无月租无席位费：按实际小时用量人民币扣费（微信/支付宝/对公），首次下载登录 Sealos Desktop 并实名赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 体验金`,
+				`无月租无席位费：按实际小时用量人民币扣费（微信/支付宝/对公），首次下载登录 Sealos 并完成实名，赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 余额`,
 				'与 Railway 同属完整容器栈：支持任意 Docker 镜像、持久卷、同工作空间托管数据库与应用商店模板',
 			],
 			primaryLink: {
@@ -212,7 +212,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 				rightCost: '$0–$5/月',
 				rightDetail: '永久 Free 含 $5/月额度但 5–10 分钟无出站流量即休眠；always-on 需 Hobby $5/月保底',
 				thirdCost: `北京 ${liteBja.formattedMonthly}`,
-				thirdDetail: `0.2C/512Mi/1Gi/1端口，无月租，首次下载登录 Sealos Desktop 并实名赠 ¥${COMPARE_WELCOME_CREDIT_CNY}`,
+				thirdDetail: `0.2C/512Mi/1Gi/1端口，无月租，首次下载登录 Sealos 并完成实名，赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 余额`,
 				winner: 'left',
 				winnerLabel: 'Vercel 免费更优',
 			},

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
-import { COMPARE_DOWNLOAD_HREF, COMPARE_HUB_PATH } from '../../../../libs/compare/constants.ts';
+import { COMPARE_DOWNLOAD_HREF, COMPARE_HUB_META, COMPARE_HUB_PATH } from '../../../../libs/compare/constants.ts';
 import {
 	calculateCompareSealosMonthlyCost,
 	calculateRailwaySustainedMonthlyUsd,
@@ -222,16 +222,27 @@ test('compare routes are wired into sitemap, llms.txt, footer resources, and con
 		assert.ok(llms.includes(buildCompareCanonicalUrl(entry.slug)), `llms.txt missing /compare/${entry.slug}`);
 	}
 
-	const [configSource, zhMessages, enMessages, nextConfigSource, hubPageSource, detailPageSource, bottomCtaSource] =
-		await Promise.all([
-			fs.readFile(path.join(repoRoot, 'libs/config.tsx'), 'utf8'),
-			fs.readFile(path.join(repoRoot, 'libs/i18n/messages/zh.json'), 'utf8'),
-			fs.readFile(path.join(repoRoot, 'libs/i18n/messages/en.json'), 'utf8'),
-			fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8'),
-			fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/compare/page.tsx'), 'utf8'),
-			fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/compare/[slug]/page.tsx'), 'utf8'),
-			fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/compare/components/CompareBottomCta.tsx'), 'utf8'),
-		]);
+	const [
+		configSource,
+		zhMessages,
+		enMessages,
+		nextConfigSource,
+		hubPageSource,
+		detailPageSource,
+		bottomCtaSource,
+		compareCardSource,
+		compareSeoSource,
+	] = await Promise.all([
+		fs.readFile(path.join(repoRoot, 'libs/config.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/zh.json'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/en.json'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/compare/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/compare/[slug]/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/compare/components/CompareBottomCta.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/compare/components/CompareCard.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/seo/compare.ts'), 'utf8'),
+	]);
 
 	assert.ok(configSource.includes("url: '/compare'"), 'Footer resources must link /compare');
 	assert.ok(zhMessages.includes('"compare": "平台对比"'), 'zh.json missing footer compare label');
@@ -286,20 +297,43 @@ test('compare routes are wired into sitemap, llms.txt, footer resources, and con
 		false,
 		'compare data must not link /downloads while 301 redirect is active',
 	);
+	const serializedHubMeta = JSON.stringify(COMPARE_HUB_META);
 	assert.ok(
-		bottomCtaSource.includes('首次下载登录 Sealos Desktop 并完成实名即赠'),
-		'CompareBottomCta must clarify Sealos Desktop prerequisite for welcome credit',
+		bottomCtaSource.includes('首次下载登录 Sealos 并完成实名，赠') &&
+			bottomCtaSource.includes('余额') &&
+			bottomCtaSource.includes('下载 Sealos'),
+		'CompareBottomCta must use unified Sealos download and ¥10 balance wording',
 	);
+	for (const [label, source] of [
+		['compare data', serializedAllData],
+		['COMPARE_HUB_META', serializedHubMeta],
+		['compare/page.tsx', hubPageSource],
+		['compare/[slug]/page.tsx', detailPageSource],
+		['CompareBottomCta.tsx', bottomCtaSource],
+		['CompareCard.tsx', compareCardSource],
+		['libs/seo/compare.ts', compareSeoSource],
+	] as const) {
+		assert.equal(
+			/desktop|桌面|体验金/i.test(source),
+			false,
+			`${label} must not render legacy Desktop/桌面 or 体验金 wording`,
+		);
+	}
 	for (const ambiguousCreditCopy of ['首登实名', '首登送', '首登 ¥10', '首次登录实名']) {
 		assert.equal(
 			serializedAllData.includes(ambiguousCreditCopy),
 			false,
-			`compare data must clarify Sealos Desktop prerequisite instead of "${ambiguousCreditCopy}"`,
+			`compare data must clarify download+login+real-name prerequisite instead of "${ambiguousCreditCopy}"`,
+		);
+		assert.equal(
+			serializedHubMeta.includes(ambiguousCreditCopy),
+			false,
+			`COMPARE_HUB_META must clarify download+login+real-name prerequisite instead of "${ambiguousCreditCopy}"`,
 		);
 		assert.equal(
 			bottomCtaSource.includes(ambiguousCreditCopy),
 			false,
-			`CompareBottomCta must clarify Sealos Desktop prerequisite instead of "${ambiguousCreditCopy}"`,
+			`CompareBottomCta must clarify download+login+real-name prerequisite instead of "${ambiguousCreditCopy}"`,
 		);
 	}
 

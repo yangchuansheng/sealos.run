@@ -487,7 +487,7 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
 								data-track-label={`compare_${entry.slug}_hero_download`}
 								className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-4.5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-zinc-800 sm:px-5'
 							>
-								下载 Sealos Desktop
+								下载 Sealos
 							</Link>
 							<a
 								href={COMPARE_CONSOLE_HREF}

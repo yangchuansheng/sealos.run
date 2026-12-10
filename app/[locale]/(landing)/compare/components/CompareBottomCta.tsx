@@ -10,9 +10,9 @@ export function CompareBottomCta({ trackSource }: { trackSource: string }) {
 						先用一个项目试跑真实小时账单
 					</h2>
 					<p className='mt-1.5 text-sm leading-relaxed text-zinc-600'>
-						首次下载登录 Sealos Desktop 并完成实名即赠{' '}
+						首次下载登录 Sealos 并完成实名，赠{' '}
 						<span className='font-semibold text-[#005bff]'>¥{COMPARE_WELCOME_CREDIT_CNY}</span>{' '}
-						永久有效体验金，按实际资源用量计费、无固定月租，暂停即停算力扣费。
+						余额，按实际资源用量计费、无固定月租，暂停即停算力扣费。
 					</p>
 				</div>
 
@@ -23,7 +23,7 @@ export function CompareBottomCta({ trackSource }: { trackSource: string }) {
 						data-track-label={`compare_${trackSource}_download`}
 						className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-zinc-800'
 					>
-						下载 Sealos Desktop
+						下载 Sealos
 					</Link>
 					<a
 						href={COMPARE_CONSOLE_HREF}

@@ -113,14 +113,14 @@ export const COMPARE_VERCEL_ENTRY: ComparePageEntry = {
 			},
 			{
 				dimension: 'Git PR 预览环境与前端协作',
-				leftValue: '支持 Git / 镜像 / Desktop Agent 快速部署与临时 HTTPS，但不内置 PR 级页面视觉批注层',
+				leftValue: '支持 Git / 镜像 / 内置 Agent 快速部署与临时 HTTPS，但不内置 PR 级页面视觉批注层',
 				rightValue: '每次 Pull Request 自动生成独立 Preview URL，内置团队页面评论标注与可视化审核流',
 				winner: 'right',
 				winnerLabel: '更优',
 			},
 			{
 				dimension: '单人免费层入门门槛',
-				leftValue: `无永久 $0 免费套餐；首次下载登录 Sealos Desktop 并实名赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 永久有效体验金，用完后按实际用量付费`,
+				leftValue: `无永久 $0 免费套餐；首次下载登录 Sealos 并完成实名，赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 余额，用完后按实际用量付费`,
 				rightValue:
 					'Hobby $0/月（单人账户）：含 100 GB Fast Data Transfer、10 GB Fast Origin Transfer、4 小时 Active CPU 与 100 万次函数调用；超限不可加购，需等周期重置（通常 30 天）或升 Pro',
 				winner: 'right',
