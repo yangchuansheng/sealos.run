@@ -102,7 +102,8 @@
 		"invite": {
 			"meta": {
 				"title": "接受邀请，加入 Sealos",
-				"description": "通过好友的专属邀请链接注册 Sealos，你和好友各得 ¥5 云资源券；新用户下载登录 Sealos 再领 ¥10 首次登录礼，合计 ¥15。"
+				"description": "通过好友的专属邀请链接注册 Sealos，邀请人和你各得 ¥5 余额；首次下载登录并完成实名，赠 ¥10 余额。",
+				"descriptionInvalid": "体验 Sealos，快速将项目部署上线；首次下载登录并完成实名，赠 ¥10 余额。"
 			},
 			"hero": {
 				"inviterLine": "邀请你一起体验 Sealos",
@@ -116,7 +117,8 @@
 				},
 				"journey": {
 					"verify": "注册 Web 端并实名",
-					"reward": "领取 ¥10 首登礼 + ¥5 邀请奖励",
+					"reward": "领取 ¥10 首登礼。邀请好友双方各得 ¥5 邀请奖励",
+					"rewardInvalid": "领取 ¥10 首登礼",
 					"deploy": "用 Agent 部署首个项目",
 					"download": "下载登录 Sealos"
 				}
@@ -183,8 +185,8 @@
 			},
 			"firstLoginGift": {
 				"eyebrow": "Sealos 给你的见面礼",
-				"title": "首次登陆礼",
-				"description": "首次下载登录 Sealos，并完成实名，赠 ¥10 Sealos 余额。",
+				"title": "首次登录礼",
+				"description": "首次下载登录并完成实名，赠 ¥10 余额",
 				"validity": "有效期至：永久"
 			},
 			"navbar": {

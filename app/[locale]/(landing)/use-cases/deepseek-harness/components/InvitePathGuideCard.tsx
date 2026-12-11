@@ -214,7 +214,7 @@ export function InvitePathGuideCard() {
 											奖励
 										</span>
 									</span>
-									<span className='rounded-full bg-[#005bff] px-1.5 py-0.5 text-[10px] leading-none font-medium text-white'>
+									<span className='rounded-full bg-[#171717] px-1.5 py-0.5 text-[10px] leading-none font-medium text-white'>
 										② 点击
 									</span>
 								</div>

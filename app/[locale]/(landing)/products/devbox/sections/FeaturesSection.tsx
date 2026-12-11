@@ -32,7 +32,7 @@ interface FeatureSectionData {
 const featureSectionsData: FeatureSectionData[] = [
 	{
 		title: '标准环境，秒级部署',
-		description: '告别繁琐配置。 一键拉起标准开发环境，确保开发与生产 100% 同构，彻底终结“环境不一致”隐患。',
+		description: '告别繁琐配置。 一键部署标准开发环境，确保开发与生产 100% 同构，彻底终结“环境不一致”隐患。',
 		features: [
 			{
 				icon: FramedCodeIcon,

@@ -57,9 +57,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function SolutionsPage() {
-	const githubHref =
-		Config.components.footer.socialLinks.find((link) => link.name === 'Github')?.url ??
-		'https://github.com/labring/sealos';
 	const contactFormConfig = Config.pages.solutions.contactForm;
 	const jsonLd = {
 		'@context': 'https://schema.org',
@@ -126,18 +123,12 @@ export default async function SolutionsPage() {
 			</section>
 
 			<section className='container mx-auto px-6 py-16'>
-				<BootstrapSection
-					githubHref={githubHref}
-					contactFormConfig={contactFormConfig}
-				/>
+				<BootstrapSection contactFormConfig={contactFormConfig} />
 			</section>
 
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
 				<div className='container mx-auto px-6'>
-					<CTASection
-						contactFormConfig={contactFormConfig}
-						webConsoleHref={Config.components.navbar.webConsoleLink}
-					/>
+					<CTASection contactFormConfig={contactFormConfig} />
 				</div>
 			</section>
 		</div>

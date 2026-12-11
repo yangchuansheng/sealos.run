@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { buildStaticRouteBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
-import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
-import { appDownloadsEnabled } from '../../downloads/utils/download.config';
 import { CalculatorSection } from './sections/CalculatorSection';
 import { CTASection } from './sections/CTASection';
 import { FAQSection } from './sections/FAQSection';
@@ -22,7 +20,7 @@ const lowestCpuPrice = formatUnitPriceCny(lowestCpuRegion.prices.cpuCoreHour);
 const metadataByLocale = {
 	zh: {
 		title: '低成本云服务器，0.5 核起按小时计费 - 应用部署成本计算器 - Sealos',
-		description: `Sealos 按量计费云服务器，CPU 低至 ${lowestCpuPrice}/核·小时（${lowestCpuRegion.label}），0.5 核轻量配置即可起步，暂停不计费。在线计算器实时估算官网、SaaS、数据库与 AI 应用的部署成本，首登 Sealos Desktop 实名即领 ¥10 永久有效体验金。`,
+		description: `Sealos 按量计费云服务器，CPU 低至 ${lowestCpuPrice}/核·小时（${lowestCpuRegion.label}），0.5 核轻量配置即可起步，暂停不计费。在线计算器实时估算官网、SaaS、数据库与 AI 应用的部署成本，首次下载登录并完成实名，赠 ¥10 余额。`,
 		locale: 'zh_CN',
 	},
 } as const;
@@ -90,10 +88,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function PaygPricingPage({ params }: { params: Promise<{ locale: string }> }) {
-	const [{ locale }, downloads] = await Promise.all([
-		params,
-		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
-	]);
+	const { locale } = await params;
 	const actualLocale = getPrimaryLocale(locale);
 	const shouldRenderSeoLocaleNotice = actualLocale !== 'zh';
 
@@ -112,17 +107,11 @@ export default async function PaygPricingPage({ params }: { params: Promise<{ lo
 				</div>
 			)}
 			<section className='container mx-auto px-6 pt-16 pb-6'>
-				<HeroSection
-					downloads={downloads}
-					downloadsEnabled={appDownloadsEnabled}
-				/>
+				<HeroSection />
 			</section>
 
 			<section>
-				<CalculatorSection
-					downloads={downloads}
-					downloadsEnabled={appDownloadsEnabled}
-				/>
+				<CalculatorSection />
 			</section>
 
 			<section className='container mx-auto px-6 pt-16'>
@@ -135,10 +124,7 @@ export default async function PaygPricingPage({ params }: { params: Promise<{ lo
 
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
 				<div className='container mx-auto px-6'>
-					<CTASection
-						downloads={downloads}
-						downloadsEnabled={appDownloadsEnabled}
-					/>
+					<CTASection />
 				</div>
 			</section>
 		</div>

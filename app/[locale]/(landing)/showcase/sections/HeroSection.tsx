@@ -1,6 +1,6 @@
 import Image from 'next/image';
-import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { Button } from '@/libs/components/ui/button';
+import { Link } from '@/libs/i18n/navigation';
 import { participationArrow } from '../assets';
 import { ParticipationSteps } from '../components/ParticipationSteps';
 import { showcaseLinks } from '../utils/showcase.config';
@@ -38,11 +38,18 @@ export function HeroSection() {
 						/>
 					</div>
 					<p className={css['description']}>
-						用 Sealos Desktop 内置 Agent 把项目真正部署上线，按要求发帖并公开保留 7 天，首次可领 ¥20
+						用 Sealos 内置 Agent 把项目真正部署上线，按要求发帖并公开保留 7 天，首次可领 ¥20
 						现金；流量和互动达标再加奖，单个项目最高可领 ¥1,908。活动截止至 2026 年 12 月 31 日。快来参与！
 					</p>
 					<div className={css['actions']}>
-						<LandingOutlineButton href={showcaseLinks.download}>下载 Sealos Desktop</LandingOutlineButton>
+						<Link
+							href={showcaseLinks.download}
+							data-track='cta_click'
+							data-track-label='showcase_hero_download'
+							className='inline-flex h-11 items-center justify-center rounded-full bg-[#171717] px-5 text-sm font-medium text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+						>
+							下载 Sealos
+						</Link>
 						<Button
 							asChild
 							variant='outline'
@@ -57,6 +64,7 @@ export function HeroSection() {
 							</a>
 						</Button>
 					</div>
+					<p className='text-xs text-neutral-500'>首次下载登录并完成实名，赠 ¥10 余额</p>
 				</div>
 				<ParticipationSteps />
 			</div>

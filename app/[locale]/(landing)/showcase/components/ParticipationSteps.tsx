@@ -11,13 +11,13 @@ import css from './ParticipationSteps.module.css';
 
 const steps = [
 	{
-		title: '用 Sealos Desktop 把项目上线',
+		title: '用 Sealos 把项目上线',
 		description: '拿到一个任何人都能打开的线上链接。',
 		Scene: DeploymentScene,
 	},
 	{
 		title: '发帖晒出制作过程',
-		description: '在小红书、B站、公众号、知乎、抖音、视频号或 X 发帖，露出桌面端界面，带上活动话题。',
+		description: '在小红书、B站、公众号、知乎、抖音、视频号或 X 发帖，露出 Sealos 界面，带上活动话题。',
 		Scene: SharingScene,
 	},
 	{
@@ -95,7 +95,7 @@ export function ParticipationSteps() {
 										href={showcaseLinks.download}
 										className={css['action']}
 									>
-										下载桌面端
+										下载 Sealos
 									</Link>
 								) : (
 									<Icon

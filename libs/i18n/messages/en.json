@@ -102,7 +102,8 @@
 		"invite": {
 			"meta": {
 				"title": "Accept your invitation to Sealos",
-				"description": "Sign up through a friend's invite link and you both get ¥5 in cloud credits. New users earn another ¥10 by downloading and signing in to Sealos — ¥15 in total."
+				"description": "Sign up through a friend's invite link and you both get ¥5 in balance. New users can also receive ¥10 in balance by downloading Sealos, signing in and completing identity verification.",
+				"descriptionInvalid": "Try Sealos and bring your project online quickly. New users can receive ¥10 in balance by downloading Sealos, signing in and completing identity verification."
 			},
 			"hero": {
 				"inviterLine": "invites you to try Sealos",
@@ -116,7 +117,8 @@
 				},
 				"journey": {
 					"verify": "Register and verify your identity on the web",
-					"reward": "Get ¥10 welcome + ¥5 referral credits",
+					"reward": "Get the ¥10 welcome balance. Invite friends to earn ¥5 referral credits for both sides.",
+					"rewardInvalid": "Get the ¥10 welcome balance",
 					"deploy": "Deploy your first project with an Agent",
 					"download": "Download and sign in to Sealos"
 				}
@@ -184,7 +186,7 @@
 			"firstLoginGift": {
 				"eyebrow": "A welcome gift from Sealos",
 				"title": "First sign-in gift",
-				"description": "Download Sealos, sign in and verify your identity to get ¥10 in Sealos credits.",
+				"description": "Download Sealos, sign in and complete identity verification to get ¥10 in balance.",
 				"validity": "Valid forever"
 			},
 			"navbar": {

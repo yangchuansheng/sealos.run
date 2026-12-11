@@ -19,7 +19,7 @@ const fields = {
 	[FIELDS.socialLinks]: '小红书 https://social.example/post/1\n头条 https://news.example/article/2',
 	[FIELDS.cover]: images(['cover', 'detail']),
 	联系微信: 'private-contact',
-	'项目成品图 + Sealos Desktop 截图': images(['private-proof']),
+	'项目成品图 + Sealos 截图': images(['private-proof']),
 };
 
 test(

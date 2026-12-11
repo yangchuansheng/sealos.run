@@ -236,7 +236,7 @@ export function CostEstimatorClient() {
 												className={cn(
 													'cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150',
 													active
-														? 'bg-brand text-white shadow-[0_2px_8px_-2px_rgba(0,91,255,0.45)]'
+														? 'bg-[#171717] text-white'
 														: 'bg-white text-zinc-600 ring-1 ring-[#005bff]/15 hover:text-zinc-900 hover:ring-[#005bff]/35',
 												)}
 											>

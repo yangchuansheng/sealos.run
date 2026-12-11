@@ -118,7 +118,7 @@ export function TopicChecklistClient({ title, subtitle, items }: TopicChecklistC
 											className={cn(
 												'mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors',
 												isChecked
-													? 'border-[#005bff] bg-[#005bff] text-white'
+													? 'border-[#005bff] bg-[#171717] text-white'
 													: 'border-zinc-300 bg-white text-transparent',
 											)}
 										>

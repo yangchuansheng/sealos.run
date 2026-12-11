@@ -1,9 +1,7 @@
 import { ORGANIZATION_SAME_AS, SITE_NAME, SITE_URL } from '@/libs/seo/deepseek-harness';
+import { type BlogFaqItem, getValidBlogFaqs } from './faq';
 
-export interface BlogFaqItem {
-	question: string;
-	answer: string;
-}
+export type { BlogFaqItem } from './faq';
 
 export interface BlogPostSeoInput {
 	title: string;
@@ -81,7 +79,7 @@ export function buildBlogPostJsonLd(input: BlogPostSeoInput) {
 		},
 	];
 
-	const validFaqs = (input.faqs ?? []).filter((item) => item.question.trim() && item.answer.trim());
+	const validFaqs = getValidBlogFaqs(input.faqs);
 	if (validFaqs.length > 0) {
 		graph.push({
 			'@type': 'FAQPage',

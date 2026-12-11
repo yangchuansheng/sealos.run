@@ -17,9 +17,8 @@ import { Icon } from '@/libs/components/ui/icon';
 import { NumberInput } from '@/libs/components/ui/number-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/libs/components/ui/select';
 import { Slider } from '@/libs/components/ui/slider';
-import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { Link } from '@/libs/i18n/navigation';
 import { cn } from '@/libs/utils/styling';
-import { DownloadButtons } from '../../../downloads/components/DownloadButtons';
 import {
 	type AppTypeId,
 	appTypes,
@@ -218,13 +217,7 @@ function RegionVendorIcon({ icon, name }: { icon: StaticImageData; name: string 
 	);
 }
 
-export function CalculatorSection({
-	downloads,
-	downloadsEnabled,
-}: {
-	downloads: DesktopDownloads;
-	downloadsEnabled: boolean;
-}) {
+export function CalculatorSection() {
 	const preciseCny = useCnyFormatter(6);
 	const totalCny = useCnyFormatter(2);
 	const appTypePresetMap = React.useMemo(() => new Map(appTypes.map((appType) => [appType.id, appType])), []);
@@ -631,40 +624,35 @@ export function CalculatorSection({
 									)}
 								</div>
 								{costs.perHour > 0 && (
-									<p className='text-muted-foreground text-sm'>
-										首登实名赠{' '}
-										<strong className='text-foreground'>¥{newUserCredit.creditCny}</strong>{' '}
-										永久体验金，按当前配置预计可运行{' '}
-										<strong className='text-brand'>
-											{formatCreditCoverage(newUserCredit.creditCny, costs.perHour)}
-										</strong>
-									</p>
+									<div className='space-y-1'>
+										<p className='text-muted-foreground text-sm'>
+											首次下载登录并完成实名，赠 ¥10 余额
+										</p>
+										<p className='text-muted-foreground text-sm'>
+											按当前配置预计可运行{' '}
+											<strong className='text-brand'>
+												{formatCreditCoverage(newUserCredit.creditCny, costs.perHour)}
+											</strong>
+										</p>
+									</div>
 								)}
 								<div className='flex flex-col items-start gap-3 pt-1'>
-									<DownloadButtons
-										downloads={downloads}
-										enabled={downloadsEnabled}
-										align='start'
-									/>
 									<div className='flex flex-wrap items-center gap-3'>
-										<LandingOutlineButton
-											href='https://cloud.sealos.run/'
-											target='_blank'
-											rel='noopener noreferrer'
-											size='md'
-											data-track-label='payg_calc_console'
+										<Link
+											href='/downloads?from=/pricing/payg'
+											data-track='cta_click'
+											data-track-label='payg_calc_download'
+											className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-11 items-center justify-center rounded-full px-6 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 										>
-											按此配置立即部署
-										</LandingOutlineButton>
+											下载 Sealos
+										</Link>
 										<LandingOutlineButton
-											href='https://cloud.sealos.run/?openapp=system-template'
-											target='_blank'
-											rel='noopener noreferrer'
+											href='/products/app-store'
 											size='md'
 											borderStyle='dashed'
 											showIcon={false}
-											data-track='template_click'
-											data-template-slug='payg-calculator'
+											data-track='cta_click'
+											data-track-label='payg_calc_appstore'
 										>
 											一键部署应用模板
 										</LandingOutlineButton>

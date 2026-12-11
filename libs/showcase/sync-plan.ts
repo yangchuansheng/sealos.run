@@ -74,6 +74,7 @@ function parseUrl(text: string): string | null {
 	const target = /^\[[^\]]*\]\((\S+)\)$/.exec(text)?.[1] ?? text;
 	try {
 		const url = new URL(target);
+		if (url.username || url.password) return null;
 		return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
 	} catch {
 		return null;

@@ -668,60 +668,53 @@ test('download pages remain ordinary installer anchors when acquisition UI and h
 		macX64: 'https://installer.example/sealos-x64.dmg',
 		windows: 'https://installer.example/sealos.exe',
 	};
-	for (const file of [
-		'app/[locale]/(invite)/invite/[code]/components/DownloadButtons.tsx',
-		'app/[locale]/(landing)/downloads/components/DownloadButtons.tsx',
-	]) {
-		const exports = {};
-		const jsx = (type, props) => ({ type, props });
-		const react = {
-			useState: (value) => [value, () => {}],
-			useRef: (current) => ({ current }),
-			useEffect: () => {},
-			useCallback: (fn) => fn,
-			useId: () => 'mac-menu-test-id',
-		};
-		const stub = new Proxy(
-			{},
-			{
-				get: (_target, key) => (key === 'useTranslations' ? () => (key) => key : String(key)),
+	const file = 'app/[locale]/(landing)/downloads/components/DownloadButtons.tsx';
+	const exports = {};
+	const jsx = (type, props) => ({ type, props });
+	const react = {
+		useState: (value) => [value, () => {}],
+		useRef: (current) => ({ current }),
+		useEffect: () => {},
+		useCallback: (fn) => fn,
+		useId: () => 'mac-menu-test-id',
+	};
+	const stub = new Proxy(
+		{},
+		{
+			get: (_target, key) => (key === 'useTranslations' ? () => (key) => key : String(key)),
+		},
+	);
+	vm.runInNewContext(
+		ts.transpileModule(await readFile(file, 'utf8'), {
+			compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+		}).outputText,
+		{
+			exports,
+			require: (name) => (name === 'react' ? react : name === 'react/jsx-runtime' ? { jsx, jsxs: jsx } : stub),
+			fetch: () => {
+				throw new Error('installer links cannot depend on a handoff API');
 			},
-		);
-		vm.runInNewContext(
-			ts.transpileModule(await readFile(file, 'utf8'), {
-				compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-			}).outputText,
-			{
-				exports,
-				require: (name) =>
-					name === 'react' ? react : name === 'react/jsx-runtime' ? { jsx, jsxs: jsx } : stub,
-				fetch: () => {
-					throw new Error('installer links cannot depend on a handoff API');
-				},
-			},
-		);
-		const anchors = [];
-		const walk = (node) => {
-			if (!node || typeof node !== 'object') return;
-			if (node.type === 'a') anchors.push(node.props);
-			for (const child of [node.props?.children].flat(Infinity)) walk(child);
-		};
-		walk(exports.DownloadButtons({ downloads, enabled: true }));
-		assert.ok(anchors.length >= 2, file);
-		for (const anchor of anchors) {
-			assert.ok(Object.values(downloads).includes(anchor.href));
-			assert.equal(anchor.download, true);
-			assert.equal(anchor.onClick, undefined);
-			assert.equal(anchor['data-desktop-download'], '', file);
-			assert.equal(typeof anchor['data-track-label'], 'string', file);
-		}
-		const labels = anchors.map((anchor) => anchor['data-track-label']);
-		if (file.includes('(invite)')) {
-			assert.deepEqual(labels, ['invite_download_mac_arm64', 'invite_download_windows']);
-		} else {
-			assert.deepEqual(labels, ['download_btn_mac_arm64', 'download_btn_mac_x64', 'download_btn_windows']);
-		}
+		},
+	);
+	const anchors = [];
+	const walk = (node) => {
+		if (!node || typeof node !== 'object') return;
+		if (node.type === 'a') anchors.push(node.props);
+		for (const child of [node.props?.children].flat(Infinity)) walk(child);
+	};
+	walk(exports.DownloadButtons({ downloads, enabled: true }));
+	assert.ok(anchors.length >= 2, file);
+	for (const anchor of anchors) {
+		assert.ok(Object.values(downloads).includes(anchor.href));
+		assert.equal(anchor.download, true);
+		assert.equal(anchor.onClick, undefined);
+		assert.equal(anchor['data-desktop-download'], '', file);
+		assert.equal(typeof anchor['data-track-label'], 'string', file);
 	}
+	assert.deepEqual(
+		anchors.map((anchor) => anchor['data-track-label']),
+		['download_btn_mac_arm64', 'download_btn_mac_x64', 'download_btn_windows'],
+	);
 });
 
 test('legacy first-touch URL and timestamp fields are discarded in both Cookie and localStorage', () => {
@@ -2939,20 +2932,20 @@ test('downloads funnel entry points, layout mount order, and installer anchors k
 		layoutSource,
 		platformCards,
 		landingDownloadBtns,
-		inviteDownloadBtns,
 		footerSource,
 		configSource,
 		changelogSource,
 		modalSource,
+		inviteHeroSource,
 	] = await Promise.all([
 		readFile('app/[locale]/layout.tsx', 'utf8'),
 		readFile('app/[locale]/(landing)/downloads/components/DownloadsPlatformCards.tsx', 'utf8'),
 		readFile('app/[locale]/(landing)/downloads/components/DownloadButtons.tsx', 'utf8'),
-		readFile('app/[locale]/(invite)/invite/[code]/components/DownloadButtons.tsx', 'utf8'),
 		readFile('libs/components/Footer.tsx', 'utf8'),
 		readFile('libs/config.tsx', 'utf8'),
 		readFile('app/[locale]/(landing)/changelog/components/ChangelogPageView.tsx', 'utf8'),
 		readFile('libs/components/WebConsoleInterceptModal.tsx', 'utf8'),
+		readFile('app/[locale]/(invite)/invite/[code]/sections/HeroSection.tsx', 'utf8'),
 	]);
 
 	assert.ok(
@@ -2966,19 +2959,21 @@ test('downloads funnel entry points, layout mount order, and installer anchors k
 	assert.ok(platformCards.includes("data-track-label='downloads_template_deeplink'"));
 	assert.ok(landingDownloadBtns.includes("trackLabel: 'download_btn_mac_arm64'"));
 	assert.ok(landingDownloadBtns.includes("data-track-label='download_btn_windows'"));
-	assert.ok(inviteDownloadBtns.includes("data-desktop-download=''"));
-	assert.ok(inviteDownloadBtns.includes('data-track-label={trackLabel}'));
-	assert.ok(inviteDownloadBtns.includes("'invite_download_mac_arm64'"));
-	assert.ok(inviteDownloadBtns.includes("'invite_download_mac_x64'"));
-	assert.ok(inviteDownloadBtns.includes("trackLabel: 'invite_download_windows'"));
+	assert.ok(
+		inviteHeroSource.includes("href='/downloads?from=/invite'") &&
+			inviteHeroSource.includes("preview.status === 'valid' && <GiftCard />"),
+		'Invite hero must use a clean download CTA and only promise the referral card for valid invites',
+	);
 	assert.ok(footerSource.includes('data-track-label={link.trackLabel}'));
 	assert.ok(configSource.includes("trackLabel: 'footer_downloads'"));
 	assert.ok(changelogSource.includes("data-track-label='changelog_header_downloads'"));
-	assert.equal(
-		changelogSource.includes('/downloads?from='),
-		false,
-		'SSR changelog links must stay clean without ?from=',
+	assert.ok(
+		changelogSource.includes("'/downloads?from=/changelog'") &&
+			changelogSource.includes('/downloads?from=/changelog/page/') &&
+			changelogSource.includes('href={downloadsHref}'),
+		'SSR changelog links must preserve source attribution on page one and paginated pages',
 	);
+	assert.equal(changelogSource.includes("href='/downloads'"), false);
 	assert.ok(modalSource.includes("data-track-label='desktop_modal_web_continue'"));
 });
 

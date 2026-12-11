@@ -71,7 +71,7 @@ test('only the ordered public attachments reach the gallery', () => {
 		fields: {
 			...fields,
 			[FIELDS.cover]: [{ file_token: 'one' }, { file_token: 'two' }],
-			'项目成品图 + Sealos Desktop 截图': [{ file_token: 'private' }],
+			'项目成品图 + Sealos 截图': [{ file_token: 'private' }],
 		},
 	});
 	assert.ok(parsed.listed && 'row' in parsed);
@@ -87,6 +87,18 @@ test('parseRecord unwraps a link that Feishu returns as markdown', () => {
 		fields: { ...fields, [FIELDS.url]: '[https://photoflow.example.com](https://photoflow.example.com)' },
 	});
 	assert.equal(parsed.listed && 'row' in parsed && parsed.row.url, 'https://photoflow.example.com/');
+});
+
+test('URLs with embedded credentials are rejected', () => {
+	for (const url of ['https://user:pass@photoflow.example.com', 'https://user@photoflow.example.com']) {
+		const parsed = parseRecord({
+			record_id: 'rec1',
+			fields: { ...fields, [FIELDS.url]: { link: url, text: url } },
+		});
+		assert.equal(parsed.listed, true);
+		assert.equal('row' in parsed, false);
+		assert.match('problem' in parsed ? parsed.problem : '', /项目线上体验链接/);
+	}
 });
 
 test('parseRecord uses the creator nickname supplied on the application form', () => {

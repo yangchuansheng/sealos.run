@@ -31,6 +31,25 @@ export function LegalPage({ content }: { content: LegalPageContent }) {
 					<p className='text-muted-foreground mt-6 text-sm leading-normal'>最近更新：{content.updatedAt}</p>
 				</div>
 
+				<nav
+					aria-label='条款目录'
+					className='mb-12 rounded-xl border border-zinc-200 bg-zinc-50 p-5'
+				>
+					<p className='mb-3 text-sm font-semibold text-zinc-900'>条款目录</p>
+					<ol className='grid gap-2 text-sm leading-6 sm:grid-cols-2'>
+						{content.sections.map((section, index) => (
+							<li key={section.title}>
+								<a
+									href={`#section-${index + 1}`}
+									className='text-muted-foreground hover:text-brand underline-offset-4 hover:underline'
+								>
+									{index + 1}. {section.title}
+								</a>
+							</li>
+						))}
+					</ol>
+				</nav>
+
 				<div className='space-y-10'>
 					{content.intro && (
 						<div className='space-y-4'>
@@ -42,10 +61,12 @@ export function LegalPage({ content }: { content: LegalPageContent }) {
 							))}
 						</div>
 					)}
-					{content.sections.map((section) => (
+					{content.sections.map((section, index) => (
 						<section
 							key={section.title}
-							className='space-y-4'
+							id={`section-${index + 1}`}
+							tabIndex={-1}
+							className='scroll-mt-24 space-y-4'
 						>
 							<h2 className='text-2xl leading-snug font-semibold'>{section.title}</h2>
 							{section.paragraphs?.map((paragraph) => (

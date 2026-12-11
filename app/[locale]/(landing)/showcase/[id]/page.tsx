@@ -10,10 +10,7 @@ import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL, serializeJ
 import { parseAuthConfig, parsePhoneLoginConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
 import { standingOf } from '@/libs/showcase/board';
 import { loadProjects, loadVoting } from '@/libs/showcase/load';
-import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { ctaN8n, ctaNginx } from '../../downloads/assets';
-import { DownloadButtons } from '../../downloads/components/DownloadButtons';
-import { appDownloadsEnabled } from '../../downloads/utils/download.config';
 import heroStyles from '../sections/HeroSection.module.css';
 import { ProjectGallery } from './components/ProjectGallery';
 import { ProjectVotePanel } from './components/ProjectVotePanel';
@@ -65,10 +62,9 @@ export default async function ShowcaseProjectPage({ params }: PageProps) {
 	const session = auth
 		? readSessionAccount(cookieStore.get(SESSION_COOKIE)?.value, auth.secret, Math.floor(Date.now() / 1000))
 		: null;
-	const [projects, voting, downloads] = await Promise.all([
+	const [projects, voting] = await Promise.all([
 		loadProjects(),
 		votingDisabled ? null : loadVoting(session?.uid ?? null, Boolean(auth), session?.name ?? null),
-		appDownloadsEnabled ? getDesktopDownloads() : {},
 	]);
 	if (!projects) throw new Error('作品目录暂时无法读取');
 	const project = projects.find((item) => item.id === id);
@@ -145,6 +141,19 @@ export default async function ShowcaseProjectPage({ params }: PageProps) {
 							<div className='mt-8 flex flex-wrap gap-3'>
 								<Button
 									asChild
+									className='h-11 bg-[#171717] px-5 hover:bg-black active:bg-black'
+								>
+									<Link
+										href={`/downloads?from=/showcase/${id}`}
+										data-track='cta_click'
+										data-track-label='showcase_detail_download'
+									>
+										下载 Sealos
+									</Link>
+								</Button>
+								<Button
+									asChild
+									variant='outline'
 									className='h-11 px-5'
 								>
 									<a
@@ -175,6 +184,7 @@ export default async function ShowcaseProjectPage({ params }: PageProps) {
 									</a>
 								</Button>
 							</div>
+							<p className='text-muted-foreground mt-3 text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
 							<ProjectGallery
 								key={JSON.stringify(images)}
 								name={project.name}
@@ -217,13 +227,22 @@ export default async function ShowcaseProjectPage({ params }: PageProps) {
 				<div className='mx-auto max-w-3xl'>
 					<h2 className='text-3xl font-semibold sm:text-4xl'>你的下一个业务，一句话上线</h2>
 					<p className='mt-6 text-lg leading-relaxed'>
-						下载 Sealos Desktop，让 Agent 负责上线与运维，你专注业务本身。
+						下载 Sealos，让 Agent 负责上线与运维，你专注业务本身。
 					</p>
-					<div className='mt-8'>
-						<DownloadButtons
-							downloads={downloads}
-							enabled={appDownloadsEnabled}
-						/>
+					<div className='mt-8 flex flex-col items-center gap-3'>
+						<Button
+							asChild
+							className='h-11 bg-[#171717] px-6 hover:bg-black active:bg-black'
+						>
+							<Link
+								href={`/downloads?from=/showcase/${id}`}
+								data-track='cta_click'
+								data-track-label='showcase_detail_bottom_download'
+							>
+								下载 Sealos
+							</Link>
+						</Button>
+						<p className='text-muted-foreground text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
 					</div>
 				</div>
 			</section>

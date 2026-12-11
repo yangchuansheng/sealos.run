@@ -13,7 +13,7 @@ import { PlatformBadge } from './PlatformBadge';
 type SceneProps = { active: boolean };
 type SequenceStyle = React.CSSProperties & { '--order': number };
 const platforms = ['公众号', '知乎', 'X', '小红书', 'B站', '抖音'] as const;
-const tags = ['#Sealos', '#SealosDesktop', '#VibeCoding'];
+const tags = ['#Sealos', '#VibeCoding', '#CloudNative'];
 const entries = [
 	{
 		title: '本地代码',

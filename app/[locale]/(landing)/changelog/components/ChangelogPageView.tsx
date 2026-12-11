@@ -29,6 +29,8 @@ export function ChangelogPageView({
 	const latest = releases[0];
 	const pageReleases = sliceChangelogReleasesForPage(releases, currentPage);
 	const paginationTokens = buildChangelogPaginationTokens(currentPage, totalPages);
+	const downloadsHref =
+		currentPage > 1 ? `/downloads?from=/changelog/page/${currentPage}` : '/downloads?from=/changelog';
 
 	return (
 		<div className={cn(geist.className, 'relative w-full overflow-x-clip bg-[#fafafa] text-[#171717]')}>
@@ -66,7 +68,7 @@ export function ChangelogPageView({
 					</Link>
 					<span aria-hidden='true'>/</span>
 					<Link
-						href='/downloads'
+						href={downloadsHref}
 						data-track='cta_click'
 						data-track-label='changelog_breadcrumb_downloads'
 						className='transition-colors hover:text-[#171717]'
@@ -121,10 +123,10 @@ export function ChangelogPageView({
 
 					<div className='shrink-0'>
 						<Link
-							href='/downloads'
+							href={downloadsHref}
 							data-track='cta_click'
 							data-track-label='changelog_header_downloads'
-							className='inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-[14px] font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+							className='inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-[14px] font-medium text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 						>
 							<span>下载最新版 Sealos</span>
 							<span aria-hidden='true'>→</span>
@@ -145,7 +147,7 @@ export function ChangelogPageView({
 								className={cn(
 									'rounded-full px-2.5 py-1 font-mono text-[12px] tabular-nums transition-colors',
 									release.isLatest
-										? 'bg-[#171717] font-medium text-white hover:bg-zinc-800'
+										? 'bg-[#171717] font-medium text-white hover:bg-black active:bg-black'
 										: 'bg-white text-zinc-600 ring-1 ring-zinc-200/90 hover:text-[#005bff] hover:ring-[#005bff]/35',
 								)}
 							>
@@ -194,7 +196,7 @@ export function ChangelogPageView({
 
 								{release.isLatest && (
 									<Link
-										href='/downloads'
+										href={downloadsHref}
 										data-track='cta_click'
 										data-track-label='changelog_release_downloads'
 										className='mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-[#005bff] hover:underline'
@@ -303,10 +305,10 @@ export function ChangelogPageView({
 						</p>
 					</div>
 					<Link
-						href='/downloads'
+						href={downloadsHref}
 						data-track='cta_click'
 						data-track-label='changelog_bottom_downloads'
-						className='inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-[14px] font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+						className='inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-[14px] font-medium text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 					>
 						<span>前往下载页</span>
 						<span aria-hidden='true'>→</span>
