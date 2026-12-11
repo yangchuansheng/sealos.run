@@ -16,7 +16,6 @@ import {
 	TrendingDownIcon,
 } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
-import { Config } from '@/libs/config';
 import { Link } from '@/libs/i18n/navigation';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
@@ -26,7 +25,6 @@ import { DownloadCtaBackdrop } from '../components/DownloadCtaBackdrop';
 import { DownloadCostComparisonCard, DownloadDeepseekBanner } from '../components/DownloadPricingBlocks';
 import { FeatureItem } from '../components/FeatureItem';
 import { HeroDemo } from '../components/HeroDemo/HeroDemo';
-import { HomeHeroDownloadCta } from '../components/HomeHeroDownloadCta';
 import { MarketplaceShowcase } from '../components/MarketplaceShowcase';
 import { MobileScenarioPuzzle } from '../components/MobileScenarioPuzzle';
 import { WorkflowDiagram } from '../components/WorkflowDiagram';
@@ -80,10 +78,10 @@ export async function DownloadContent() {
 						用<strong>自然语言</strong>告诉 <strong>Sealos Agent</strong>，
 						<strong>代码上线、数据库与依赖创建、持续运维</strong>一站搞定。
 					</p>
-					<HomeHeroDownloadCta
+					<DownloadButtons
 						downloads={downloads}
 						enabled={appDownloadsEnabled}
-						webConsoleHref={Config.components.navbar.webConsoleLink}
+						showReward
 					/>
 				</div>
 				<HeroDemo />

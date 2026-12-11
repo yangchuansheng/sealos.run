@@ -2603,7 +2603,7 @@ test('DownloadContent and Dafeiyu spoke navigation cards contain zero NapCat dep
 	}
 });
 
-test('Fast Pack 1A (#109/#111/#120) enforces homepage hero download CTA, app-store dual-path sealos://, and blog lg+ sidebar + mobile sticky bar', async (t) => {
+test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons, app-store dual-path sealos://, and blog lg+ sidebar + mobile sticky bar', async (t) => {
 	const sampleDownloads = {
 		macArm64: 'https://download.sealos.run/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg',
 		macX64: 'https://download.sealos.run/releases/0.10.12/Sealos-0.10.12-mac-x64.dmg',
@@ -2615,34 +2615,31 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero download CTA, app-sto
 
 	const legacyCopyPattern = /Sealos Desktop|Desktop Agent|桌面端|桌面版|桌面客户端|体验金/i;
 
-	// 1. Homepage Hero CTA + legacy copy zeroing + Navbar "网页登录"
-	const { HomeHeroDownloadCta } = await import(
-		'../../app/[locale]/(landing)/downloads/components/HomeHeroDownloadCta.tsx'
-	);
+	// 1. Homepage Hero keeps the original Mac/Windows dual buttons and no Web Console CTA.
+	const { DownloadButtons } = await import('../../app/[locale]/(landing)/downloads/components/DownloadButtons.tsx');
 	const heroCtaHtml = renderToStaticMarkup(
-		React.createElement(HomeHeroDownloadCta, {
-			downloads: sampleDownloads,
-			enabled: true,
-			webConsoleHref: 'https://cloud.sealos.run/',
-		}),
+		React.createElement(DownloadButtons, { downloads: sampleDownloads, enabled: true, showReward: true }),
 	);
 	const heroCtaPlainText = heroCtaHtml.replace(/<[^>]+>/g, '');
-	assert.ok(heroCtaHtml.includes('下载 Sealos'), 'HomeHeroDownloadCta must render primary 下载 Sealos CTA');
+	assert.ok(
+		heroCtaHtml.includes('Mac 版下载') && heroCtaHtml.includes('Windows 版下载'),
+		'Homepage Hero must render the original Mac and Windows download buttons',
+	);
 	assert.ok(
 		heroCtaPlainText.includes('首次下载登录并完成实名，赠 ¥10 余额'),
-		'HomeHeroDownloadCta must display unified ¥10 balance reward copy',
+		'Homepage Hero must display unified ¥10 balance reward copy',
 	);
-	assert.ok(
-		heroCtaHtml.includes('网页登录') &&
-			heroCtaHtml.includes('href="https://cloud.sealos.run/"') &&
-			heroCtaHtml.includes('data-web-intercept="bypass"'),
-		'HomeHeroDownloadCta must expose explicit secondary 网页登录 entry with intercept bypass',
+	assert.equal(heroCtaHtml.includes('网页登录'), false, 'Homepage Hero must not render a Web Console CTA');
+	assert.equal(
+		heroCtaHtml.includes('data-web-intercept="bypass"'),
+		false,
+		'Homepage Hero must not bypass the Web Console intercept',
 	);
 	for (const url of Object.values(sampleDownloads)) {
-		assert.ok(heroCtaHtml.includes(`href="${url}"`), `HomeHeroDownloadCta SSR must expose ${url}`);
+		assert.ok(heroCtaHtml.includes(`href="${url}"`), `Homepage Hero SSR must expose ${url}`);
 	}
-	assert.ok(heroCtaHtml.includes('data-desktop-download=""'), 'HomeHeroDownloadCta must mark direct downloads');
-	assert.equal(legacyCopyPattern.test(heroCtaHtml), false, 'HomeHeroDownloadCta must contain zero legacy copy');
+	assert.ok(heroCtaHtml.includes('data-desktop-download=""'), 'Homepage Hero must mark direct downloads');
+	assert.equal(legacyCopyPattern.test(heroCtaHtml), false, 'Homepage Hero must contain zero legacy copy');
 
 	const [
 		homePageSource,
@@ -2966,11 +2963,11 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero download CTA, app-sto
 		mobileStickyMatchedHtml.includes('data-mobile-sticky-bar=""'),
 		'BlogMobileStickyBar must emit data-mobile-sticky-bar marker for scoped mobile footer clearance',
 	);
-	const [globalCssSource, observerSource, desktopCtaSource, homeHeroSource] = await Promise.all([
+	const [globalCssSource, observerSource, desktopCtaSource, downloadContentSource] = await Promise.all([
 		fs.readFile(path.join(repoRoot, 'app/[locale]/global.css'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'libs/components/AcquisitionObserver.tsx'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'libs/components/DesktopConversionCta.tsx'), 'utf8'),
-		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/HomeHeroDownloadCta.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/downloads/sections/DownloadContent.tsx'), 'utf8'),
 	]);
 	assert.ok(
 		globalCssSource.includes('body:has([data-mobile-sticky-bar]) footer'),
@@ -2996,7 +2993,7 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero download CTA, app-sto
 		'AcquisitionObserver must forward cta_label on template_click events',
 	);
 	assert.ok(
-		homeHeroSource.includes('showInlineMacIntelOption') && homeHeroSource.includes('Mac (Intel 芯片)'),
-		'HomeHeroDownloadCta must surface inline Mac (Intel) option when browser lacks userAgentData architecture',
+		downloadContentSource.includes('<DownloadButtons') && !downloadContentSource.includes('HomeHeroDownloadCta'),
+		'Homepage Hero must use the original DownloadButtons component and no Web Console CTA component',
 	);
 });
