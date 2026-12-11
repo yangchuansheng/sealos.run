@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import {
 	getHeroCameraFocusPoint,
@@ -75,4 +77,35 @@ test('drag intent ignores tiny movement and picks the dominant axis', () => {
 	assert.equal(getHeroDragAxis(8, 0), 'horizontal');
 	assert.equal(getHeroDragAxis(10, 5), 'horizontal');
 	assert.equal(getHeroDragAxis(5, 10), 'vertical');
+});
+
+const heroSceneSource = readFileSync(
+	path.resolve(process.cwd(), 'app/[locale]/(landing)/downloads/components/HeroDemo/HeroScene.tsx'),
+	'utf8',
+);
+
+test('HeroScene exposes narrow camera targets', () => {
+	assert.ok(heroSceneSource.includes("data-target='conversation'"));
+	assert.ok(heroSceneSource.includes('target?: string'));
+	assert.ok(heroSceneSource.includes('data-target={target}'));
+	assert.ok(heroSceneSource.includes("target='app'"));
+	assert.ok(heroSceneSource.includes("target='pg'"));
+	assert.ok(heroSceneSource.includes("target='redis'"));
+});
+
+test('HeroScene reports measured story focus and ignores empty rects', () => {
+	assert.ok(heroSceneSource.includes('function CameraFocus'));
+	assert.ok(heroSceneSource.includes('getHeroCameraTarget(s)'));
+	assert.ok(heroSceneSource.includes('getHeroCameraFocusPoint('));
+	assert.ok(heroSceneSource.includes('if (!rect.width || !rect.height) return;'));
+	assert.ok(heroSceneSource.includes('onCameraFocus?:'));
+	assert.ok(heroSceneSource.includes('onCameraFocus={onCameraFocus}'));
+});
+
+test('opening beat checks the visible draft click point', () => {
+	assert.ok(heroSceneSource.includes('data-target="draft"'));
+	assert.ok(heroSceneSource.includes("matchMedia('(max-width: 639px)')"));
+	assert.ok(heroSceneSource.includes('0.2'));
+	assert.ok(heroSceneSource.includes('0.42'));
+	assert.ok(heroSceneSource.includes('hostBox'));
 });
