@@ -18,7 +18,7 @@
 		cursor: grab;
 		user-select: none;
 	}
-	.host[data-camera-dragging='true'] {
+	.host[data-camera-dragging="true"] {
 		cursor: grabbing;
 	}
 	.stageFrame {
@@ -28,7 +28,7 @@
 		transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
 		will-change: transform;
 	}
-	.host[data-camera-dragging='true'] .stageFrame {
+	.host[data-camera-dragging="true"] .stageFrame {
 		transition: none;
 	}
 	.host:focus-visible {
