@@ -1,12 +1,7 @@
 import { formatCny } from '../../pricing/payg-prices.ts';
 import { ZEABUR_SHUTDOWN_ANNOUNCEMENT_URL } from '../../seo/ad-use-cases.ts';
 import { SITE_URL } from '../../seo/site.ts';
-import {
-	COMPARE_LAST_MODIFIED_ISO,
-	COMPARE_VERIFIED_DATE,
-	COMPARE_VERIFIED_DATE_ZH,
-	COMPARE_WELCOME_CREDIT_CNY,
-} from '../constants.ts';
+import { COMPARE_VERIFIED_DATE, COMPARE_VERIFIED_DATE_ZH, COMPARE_WELCOME_CREDIT_CNY } from '../constants.ts';
 import { calculateCompareSealosMonthlyCost } from '../pricing.ts';
 import type { ComparePageEntry } from '../types.ts';
 
@@ -26,14 +21,6 @@ const fullstackBja = calculateCompareSealosMonthlyCost({
 	ports: 1,
 });
 
-const overseasSgp = calculateCompareSealosMonthlyCost({
-	regionId: 'sgp',
-	cpuCores: 0.5,
-	memoryGiB: 1,
-	storageGiB: 5,
-	ports: 1,
-});
-
 export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 	slug: 'zeabur',
 	kind: 'vs',
@@ -41,53 +28,54 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 	brands: ['sealos', 'zeabur'],
 	columnLabels: {
 		left: 'Sealos',
-		right: 'Zeabur（含 OSS）',
+		right: 'Zeabur 云端 / OSS',
 	},
 	highlightColumn: 'left',
 	seo: {
-		title: 'Sealos vs Zeabur 对比（2026）：停服迁出与月账单对照 | Sealos',
-		description: `Zeabur 云服务将于 2026 年 12 月 31 日永久停服。本文从全托管体验、Zeabur OSS 自运维边界、国内与新加坡节点、托管数据库及按量月账单（北京区轻量含端口 ${liteBja.formattedMonthly}）逐项对比 Sealos 与 Zeabur。`,
-		keywords: ['Sealos vs Zeabur', 'Zeabur 替代', 'Zeabur 停服迁移', 'Zeabur OSS 对比', '全栈云部署平台'],
+		title: 'Sealos vs Zeabur：停服前的 Agent 迁移与托管对比 | Sealos',
+		description: `Zeabur 云服务将于 2026 年 12 月 31 日永久停服。本文从内置 Agent 自动部署与迁移、全托管运维、国内节点、托管数据库及按量月账单（北京区轻量含端口 ${liteBja.formattedMonthly}）逐项对比 Sealos 与 Zeabur OSS。`,
+		keywords: ['Sealos vs Zeabur', 'Zeabur 替代', 'Zeabur 停服迁移', 'Sealos Agent', '全栈云部署平台'],
 	},
 	card: {
 		title: 'Sealos vs Zeabur',
 		summary:
-			'Zeabur 云服务将于 2026 年 12 月 31 日正式停服。对照全托管按量云与自运维 Zeabur OSS，看清迁移路径与长期账单。',
+			'Zeabur 云端 2026 年 12 月 31 日停服。Sealos 内置 Agent 可自动完成部署、迁库与后续运维，也可继续选择全托管；Zeabur OSS 仅适合自行接管服务器。',
 		verdict: {
-			label: 'Sealos 6 : 2',
+			label: 'Sealos 7 : 2',
 			tone: 'positive',
 		},
 	},
 	hero: {
-		eyebrow: '平台对比 · 1v1',
-		h1: 'Sealos vs Zeabur：停服迁出与长期托管怎么选',
-		lead: 'Zeabur 官方已公告 2026 年 12 月 31 日停止全部云端集群运行，并开源了 Apache-2.0 协议的 Zeabur OSS 供自建。本文对照全托管省心度、数据库灾备、国内访问与真实月账单，帮你判断该迁入 Sealos 还是自管服务器。',
+		eyebrow: '平台对比 · 停服迁移',
+		h1: 'Sealos vs Zeabur：云端停服前，Agent 迁移与全托管怎么选',
+		lead: 'Zeabur 官方已公告 2026 年 12 月 31 日停止全部云端集群运行，并开源 Zeabur OSS 供自建。Sealos 内置 Agent 可自动盘点旧项目、重建镜像、迁移数据库并继续协助运维；本文对照停服迁移、Agent 自动化、数据库灾备、国内访问与真实月账单，帮你判断该迁入 Sealos 还是自行接管服务器。',
 	},
 	verifiedDate: COMPARE_VERIFIED_DATE,
 	verifiedDateZh: COMPARE_VERIFIED_DATE_ZH,
-	lastModified: COMPARE_LAST_MODIFIED_ISO,
+	lastModified: '2026-12-11T15:40:23Z',
 	disclaimer:
 		'本页为独立第三方云平台选型对比，与 Zeabur Inc. 无隶属关系；Zeabur 停服时间表、退款说明、现行自有服务器订阅页与 Zeabur OSS 信息均引自 2026-12-10 官方公告与文档。',
 	conclusions: {
 		heading: '先说结论',
-		subtitle: '如果你正在决定 Zeabur 停服前的下一站，直接对照下面两类团队边界即可做出判断。',
+		subtitle: 'Zeabur 云端已进入停服倒计时。先看内置 Agent 与全托管能力，再判断是否值得为自建重新组建运维。',
 		left: {
 			brandId: 'sealos',
 			title: '更适合选 Sealos',
 			badge: '推荐',
 			recommended: true,
-			summary: '希望保留全托管省心体验，不想自己维护服务器补丁、SSL 证书与数据库备份的个人及团队。',
+			summary: '希望用内置 Agent 一句话完成部署、迁移和后续运维，并保留全托管省心体验的个人及团队。',
 			points: [
+				'希望用内置 Agent 完成代码识别、依赖创建、镜像构建、部署与迁库，而不是继续手工拼脚本',
 				'需要在 2026 年 12 月 31 日停服前平滑迁出现有服务，且不想从全托管退回手工维护 VPS',
-				'需要国内低延迟直连（北京、广东、杭州可用区）或免备案新加坡可用区，并偏好微信、支付宝与国内开票',
 				'项目包含 PostgreSQL、MySQL、Redis 与持久卷，希望与业务容器在同工作空间内网互通并开启定时自动备份',
-				'偏好无固定月租的按量计费，并希望通过 Sealos 内置 Agent 自动盘点旧项目、重打镜像与内网迁库',
+				'偏好北京、广东、杭州国内节点与按量计费，支持微信、支付宝与国内开票',
 			],
 		},
 		right: {
 			brandId: 'zeabur',
-			title: '更适合选 Zeabur OSS',
-			summary: '手头已有包年闲置海外服务器，且具备独立 Linux 运维能力、愿意接管全部底层维护的开发者。',
+			title: '仅在已有闲置服务器时考虑 Zeabur OSS',
+			summary:
+				'Zeabur OSS 不是云端停服后的托管替代品，只适合已有闲置海外服务器且具备独立 Linux 运维能力的开发者。',
 			points: [
 				'团队已有稳定的自有 VPS 采购与运维流程，希望沿用熟悉的 Zeabur 面板交互与原有模板习惯',
 				'愿意自行负责宿主机安全补丁、数据库异地备份、磁盘扩容、监控告警与故障恢复',
@@ -97,7 +85,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 	},
 	matrix: {
 		heading: '核心能力速览对比',
-		subtitle: '8 个关键选型维度逐项对照，清晰标注各自占优之处（不回避 Zeabur OSS 在轻自建场景的优势）。',
+		subtitle: '9 个关键选型维度逐项对照，先看云端停服与内置 Agent，再看自建边界和真实月账单。',
 		rows: [
 			{
 				dimension: '云端持续运营状态',
@@ -105,6 +93,13 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 				rightValue: '云端共享集群 2026-12-01 已暂停、全部集群 2026-12-31 永久停服；后续仅保留自托管 Zeabur OSS',
 				winner: 'left',
 				winnerLabel: '更优',
+			},
+			{
+				dimension: '内置 Agent 自动部署与迁移',
+				leftValue: '用自然语言完成代码识别、依赖创建、镜像构建、部署与迁库；上线后继续协助排障和运维',
+				rightValue: 'Zeabur OSS 需自行搭建自动化与 AI 工具链，云端托管服务即将停服',
+				winner: 'left',
+				winnerLabel: '明显更优',
 			},
 			{
 				dimension: 'Git 零配置自动识别',
@@ -115,9 +110,8 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 				winnerLabel: '更优',
 			},
 			{
-				dimension: '国内直连与免备案节点',
-				leftValue:
-					'提供北京（火山引擎）、广东（腾讯云）、杭州（阿里云）国内节点，以及新加坡（谷歌云）免备案节点',
+				dimension: '国内直连节点',
+				leftValue: '提供北京（火山引擎）、广东（腾讯云）、杭州（阿里云）国内节点，支持国内低延迟直连',
 				rightValue: '托管云即将下线；改用 Zeabur OSS 需自行在多云购买服务器并配置网络、防火墙与证书',
 				winner: 'left',
 				winnerLabel: '更优',
@@ -163,10 +157,10 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 	billing: {
 		heading: '典型场景月账单对照',
 		subtitle: `以下 Sealos 账单严格按 720 小时/月公开单价推导（核价日期 ${COMPARE_VERIFIED_DATE_ZH}）；HTTPS/TLS 证书本身不额外收费，计费项为对外开启的公网访问端口。`,
-		regionNote: `Sealos 含 1 个公网访问端口（北京/广东 ¥5.04/月、杭州/新加坡 ¥10.01/月；HTTPS 证书本身免费），不含外网出网流量（${formatCny(liteBja.networkPerGiB)}/GiB），同工作空间内网互访不占公网端口且免流量费。`,
+		regionNote: `Sealos 含 1 个公网访问端口（北京/广东 ¥5.04/月、杭州 ¥10.01/月；HTTPS 证书本身免费），不含外网出网流量（${formatCny(liteBja.networkPerGiB)}/GiB），同工作空间内网互访不占公网端口且免流量费。`,
 		footnote:
 			'注：Zeabur 官方定价页已改版为「管理自有服务器」订阅（Free $0 管 1 台、Dev $5/月管 3 台、Pro $19/月管 10 台），托管云端算力将于 2026-12-31 全面停服且官网不再公开停服前云算力旧价；右列给出自购主流云厂商 VPS 搭配 Zeabur OSS 或控制面的常见月支出区间供参考；Sealos 托管数据库按实际所选实例规格同价计费、无额外软件授权费，暂停实例后算力即停止计费。',
-		sealosRegionIds: ['bja', 'sgp'],
+		sealosRegionIds: ['bja', 'gzg', 'hzh'],
 		rows: [
 			{
 				scenario: '轻量常驻单服务',
@@ -189,16 +183,6 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 					'托管云 12/31 停服；自建需 2C4G 主机并自配数据库备份（官方控制面管多台自有主机 Dev $5/月起）',
 				winner: 'left',
 				winnerLabel: '更优',
-			},
-			{
-				scenario: '海外免备案全栈服务',
-				spec: '0.5 核 · 1Gi 内存 · 5Gi 卷 · 1 公网端口',
-				leftCost: `新加坡 ${overseasSgp.formattedMonthly}`,
-				leftDetail: `${overseasSgp.formattedBreakdown}，免备案全托管`,
-				rightCost: '约 $5–$10/月（OSS + 海外 VPS）',
-				rightDetail: '纯裸机账单可压至约 ¥36–72/月，但需自行维护系统安全、TLS 证书与数据库备份',
-				winner: 'right',
-				winnerLabel: '裸机更低',
 			},
 		],
 	},
@@ -233,12 +217,12 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			},
 			{
 				id: 'network-and-billing',
-				dimension: '03 · 区域与结算',
-				headline: '同时覆盖国内低延迟节点与海外免备案，不再折腾外币卡',
-				summary: '对国内开发者而言，支付渠道、发票合规与跨境链路延迟往往决定长期使用体验。',
+				dimension: '03 · 国内节点与结算',
+				headline: '国内三大云厂商节点与本地支付，不再折腾外币卡',
+				summary: '对国内开发者而言，支付渠道、发票合规与国内链路延迟往往决定长期使用体验。',
 				leftTitle: 'Sealos 区域与支付',
 				leftBody:
-					'已完成备案的国内业务可选北京、广东、杭州三大云厂商可用区获得稳定低延迟；无备案项目可直接选用新加坡（谷歌云）可用区并绑定自定义域名自动签发 HTTPS。全程支持微信、支付宝及企业对公付款与国内开票。',
+					'已完成备案的国内业务可选北京、广东、杭州三大云厂商可用区获得稳定低延迟；全程支持微信、支付宝及企业对公付款与国内开票。',
 				rightTitle: 'Zeabur 与海外 VPS',
 				rightBody:
 					'Zeabur 历史订阅支持信用卡与支付宝，但云端停服后若转向海外 VPS 自建 Zeabur OSS，往往需要重新处理海外主机商实名、外币信用卡扣款以及国内直连线路抖动问题。',
@@ -273,12 +257,12 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			answer: '如果你有闲置海外 VPS 且熟悉 Linux 安全更新、数据库异地备份和故障排查，Zeabur OSS 可以把裸机硬件成本压得很低；如果你希望继续享受全托管免运维、国内直连节点、内网托管数据库定时备份以及按量计费，迁入 Sealos 会更省心。',
 		},
 		{
-			question: '没有国内 ICP 备案，从 Zeabur 迁到 Sealos 可以绑定自定义域名吗？',
-			answer: '可以。选择 Sealos 新加坡可用区即可免备案绑定自定义域名，并自动签发与续期 HTTPS 证书；已完成国内备案的业务则可选北京、广东或杭州可用区，获得更低的国内直连延迟。',
+			question: 'Sealos 内置 Agent 能帮我从 Zeabur 迁出并继续运维吗？',
+			answer: '可以。Agent 可按迁移清单只读盘点服务与环境变量，从源码重建镜像，把 PostgreSQL、MySQL、Redis 等数据导入同工作空间内网实例，并在临时 HTTPS 域名验收后切流；上线后还可继续协助排障和运维。',
 		},
 		{
 			question: 'Sealos 的月账单为什么和某些纯算力估算不太一样？',
-			answer: '本页对比表严格对齐 Sealos 官方计价标准（2026 年 12 月 10 日核价）：HTTPS/TLS 证书本身不额外收费，计费项是对外开启的公网访问端口（北京/广东 ¥0.007/端口·小时 ≈ ¥5.04/月，杭州/新加坡 ¥0.0139/端口·小时 ≈ ¥10.01/月）。同工作空间内网托管数据库不暴露公网端口，既无端口费也不产生外网流量费；暂停实例后算力立即停计。',
+			answer: '本页对比表严格对齐 Sealos 官方计价标准（2026 年 12 月 10 日核价）：HTTPS/TLS 证书本身不额外收费，计费项是对外开启的公网访问端口（北京/广东 ¥0.007/端口·小时 ≈ ¥5.04/月，杭州 ¥0.0139/端口·小时 ≈ ¥10.01/月）。同工作空间内网托管数据库不暴露公网端口，既无端口费也不产生外网流量费；暂停实例后算力立即停计。',
 		},
 		{
 			question: '迁移过程中，Zeabur 的私有镜像和 .zeabur.internal 地址怎么处理？',
@@ -314,7 +298,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			label: 'Sealos 公有云可用区计价标准',
 			publisher: 'Sealos 官方文档',
 			url: `${SITE_URL}/docs/billing`,
-			note: '核对北京、广东、杭州、新加坡 4 个可用区 CPU、内存、存储卷、公网端口与外网流量单价',
+			note: '核对北京、广东、杭州 3 个国内可用区 CPU、内存、存储卷、公网端口与外网流量单价',
 		},
 		{
 			label: 'Sealos 按量付费实时估算器',
@@ -327,7 +311,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 		{
 			label: 'Zeabur 停服时间线与备案期限',
 			href: '/blog/zeabur-shutdown-icp-filing-deadline-timeline',
-			note: '备案审核最多 20 个工作日，先用免备案节点保住线上服务',
+			note: '备案审核最多 20 个工作日，先在目标平台并行验收再切流',
 		},
 		{
 			label: 'PostgreSQL 数据迁移实操',
