@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
+import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { ArchitectureBoxIcon, FramedCheckIcon, MoreIcon, SealosBoxIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { VerticalDashedLine } from '@/libs/components/VerticalDashedLine';
+import { Config } from '@/libs/config';
 import { buildStaticRouteBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
+import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { FeaturesSectionWrapper } from '../(home)/components/FeaturesSectionWrapper';
 import { ArchSection } from '../(home)/sections/ArchSection';
 import { CTASection } from '../(home)/sections/CTASection';
@@ -113,7 +116,9 @@ const jsonLd = {
 	],
 };
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+	const downloads = appDownloadsEnabled ? await getDesktopDownloads() : {};
+
 	return (
 		<div className='flex w-full flex-col'>
 			<script
@@ -122,7 +127,12 @@ export default function ProductsPage() {
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
 			<section>
-				<HeroSection />
+				<HeroSection
+					downloads={downloads}
+					enabled={appDownloadsEnabled}
+					webConsoleHref={Config.components.navbar.webConsoleLink}
+					consoleTrackLabel='products_hero_console'
+				/>
 			</section>
 
 			<section className='container mx-auto px-6 pt-7 pb-12 sm:pb-28'>

@@ -9,8 +9,6 @@ import { NavbarMobileNav } from './NavbarMobileNav';
 
 export async function Navbar() {
 	const t = await getTranslations();
-	const downloadHref = '/downloads';
-	const downloadLabel = '下载 Sealos';
 
 	return (
 		<NavbarContainer>
@@ -35,8 +33,6 @@ export async function Navbar() {
 						<NavbarActions
 							contactLabel={t('components.navbar.buttons.contact')}
 							contactFormConfig={Config.pages.solutions.contactForm}
-							downloadHref={downloadHref}
-							downloadLabel={downloadLabel}
 							webConsoleHref={Config.components.navbar.webConsoleLink}
 							webConsoleLabel={t('components.navbar.buttons.webConsole')}
 						/>
@@ -46,8 +42,6 @@ export async function Navbar() {
 							links={Config.components.navbar.links}
 							contactLabel={t('components.navbar.buttons.contact')}
 							contactFormConfig={Config.pages.solutions.contactForm}
-							downloadHref={downloadHref}
-							downloadLabel={downloadLabel}
 							webConsoleHref={Config.components.navbar.webConsoleLink}
 							webConsoleLabel={t('components.navbar.buttons.webConsole')}
 						/>

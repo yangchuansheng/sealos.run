@@ -42,8 +42,6 @@ interface NavbarMobileNavProps {
 		endpoint: string;
 		version: string;
 	};
-	downloadHref: string;
-	downloadLabel: string;
 	webConsoleHref: string;
 	webConsoleLabel: string;
 }
@@ -80,8 +78,6 @@ export function NavbarMobileNav({
 	links,
 	contactLabel,
 	contactFormConfig,
-	downloadHref,
-	downloadLabel,
 	webConsoleHref,
 	webConsoleLabel,
 }: NavbarMobileNavProps) {
@@ -166,15 +162,6 @@ export function NavbarMobileNav({
 
 	return (
 		<div className='relative flex items-center gap-2'>
-			<Link
-				href={downloadHref}
-				data-track='cta_click'
-				data-track-label='navbar_mobile_header_download'
-				className='bg-[#171717] inline-flex h-9 items-center justify-center rounded-full px-3.5 text-xs font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
-			>
-				{downloadLabel}
-			</Link>
-
 			<button
 				ref={menuButtonRef}
 				type='button'
@@ -216,23 +203,6 @@ export function NavbarMobileNav({
 						>
 							<div className='bg-background h-full w-screen overflow-y-auto pt-3 pb-8'>
 								<div className='container flex w-full flex-col px-4'>
-									{/* Primary Download CTA */}
-									<div className='border-border mb-3 rounded-xl border bg-[#f5f8ff]/80 p-3.5'>
-										<Link
-											href={downloadHref}
-											onClick={() => closeDrawer(false)}
-											data-track='cta_click'
-											data-track-label='navbar_mobile_drawer_download'
-											className='bg-[#171717] inline-flex h-10 w-full items-center justify-center rounded-full px-4 text-sm font-medium text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
-										>
-											{downloadLabel}
-										</Link>
-										<p className='text-muted-foreground mt-2 text-center text-xs leading-relaxed'>
-											首次下载登录并完成实名，赠{' '}
-											<strong className='text-brand font-semibold tabular-nums'>¥10</strong> 余额
-										</p>
-									</div>
-
 									{/* Products */}
 									<div className='flex w-full flex-col'>
 										<div className='flex w-full items-center justify-between gap-2'>

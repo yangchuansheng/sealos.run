@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { z } from 'zod';
+import type { z } from 'zod';
 import { FramedCheckIcon } from '@/assets/icons';
 import { Button } from '@/libs/components/ui/button';
 import {
@@ -16,56 +16,12 @@ import {
 } from '@/libs/components/ui/dialog';
 import { Icon } from '@/libs/components/ui/icon';
 import { Input } from '@/libs/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/libs/components/ui/select';
-
-const scenarioOptions = [
-	{ label: '集群管理', value: 'cluster_management' },
-	{ label: '国产化适配', value: 'app_management' },
-	{ label: 'GPU调度', value: 'gpu_scheduling' },
-] as const;
-
-const scenarioValues = scenarioOptions.map((option) => option.value) as [
-	(typeof scenarioOptions)[number]['value'],
-	...(typeof scenarioOptions)[number]['value'][],
-];
-
-const ContactFormInputSchema = z.object({
-	companyName: z.string().trim().min(1, '请输入企业名称').max(127, '企业名称不能超过 127 个字符'),
-	serverCount: z
-		.string()
-		.trim()
-		.min(1, '请输入服务器数量')
-		.refine((value) => /^\d+$/.test(value), '服务器数量必须是整数')
-		.refine((value) => Number(value) >= 1, '服务器数量至少为 1')
-		.refine((value) => Number(value) <= 65535, '服务器数量不能超过 65535'),
-	scenario: z.enum(scenarioValues, { message: '请选择应用场景' }),
-	contactName: z.string().trim().min(1, '请输入联系人姓名').max(127, '联系人姓名不能超过 127 个字符'),
-	contactTel: z.string().trim().min(1, '请输入联系人电话').max(127, '联系人电话不能超过 127 个字符'),
-});
-
-const ContactFormSchema = z.object({
-	companyName: z.string().min(1).max(127),
-	serverCount: z.number().min(1).max(65535),
-	scenario: z.enum(scenarioValues),
-	contactName: z.string().min(1).max(127),
-	contactTel: z.string().min(1).max(127),
-	contactDate: z.date(),
-});
-
-const SubmitContactFormRequestSchema = z.object({
-	meta: z.object({
-		formVersion: z.string().min(1),
-	}),
-	formValues: ContactFormSchema,
-});
-
-type ContactFormValues = {
-	companyName: string;
-	serverCount: string;
-	scenario: (typeof scenarioOptions)[number]['value'];
-	contactName: string;
-	contactTel: string;
-};
+import {
+	buildContactFormRequestBody,
+	type ContactFormValues,
+	contactFormInputSchema,
+	submitContactFormRequestSchema,
+} from '../contact-form';
 
 type SolutionsLeadDialogProps = {
 	endpoint: string;
@@ -82,7 +38,7 @@ type FormErrors = Partial<Record<FormFieldName | 'form', string>>;
 const initialValues: ContactFormValues = {
 	companyName: '',
 	serverCount: '',
-	scenario: scenarioOptions[0].value,
+	scenario: '',
 	contactName: '',
 	contactTel: '',
 };
@@ -123,22 +79,6 @@ function parseFieldErrors(error: z.ZodError<ContactFormValues>) {
 		contactName: fieldErrors.contactName?.[0],
 		contactTel: fieldErrors.contactTel?.[0],
 	} satisfies Partial<Record<FormFieldName, string | undefined>>;
-}
-
-function buildRequestBody(values: ContactFormValues, formVersion: string) {
-	return {
-		meta: {
-			formVersion,
-		},
-		formValues: {
-			companyName: values.companyName.trim(),
-			serverCount: Number(values.serverCount),
-			scenario: values.scenario,
-			contactName: values.contactName.trim(),
-			contactTel: values.contactTel.trim(),
-			contactDate: new Date(),
-		},
-	};
 }
 
 export function SolutionsLeadDialog({
@@ -203,7 +143,7 @@ export function SolutionsLeadDialog({
 		async (event: React.FormEvent<HTMLFormElement>) => {
 			event.preventDefault();
 
-			const parsedFormValues = ContactFormInputSchema.safeParse(values);
+			const parsedFormValues = contactFormInputSchema.safeParse(values);
 
 			if (!parsedFormValues.success) {
 				setErrors(parseFieldErrors(parsedFormValues.error));
@@ -217,9 +157,9 @@ export function SolutionsLeadDialog({
 				return;
 			}
 
-			const requestBody = buildRequestBody(parsedFormValues.data, formVersion);
+			const requestBody = buildContactFormRequestBody(parsedFormValues.data, formVersion);
 
-			const parsedRequest = SubmitContactFormRequestSchema.safeParse(requestBody);
+			const parsedRequest = submitContactFormRequestSchema.safeParse(requestBody);
 
 			if (!parsedRequest.success) {
 				setErrors({ form: '表单信息校验未通过，请检查填写内容后重试。' });
@@ -336,7 +276,7 @@ export function SolutionsLeadDialog({
 
 							<Field
 								htmlFor='solutions-server-count'
-								label='集群规模（节点数）'
+								label='集群规模（机器数量）'
 								error={errors.serverCount}
 							>
 								<Input
@@ -352,38 +292,6 @@ export function SolutionsLeadDialog({
 									aria-invalid={Boolean(errors.serverCount)}
 									className='border-border h-10 rounded-md px-3 text-sm shadow-none'
 								/>
-							</Field>
-
-							<Field
-								htmlFor='solutions-scenario'
-								label='应用场景'
-								error={errors.scenario}
-							>
-								<Select
-									value={values.scenario}
-									onValueChange={(value) =>
-										updateField('scenario', value as ContactFormValues['scenario'])
-									}
-								>
-									<SelectTrigger
-										id='solutions-scenario'
-										aria-labelledby='solutions-scenario-label'
-										aria-invalid={Boolean(errors.scenario)}
-										className='border-border h-10 w-full rounded-md px-3 text-sm font-normal shadow-none'
-									>
-										<SelectValue placeholder='请选择应用场景' />
-									</SelectTrigger>
-									<SelectContent align='start'>
-										{scenarioOptions.map((scenario) => (
-											<SelectItem
-												key={scenario.value}
-												value={scenario.value}
-											>
-												{scenario.label}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
 							</Field>
 
 							<Field
@@ -416,6 +324,24 @@ export function SolutionsLeadDialog({
 									placeholder='请输入联系人电话'
 									aria-invalid={Boolean(errors.contactTel)}
 									className='border-border h-10 rounded-md px-3 text-sm shadow-none'
+								/>
+							</Field>
+
+							<Field
+								htmlFor='solutions-scenario'
+								label='场景描述（选填）'
+								error={errors.scenario}
+							>
+								<textarea
+									id='solutions-scenario'
+									name='scenario'
+									rows={4}
+									value={values.scenario ?? ''}
+									onChange={(event) => updateField('scenario', event.target.value)}
+									placeholder='请简要描述您的使用场景'
+									maxLength={127}
+									aria-invalid={Boolean(errors.scenario)}
+									className='border-border min-h-24 w-full resize-y rounded-md border border-dashed px-3 py-2 text-sm font-normal shadow-none'
 								/>
 							</Field>
 						</div>

@@ -4,7 +4,6 @@ import Image from 'next/image';
 import React from 'react';
 import { SolutionsLeadDialog } from '@/app/[locale]/(landing)/solutions/components/SolutionsLeadDialog';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
-import { Link } from '@/libs/i18n/navigation';
 import { HeroBgImage } from '../assets';
 
 type HeroSectionProps = {
@@ -46,14 +45,6 @@ export function HeroSection({ contactFormConfig }: HeroSectionProps) {
 						>
 							获取场景解决方案
 						</button>
-						<Link
-							href='/downloads?from=/private-cloud'
-							data-track='cta_click'
-							data-track-label='private_cloud_hero_download'
-							className='border-brand/50 text-brand hover:bg-blue-50 inline-flex h-14 items-center justify-center rounded-full border bg-white px-6 text-xl font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
-						>
-							下载 Sealos
-						</Link>
 						<LandingOutlineButton
 							href='/docs/private-cloud'
 							size='lg'
@@ -63,7 +54,6 @@ export function HeroSection({ contactFormConfig }: HeroSectionProps) {
 							查看私有云文档
 						</LandingOutlineButton>
 					</div>
-					<p className='text-muted-foreground mt-3 text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
 				</div>
 			</div>
 

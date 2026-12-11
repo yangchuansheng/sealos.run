@@ -64,11 +64,13 @@ export function DownloadButtons({
 	enabled,
 	showReward = false,
 	align = 'center',
+	trackLabelPrefix,
 }: {
 	downloads: DesktopDownloads;
 	enabled: boolean;
 	showReward?: boolean;
 	align?: 'center' | 'start';
+	trackLabelPrefix: string;
 }) {
 	const macUrl = downloads.macArm64 ?? downloads.macX64;
 	const controlsClassName =
@@ -313,8 +315,16 @@ export function DownloadButtons({
 							}}
 						>
 							{[
-								{ label: 'Apple 芯片', url: downloads.macArm64, trackLabel: 'download_btn_mac_arm64' },
-								{ label: 'Intel 芯片', url: downloads.macX64, trackLabel: 'download_btn_mac_x64' },
+								{
+									label: 'Apple 芯片',
+									url: downloads.macArm64,
+									trackLabel: `${trackLabelPrefix}_mac_arm64`,
+								},
+								{
+									label: 'Intel 芯片',
+									url: downloads.macX64,
+									trackLabel: `${trackLabelPrefix}_mac_x64`,
+								},
 							].map(({ label, url, trackLabel }) =>
 								url ? (
 									<a
@@ -361,7 +371,7 @@ export function DownloadButtons({
 						href={downloads.windows}
 						download
 						data-desktop-download=''
-						data-track-label='download_btn_windows'
+						data-track-label={`${trackLabelPrefix}_windows`}
 						aria-label='Windows 版下载'
 					>
 						<DownloadPlatformIcon platform='Windows' />

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { z } from 'zod';
-import { CheckOverFrameIcon, FramedCheckIcon, LightningOverFrameIcon, QuestionIcon } from '@/assets/icons';
+import { FramedCheckIcon, QuestionIcon } from '@/assets/icons';
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import { Input } from '@/libs/components/ui/input';
@@ -49,20 +49,6 @@ type FormErrors = Partial<Record<keyof TemplateRequestFormValues | 'form', strin
 const initialValues: TemplateRequestFormValues = {
 	repoUrl: '',
 };
-
-function FeaturePill({ icon, text }: { icon: Parameters<typeof Icon>[0]['src']; text: string }) {
-	return (
-		<div className='flex items-center gap-2'>
-			<div className='text-brand size-6'>
-				<Icon
-					src={icon}
-					className='size-full'
-				/>
-			</div>
-			<p className='text-foreground text-base leading-normal font-normal'>{text}</p>
-		</div>
-	);
-}
 
 function buildRequestBody(values: TemplateRequestFormValues, formVersion: string) {
 	return {
@@ -219,17 +205,6 @@ export function RequestSection({ templateRequestFormConfig }: RequestSectionProp
 					{errors.form ? <p className='text-destructive mt-3 text-sm leading-5'>{errors.form}</p> : null}
 				</form>
 			)}
-
-			<div className='flex flex-wrap items-center justify-center gap-8'>
-				<FeaturePill
-					icon={CheckOverFrameIcon}
-					text='自动生成部署模板'
-				/>
-				<FeaturePill
-					icon={LightningOverFrameIcon}
-					text='24 小时内上线'
-				/>
-			</div>
 		</div>
 	);
 }

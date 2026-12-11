@@ -1092,13 +1092,21 @@ test('Clarity 5-page dead-click and quick-back fixes', async () => {
 		'utf8',
 	);
 	assert.ok(
-		privateCloudHero.includes("href='/downloads?from=/private-cloud'") &&
-			privateCloudHero.includes('首次下载登录并完成实名，赠 ¥10 余额'),
-		'private-cloud HeroSection must keep consultation primary and add a prominent download CTA with unified reward copy',
+		privateCloudHero.includes('获取场景解决方案') &&
+			privateCloudHero.includes("href='/docs/private-cloud'") &&
+			privateCloudHero.includes('onClick={() => setOpen(true)}') &&
+			privateCloudHero.includes('<SolutionsLeadDialog'),
+		'private-cloud HeroSection must keep consultation primary, open the lead dialog, and link directly to private cloud docs',
 	);
-	assert.ok(
-		privateCloudHero.includes("href='/docs/private-cloud'"),
-		'private-cloud HeroSection must link directly to private cloud docs',
+	assert.equal(
+		privateCloudHero.includes("href='/downloads?from=/private-cloud'"),
+		false,
+		'private-cloud HeroSection must not render the removed secondary download CTA',
+	);
+	assert.equal(
+		privateCloudHero.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		false,
+		'private-cloud HeroSection must not retain the removed download reward paragraph',
 	);
 
 	const privateCloudCta = await fs.readFile(
@@ -1313,10 +1321,17 @@ test('P1 blog, product, solutions, about-us, and use-cases CRO & mobile layout c
 	assert.ok(blogBanner.includes('renderRich('), '/blog CTABannerSection must render rich <brand> tag');
 	assert.ok(blogBanner.includes('px-6 lg:px-20'), '/blog CTABannerSection must use responsive mobile padding');
 
+	assert.ok(
+		productsHero.includes('<DownloadButtons') &&
+			productsHero.includes('showReward') &&
+			productsHero.includes("trackLabelPrefix='products_hero'") &&
+			productsHero.includes('免费体验控制台'),
+		'/products HeroSection must restore the shared dual download buttons, placement-specific analytics, and console action',
+	);
 	assert.equal(
-		productsHero.includes('<DownloadButtons'),
+		productsHero.includes('PRODUCT_MATRIX'),
 		false,
-		'/products HeroSection must not inline DownloadButtons',
+		'/products HeroSection must not retain the product-matrix redesign',
 	);
 	assert.equal(
 		productsCta.includes('<DownloadButtons'),
@@ -1324,20 +1339,17 @@ test('P1 blog, product, solutions, about-us, and use-cases CRO & mobile layout c
 		'/products CTASection must not inline DownloadButtons',
 	);
 	assert.ok(
-		productsHero.includes("href='/downloads?from=/products'") &&
-			productsHero.includes('首次下载登录并完成实名，赠 ¥10 余额') &&
-			productsHero.includes("href: '/products/database'"),
-		'/products HeroSection must render /downloads primary CTA, ¥10 reward, and 6-product grid including database',
-	);
-	assert.ok(
 		productsCta.includes("href='/downloads?from=/products'") &&
 			productsCta.includes('首次下载登录并完成实名，赠 ¥10 余额'),
 		'/products CTASection must render /downloads primary CTA and ¥10 reward',
 	);
-	assert.equal(
-		productsPage.includes('Config.components.navbar.webConsoleLink'),
-		false,
-		'/products page must not pass competing webConsoleLink CTA into content sections',
+	assert.ok(
+		productsPage.includes('export default async function ProductsPage') &&
+			productsPage.includes('getDesktopDownloads()') &&
+			productsPage.includes('downloads={downloads}') &&
+			productsPage.includes('Config.components.navbar.webConsoleLink') &&
+			productsPage.includes("consoleTrackLabel='products_hero_console'"),
+		'/products page must fetch downloads, pass them to the restored hero, and wire the console action',
 	);
 
 	assert.ok(
@@ -1474,6 +1486,11 @@ test('PR-D download-first brand, invite, changelog, about-us, and legal contract
 	assert.ok(
 		downloadContentCss.includes('background: #171717;') && !downloadContentCss.includes('background: #005bff;'),
 		'/downloads primary controls must use black solid fills instead of brand blue',
+	);
+	assert.ok(
+		downloadContentCss.includes('.page .downloadReward,') &&
+			downloadContentCss.includes('.page .downloadRewardAmount,'),
+		'/downloads reward styles must keep homepage specificity while also applying outside the homepage page wrapper',
 	);
 	assert.ok(
 		voteButtonCss.includes('background: #171717;') &&
@@ -2038,7 +2055,12 @@ test('P0-3 (#111) exposes SSR .dmg/.exe direct links sitewide and desktop CTAs o
 
 	const { DownloadButtons } = await import('../../app/[locale]/(landing)/downloads/components/DownloadButtons.tsx');
 	const downloadButtonsHtml = renderToStaticMarkup(
-		React.createElement(DownloadButtons, { downloads: sampleDownloads, enabled: true, showReward: true }),
+		React.createElement(DownloadButtons, {
+			downloads: sampleDownloads,
+			enabled: true,
+			showReward: true,
+			trackLabelPrefix: 'download_btn',
+		}),
 	);
 	for (const url of Object.values(sampleDownloads)) {
 		assert.ok(
@@ -2569,7 +2591,7 @@ test('desktop release manifest parser extracts version, releaseDate, size, and S
 });
 
 test('standalone /downloads page satisfies SSR, canonical, hreflang, JSON-LD, sitemap, and copy gates', async () => {
-	const tsxHooks = registerTsxTestHooks({ stubNavigation: true });
+	const tsxHooks = registerTsxTestHooks({ stubNavigation: true, stubSvg: true, stubCss: true });
 	try {
 		const [
 			{ buildDownloadsJsonLd, DOWNLOADS_CANONICAL_URL, DOWNLOADS_FAQS, DOWNLOADS_META },
@@ -2888,7 +2910,12 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 	// 1. Homepage Hero keeps the original Mac/Windows dual buttons and no Web Console CTA.
 	const { DownloadButtons } = await import('../../app/[locale]/(landing)/downloads/components/DownloadButtons.tsx');
 	const heroCtaHtml = renderToStaticMarkup(
-		React.createElement(DownloadButtons, { downloads: sampleDownloads, enabled: true, showReward: true }),
+		React.createElement(DownloadButtons, {
+			downloads: sampleDownloads,
+			enabled: true,
+			showReward: true,
+			trackLabelPrefix: 'download_btn',
+		}),
 	);
 	const heroCtaPlainText = heroCtaHtml.replace(/<[^>]+>/g, '');
 	assert.ok(
@@ -2910,6 +2937,21 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 	}
 	assert.ok(heroCtaHtml.includes('data-desktop-download=""'), 'Homepage Hero must mark direct downloads');
 	assert.equal(legacyCopyPattern.test(heroCtaHtml), false, 'Homepage Hero must contain zero legacy copy');
+
+	const downloadsHeroCtaHtml = renderToStaticMarkup(
+		React.createElement(DownloadButtons, {
+			downloads: sampleDownloads,
+			enabled: true,
+			showReward: true,
+			trackLabelPrefix: 'downloads_hero',
+		}),
+	);
+	assert.ok(
+		downloadsHeroCtaHtml.includes('data-track-label="downloads_hero_mac_arm64"') &&
+			downloadsHeroCtaHtml.includes('data-track-label="downloads_hero_mac_x64"') &&
+			downloadsHeroCtaHtml.includes('data-track-label="downloads_hero_windows"'),
+		'DownloadButtons must preserve /downloads hero analytics labels through trackLabelPrefix',
+	);
 
 	const [
 		homePageSource,
@@ -2988,6 +3030,15 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 			`${label} must not implement silent timer/blur fallback redirects`,
 		);
 	}
+	assert.equal(
+		appHeroSource.includes("href='#guide'") ||
+			appHeroSource.includes('template.github') ||
+			appHeroSource.includes('template.website') ||
+			appHeroSource.includes('template.youtube') ||
+			appHeroSource.includes('不自动扣费'),
+		false,
+		'AppDetailHero must not duplicate sidebar app links or the no-auto-charge note',
+	);
 
 	const { AppDetailHero } = await import(
 		'../../app/[locale]/(landing)/products/app-store/[slug]/components/AppDetailHero.tsx'
@@ -3369,7 +3420,8 @@ test('PR-A shell unification: single bypass in WebConsoleInterceptModal, Navbar/
 		'Navbar must not fetch or render GitHub star badge',
 	);
 	assert.equal(navbarSource.includes('18373'), false, 'Navbar must not contain hardcoded fallback star count');
-	assert.ok(navbarSource.includes("downloadHref = '/downloads'"), 'Navbar must wire /downloads CTA');
+	assert.equal(navbarSource.includes("downloadHref = '/downloads'"), false, 'Navbar must not wire a download CTA');
+	assert.equal(navbarSource.includes('downloadLabel'), false, 'Navbar must not define a download label');
 	assert.ok(navbarClientSource.includes(', 300);'), 'NavbarClient hover close delay must be 300ms');
 	assert.equal(
 		navbarClientSource.includes('text-blue-600'),
@@ -3389,12 +3441,12 @@ test('PR-A shell unification: single bypass in WebConsoleInterceptModal, Navbar/
 			navbarClientSource.includes('activeHref'),
 		'NavbarClient products trigger must support keyboard focus/Enter/Space, suppress Escape reopen, and emit single aria-current',
 	);
-	assert.ok(
-		navbarActionsSource.includes('bg-[#171717]') &&
-			navbarActionsSource.includes('hover:bg-black') &&
-			navbarActionsSource.includes('navbar_download'),
-		'NavbarActions must render a black download CTA',
+	assert.equal(
+		navbarActionsSource.includes('navbar_download'),
+		false,
+		'NavbarActions must not render a download CTA',
 	);
+	assert.equal(navbarActionsSource.includes('downloadHref'), false, 'NavbarActions must not accept a download href');
 	assert.equal(navbarActionsSource.includes('bg-brand'), false, 'NavbarActions must not use a blue primary fill');
 	assert.equal(
 		navbarActionsSource.includes('data-web-intercept'),
@@ -3408,10 +3460,29 @@ test('PR-A shell unification: single bypass in WebConsoleInterceptModal, Navbar/
 	);
 	assert.ok(
 		navbarMobileSource.includes("l.href !== '/products/app-store'") &&
-			navbarMobileSource.includes('首次下载登录并完成实名，赠') &&
 			navbarMobileSource.includes('关闭导航菜单') &&
 			navbarMobileSource.includes('打开导航菜单'),
-		'NavbarMobileNav must deduplicate app-store, show download CTA + ¥10 reward, and use Chinese aria-labels',
+		'NavbarMobileNav must deduplicate app-store and use Chinese aria-labels',
+	);
+	assert.equal(
+		navbarMobileSource.includes("'/downloads'"),
+		false,
+		'NavbarMobileNav must not render any mobile download link',
+	);
+	assert.equal(
+		navbarMobileSource.includes('navbar_mobile_header_download'),
+		false,
+		'NavbarMobileNav must not render a header download CTA',
+	);
+	assert.equal(
+		navbarMobileSource.includes('navbar_mobile_drawer_download'),
+		false,
+		'NavbarMobileNav must not render a drawer download CTA',
+	);
+	assert.equal(
+		navbarMobileSource.includes('首次下载登录并完成实名，赠'),
+		false,
+		'NavbarMobileNav must not retain the removed download reward card',
 	);
 	assert.equal(
 		navbarMobileSource.includes('...(menuButtonRef.current ? [menuButtonRef.current] : [])'),
@@ -3451,6 +3522,12 @@ test('PR-A shell unification: single bypass in WebConsoleInterceptModal, Navbar/
 	);
 
 	// S3: SolutionsLeadDialog hygiene
+	assert.ok(
+		leadDialogSource.includes('buildContactFormRequestBody(') &&
+			leadDialogSource.includes('fetch(endpoint') &&
+			leadDialogSource.includes('JSON.stringify(parsedRequest.data)'),
+		'SolutionsLeadDialog must submit the tested contact-form payload to the configured endpoint',
+	);
 	assert.equal(
 		/9年|5年|30W/.test(leadDialogSource),
 		false,
@@ -3486,11 +3563,35 @@ test('PR-A shell unification: single bypass in WebConsoleInterceptModal, Navbar/
 			leadDialogSource.includes("placeholder='请输入您的姓名'"),
 		'SolutionsLeadDialog must use clear Chinese placeholders consistent with min=1',
 	);
-
-	// S4: WebConsoleInterceptModal (keeping SealosMiniMark untouched per Boss signoff)
 	assert.ok(
-		modalSource.includes('function SealosMiniMark') && modalSource.includes("fill='#005BFF'"),
-		'WebConsoleInterceptModal SealosMiniMark must remain untouched until Boss signoff',
+		leadDialogSource.includes("label='集群规模（机器数量）'") &&
+			leadDialogSource.includes("label='场景描述（选填）'") &&
+			leadDialogSource.includes("name='scenario'"),
+		'SolutionsLeadDialog must render machine count and optional free-text scenario fields',
+	);
+	assert.ok(
+		leadDialogSource.indexOf("htmlFor='solutions-scenario'") >
+			leadDialogSource.indexOf("htmlFor='solutions-contact-tel'") &&
+			leadDialogSource.includes('<textarea') &&
+			leadDialogSource.includes('rows={4}') &&
+			leadDialogSource.includes('border border-dashed'),
+		'SolutionsLeadDialog must place the optional scenario textarea last, give it multiple rows, and use a dashed border',
+	);
+	assert.equal(
+		leadDialogSource.includes('<Select') || leadDialogSource.includes('scenarioOptions'),
+		false,
+		'SolutionsLeadDialog must remove the application-scene select and enum options',
+	);
+
+	// S4: WebConsoleInterceptModal uses the canonical header Sealos asset
+	assert.ok(
+		modalSource.includes("from 'next/image'") && modalSource.includes("from '@/assets/sealos.svg'"),
+		'WebConsoleInterceptModal must render the canonical Sealos asset with next/image',
+	);
+	assert.equal(
+		modalSource.includes('SealosMiniMark'),
+		false,
+		'WebConsoleInterceptModal must not retain the duplicate SealosMiniMark',
 	);
 	assert.ok(
 		modalSource.includes('bg-[#171717]') &&
@@ -3646,6 +3747,7 @@ test('PR-B downloads funnel, homepage hero, products, and app-store CRO & non-fa
 		React.createElement(DownloadButtons, {
 			downloads: {},
 			enabled: true,
+			trackLabelPrefix: 'download_btn',
 		}),
 	);
 	assert.ok(
@@ -3724,6 +3826,29 @@ test('PR-B downloads funnel, homepage hero, products, and app-store CRO & non-fa
 			downloadButtonsSource.includes("event.key === 'Escape'"),
 		'DownloadButtons must fix second-click close via openedByHoverOnlyRef and support full keyboard menu navigation',
 	);
+	assert.ok(
+		downloadButtonsSource.includes('trackLabelPrefix: string;') &&
+			!downloadButtonsSource.includes("trackLabelPrefix = 'download_btn'") &&
+			downloadContentSource.includes("trackLabelPrefix='download_btn'"),
+		'DownloadButtons must require an explicit analytics prefix and the homepage download section must preserve its existing label namespace',
+	);
+	assert.ok(
+		downloadsPlatformCardsSource.includes('<DownloadButtons') &&
+			downloadsPlatformCardsSource.includes("trackLabelPrefix='downloads_hero'") &&
+			downloadsPlatformCardsSource.includes('!isMac && !isWindows'),
+		'DownloadsPlatformCards desktop branches must reuse homepage DownloadButtons and suppress the duplicate reward pill',
+	);
+	assert.ok(
+		downloadsPlatformCardsSource.includes(
+			'hasAnyMissingPlatform && !isMobile && ((!isMac && !isWindows) || !enabled)',
+		),
+		'DownloadsPlatformCards must not repeat the shared DownloadButtons manifest notice on detected desktop platforms',
+	);
+	assert.equal(
+		downloadsPlatformCardsSource.includes('MacChipMenu'),
+		false,
+		'DownloadsPlatformCards must remove the duplicate Mac chip menu after reusing DownloadButtons',
+	);
 
 	// Homepage & products cleanups: #132 keeps direct dual download buttons in DownloadContent.
 	assert.equal(
@@ -3775,6 +3900,17 @@ test('PR-B downloads funnel, homepage hero, products, and app-store CRO & non-fa
 		false,
 		'App Store RequestSection must not leak site config, raw backend error, or typo 部署模版',
 	);
+	assert.ok(appStoreRequestSource.includes('<form'), 'App Store RequestSection must keep the request form');
+	assert.equal(
+		appStoreRequestSource.includes('自动生成部署模板') || appStoreRequestSource.includes('24 小时内上线'),
+		false,
+		'App Store RequestSection must remove the automatic-template and 24-hour badges',
+	);
+	assert.equal(
+		appStoreRequestSource.includes('FeaturePill'),
+		false,
+		'App Store RequestSection must remove the unused FeaturePill helper',
+	);
 
 	// Boundary 7: console-links.ts frozen invariants intact
 	assert.ok(
@@ -3788,7 +3924,6 @@ test('PR-B downloads funnel, homepage hero, products, and app-store CRO & non-fa
 test('PR-B primary CTAs use black across downloads, homepage, and products', async () => {
 	const files = [
 		'app/[locale]/(landing)/(home)/sections/CTASection.tsx',
-		'app/[locale]/(landing)/(home)/sections/HeroSection.tsx',
 		'app/[locale]/(landing)/downloads/components/DownloadsPlatformCards.tsx',
 		'app/[locale]/(landing)/products/aiproxy/sections/CTASection.tsx',
 		'app/[locale]/(landing)/products/aiproxy/sections/HeroSection.tsx',
@@ -3898,14 +4033,13 @@ test('PR-B Mac menus restore focus and mobile copy failure avoids a manual URL f
 		/onClick=\{\(\) => \{\s*openedByHoverOnlyRef\.current = false;\s*set(?:MacMenu)?Open\(false\);\s*triggerRef\.current\?\.focus\(\);\s*\}\}/;
 
 	assert.match(
-		downloadsCards,
-		focusRestoringClickHandler,
-		'DownloadsPlatformCards menu selection must restore trigger focus',
-	);
-	assert.match(
 		downloadButtons,
 		focusRestoringClickHandler,
-		'DownloadButtons menu selection must restore trigger focus',
+		'Shared DownloadButtons menu selection must restore trigger focus',
+	);
+	assert.ok(
+		downloadsCards.includes('<DownloadButtons'),
+		'DownloadsPlatformCards must reuse the shared accessible Mac menu',
 	);
 	assert.equal(
 		downloadsCards.includes('getShareableDownloadsUrl'),

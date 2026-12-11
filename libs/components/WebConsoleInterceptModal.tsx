@@ -1,7 +1,9 @@
 'use client';
 
+import Image from 'next/image';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import React from 'react';
+import SealosLogoImage from '@/assets/sealos.svg';
 import {
 	Dialog,
 	DialogClose,
@@ -20,26 +22,6 @@ import {
 	detectInterceptDeviceKind,
 	type InterceptDeviceKind,
 } from '@/libs/utils/sealos-deeplink';
-
-function SealosMiniMark({ className = 'size-10' }: { className?: string }) {
-	return (
-		<svg
-			aria-hidden='true'
-			viewBox='0 0 710 664'
-			fill='none'
-			className={className}
-		>
-			<path
-				fill='#005BFF'
-				d='M688.343 188.024a142.31 142.31 0 0 0-7.489-18.988v-.395c-13.756-28.087-36.564-50.687-64.725-64.132a137.904 137.904 0 0 0-90.415-9.942c-30.394 7.007-57.537 24.114-77.027 48.545-19.49 24.432-30.184 54.755-30.347 86.051a137.765 137.765 0 0 0 3.153 29.272c.01.132.01.264 0 .396.789 3.955 1.971 7.911 3.154 11.867a214.747 214.747 0 0 1 4.025 85.276 214.47 214.47 0 0 1-29.513 80.071 213.676 213.676 0 0 1-58.353 62.12 212.865 212.865 0 0 1-77.908 34.286 212.5 212.5 0 0 1-85.063.993 212.817 212.817 0 0 1-78.682-32.456 213.633 213.633 0 0 1-59.778-60.741 214.45 214.45 0 0 1-31.361-79.359 354.819 354.819 0 0 0 50.802 137.973 353.455 353.455 0 0 0 102.292 105.345 352.063 352.063 0 0 0 136.125 54.532 351.556 351.556 0 0 0 146.459-5.693 352.28 352.28 0 0 0 131.513-64.937 353.722 353.722 0 0 0 93.865-112.97 354.984 354.984 0 0 0 40.016-141.503 355.19 355.19 0 0 0-20.743-145.611Z'
-			/>
-			<path
-				fill='#0AA3F9'
-				d='M128.239 307.088c45.724 66.851 140.323 60.918 140.323 60.918-23.65-22.943-39.022-43.908-40.599-103.64-1.576-59.731-35.475-75.554-35.475-75.554 60.702-38.37 39.023-79.905 37.052-126.187-1.183-28.876 15.766-50.237 29.168-62.5-77.135 11.596-146.834 52.622-194.566 114.527C16.409 176.557-5.672 254.561 2.5 332.405c5.518-15.428 83.563-87.026 125.738-25.317Z'
-			/>
-		</svg>
-	);
-}
 
 function DownloadActionIcon({ className = 'size-4' }: { className?: string }) {
 	return (
@@ -296,7 +278,11 @@ export function WebConsoleInterceptModal() {
 
 					{target && (
 						<div>
-							<SealosMiniMark className='mx-auto size-9 sm:size-10' />
+							<Image
+								src={SealosLogoImage}
+								alt='Sealos'
+								className='mx-auto size-9 sm:size-10'
+							/>
 
 							<DialogHeader className='mt-5 flex flex-col items-center gap-1.5 text-center sm:text-center'>
 								<DialogTitle className='line-clamp-2 min-w-0 max-w-[340px] text-center text-[17px] leading-[1.4] font-semibold tracking-[-0.015em] text-balance text-[#171717] sm:text-[18px]'>

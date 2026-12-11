@@ -14,15 +14,13 @@ import {
 	sanitizeTemplateName,
 } from '@/libs/utils/sealos-deeplink';
 import { cn } from '@/libs/utils/styling';
+import { DownloadButtons } from './DownloadButtons';
 
 const MISSING_MANIFEST_NOTICE = '当前安装包信息更新中，请稍后手动刷新页面';
 const INVALID_TEMPLATE_NOTICE = '未找到对应模板，可下载 Sealos 后在应用商店搜索';
 
-type MacArchState = 'arm64' | 'x64' | 'pending' | 'unknown';
-
 type DetectedClient = {
 	device: InterceptDeviceKind;
-	macArch?: MacArchState;
 };
 
 export type TemplateQueryState =
@@ -58,21 +56,13 @@ export function resolveTemplateQueryState(
 
 function detectInitialClient(): DetectedClient {
 	if (typeof navigator === 'undefined') return { device: 'other' };
-	const device = detectInterceptDeviceKind(
-		navigator.userAgent || '',
-		navigator.platform || '',
-		navigator.maxTouchPoints || 0,
-	);
-	if (device === 'mac') {
-		const nav = navigator as Navigator & {
-			userAgentData?: { getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string }> };
-		};
-		return {
-			device,
-			macArch: typeof nav.userAgentData?.getHighEntropyValues === 'function' ? 'pending' : 'unknown',
-		};
-	}
-	return { device };
+	return {
+		device: detectInterceptDeviceKind(
+			navigator.userAgent || '',
+			navigator.platform || '',
+			navigator.maxTouchPoints || 0,
+		),
+	};
 }
 
 function MacLogo({ className = 'size-4' }: { className?: string }) {
@@ -199,275 +189,6 @@ function CopyChecksumButton({ sha512, label }: { sha512: string; label: string }
 	);
 }
 
-function MacChipMenu({
-	macArmHref,
-	macX64Href,
-	preferX64,
-}: {
-	macArmHref?: string;
-	macX64Href?: string;
-	preferX64: boolean;
-}) {
-	const [open, setOpen] = React.useState(false);
-	const menuId = React.useId();
-	const wrapperRef = React.useRef<HTMLDivElement>(null);
-	const triggerRef = React.useRef<HTMLButtonElement>(null);
-	const menuRef = React.useRef<HTMLDivElement>(null);
-	const openedByHoverOnlyRef = React.useRef(false);
-	const closeTimerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-	const cancelClose = React.useCallback(() => clearTimeout(closeTimerRef.current), []);
-
-	const getEnabledItems = React.useCallback((): HTMLElement[] => {
-		if (!menuRef.current) return [];
-		return Array.from(
-			menuRef.current.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])'),
-		);
-	}, []);
-
-	const focusItem = React.useCallback(
-		(position: 'first' | 'last') => {
-			requestAnimationFrame(() => {
-				const items = getEnabledItems();
-				if (items.length === 0) return;
-				const target = position === 'first' ? items[0] : items[items.length - 1];
-				target?.focus();
-			});
-		},
-		[getEnabledItems],
-	);
-
-	React.useEffect(() => () => clearTimeout(closeTimerRef.current), []);
-	React.useEffect(() => {
-		if (!open) return;
-		const handlePointerDown = (event: PointerEvent) => {
-			if (!wrapperRef.current?.contains(event.target as Node)) {
-				openedByHoverOnlyRef.current = false;
-				setOpen(false);
-			}
-		};
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') {
-				const shouldRestoreFocus = wrapperRef.current?.contains(document.activeElement);
-				openedByHoverOnlyRef.current = false;
-				setOpen(false);
-				if (shouldRestoreFocus) {
-					triggerRef.current?.focus();
-				}
-			}
-		};
-		document.addEventListener('pointerdown', handlePointerDown);
-		document.addEventListener('keydown', handleKeyDown);
-		return () => {
-			document.removeEventListener('pointerdown', handlePointerDown);
-			document.removeEventListener('keydown', handleKeyDown);
-		};
-	}, [open]);
-
-	const handlePointerEnter = (event: React.PointerEvent) => {
-		if (event.pointerType !== 'mouse') return;
-		cancelClose();
-		setOpen((prev) => {
-			if (!prev) openedByHoverOnlyRef.current = true;
-			return true;
-		});
-	};
-
-	const handlePointerLeave = (event: React.PointerEvent) => {
-		if (event.pointerType !== 'mouse') return;
-		cancelClose();
-		closeTimerRef.current = setTimeout(() => {
-			openedByHoverOnlyRef.current = false;
-			setOpen(false);
-		}, 250);
-	};
-
-	const handleBlur = (event: React.FocusEvent) => {
-		if (!wrapperRef.current?.contains(event.relatedTarget as Node | null)) {
-			openedByHoverOnlyRef.current = false;
-			setOpen(false);
-		}
-	};
-
-	const handleTriggerClick = () => {
-		cancelClose();
-		if (openedByHoverOnlyRef.current) {
-			openedByHoverOnlyRef.current = false;
-			setOpen(true);
-			return;
-		}
-		setOpen((prev) => !prev);
-	};
-
-	const handleTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-		if (event.key === 'ArrowDown') {
-			event.preventDefault();
-			cancelClose();
-			openedByHoverOnlyRef.current = false;
-			setOpen(true);
-			focusItem('first');
-		} else if (event.key === 'ArrowUp') {
-			event.preventDefault();
-			cancelClose();
-			openedByHoverOnlyRef.current = false;
-			setOpen(true);
-			focusItem('last');
-		} else if (event.key === 'Enter' || event.key === ' ') {
-			event.preventDefault();
-			cancelClose();
-			openedByHoverOnlyRef.current = false;
-			setOpen((prev) => {
-				const next = !prev;
-				if (next) focusItem('first');
-				return next;
-			});
-		} else if (event.key === 'Escape' && open) {
-			event.preventDefault();
-			openedByHoverOnlyRef.current = false;
-			setOpen(false);
-			triggerRef.current?.focus();
-		}
-	};
-
-	const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-		if (event.key === 'Escape') {
-			event.preventDefault();
-			openedByHoverOnlyRef.current = false;
-			setOpen(false);
-			triggerRef.current?.focus();
-			return;
-		}
-		const items = getEnabledItems();
-		if (items.length === 0) return;
-		const currentIndex =
-			document.activeElement instanceof HTMLAnchorElement ? items.indexOf(document.activeElement) : -1;
-		if (event.key === 'ArrowDown') {
-			event.preventDefault();
-			items[currentIndex >= 0 ? (currentIndex + 1) % items.length : 0]?.focus();
-		} else if (event.key === 'ArrowUp') {
-			event.preventDefault();
-			items[currentIndex >= 0 ? (currentIndex - 1 + items.length) % items.length : items.length - 1]?.focus();
-		} else if (event.key === 'Home') {
-			event.preventDefault();
-			items[0]?.focus();
-		} else if (event.key === 'End') {
-			event.preventDefault();
-			items[items.length - 1]?.focus();
-		}
-	};
-
-	const items = preferX64
-		? [
-				{
-					label: 'Intel 芯片 (.dmg)',
-					sub: 'x86_64 机型',
-					href: macX64Href,
-					trackLabel: 'downloads_mac_menu_x64',
-				},
-				{
-					label: 'Apple 芯片 (.dmg)',
-					sub: 'M1 / M2 / M3 / M4',
-					href: macArmHref,
-					trackLabel: 'downloads_mac_menu_arm64',
-				},
-			]
-		: [
-				{
-					label: 'Apple 芯片 (.dmg)',
-					sub: 'M1 / M2 / M3 / M4',
-					href: macArmHref,
-					trackLabel: 'downloads_mac_menu_arm64',
-				},
-				{
-					label: 'Intel 芯片 (.dmg)',
-					sub: 'x86_64 机型',
-					href: macX64Href,
-					trackLabel: 'downloads_mac_menu_x64',
-				},
-			];
-
-	return (
-		<div
-			ref={wrapperRef}
-			className='relative inline-flex'
-		>
-			<button
-				ref={triggerRef}
-				type='button'
-				aria-label='选择 Mac 芯片版本'
-				aria-haspopup='menu'
-				aria-expanded={open}
-				aria-controls={menuId}
-				onPointerEnter={handlePointerEnter}
-				onPointerLeave={handlePointerLeave}
-				onBlur={handleBlur}
-				onClick={handleTriggerClick}
-				onKeyDown={handleTriggerKeyDown}
-				className='inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-4 text-[13.5px] font-medium whitespace-nowrap text-zinc-700 transition-colors hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
-			>
-				<span>切换芯片</span>
-				<Icon
-					src={ChevronDownIcon}
-					className={cn('size-4 transition-transform duration-150', open && 'rotate-180')}
-					aria-hidden
-				/>
-			</button>
-
-			<div
-				id={menuId}
-				ref={menuRef}
-				role='menu'
-				aria-label='选择 Mac 芯片版本'
-				aria-hidden={!open}
-				onPointerEnter={handlePointerEnter}
-				onPointerLeave={handlePointerLeave}
-				onBlur={handleBlur}
-				onKeyDown={handleMenuKeyDown}
-				onClick={() => {
-					openedByHoverOnlyRef.current = false;
-					setOpen(false);
-					triggerRef.current?.focus();
-				}}
-				className={cn(
-					'absolute top-[calc(100%+8px)] right-0 z-50 flex min-w-52 flex-col rounded-2xl border border-zinc-200 bg-white p-1.5 text-left shadow-lg transition-all duration-150',
-					open
-						? 'pointer-events-auto visible translate-y-0 opacity-100'
-						: 'pointer-events-none invisible -translate-y-1 opacity-0',
-				)}
-			>
-				{items.map((item) =>
-					item.href ? (
-						<a
-							key={item.label}
-							role='menuitem'
-							tabIndex={open ? 0 : -1}
-							href={item.href}
-							download
-							data-desktop-download=''
-							data-track-label={item.trackLabel}
-							className='flex flex-col rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#171717] transition-colors hover:bg-zinc-100 focus-visible:bg-zinc-100 focus-visible:outline-none'
-						>
-							<span>{item.label}</span>
-							<span className='text-xs font-normal text-zinc-500'>{item.sub}</span>
-						</a>
-					) : (
-						<span
-							key={item.label}
-							role='menuitem'
-							aria-disabled='true'
-							tabIndex={-1}
-							className='flex cursor-not-allowed flex-col rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-400'
-						>
-							<span>{item.label}</span>
-							<span className='text-xs font-normal'>暂不可用</span>
-						</span>
-					),
-				)}
-			</div>
-		</div>
-	);
-}
-
 interface PlatformRowSpec {
 	key: DesktopDownloadKey;
 	os: 'windows' | 'mac';
@@ -557,36 +278,7 @@ export function DownloadsPlatformCards({
 	const mobileCopyTimerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
 	React.useEffect(() => {
-		const initial = detectInitialClient();
-		setClient(initial);
-		if (initial.device !== 'mac' || initial.macArch !== 'pending') return;
-
-		let cancelled = false;
-		const nav = navigator as Navigator & {
-			userAgentData?: { getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string }> };
-		};
-		nav.userAgentData
-			?.getHighEntropyValues?.(['architecture'])
-			.then((values) => {
-				if (cancelled) return;
-				const arch = (values.architecture || '').toLowerCase();
-				if (arch === 'x86') {
-					setClient({ device: 'mac', macArch: 'x64' });
-				} else if (arch === 'arm') {
-					setClient({ device: 'mac', macArch: 'arm64' });
-				} else {
-					setClient({ device: 'mac', macArch: 'unknown' });
-				}
-			})
-			.catch(() => {
-				if (!cancelled) {
-					setClient({ device: 'mac', macArch: 'unknown' });
-				}
-			});
-
-		return () => {
-			cancelled = true;
-		};
+		setClient(detectInitialClient());
 	}, []);
 
 	React.useEffect(() => () => clearTimeout(mobileCopyTimerRef.current), []);
@@ -614,18 +306,11 @@ export function DownloadsPlatformCards({
 	const isMac = client?.device === 'mac';
 	const isWindows = client?.device === 'windows';
 	const isNeutral = !isMobile && !isMac && !isWindows;
-	const preferMacX64 = isMac && client?.macArch === 'x64';
 	const hasAnyMissingPlatform = !enabled || !macArmHref || !macX64Href || !winHref;
 
 	const orderedRows = isWindows
 		? [...PLATFORM_ROWS.filter((r) => r.os === 'windows'), ...PLATFORM_ROWS.filter((r) => r.os !== 'windows')]
-		: preferMacX64
-			? [
-					...PLATFORM_ROWS.filter((r) => r.key === 'macX64'),
-					...PLATFORM_ROWS.filter((r) => r.key === 'macArm64'),
-					...PLATFORM_ROWS.filter((r) => r.key === 'windows'),
-				]
-			: PLATFORM_ROWS;
+		: PLATFORM_ROWS;
 
 	const templateDeeplink = templateState.status === 'valid' ? buildSealosTemplateDeeplink(templateState.slug) : null;
 
@@ -740,105 +425,15 @@ export function DownloadsPlatformCards({
 					{/* Detected macOS desktop view */}
 					{isMac && (
 						<>
-							<div className='mt-6 flex w-full flex-wrap items-center justify-center gap-2.5 sm:w-auto'>
-								{(() => {
-									const primaryHref = preferMacX64 ? macX64Href : macArmHref;
-									const primaryLabel = preferMacX64
-										? '下载 Sealos (macOS Intel 芯片)'
-										: '下载 Sealos (macOS Apple 芯片)';
-									const primaryTrack = preferMacX64
-										? 'downloads_hero_mac_x64'
-										: 'downloads_hero_mac_arm64';
-									return primaryHref ? (
-										<a
-											href={primaryHref}
-											download
-											data-desktop-download=''
-											data-track-label={primaryTrack}
-											className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full px-7 text-[15px] font-medium whitespace-nowrap text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:w-auto'
-										>
-											<MacLogo className='size-4 shrink-0' />
-											<span>{primaryLabel}</span>
-										</a>
-									) : (
-										<button
-											type='button'
-											disabled
-											aria-disabled='true'
-											className='inline-flex h-11 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-full bg-zinc-200 px-7 text-[15px] font-medium whitespace-nowrap text-zinc-500 sm:w-auto'
-										>
-											<MacLogo className='size-4 shrink-0' />
-											<span>{primaryLabel}（暂不可用）</span>
-										</button>
-									);
-								})()}
-								<MacChipMenu
-									macArmHref={macArmHref}
-									macX64Href={macX64Href}
-									preferX64={preferMacX64}
+							<div className='mt-6 flex w-full justify-center'>
+								<DownloadButtons
+									downloads={releaseInfo.downloads}
+									enabled={enabled}
+									showReward
+									trackLabelPrefix='downloads_hero'
 								/>
 							</div>
-
-							{/* Mac secondary order: alternate Mac (.dmg) BEFORE Windows (.exe) */}
 							<div className='mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[13px] text-zinc-500'>
-								{preferMacX64
-									? macArmHref && (
-											<>
-												<a
-													href={macArmHref}
-													download
-													data-desktop-download=''
-													data-track-label='downloads_hero_mac_arm64'
-													className='inline-flex items-center gap-1 py-0.5 transition-colors hover:text-[#171717]'
-												>
-													<span>Apple 芯片 Mac (.dmg)</span>
-												</a>
-												<span
-													aria-hidden='true'
-													className='hidden text-zinc-300 sm:inline'
-												>
-													·
-												</span>
-											</>
-										)
-									: macX64Href && (
-											<>
-												<a
-													href={macX64Href}
-													download
-													data-desktop-download=''
-													data-track-label='downloads_hero_mac_x64'
-													className='inline-flex items-center gap-1 py-0.5 transition-colors hover:text-[#171717]'
-												>
-													<span>Intel 芯片 Mac (.dmg)</span>
-												</a>
-												<span
-													aria-hidden='true'
-													className='hidden text-zinc-300 sm:inline'
-												>
-													·
-												</span>
-											</>
-										)}
-								{winHref && (
-									<>
-										<a
-											href={winHref}
-											download
-											data-desktop-download=''
-											data-track-label='downloads_hero_windows'
-											className='inline-flex items-center gap-1 py-0.5 transition-colors hover:text-[#171717]'
-										>
-											<span>Windows 版 (.exe)</span>
-										</a>
-										<span
-											aria-hidden='true'
-											className='hidden text-zinc-300 sm:inline'
-										>
-											·
-										</span>
-									</>
-								)}
 								<button
 									type='button'
 									onClick={() => {
@@ -856,70 +451,15 @@ export function DownloadsPlatformCards({
 					{/* Detected Windows desktop view */}
 					{isWindows && (
 						<>
-							<div className='mt-6 flex w-full flex-wrap items-center justify-center gap-2.5 sm:w-auto'>
-								{winHref ? (
-									<a
-										href={winHref}
-										download
-										data-desktop-download=''
-										data-track-label='downloads_hero_windows'
-										className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full px-7 text-[15px] font-medium whitespace-nowrap text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:w-auto'
-									>
-										<WindowsLogo className='size-3.5 shrink-0' />
-										<span>下载 Sealos (Windows 64 位)</span>
-									</a>
-								) : (
-									<button
-										type='button'
-										disabled
-										aria-disabled='true'
-										className='inline-flex h-11 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-full bg-zinc-200 px-7 text-[15px] font-medium whitespace-nowrap text-zinc-500 sm:w-auto'
-									>
-										<WindowsLogo className='size-3.5 shrink-0' />
-										<span>下载 Sealos (Windows 64 位 · 暂不可用)</span>
-									</button>
-								)}
+							<div className='mt-6 flex w-full justify-center'>
+								<DownloadButtons
+									downloads={releaseInfo.downloads}
+									enabled={enabled}
+									showReward
+									trackLabelPrefix='downloads_hero'
+								/>
 							</div>
-
 							<div className='mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[13px] text-zinc-500'>
-								{macArmHref && (
-									<>
-										<a
-											href={macArmHref}
-											download
-											data-desktop-download=''
-											data-track-label='downloads_hero_mac_arm64'
-											className='inline-flex items-center gap-1 py-0.5 transition-colors hover:text-[#171717]'
-										>
-											<span>Apple 芯片 Mac (.dmg)</span>
-										</a>
-										<span
-											aria-hidden='true'
-											className='hidden text-zinc-300 sm:inline'
-										>
-											·
-										</span>
-									</>
-								)}
-								{macX64Href && (
-									<>
-										<a
-											href={macX64Href}
-											download
-											data-desktop-download=''
-											data-track-label='downloads_hero_mac_x64'
-											className='inline-flex items-center gap-1 py-0.5 transition-colors hover:text-[#171717]'
-										>
-											<span>Intel 芯片 Mac (.dmg)</span>
-										</a>
-										<span
-											aria-hidden='true'
-											className='hidden text-zinc-300 sm:inline'
-										>
-											·
-										</span>
-									</>
-								)}
 								<button
 									type='button'
 									onClick={() => {
@@ -997,21 +537,23 @@ export function DownloadsPlatformCards({
 						</div>
 					)}
 
-					{hasAnyMissingPlatform && !isMobile && (
+					{hasAnyMissingPlatform && !isMobile && ((!isMac && !isWindows) || !enabled) && (
 						<output className='mt-3.5 block rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-medium text-amber-800'>
 							{MISSING_MANIFEST_NOTICE}
 						</output>
 					)}
 
-					<div className='mt-4 flex justify-center'>
-						<span className='inline-flex items-center gap-1.5 rounded-full border border-[#005bff]/18 bg-[#f5f8ff]/80 px-3.5 py-1 text-[12.5px] leading-5 text-zinc-700'>
-							<GiftIcon className='size-3.5 shrink-0 text-brand' />
-							<span>
-								首次下载登录并完成实名，赠{' '}
-								<strong className='font-semibold text-brand tabular-nums'>¥10</strong> 余额
+					{!isMac && !isWindows && (
+						<div className='mt-4 flex justify-center'>
+							<span className='inline-flex items-center gap-1.5 rounded-full border border-[#005bff]/18 bg-[#f5f8ff]/80 px-3.5 py-1 text-[12.5px] leading-5 text-zinc-700'>
+								<GiftIcon className='size-3.5 shrink-0 text-brand' />
+								<span>
+									首次下载登录并完成实名，赠{' '}
+									<strong className='font-semibold text-brand tabular-nums'>¥10</strong> 余额
+								</span>
 							</span>
-						</span>
-					</div>
+						</div>
+					)}
 
 					{/* Valid ?template= banner */}
 					{templateState.status === 'valid' && templateDeeplink && (
