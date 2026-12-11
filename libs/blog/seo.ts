@@ -26,7 +26,7 @@ export function buildBlogPostJsonLd(input: BlogPostSeoInput) {
 
 	const graph: Record<string, unknown>[] = [
 		{
-			'@type': 'Article',
+			'@type': 'BlogPosting',
 			'@id': `${canonicalUrl}#article`,
 			headline: input.title,
 			description: input.description,

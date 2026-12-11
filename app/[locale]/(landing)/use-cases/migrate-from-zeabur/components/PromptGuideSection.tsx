@@ -5,9 +5,12 @@ import { CopyIcon } from '@/app/[locale]/(landing)/use-cases/deepseek-harness/co
 import { copyToClipboard } from '@/app/[locale]/(landing)/use-cases/deepseek-harness/utils/clipboard';
 import { CheckIcon, Number01Icon, Number02Icon, Number03Icon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
+import { Link } from '@/libs/i18n/navigation';
 import { dispatchAcquisitionEvent } from '@/libs/utils/acquisition-events';
 import { cn } from '@/libs/utils/styling';
 import type { MigrationStepItem, ZeaburTopologyId, ZeaburTopologyPrompt } from '../utils/migration.config';
+
+const ZEABUR_MIGRATION_DOWNLOADS_HREF = '/downloads?from=/use-cases/migrate-from-zeabur';
 
 const STEP_ICON_MAP = {
 	'01': Number01Icon,
@@ -83,7 +86,7 @@ export function PromptGuideSection({ topologies, steps }: PromptGuideSectionProp
 						复制一句 Prompt，3 步平滑迁入
 					</h2>
 					<p className='mt-3 text-sm leading-relaxed text-zinc-500 sm:text-base'>
-						按你的 Zeabur 部署形态选好对应指令，粘贴到 Sealos Desktop 对话框即可自动盘点与迁移。
+						按你的 Zeabur 部署形态选好对应指令，粘贴到 Sealos 对话框即可自动盘点与迁移。
 					</p>
 				</div>
 
@@ -141,7 +144,7 @@ export function PromptGuideSection({ topologies, steps }: PromptGuideSectionProp
 									? 'bg-emerald-600 hover:bg-emerald-600'
 									: isFailed
 										? 'bg-amber-600 hover:bg-amber-700'
-										: 'bg-[#171717] hover:bg-zinc-800',
+										: 'bg-[#171717] hover:bg-black active:bg-black',
 							)}
 						>
 							{isCopied ? (
@@ -182,18 +185,18 @@ export function PromptGuideSection({ topologies, steps }: PromptGuideSectionProp
 							</svg>
 							<span>密钥仅存本地 0600 文件，绝不粘贴进聊天 · 每次云端变更前均需你确认</span>
 						</span>
-						<a
-							href='#download'
-							className='group inline-flex items-center gap-1 font-medium text-[#005bff] transition-colors hover:text-[#0047cc]'
+						<Link
+							href={ZEABUR_MIGRATION_DOWNLOADS_HREF}
+							className='group inline-flex items-center gap-1 font-medium text-[#005bff] transition-colors hover:text-[#004ce0]'
 						>
-							<span>还没有 Sealos Desktop？前往下载</span>
+							<span>还没有安装 Sealos？前往下载</span>
 							<span
 								aria-hidden='true'
 								className='transition-transform duration-150 group-hover:translate-x-0.5'
 							>
 								→
 							</span>
-						</a>
+						</Link>
 					</div>
 				</div>
 

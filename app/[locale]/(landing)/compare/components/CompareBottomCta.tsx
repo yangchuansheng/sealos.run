@@ -1,7 +1,9 @@
-import { COMPARE_CONSOLE_HREF, COMPARE_DOWNLOAD_HREF, COMPARE_WELCOME_CREDIT_CNY } from '@/libs/compare/constants';
+import { buildCompareDownloadHref, COMPARE_WELCOME_CREDIT_CNY } from '@/libs/compare/constants';
 import { Link } from '@/libs/i18n/navigation';
 
 export function CompareBottomCta({ trackSource }: { trackSource: string }) {
+	const downloadHref = buildCompareDownloadHref(trackSource);
+
 	return (
 		<div className='rounded-2xl border border-zinc-200/85 bg-white px-6 py-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:px-8 sm:py-7'>
 			<div className='flex flex-col items-start justify-between gap-5 md:flex-row md:items-center'>
@@ -10,31 +12,22 @@ export function CompareBottomCta({ trackSource }: { trackSource: string }) {
 						先用一个项目试跑真实小时账单
 					</h2>
 					<p className='mt-1.5 text-sm leading-relaxed text-zinc-600'>
-						首次下载登录 Sealos 并完成实名，赠{' '}
-						<span className='font-semibold text-[#005bff]'>¥{COMPARE_WELCOME_CREDIT_CNY}</span>{' '}
-						余额，按实际资源用量计费、无固定月租，暂停即停算力扣费。
+						<span className='font-medium text-[#005bff]'>
+							首次下载登录并完成实名，赠 ¥{COMPARE_WELCOME_CREDIT_CNY} 余额
+						</span>
+						，按实际资源用量计费、无固定月租，暂停即停算力扣费。
 					</p>
 				</div>
 
 				<div className='flex shrink-0 flex-wrap items-center gap-3'>
 					<Link
-						href={COMPARE_DOWNLOAD_HREF}
+						href={downloadHref}
 						data-track='cta_click'
 						data-track-label={`compare_${trackSource}_download`}
-						className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-zinc-800'
+						className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 					>
 						下载 Sealos
 					</Link>
-					<a
-						href={COMPARE_CONSOLE_HREF}
-						target='_blank'
-						rel='noopener noreferrer'
-						data-track='console_click'
-						data-track-label={`compare_${trackSource}_console`}
-						className='inline-flex h-10 items-center justify-center rounded-full border border-zinc-300 bg-white px-5 text-sm font-medium whitespace-nowrap text-zinc-700 transition-colors hover:border-zinc-400 hover:text-[#171717]'
-					>
-						打开网页端 ↗
-					</a>
 				</div>
 			</div>
 		</div>

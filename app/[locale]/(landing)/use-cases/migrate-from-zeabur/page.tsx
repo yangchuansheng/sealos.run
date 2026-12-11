@@ -8,7 +8,6 @@ import {
 	ZEABUR_MIGRATION_PATH,
 } from '@/libs/seo/migrate-from-zeabur';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, serializeJsonLd } from '@/libs/seo/site';
-import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { CostEstimatorClient } from './components/CostEstimatorClient';
 import { PromptGuideSection } from './components/PromptGuideSection';
 import { ComparisonSection } from './sections/ComparisonSection';
@@ -72,7 +71,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function MigrateFromZeaburPage({ params }: { params: Promise<{ locale: string }> }) {
-	const [{ locale }, downloads] = await Promise.all([params, getDesktopDownloads()]);
+	const { locale } = await params;
 	const isZh = getPrimaryLocale(locale) === 'zh';
 	const jsonLd = buildZeaburMigrationJsonLd();
 
@@ -86,10 +85,7 @@ export default async function MigrateFromZeaburPage({ params }: { params: Promis
 				/>
 			)}
 
-			<HeroSection
-				downloads={downloads}
-				inviteHandoffHref={null}
-			/>
+			<HeroSection inviteHandoffHref={null} />
 
 			<PromptGuideSection
 				topologies={MIGRATION_TOPOLOGIES}
@@ -102,7 +98,7 @@ export default async function MigrateFromZeaburPage({ params }: { params: Promis
 
 			<ComparisonSection />
 
-			<FaqAndCtaSection downloads={downloads} />
+			<FaqAndCtaSection />
 		</div>
 	);
 }

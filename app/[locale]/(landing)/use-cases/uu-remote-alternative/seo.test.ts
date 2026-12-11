@@ -127,18 +127,28 @@ test('uu-remote-alternative derives prices from SSOT without hardcoded literals 
 	const crossdeskCard = comparison.cards?.find((card) => card.id === 'crossdesk');
 	assert.ok(rustdeskCard);
 	assert.ok(crossdeskCard);
+	assert.equal(rustdeskCard.primaryCta.href, '/downloads?from=/use-cases/uu-remote-alternative&template=rustdesk');
 	assert.equal(rustdeskCard.primaryCta.trackEvent, 'template_click');
 	assert.equal(rustdeskCard.primaryCta.templateSlug, 'rustdesk');
 	assert.equal(rustdeskCard.secondaryCta.href, '/products/app-store/rustdesk');
+	assert.equal(crossdeskCard.primaryCta.href, '/downloads?from=/use-cases/uu-remote-alternative&template=crossdesk');
 	assert.equal(crossdeskCard.primaryCta.trackEvent, 'template_click');
 	assert.equal(crossdeskCard.primaryCta.templateSlug, 'crossdesk');
 	assert.equal(crossdeskCard.secondaryCta.href, '/products/app-store/crossdesk');
 	assert.equal(comparison.table.rows.length, 6);
 
-	assert.equal(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.bottomCta.primaryCta.trackEvent, 'template_click');
-	assert.equal(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.bottomCta.primaryCta.templateSlug, 'rustdesk');
+	assert.equal(
+		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.bottomCta.primaryCta.href,
+		'/downloads?from=/use-cases/uu-remote-alternative',
+	);
+	assert.equal(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.bottomCta.primaryCta.trackEvent, 'cta_click');
+	assert.equal(
+		UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.bottomCta.secondaryCta.href,
+		'/downloads?from=/use-cases/uu-remote-alternative&template=crossdesk',
+	);
 	assert.equal(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.bottomCta.secondaryCta.trackEvent, 'template_click');
 	assert.equal(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.bottomCta.secondaryCta.templateSlug, 'crossdesk');
+	assert.equal(JSON.stringify(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG).includes('cloud.sealos.run'), false);
 
 	assert.equal(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.checklist.items.length, 6);
 	assert.equal(UU_REMOTE_ALTERNATIVE_PAGE_CONFIG.faq.items.length, 4);

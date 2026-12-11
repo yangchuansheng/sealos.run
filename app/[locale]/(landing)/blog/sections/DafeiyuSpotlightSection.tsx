@@ -7,7 +7,7 @@ import { HUB_PATH, SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
 
 export default function DafeiyuSpotlightSection() {
 	return (
-		<section className='container mb-20'>
+		<section className='container mb-12 px-4 sm:mb-16 sm:px-6 lg:mb-20'>
 			<div className='border-brand rounded-xl border border-dashed bg-white p-6 lg:p-8'>
 				<div className='flex flex-col justify-between gap-6 border-b border-zinc-200 pb-6 lg:flex-row lg:items-end'>
 					<div className='flex flex-col gap-3'>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist } from 'next/font/google';
 import { ChevronRightIcon } from '@/assets/icons';
-import { COMPARE_HUB_META } from '@/libs/compare/constants';
+import { COMPARE_DOWNLOAD_HREF, COMPARE_HUB_META, COMPARE_WELCOME_CREDIT_CNY } from '@/libs/compare/constants';
 import { COMPARE_PAGES, getComparePagesByGroup } from '@/libs/compare/registry';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
@@ -84,6 +84,20 @@ export default async function CompareHubPage({ params }: { params: Promise<{ loc
 					/>
 					<span>{COMPARE_HUB_META.sourceBar}</span>
 				</p>
+
+				<div className='mt-6 flex flex-wrap items-center gap-3'>
+					<Link
+						href={COMPARE_DOWNLOAD_HREF}
+						data-track='cta_click'
+						data-track-label='compare_hub_hero_download'
+						className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+					>
+						下载 Sealos
+					</Link>
+					<span className='inline-flex items-center rounded-full border border-[#005bff]/18 bg-white px-3.5 py-1.5 text-xs font-medium text-[#404040]'>
+						首次下载登录并完成实名，赠 ¥{COMPARE_WELCOME_CREDIT_CNY} 余额
+					</span>
+				</div>
 			</section>
 
 			<section

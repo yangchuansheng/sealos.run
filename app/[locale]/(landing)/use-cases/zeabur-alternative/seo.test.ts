@@ -62,20 +62,18 @@ test('zeabur-alternative derives prices from SSOT without hardcoded literals and
 	assert.ok(
 		ZEABUR_ALTERNATIVE_PAGE_CONFIG.bottomCta.disclaimer.includes('与 Zeabur、Railway、Render 官方均无隶属关系'),
 	);
-	assert.equal(ZEABUR_ALTERNATIVE_PAGE_CONFIG.hero.primaryCta.href, '/use-cases/migrate-from-zeabur');
+	assert.equal(ZEABUR_ALTERNATIVE_PAGE_CONFIG.hero.primaryCta.href, '/downloads?from=/use-cases/zeabur-alternative');
 	assert.equal(ZEABUR_ALTERNATIVE_PAGE_CONFIG.hero.primaryCta.trackEvent, 'cta_click');
-	assert.equal(
-		ZEABUR_ALTERNATIVE_PAGE_CONFIG.hero.secondaryCta.href,
-		'https://cloud.sealos.run/?openapp=system-applaunchpad%3F%2Fapp%2Fedit%3F',
-	);
+	assert.equal(ZEABUR_ALTERNATIVE_PAGE_CONFIG.hero.secondaryCta.href, '/use-cases/migrate-from-zeabur');
 	assert.equal(ZEABUR_ALTERNATIVE_PAGE_CONFIG.hero.secondaryCta.trackEvent, 'cta_click');
-	assert.equal(ZEABUR_ALTERNATIVE_PAGE_CONFIG.bottomCta.primaryCta.href, '/use-cases/migrate-from-zeabur');
-	assert.equal(ZEABUR_ALTERNATIVE_PAGE_CONFIG.bottomCta.primaryCta.trackEvent, 'cta_click');
 	assert.equal(
-		ZEABUR_ALTERNATIVE_PAGE_CONFIG.bottomCta.secondaryCta.href,
-		'https://hzh.sealos.run/?openapp=system-workorder',
+		ZEABUR_ALTERNATIVE_PAGE_CONFIG.bottomCta.primaryCta.href,
+		'/downloads?from=/use-cases/zeabur-alternative',
 	);
+	assert.equal(ZEABUR_ALTERNATIVE_PAGE_CONFIG.bottomCta.primaryCta.trackEvent, 'cta_click');
+	assert.equal(ZEABUR_ALTERNATIVE_PAGE_CONFIG.bottomCta.secondaryCta.href, '/use-cases/migrate-from-zeabur');
 	assert.equal(ZEABUR_ALTERNATIVE_PAGE_CONFIG.bottomCta.secondaryCta.trackEvent, 'cta_click');
+	assert.equal(/cloud\.sealos\.run|hzh.sealos.run/.test(JSON.stringify(ZEABUR_ALTERNATIVE_PAGE_CONFIG)), false);
 
 	assert.ok(ZEABUR_ALTERNATIVE_PAGE_CONFIG.comparison);
 	assert.equal(ZEABUR_ALTERNATIVE_PAGE_CONFIG.comparison.table.rows.length, 5);

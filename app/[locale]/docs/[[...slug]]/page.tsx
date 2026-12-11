@@ -1,14 +1,12 @@
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/page';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { ProseImage } from '@/libs/components/prose';
 import { buildDocsJsonLd, buildDocsMetadata, type DocsBreadcrumbItem } from '@/libs/docs/seo';
 import { source } from '@/libs/docs/source';
 import { serializeJsonLd } from '@/libs/seo/site';
-import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { getMDXComponents } from '@/mdx-components';
-import { DocsConversionCta, DocsTocCta } from '../components/DocsConversionCta';
+import { DocsConversionCta, DocsMobileDownloadBar, DocsTocCta } from '../components/DocsConversionCta';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -22,10 +20,7 @@ interface DocsParams {
 }
 
 export default async function Page(props: DocsParams) {
-	const [params, downloads] = await Promise.all([
-		props.params,
-		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
-	]);
+	const params = await props.params;
 	const page = source.getPage(params.slug, params.locale);
 	if (!page) notFound();
 
@@ -56,23 +51,16 @@ export default async function Page(props: DocsParams) {
 				toc={page.data.toc}
 				full={page.data.full}
 				tableOfContent={{
-					footer: (
-						<DocsTocCta
-							downloads={downloads}
-							enabled={appDownloadsEnabled}
-						/>
-					),
+					footer: <DocsTocCta />,
 				}}
 			>
 				<DocsTitle>{page.data.title}</DocsTitle>
 				<DocsDescription>{page.data.description}</DocsDescription>
+				<DocsMobileDownloadBar />
 				<DocsBody>
 					<MDX components={getMDXComponents({ img: ProseImage })} />
 				</DocsBody>
-				<DocsConversionCta
-					downloads={downloads}
-					enabled={appDownloadsEnabled}
-				/>
+				<DocsConversionCta />
 			</DocsPage>
 		</>
 	);

@@ -1,3 +1,6 @@
+import { Link } from '@/libs/i18n/navigation';
+import { DEEPSEEK_HARNESS_DOWNLOADS_HREF } from '../utils/cluster.config';
+
 export function InvitePathGuideCard() {
 	return (
 		<div className='mt-5 rounded-2xl border border-zinc-200/80 bg-[#fafafa] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-8'>
@@ -33,7 +36,7 @@ export function InvitePathGuideCard() {
 					</span>
 
 					<h3 className='text-foreground mt-3.5 text-lg leading-snug font-semibold tracking-tight sm:text-xl'>
-						在 Sealos Desktop 左下角，3 步拿到邀请链接
+						在 Sealos 左下角，3 步拿到邀请链接
 					</h3>
 					<p className='mt-1.5 text-sm leading-relaxed text-zinc-500'>
 						客户端内直接复制专属链接，并可随时查看已邀请人数与奖励到账数据。
@@ -45,8 +48,8 @@ export function InvitePathGuideCard() {
 								1
 							</span>
 							<p className='text-sm leading-relaxed text-zinc-600'>
-								<strong className='font-medium text-zinc-900'>打开并登录 Sealos Desktop</strong>
-								，完成首登实名即可先领 ¥10 体验金。
+								<strong className='font-medium text-zinc-900'>打开并登录 Sealos</strong>
+								，首次下载登录并完成实名，赠 ¥10 余额。
 							</p>
 						</li>
 						<li className='flex items-start gap-3'>
@@ -65,28 +68,28 @@ export function InvitePathGuideCard() {
 							</span>
 							<p className='text-sm leading-relaxed text-zinc-600'>
 								<strong className='font-medium text-zinc-900'>复制专属邀请链接发给同学</strong>
-								，好友注册并完成首登实名后，双方各得 ¥5 且邀请人数无上限。
+								，好友注册并完成首登实名后，双方各得 ¥5 邀请奖励且邀请人数无上限。
 							</p>
 						</li>
 					</ol>
 
 					<div className='mt-5'>
-						<a
-							href='#download'
-							className='group inline-flex items-center gap-1 text-xs font-medium text-[#005bff] transition-colors hover:text-[#0047cc]'
+						<Link
+							href={DEEPSEEK_HARNESS_DOWNLOADS_HREF}
+							className='group inline-flex items-center gap-1 text-xs font-medium text-[#005bff] transition-colors hover:text-[#004ce0]'
 						>
-							<span>还没有 Sealos Desktop？前往下载</span>
+							<span>还没有安装 Sealos？前往下载</span>
 							<span
 								aria-hidden='true'
 								className='transition-transform duration-150 group-hover:translate-x-0.5'
 							>
 								→
 							</span>
-						</a>
+						</Link>
 					</div>
 				</div>
 
-				{/* Right: Sanitized Sealos Desktop bottom-left menu illustration */}
+				{/* Right: Sanitized Sealos bottom-left menu illustration */}
 				<div
 					aria-hidden='true'
 					className='lg:col-span-5'

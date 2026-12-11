@@ -12,9 +12,9 @@ export default async function HotPostsSection({ locale }: { locale: string }) {
 	const [t, hotPosts] = await Promise.all([getTranslations('pages.blog.sections.hotPosts'), getHotPosts(locale, 3)]);
 
 	return (
-		<section className='container pt-36 pb-18'>
-			<h2 className='mb-10 text-center text-3xl font-semibold'>{t('title')}</h2>
-			<div className='grid grid-cols-3 gap-5'>
+		<section className='container px-4 pt-16 pb-12 sm:px-6 sm:pt-24 sm:pb-16 lg:pt-32 lg:pb-18'>
+			<h2 className='mb-8 text-center text-2xl font-semibold sm:mb-10 sm:text-3xl'>{t('title')}</h2>
+			<div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
 				{hotPosts.map((post) => (
 					<Link
 						key={post.url}

@@ -3,7 +3,6 @@ import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { HUB_CANONICAL_URL, HUB_PATH, SITE_NAME, SITE_URL } from '@/libs/seo/deepseek-harness';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, serializeJsonLd } from '@/libs/seo/site';
-import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { DafeiyuInteractiveHub } from './components/DafeiyuInteractiveHub';
 import { CostAndComparisonSection } from './sections/CostAndComparisonSection';
 import { FaqAndCtaSection } from './sections/FaqAndCtaSection';
@@ -62,7 +61,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function DeepseekHarnessPage({ params }: { params: Promise<{ locale: string }> }) {
-	const [{ locale }, downloads] = await Promise.all([params, getDesktopDownloads()]);
+	const { locale } = await params;
 	const isZh = getPrimaryLocale(locale) === 'zh';
 	const shareCopyPayload = buildShareCopyPayload(undefined);
 	const jsonLd = buildDeepseekHarnessJsonLd();
@@ -78,7 +77,6 @@ export default async function DeepseekHarnessPage({ params }: { params: Promise<
 			)}
 
 			<HeroSection
-				downloads={downloads}
 				inviteHandoffHref={null}
 				shareCopyPayload={shareCopyPayload}
 			/>
@@ -89,7 +87,7 @@ export default async function DeepseekHarnessPage({ params }: { params: Promise<
 
 			<CostAndComparisonSection />
 
-			<FaqAndCtaSection downloads={downloads} />
+			<FaqAndCtaSection />
 		</div>
 	);
 }

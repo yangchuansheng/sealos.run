@@ -16,8 +16,8 @@ const trafficGiBBja = getNetworkPricePerGiB('bja');
 export const USE_CASES_META = {
 	title: 'Sealos 热门使用场景 — AI Agent 部署与平滑迁云 | Sealos',
 	description:
-		'探索 Sealos Desktop 高频实战场景：从 Zeabur 平滑迁移与替代选型、开源远程桌面（RustDesk / CrossDesk）一键自建、DeepSeek 大肥鱼（AstrBot / MaiBot）24 小时云端托管与本地 HTML 轻应用公网分享。',
-	h1: '用 Sealos Desktop 5 分钟上线高频云端场景',
+		'探索 Sealos 高频实战场景：从 Zeabur 平滑迁移与替代选型、开源远程桌面（RustDesk / CrossDesk）一键自建、DeepSeek 大肥鱼（AstrBot / MaiBot）24 小时云端托管与本地 HTML 轻应用公网分享。',
+	h1: '用 Sealos 5 分钟上线高频云端场景',
 	lead: '围绕 AI 伴侣、开源 Agent、个人工具与全栈带库项目，提供开箱即用的官方模板、自然语言同画布编排与按量付费托管方案。',
 } as const;
 
@@ -40,14 +40,14 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 	{
 		id: 'migrate-from-zeabur',
 		badge: '云端迁移',
-		title: '从 Zeabur 迁入 Sealos：桌面端 Agent 一句 Prompt 平滑迁入',
+		title: '从 Zeabur 迁入 Sealos：内置 Agent 一句 Prompt 平滑迁入',
 		description:
 			'支持共享集群、租用独立服务器与自有服务器平滑迁出：内置 BuildKit 重打私有镜像，内网隧道无损迁库并校验行数，先验临时 HTTPS 再切域名，无月租按秒计费。',
 		href: ZEABUR_MIGRATION_PATH,
 		ctaLabel: '查看 Zeabur 平滑迁移方案',
 		highlights: [
 			`北京区预估 ${formatCny(zeaburLiteBja.monthlyTotal)}/月起`,
-			`首登实名领 ¥${ZEABUR_CREDIT_CNY}`,
+			`首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额`,
 			'支持新加坡免备案',
 		],
 		featured: true,
@@ -61,10 +61,9 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 		ctaLabel: '查看 Zeabur 替代选型指南',
 		highlights: [
 			`轻量预估 ${formatCny(zeaburLiteBja.monthlyTotal)}/月起`,
-			`首登实名送 ¥${ZEABUR_CREDIT_CNY}`,
+			`首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额`,
 			'支持新加坡免备案',
 		],
-		featured: true,
 	},
 	{
 		id: 'remote-self-hosted',
@@ -90,26 +89,29 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 		highlights: [
 			`RustDesk 预估 ${formatCny(rustdeskBja.monthlyTotal)}/月起`,
 			`CrossDesk 预估 ${formatCny(crossdeskBja.monthlyTotal)}/月起`,
-			'两台设备先领体验金实测',
+			'两台设备先领余额实测',
 		],
 	},
 	{
 		id: 'deepseek-harness',
-		badge: '热门主推',
+		badge: '热门场景',
 		title: 'DeepSeek 大肥鱼 & DeepSeek Harness 云端部署',
 		description:
-			'一键拉起官方 AstrBot（v4.29.4）、DeepSeek Harness 或 MaiBot（v1.4.5）持久化模板，内置 Agent 辅助装插件与挂载托管 PostgreSQL，电脑关机照样 24 小时在线不失忆。',
+			'一键部署官方 AstrBot（v4.29.4）、DeepSeek Harness 或 MaiBot（v1.4.5）持久化模板，内置 Agent 辅助装插件与挂载托管 PostgreSQL，电脑关机照样 24 小时在线不失忆。',
 		href: HUB_PATH,
 		ctaLabel: '查看 24 小时云端部署方案',
-		highlights: [`北京区预估 ${formatCny(astrbotBasicBja.dailyAverage)}/天起`, '首登实名领 ¥10', '含晒鱼日记模板'],
-		featured: true,
+		highlights: [
+			`北京区预估 ${formatCny(astrbotBasicBja.dailyAverage)}/天起`,
+			'首次下载登录并完成实名，赠 ¥10 余额',
+			'含晒鱼日记模板',
+		],
 	},
 	{
 		id: 'openclaw',
 		badge: 'AI Agent',
 		title: 'OpenClaw 私人 AI Agent 24 小时云端托管',
 		description:
-			'告别本机常开与网络受限，通过应用商店模板快速在云端拉起 OpenClaw 私人 Agent，自动配置 PublicAccess 公网 HTTPS 访问与持久卷。',
+			'告别本机常开与网络受限，通过应用商店模板快速在云端部署 OpenClaw 私人 Agent，自动配置公网 HTTPS 访问与持久卷。',
 		href: '/products/app-store?q=openclaw#templates',
 		ctaLabel: '查看应用商店 OpenClaw 模板',
 		highlights: ['免写 YAML', '自动 HTTPS 域名', '按量付费随时启停'],
@@ -137,9 +139,9 @@ export const USE_CASE_CARDS: readonly UseCaseCardItem[] = [
 		badge: '轻应用分享',
 		title: '本地 HTML / 交互汇报页 1 分钟公网分享',
 		description:
-			'将本地《大肥鱼观察日记》、课程展示页或 AI 生成的交互原型文件夹拖入 Sealos Desktop，无需买域名备案，1 分钟生成公网 HTTPS 分享链接。',
-		href: '/#download',
-		ctaLabel: '查看桌面端本地代码上线演示',
+			'将本地《大肥鱼观察日记》、课程展示页或 AI 生成的交互原型文件夹拖入 Sealos，无需买域名备案，1 分钟生成公网 HTTPS 分享链接。',
+		href: '/downloads?from=/use-cases',
+		ctaLabel: '下载 Sealos 体验本地代码上线',
 		highlights: ['拖入目录自动构建', '自动签发 SSL 证书', '适合社媒与群内分享'],
 	},
 ] as const;

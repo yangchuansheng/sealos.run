@@ -98,18 +98,19 @@ test('remote-self-hosted derives prices from SSOT without hardcoded literals and
 		);
 	}
 
-	const expectedTemplateUrl = 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Drustdesk';
+	const expectedDownloadsHref = '/downloads?from=/use-cases/remote-self-hosted&template=rustdesk';
 	assert.ok(REMOTE_SELF_HOSTED_PAGE_CONFIG.bottomCta.disclaimer.includes('与 RustDesk 官方无隶属关系'));
-	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.hero.primaryCta.href, expectedTemplateUrl);
+	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.hero.primaryCta.href, expectedDownloadsHref);
 	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.hero.primaryCta.trackEvent, 'template_click');
 	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.hero.primaryCta.templateSlug, 'rustdesk');
 	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.hero.secondaryCta.href, '/products/app-store/rustdesk');
 	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.hero.secondaryCta.trackEvent, 'cta_click');
-	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.bottomCta.primaryCta.href, expectedTemplateUrl);
+	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.bottomCta.primaryCta.href, expectedDownloadsHref);
 	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.bottomCta.primaryCta.trackEvent, 'template_click');
 	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.bottomCta.primaryCta.templateSlug, 'rustdesk');
 	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.bottomCta.secondaryCta.href, '/use-cases/uu-remote-alternative');
 	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.bottomCta.secondaryCta.trackEvent, 'cta_click');
+	assert.equal(JSON.stringify(REMOTE_SELF_HOSTED_PAGE_CONFIG).includes('cloud.sealos.run'), false);
 
 	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.checklist.items.length, 6);
 	assert.equal(REMOTE_SELF_HOSTED_PAGE_CONFIG.faq.items.length, 4);

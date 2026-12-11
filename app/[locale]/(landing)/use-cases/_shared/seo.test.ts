@@ -21,6 +21,98 @@ import { registerTsxTestHooks } from '../../../../../scripts/register-tsx-hooks.
 
 const repoRoot = path.resolve(import.meta.dirname, '../../../../..');
 
+test('use-case estimator summaries keep the full first-download reward eligibility copy', async () => {
+	const [deepseekEstimator, zeaburEstimator, zeaburAlternativeConfig] = await Promise.all([
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/use-cases/deepseek-harness/components/CostEstimatorClient.tsx'),
+			'utf8',
+		),
+		fs.readFile(
+			path.join(
+				repoRoot,
+				'app/[locale]/(landing)/use-cases/migrate-from-zeabur/components/CostEstimatorClient.tsx',
+			),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/use-cases/zeabur-alternative/utils/config.ts'), 'utf8'),
+	]);
+
+	for (const [label, source] of [
+		['DeepSeek estimator', deepseekEstimator],
+		['Zeabur migration estimator', zeaburEstimator],
+	] as const) {
+		assert.equal(source.includes('实名赠'), false, `${label} must not shorten the reward eligibility wording`);
+		assert.equal(source.includes('首登 ¥'), false, `${label} must not shorten the reward label to 首登`);
+		assert.equal(source.includes('首登送'), false, `${label} must not shorten the reward label to 首登送`);
+		assert.equal(source.includes('体验金'), false, `${label} must call the reward a balance, not 体验金`);
+		assert.ok(
+			(source.match(/首次下载登录并完成实名，赠/g) ?? []).length >= 2,
+			`${label} must render the full reward wording in both the heading and summary`,
+		);
+	}
+	assert.equal(
+		zeaburAlternativeConfig.includes('首登送'),
+		false,
+		'Zeabur alternative comparison must use the full reward eligibility wording',
+	);
+	assert.equal(
+		zeaburAlternativeConfig.includes('体验金'),
+		false,
+		'Zeabur alternative comparison must call the reward a balance, not 体验金',
+	);
+});
+
+test('PR-C primary CTAs use black across blog, compare, and use-case entry points', async () => {
+	const sources = await Promise.all(
+		(
+			[
+				['blog index CTA', 'app/[locale]/(landing)/blog/sections/CTABannerSection.tsx'],
+				['blog mobile sticky CTA', 'app/[locale]/(landing)/blog/[slug]/components/BlogMobileStickyBar.tsx'],
+				['blog conversion CTA', 'app/[locale]/(landing)/blog/[slug]/components/BlogConversionWidgets.tsx'],
+				['blog cluster banner CTA', 'app/[locale]/(landing)/blog/[slug]/components/DafeiyuClusterBanner.tsx'],
+				['docs conversion CTA', 'app/[locale]/docs/components/DocsConversionCta.tsx'],
+				['shared desktop conversion CTA', 'libs/components/DesktopConversionCta.tsx'],
+				['compare hub CTA', 'app/[locale]/(landing)/compare/page.tsx'],
+				['use-cases index CTA', 'app/[locale]/(landing)/use-cases/page.tsx'],
+				['topic bottom CTA', 'app/[locale]/(landing)/use-cases/_shared/TopicBottomCtaSection.tsx'],
+				['topic comparison CTA', 'app/[locale]/(landing)/use-cases/_shared/TopicComparisonSection.tsx'],
+				[
+					'DeepSeek hero CTA',
+					'app/[locale]/(landing)/use-cases/deepseek-harness/components/HeroActionClient.tsx',
+				],
+				[
+					'DeepSeek bottom CTA',
+					'app/[locale]/(landing)/use-cases/deepseek-harness/sections/FaqAndCtaSection.tsx',
+				],
+				[
+					'Zeabur hero CTA',
+					'app/[locale]/(landing)/use-cases/migrate-from-zeabur/components/HeroActionClient.tsx',
+				],
+				[
+					'Zeabur bottom CTA',
+					'app/[locale]/(landing)/use-cases/migrate-from-zeabur/sections/FaqAndCtaSection.tsx',
+				],
+			] as const
+		).map(async ([label, file]) => [label, await fs.readFile(path.join(repoRoot, file), 'utf8')] as const),
+	);
+
+	for (const [label, source] of sources) {
+		assert.ok(source.includes('bg-[#171717]'), `${label} must use the black base color`);
+		assert.equal(source.includes('bg-[#005bff] px-'), false, `${label} must not use a solid blue fill`);
+		assert.equal(
+			source.includes('bg-brand hover:bg-brand-hover'),
+			false,
+			`${label} must not use the blue brand fill`,
+		);
+		assert.equal(
+			source.includes('shadow-[0_2px_10px_-2px_rgba(0,91,255') ||
+				source.includes('shadow-[0_2px_12px_-2px_rgba(0,91,255'),
+			false,
+			`${label} must not use a blue glow shadow`,
+		);
+	}
+});
+
 test('remote-desktop pricing formulas match payg-prices.ts limits basis and derive GiB traffic rate without magic numbers', async () => {
 	const { calculateRemoteDesktopCost, getNetworkPricePerGiB, REMOTE_DESKTOP_PRESETS } = await import(
 		'../../../../../libs/pricing/remote-desktop.ts'
@@ -381,9 +473,9 @@ test('existing 4 ad landing pages implement hero refinements, SSOT pricing, and 
 		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/migrate-from-zeabur/sections/HeroSection.tsx'),
 		'utf8',
 	);
-	assert.ok(zeaburHeroSource.includes('ZEABUR_SHUTDOWN_ANNOUNCEMENT_URL'));
+	assert.equal(zeaburHeroSource.includes('ZEABUR_SHUTDOWN_ANNOUNCEMENT_URL'), false);
 	assert.ok(zeaburHeroSource.includes('2026 年 12 月 31 日'));
-	assert.ok(zeaburHeroSource.includes("rel='noopener noreferrer'"));
+	assert.ok(zeaburHeroSource.includes("href='#faq'"));
 
 	const promptGuideSource = await fs.readFile(
 		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/migrate-from-zeabur/components/PromptGuideSection.tsx'),
@@ -410,7 +502,8 @@ test('existing 4 ad landing pages implement hero refinements, SSOT pricing, and 
 		'utf8',
 	);
 	assert.ok(zeaburFaqCtaSource.includes("data-track='cta_click'"));
-	assert.ok(zeaburFaqCtaSource.includes("data-track-label='zeabur_workorder'"));
+	assert.equal(zeaburFaqCtaSource.includes('ZEABUR_WORKORDER_URL'), false);
+	assert.equal(zeaburFaqCtaSource.includes('cloud.sealos.run'), false);
 	assert.ok(zeaburFaqCtaSource.includes("data-track-label='zeabur_bottom_download'"));
 
 	const launchpadHeroSource = await fs.readFile(

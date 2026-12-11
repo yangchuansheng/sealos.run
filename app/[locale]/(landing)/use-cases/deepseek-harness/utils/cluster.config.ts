@@ -19,17 +19,18 @@ const dshBjaMonthly = formatEstimatedMonthlyPrice(calculateTierCost('dsh-standar
 
 export const HUB_META = {
 	title: 'DeepSeek 大肥鱼 / Harness 云端部署 — 24 小时在线 | Sealos',
-	description: `用 Sealos Desktop 模板一键部署 AstrBot、DeepSeek Harness 或 MaiBot，内置 Agent 帮你接 QQ、装插件和排障；北京区${ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY}，首登实名领 ¥10 体验金免费养约 2 个月，邀好友各得 ¥5。`,
+	description: `用 Sealos 模板一键部署 AstrBot、DeepSeek Harness 或 MaiBot，内置 Agent 帮你接 QQ、装插件和排障；北京区${ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY}，首次下载登录并完成实名，赠 ¥10 余额（可免费养约 2 个月），邀好友完成首登实名双方各得 ¥5 邀请奖励。`,
 	h1: '给你的大肥鱼一个 24 小时在线的云端小窝',
 	lead: '面向 AstrBot、DeepSeek Harness（DSH）与 MaiBot 玩家的零运维云端部署方案——模板一键部署，内置 Agent 帮你接 QQ、装插件并实现 24 小时在线。',
 	datePublished: '2026-11-19',
 	dateModified: '2026-12-10',
 } as const;
 
-export const REWARD_BADGE_TEXT = `首登实名送 ¥10 · 邀好友各得 ¥5 · ${ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY}`;
-export const INVITE_ACTIVE_TEXT = '好友邀请已生效 · 首登合计可领 ¥15';
+export const REWARD_BADGE_TEXT = `首次下载登录并完成实名，赠 ¥10 余额 · 邀好友各得 ¥5 邀请奖励 · ${ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY}`;
+export const INVITE_ACTIVE_TEXT = '好友邀请已生效 · 首次下载登录并完成实名，赠 ¥10 余额，双方另各得 ¥5 邀请奖励';
 export const HERO_LEAD = '电脑关机也在线，重启不失忆。模板一键部署，接 QQ、装插件交给 Agent。';
 export const INDEPENDENT_DISCLAIMER = '本页面为开源社区生态云端部署方案，独立于 DeepSeek 官方。';
+export const DEEPSEEK_HARNESS_DOWNLOADS_HREF = '/downloads?from=/use-cases/deepseek-harness';
 
 export interface PainPointItem {
 	id: 'env-errors' | 'offline-disconnect' | 'memory-loss' | 'share-diary';
@@ -71,14 +72,15 @@ export const DEEPSEEK_HARNESS_STEPS: readonly DeployStepItem[] = [
 	{
 		stepNumber: '01',
 		duration: '1 分钟',
-		name: '在 Sealos Desktop 模板库一键部署三大方案',
-		summary: '打开 Sealos Desktop，点选 AstrBot、DeepSeek Harness 或 MaiBot 模板，点部署自动挂持久卷与公网 HTTPS。',
+		name: '在 Sealos 应用商店一键部署三大方案',
+		summary: '打开 Sealos，点选 AstrBot、DeepSeek Harness 或 MaiBot 模板，点部署自动挂持久卷与公网 HTTPS。',
 	},
 	{
 		stepNumber: '02',
 		duration: '1 分钟',
-		name: '画布亮绿后打开公网 HTTPS 填入模型 Key',
-		summary: '约 30 秒后画布节点变绿，打开公网 HTTPS 地址填入 Sealos AI 网关或 DeepSeek 官方 API Key 唤醒大肥鱼。',
+		name: '服务就绪后打开公网 HTTPS 填入模型 Key',
+		summary:
+			'约 30 秒后服务状态显示就绪，打开公网 HTTPS 地址填入 Sealos AI 网关或 DeepSeek 官方 API Key 唤醒大肥鱼。',
 	},
 	{
 		stepNumber: '03',
@@ -185,7 +187,7 @@ export const DEEPSEEK_HARNESS_FAQS: readonly FaqItem[] = [
 	},
 	{
 		question: '真的不到 5 元就能养？学生怎么几乎免费玩？',
-		answer: `北京区 AstrBot ${ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY}（HTTPS 域名 ¥0），MaiBot ${maibotBjaMonthly}，DSH ${dshBjaMonthly}。首登实名送 ¥10（免费跑约 ${astrbotBasicBja.creditCoverageDays} 天），每邀 1 位同学双方各得 ¥5，拉几位朋友就能免费养一学期。`,
+		answer: `北京区 AstrBot ${ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY}（HTTPS 域名 ¥0），MaiBot ${maibotBjaMonthly}，DSH ${dshBjaMonthly}。首次下载登录并完成实名，赠 ¥10 余额（免费跑约 ${astrbotBasicBja.creditCoverageDays} 天）；每邀 1 位同学完成首登实名，双方各得 ¥5 邀请奖励，拉几位朋友就能免费养一学期。`,
 	},
 	{
 		question: '重启或更新版本会「失忆」吗？',
@@ -201,7 +203,7 @@ export const DEEPSEEK_HARNESS_FAQS: readonly FaqItem[] = [
 	},
 	{
 		question: '需要自己准备 DeepSeek API Key 吗？',
-		answer: '不一定。推荐直接在 Sealos Desktop 左侧「AI 网关」（Sealos AI）一键生成 API Key 接入 DeepSeek 等主流模型，统一按量计费更省心；也完全支持填入你自己的 DeepSeek 官方 API Key，独立结算。',
+		answer: '不一定。推荐直接在 Sealos 左侧「AI 网关」（Sealos AI）一键生成 API Key 接入 DeepSeek 等主流模型，统一按量计费更省心；也完全支持填入你自己的 DeepSeek 官方 API Key，独立结算。',
 	},
 	{
 		question: '接个人 QQ 怎么避免触发风控？',
@@ -209,7 +211,7 @@ export const DEEPSEEK_HARNESS_FAQS: readonly FaqItem[] = [
 	},
 	{
 		question: '怎么获取专属邀请链接并拿双方各 ¥5 奖励？',
-		answer: '打开并登录 Sealos Desktop，点击左下角头像，在弹出的菜单里选择「邀请好友」，即可复制你的专属邀请链接并查看邀请人数与奖励数据。好友通过链接注册并完成首登实名后，双方体验金各得 ¥5，邀请人数无上限。',
+		answer: '打开并登录 Sealos，点击左下角头像，在弹出的菜单里选择「邀请好友」，即可复制你的专属邀请链接并查看邀请人数与奖励数据。好友通过链接注册并完成首登实名后，双方各得 ¥5 邀请奖励，邀请人数无上限。',
 	},
 ] as const;
 
@@ -264,24 +266,25 @@ export function buildDeepseekHarnessJsonLd() {
 			{
 				'@type': 'SoftwareApplication',
 				'@id': `${HUB_CANONICAL_URL}#software`,
-				name: 'Sealos Desktop',
+				name: 'Sealos',
 				operatingSystem: 'macOS, Windows',
 				applicationCategory: 'DeveloperApplication',
 				url: SITE_URL,
 				description:
-					'Sealos Desktop 是内置云端部署 Agent 的桌面客户端，支持模板一键部署 AstrBot / DeepSeek Harness / MaiBot 与 24 小时云端托管。',
+					'Sealos 是内置云端部署 Agent 的开发部署平台，支持模板一键部署 AstrBot / DeepSeek Harness / MaiBot 与 24 小时云端托管。',
 				offers: {
 					'@type': 'Offer',
 					price: '0',
 					priceCurrency: 'CNY',
-					description: '免费下载，首登实名即领 ¥10 体验金，邀请好友双方各得 ¥5',
+					description:
+						'免费下载，首次下载登录并完成实名，赠 ¥10 余额；邀请好友完成首登实名，双方各得 ¥5 邀请奖励',
 				},
 				publisher: { '@id': `${SITE_URL}/#organization` },
 			},
 			{
 				'@type': 'HowTo',
 				'@id': `${HUB_CANONICAL_URL}#howto`,
-				name: '如何在 Sealos Desktop 云端部署 DeepSeek 大肥鱼（AstrBot / DeepSeek Harness / MaiBot）',
+				name: '如何在 Sealos 云端部署 DeepSeek 大肥鱼（AstrBot / DeepSeek Harness / MaiBot）',
 				description: GEO_DEFINITION_BLOCK,
 				totalTime: 'PT5M',
 				step: DEEPSEEK_HARNESS_STEPS.map((item, index) => ({

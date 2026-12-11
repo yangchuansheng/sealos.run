@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { DownloadButtons } from '@/app/[locale]/(landing)/downloads/components/DownloadButtons';
-import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { HeroBgImage } from '@/app/[locale]/(landing)/pricing/assets';
-import { ChevronRightIcon } from '@/assets/icons';
+import { ChevronRightIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { Badge } from '@/libs/components/ui/badge';
 import { Icon } from '@/libs/components/ui/icon';
@@ -13,11 +11,11 @@ import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { HUB_PATH, SITE_NAME, SITE_URL, USE_CASES_PATH } from '@/libs/seo/deepseek-harness';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL } from '@/libs/seo/site';
 import { getStaticRouteLastModified } from '@/libs/seo/sitemap';
-import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
 import { buildUseCasesIndexJsonLd, USE_CASE_CARDS, USE_CASES_META } from './utils/use-cases.config';
 
 export const revalidate = 300;
+const USE_CASES_DOWNLOADS_HREF = '/downloads?from=/use-cases';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
@@ -67,10 +65,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function UseCasesPage({ params }: { params: Promise<{ locale: string }> }) {
-	const [{ locale }, downloads] = await Promise.all([
-		params,
-		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
-	]);
+	const { locale } = await params;
 	const isZh = getPrimaryLocale(locale) === 'zh';
 	const jsonLd = buildUseCasesIndexJsonLd();
 
@@ -117,7 +112,7 @@ export default async function UseCasesPage({ params }: { params: Promise<{ local
 					<div className='flex max-w-3xl flex-col gap-5'>
 						<Badge variant='outline'>
 							<span className='bg-brand size-1.5 shrink-0 rounded-full' />
-							<span className='text-foreground'>Sealos Desktop 高频实战场景</span>
+							<span className='text-foreground'>Sealos 高频实战场景</span>
 						</Badge>
 
 						<h1 className='text-foreground text-4xl leading-tight font-semibold tracking-tight sm:text-5xl sm:leading-none'>
@@ -127,6 +122,32 @@ export default async function UseCasesPage({ params }: { params: Promise<{ local
 						<p className='text-muted-foreground max-w-2xl text-base leading-relaxed sm:text-lg'>
 							{USE_CASES_META.lead}
 						</p>
+
+						<div className='flex flex-col items-start gap-3 pt-1'>
+							<div className='flex flex-wrap items-center gap-3'>
+								<Link
+									href={USE_CASES_DOWNLOADS_HREF}
+									data-track='cta_click'
+									data-track-label='use_cases_hero_download'
+									className='inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-sm font-medium text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+								>
+									<span>下载 Sealos</span>
+									<Icon
+										src={FlatArrowRightIcon}
+										className='size-3.5 shrink-0'
+										aria-hidden
+									/>
+								</Link>
+								<LandingOutlineButton
+									href={HUB_PATH}
+									size='md'
+									borderStyle='dashed'
+								>
+									查看大肥鱼部署方案
+								</LandingOutlineButton>
+							</div>
+							<p className='text-muted-foreground text-sm'>首次下载登录并完成实名，赠 ¥10 余额</p>
+						</div>
 					</div>
 				</div>
 			</section>
@@ -211,17 +232,26 @@ export default async function UseCasesPage({ params }: { params: Promise<{ local
 				<div className='container mx-auto px-6'>
 					<div className='flex w-full flex-col items-start justify-between gap-8 lg:flex-row lg:items-end'>
 						<div className='flex flex-col gap-3'>
-							<p className='text-muted-foreground text-base font-medium'>Sealos Desktop</p>
+							<p className='text-muted-foreground text-base font-medium'>Sealos</p>
 							<h2 className='text-foreground text-2xl font-semibold text-balance sm:text-3xl lg:text-4xl'>
 								用自然语言把 <span className='text-brand'>AI 伴侣与全栈项目</span> 5 分钟送上云端
 							</h2>
+							<p className='text-muted-foreground text-sm'>首次下载登录并完成实名，赠 ¥10 余额</p>
 						</div>
-						<div className='flex flex-col items-start gap-3'>
-							<DownloadButtons
-								downloads={downloads}
-								enabled={appDownloadsEnabled}
-								align='start'
-							/>
+						<div className='flex flex-wrap items-center gap-3'>
+							<Link
+								href={USE_CASES_DOWNLOADS_HREF}
+								data-track='cta_click'
+								data-track-label='use_cases_bottom_download'
+								className='inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-sm font-medium text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+							>
+								<span>下载 Sealos</span>
+								<Icon
+									src={FlatArrowRightIcon}
+									className='size-3.5 shrink-0'
+									aria-hidden
+								/>
+							</Link>
 							<LandingOutlineButton
 								href={HUB_PATH}
 								size='md'

@@ -8,11 +8,16 @@ export const COMPARE_LAST_MODIFIED_ISO = '2026-12-10T04:00:00Z';
 
 /**
  * Single download entry target for /compare CTAs.
- * Points to the live homepage download anchor while /downloads PR #119 is pending;
- * switch to '/downloads' in one line once the standalone downloads page ships.
  */
-export const COMPARE_DOWNLOAD_HREF = '/#download';
-export const COMPARE_CONSOLE_HREF = 'https://cloud.sealos.run/';
+export const COMPARE_DOWNLOAD_HREF = '/downloads?from=/compare';
+
+export function buildCompareDownloadHref(slug?: string): string {
+	if (!slug || slug === 'hub') {
+		return COMPARE_DOWNLOAD_HREF;
+	}
+	return `/downloads?from=/compare/${encodeURIComponent(slug)}`;
+}
+
 export const COMPARE_WELCOME_CREDIT_CNY = ZEABUR_CREDIT_CNY;
 
 export const COMPARE_HUB_META = {

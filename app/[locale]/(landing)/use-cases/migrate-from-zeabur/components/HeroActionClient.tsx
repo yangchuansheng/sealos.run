@@ -2,38 +2,14 @@
 
 import { useSearchParams } from 'next/navigation';
 import React from 'react';
-import downloadStyles from '@/app/[locale]/(landing)/downloads/sections/DownloadContent.module.css';
 import { CopyIcon } from '@/app/[locale]/(landing)/use-cases/deepseek-harness/components/CopyIcon';
 import { buildInviteHandoffHref } from '@/app/[locale]/(landing)/use-cases/deepseek-harness/utils/invite';
-import { ChevronDownIcon } from '@/assets/icons';
+import { FlatArrowRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
-import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { renderHighlightedPriceText } from '../../_shared/highlight-price-text';
 
-function PlatformIcon({ platform }: { platform: 'mac' | 'windows' }) {
-	return platform === 'mac' ? (
-		<svg
-			aria-hidden='true'
-			viewBox='0 0 18 20'
-			width='17'
-			height='19'
-			fill='currentColor'
-		>
-			<path d='M13.2 3.2C14 2.3 14.3 1.2 14.2 0c-1.1.1-2.3.8-3 1.6-.7.8-1.2 1.9-1.1 3 1.2.1 2.3-.5 3.1-1.4ZM16.7 14.6c-.4 1-1 2-1.7 3-1 1.3-1.9 2.4-3.2 2.4-1.2 0-1.6-.8-3.1-.8s-2 .8-3.2.8C4.2 20 3.3 18.9 2.4 17.6.2 14.5-.7 8.8 1.6 6.3c1-1.1 2.3-1.7 3.7-1.7 1.2 0 2.3.8 3.1.8s2.2-1 3.7-.8c1.3 0 2.7.7 3.5 1.8-3.1 1.9-2.6 6.2 1.1 8.2Z' />
-		</svg>
-	) : (
-		<svg
-			aria-hidden='true'
-			viewBox='0 0 18 18'
-			width='16'
-			height='16'
-			fill='currentColor'
-		>
-			<path d='M0 2.5 7.5 1.4v7H0Zm8.5-1.2L18 0v8.4H8.5ZM0 9.5h7.5v7.1L0 15.5Zm8.5 0H18V18l-9.5-1.3Z' />
-		</svg>
-	);
-}
+const ZEABUR_MIGRATION_DOWNLOADS_HREF = '/downloads?from=/use-cases/migrate-from-zeabur';
 
 function RewardIcon() {
 	return (
@@ -64,209 +40,72 @@ function RewardIcon() {
 }
 
 export interface HeroActionClientProps {
-	downloads: DesktopDownloads;
 	inviteHandoffHref: string | null;
 	rewardLine: string;
 }
 
-function InviteParamSync({ onHrefChange }: { onHrefChange: (href: string | null) => void }) {
-	const searchParams = useSearchParams();
-	const resolvedHref = buildInviteHandoffHref(searchParams.get('invite') ?? undefined);
-
-	React.useEffect(() => {
-		onHrefChange(resolvedHref);
-	}, [onHrefChange, resolvedHref]);
-
-	return null;
-}
-
-export function HeroActionClient({ downloads, inviteHandoffHref, rewardLine }: HeroActionClientProps) {
-	const [macMenuOpen, setMacMenuOpen] = React.useState(false);
-	const [clientInviteHref, setClientInviteHref] = React.useState<string | null>(null);
-	const wrapperRef = React.useRef<HTMLDivElement>(null);
-	const triggerRef = React.useRef<HTMLButtonElement>(null);
-	const lastPointerType = React.useRef<string>('');
-	const closeTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-	const cancelClose = () => clearTimeout(closeTimer.current);
-	const openOnMouseHover = (event: React.PointerEvent) => {
-		if (event.pointerType !== 'mouse') return;
-		cancelClose();
-		setMacMenuOpen(true);
-	};
-	const scheduleClose = (event: React.PointerEvent) => {
-		if (event.pointerType !== 'mouse') return;
-		cancelClose();
-		closeTimer.current = setTimeout(() => setMacMenuOpen(false), 250);
-	};
-	const closeOnBlurOutside = (event: React.FocusEvent) => {
-		if (!wrapperRef.current?.contains(event.relatedTarget as Node | null)) {
-			setMacMenuOpen(false);
-		}
-	};
-
-	React.useEffect(() => () => clearTimeout(closeTimer.current), []);
-	React.useEffect(() => {
-		if (!macMenuOpen) return;
-		const handlePointerDown = (event: PointerEvent) => {
-			if (!wrapperRef.current?.contains(event.target as Node)) {
-				setMacMenuOpen(false);
-			}
-		};
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') {
-				const shouldRestoreFocus = wrapperRef.current?.contains(document.activeElement);
-				setMacMenuOpen(false);
-				if (shouldRestoreFocus) {
-					triggerRef.current?.focus();
-				}
-			}
-		};
-		document.addEventListener('pointerdown', handlePointerDown);
-		document.addEventListener('keydown', handleKeyDown);
-		return () => {
-			document.removeEventListener('pointerdown', handlePointerDown);
-			document.removeEventListener('keydown', handleKeyDown);
-		};
-	}, [macMenuOpen]);
-
-	const activeInviteHref = clientInviteHref ?? inviteHandoffHref;
-	const macUrl = downloads.macArm64 ?? downloads.macX64;
-
+function HeroActionView({ activeInviteHref, rewardLine }: { activeInviteHref: string | null; rewardLine: string }) {
 	return (
-		<div className={downloadStyles['downloadControls']}>
-			<React.Suspense fallback={null}>
-				<InviteParamSync onHrefChange={setClientInviteHref} />
-			</React.Suspense>
-			<div className={downloadStyles['downloadButtons']}>
-				{activeInviteHref ? (
-					<Link href={activeInviteHref}>领取邀请礼并下载</Link>
-				) : macUrl || downloads.windows ? (
-					<>
-						{macUrl && (
-							<div
-								ref={wrapperRef}
-								className={downloadStyles['macDownloadWrapper']}
-								data-open={macMenuOpen ? 'true' : 'false'}
-							>
-								<button
-									ref={triggerRef}
-									type='button'
-									aria-label='Mac 版下载，选择芯片'
-									aria-haspopup='menu'
-									aria-expanded={macMenuOpen}
-									onPointerEnter={openOnMouseHover}
-									onPointerLeave={scheduleClose}
-									onBlur={closeOnBlurOutside}
-									onPointerDown={(event) => {
-										lastPointerType.current = event.pointerType;
-										if (event.pointerType === 'mouse') {
-											cancelClose();
-											setMacMenuOpen(true);
-										}
-									}}
-									onClick={() => {
-										if (lastPointerType.current === 'mouse') {
-											lastPointerType.current = '';
-											return;
-										}
-										lastPointerType.current = '';
-										cancelClose();
-										setMacMenuOpen((open) => !open);
-									}}
-								>
-									<PlatformIcon platform='mac' />
-									Mac 版下载
-									<Icon
-										src={ChevronDownIcon}
-										className={`size-4 ${downloadStyles['macDownloadChevron']}`}
-										aria-hidden
-									/>
-								</button>
-								<div
-									role='menu'
-									aria-label='选择 Mac 芯片版本'
-									aria-hidden={!macMenuOpen}
-									className={downloadStyles['macDownloadMenu']}
-									onPointerEnter={openOnMouseHover}
-									onPointerLeave={scheduleClose}
-									onBlur={closeOnBlurOutside}
-								>
-									{[
-										{
-											label: 'Apple 芯片',
-											url: downloads.macArm64,
-											trackLabel: 'zeabur_hero_mac_arm64',
-										},
-										{
-											label: 'Intel 芯片',
-											url: downloads.macX64,
-											trackLabel: 'zeabur_hero_mac_x64',
-										},
-									].map(({ label, url, trackLabel }) =>
-										url ? (
-											<a
-												key={label}
-												role='menuitem'
-												tabIndex={macMenuOpen ? 0 : -1}
-												href={url}
-												download
-												data-desktop-download=''
-												data-track-label={trackLabel}
-												className={downloadStyles['macDownloadItem']}
-												onClick={() => setMacMenuOpen(false)}
-											>
-												{label}
-											</a>
-										) : (
-											<span
-												key={label}
-												role='menuitem'
-												aria-disabled='true'
-												tabIndex={-1}
-												className={downloadStyles['macDownloadItemDisabled']}
-											>
-												{label}
-												<span>暂不可用</span>
-											</span>
-										),
-									)}
-								</div>
-							</div>
-						)}
-						{downloads.windows && (
-							<a
-								href={downloads.windows}
-								download
-								data-desktop-download=''
-								data-track-label='zeabur_hero_windows'
-								aria-label='Windows 版下载'
-							>
-								<PlatformIcon platform='windows' />
-								Windows 版下载
-							</a>
-						)}
-					</>
-				) : (
-					<Link href='/'>下载 Sealos Desktop</Link>
-				)}
+		<div className='flex flex-col items-center'>
+			<div className='flex flex-wrap items-center justify-center gap-3'>
+				<Link
+					href={activeInviteHref ?? ZEABUR_MIGRATION_DOWNLOADS_HREF}
+					data-track='cta_click'
+					data-track-label='zeabur_hero_download'
+					className='group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#171717] px-7 text-base font-medium text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+				>
+					<span>{activeInviteHref ? '领取邀请礼并下载' : '下载 Sealos'}</span>
+					<Icon
+						src={FlatArrowRightIcon}
+						className='size-4 shrink-0 transition-transform group-hover:translate-x-0.5'
+						aria-hidden
+					/>
+				</Link>
+
+				<a
+					href='#migration-prompt'
+					className='inline-flex h-12 items-center justify-center gap-2 rounded-full border border-zinc-300/90 bg-white px-6 text-sm font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-colors hover:border-zinc-400 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+				>
+					<CopyIcon className='size-3.5 text-zinc-400' />
+					<span>获取迁移 Prompt ↓</span>
+				</a>
 			</div>
 
-			<div className='mt-2.5 flex flex-wrap items-center justify-center gap-2.5'>
+			<div className='mt-3 flex flex-wrap items-center justify-center gap-2.5'>
 				<p className='inline-flex items-center gap-1.5 rounded-full border border-[#005bff]/18 bg-white/90 px-3.5 py-1 text-[13px] leading-5 text-[#404040] shadow-[0_1px_2px_rgba(0,91,255,0.06)] backdrop-blur-xs'>
 					<span className='text-[#005bff]'>
 						<RewardIcon />
 					</span>
 					<span>{renderHighlightedPriceText(rewardLine)}</span>
 				</p>
-
-				<a
-					href='#migration-prompt'
-					className='inline-flex h-[30px] items-center gap-1.5 rounded-full border border-zinc-200/80 bg-white/80 px-3 text-xs font-medium text-zinc-600 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-zinc-300 hover:bg-white hover:text-zinc-900'
-				>
-					<CopyIcon className='size-3.5 text-zinc-400' />
-					<span>获取迁移 Prompt ↓</span>
-				</a>
 			</div>
 		</div>
+	);
+}
+
+function HeroActionWithSearchParams({ inviteHandoffHref, rewardLine }: HeroActionClientProps) {
+	const searchParams = useSearchParams();
+	const clientInviteHref = buildInviteHandoffHref(searchParams?.get('invite') ?? undefined);
+
+	return (
+		<HeroActionView
+			activeInviteHref={clientInviteHref ?? inviteHandoffHref}
+			rewardLine={rewardLine}
+		/>
+	);
+}
+
+export function HeroActionClient(props: HeroActionClientProps) {
+	return (
+		<React.Suspense
+			fallback={
+				<HeroActionView
+					activeInviteHref={props.inviteHandoffHref}
+					rewardLine={props.rewardLine}
+				/>
+			}
+		>
+			<HeroActionWithSearchParams {...props} />
+		</React.Suspense>
 	);
 }

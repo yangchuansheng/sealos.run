@@ -265,7 +265,7 @@ test('All 5 Spoke blog routes return HTTP 200 with canonical, Article+Breadcrumb
 		const jsonLdList = extractJsonLdScripts(html);
 		assert.ok(jsonLdList.length >= 1, `/blog/${slug} missing JSON-LD`);
 		const types = jsonLdList[0]['@graph'].map((node) => node['@type']);
-		assert.deepEqual(types, ['Article', 'BreadcrumbList', 'FAQPage'], `/blog/${slug} JSON-LD graph types`);
+		assert.deepEqual(types, ['BlogPosting', 'BreadcrumbList', 'FAQPage'], `/blog/${slug} JSON-LD graph types`);
 		assert.equal(/Sealox/.test(html), false, `/blog/${slug} contains Sealox`);
 	}
 });

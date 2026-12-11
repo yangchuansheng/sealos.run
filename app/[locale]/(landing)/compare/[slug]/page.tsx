@@ -3,7 +3,7 @@ import { Geist } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import faqStyles from '@/app/[locale]/(landing)/use-cases/deepseek-harness/sections/FaqAccordion.module.css';
 import { ChevronDownIcon } from '@/assets/icons';
-import { COMPARE_CONSOLE_HREF, COMPARE_DOWNLOAD_HREF, COMPARE_HUB_PATH } from '@/libs/compare/constants';
+import { buildCompareDownloadHref, COMPARE_HUB_PATH, COMPARE_WELCOME_CREDIT_CNY } from '@/libs/compare/constants';
 import { COMPARE_PAGES, getComparePageBySlug, getRelatedComparePages } from '@/libs/compare/registry';
 import type { CompareDecisionColumn, ComparePageEntry } from '@/libs/compare/types';
 import { Icon } from '@/libs/components/ui/icon';
@@ -352,7 +352,7 @@ function renderBillingSection(entry: ComparePageEntry) {
 						</div>
 						<Link
 							href={entry.contextualLink.href}
-							className='inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[#005bff] px-4 text-xs font-medium whitespace-nowrap text-white transition-colors hover:bg-[#004ad4] sm:text-sm'
+							className='inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[#171717] px-4 text-xs font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black sm:text-sm'
 						>
 							{entry.contextualLink.ctaLabel} →
 						</Link>
@@ -468,40 +468,48 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
 						<>
 							<a
 								href='#matrix'
-								className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-4.5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-zinc-800 sm:px-5'
+								className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-4.5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:px-5'
 							>
 								查看 {entry.matrix.rows.length} 维对比 ↓
 							</a>
 							<a
 								href='#billing'
-								className='inline-flex h-10 items-center justify-center rounded-full border border-zinc-300 bg-white px-4.5 text-sm font-medium whitespace-nowrap text-zinc-700 transition-colors hover:border-zinc-400 hover:text-[#171717] sm:px-5'
+								className='inline-flex h-10 items-center justify-center rounded-full border border-zinc-300 bg-white px-4.5 text-sm font-medium whitespace-nowrap text-zinc-700 transition-colors hover:border-zinc-400 hover:text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:px-5'
 							>
 								对比月账单 ↓
 							</a>
+							<Link
+								href={buildCompareDownloadHref(entry.slug)}
+								data-track='cta_click'
+								data-track-label={`compare_${entry.slug}_hero_download`}
+								className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-4.5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:px-5'
+							>
+								下载 Sealos
+							</Link>
 						</>
 					) : (
 						<>
 							<Link
-								href={COMPARE_DOWNLOAD_HREF}
+								href={buildCompareDownloadHref(entry.slug)}
 								data-track='cta_click'
 								data-track-label={`compare_${entry.slug}_hero_download`}
-								className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-4.5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-zinc-800 sm:px-5'
+								className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-4.5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:px-5'
 							>
 								下载 Sealos
 							</Link>
 							<a
-								href={COMPARE_CONSOLE_HREF}
-								target='_blank'
-								rel='noopener noreferrer'
-								data-track='console_click'
-								data-track-label={`compare_${entry.slug}_hero_console`}
-								className='inline-flex h-10 items-center justify-center rounded-full border border-zinc-300 bg-white px-4.5 text-sm font-medium whitespace-nowrap text-zinc-700 transition-colors hover:border-zinc-400 hover:text-[#171717] sm:px-5'
+								href='#matrix'
+								className='inline-flex h-10 items-center justify-center rounded-full border border-zinc-300 bg-white px-4.5 text-sm font-medium whitespace-nowrap text-zinc-700 transition-colors hover:border-zinc-400 hover:text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:px-5'
 							>
-								打开网页端 ↗
+								查看 {entry.matrix.rows.length} 维对比 ↓
 							</a>
 						</>
 					)}
 				</div>
+				<p className='mt-3 text-xs font-medium text-[#404040]'>
+					首次下载登录并完成实名，赠{' '}
+					<span className='font-semibold text-[#005bff]'>¥{COMPARE_WELCOME_CREDIT_CNY}</span> 余额
+				</p>
 			</section>
 
 			<section

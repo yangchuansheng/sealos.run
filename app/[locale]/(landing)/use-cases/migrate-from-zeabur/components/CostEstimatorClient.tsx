@@ -17,6 +17,7 @@ import {
 import { formatCny, MONTHLY_DAYS } from '@/libs/pricing/payg-prices';
 import { cn } from '@/libs/utils/styling';
 import { EstimatePriceBadge } from '../../_shared/EstimatePriceBadge';
+import { ZEABUR_MIGRATION_DOWNLOADS_HREF } from '../utils/migration.config';
 
 const LITE_BJA_MONTHLY = formatCny(calculateZeaburTierCost('lite', 'bja').monthlyTotal);
 
@@ -57,7 +58,7 @@ export function CostEstimatorClient() {
 				? `免费覆盖 ${Math.floor(freeCoverage.totalMonths)} 个月+`
 				: freeCoverage.totalDays >= 14
 					? '足够并行迁移验收'
-					: '体验金直接抵扣';
+					: '新用户余额直接抵扣';
 
 	const regionMeta = MIGRATION_REGION_META[regionId];
 
@@ -72,7 +73,8 @@ export function CostEstimatorClient() {
 						预估 {LITE_BJA_MONTHLY}/月起，按量计费零月租
 					</h2>
 					<p className='mt-3 text-sm leading-relaxed text-zinc-500 sm:text-base'>
-						按秒计费透明可算，闲置暂停即停扣；首登实名送体验金，直接用于并行迁移验收。
+						按秒计费透明可算，闲置暂停即停扣；首次下载登录并完成实名，赠 ¥{ZEABUR_CREDIT_CNY}{' '}
+						余额，直接用于并行迁移验收。
 					</p>
 				</div>
 
@@ -147,7 +149,7 @@ export function CostEstimatorClient() {
 
 								<p className='mt-2.5 text-xs text-zinc-500 tabular-nums'>
 									预估 <span data-cost-kpi-value='daily'>{formatCny(breakdown.dailyAverage)}</span> /
-									天 · 首登 ¥{ZEABUR_CREDIT_CNY} 可用约{' '}
+									天 · 首次下载登录并完成实名，赠 ¥{ZEABUR_CREDIT_CNY} 余额，可用约{' '}
 									<span data-cost-kpi-value='days'>{creditDurationText}</span>
 								</p>
 
@@ -207,7 +209,7 @@ export function CostEstimatorClient() {
 											aria-hidden='true'
 											className='bg-brand size-1.5 rounded-full'
 										/>
-										体验金抵扣计算器
+										余额抵扣计算器
 									</span>
 									<span className='rounded-full bg-[#005bff]/10 px-2.5 py-0.5 text-xs font-medium text-[#005bff]'>
 										{milestoneLabel}
@@ -215,9 +217,10 @@ export function CostEstimatorClient() {
 								</div>
 
 								<h3 className='text-foreground mt-4 text-xl leading-snug font-semibold tracking-tight'>
-									首登送 <span className='text-brand tabular-nums'>¥{ZEABUR_CREDIT_CNY}</span>，每邀 1
+									首次下载登录并完成实名，赠{' '}
+									<span className='text-brand tabular-nums'>¥{ZEABUR_CREDIT_CNY}</span> 余额；每邀 1
 									位开发者各得{' '}
-									<span className='text-brand tabular-nums'>¥{ZEABUR_INVITE_BONUS_CNY}</span>
+									<span className='text-brand tabular-nums'>¥{ZEABUR_INVITE_BONUS_CNY}</span> 邀请奖励
 								</h3>
 
 								<fieldset className='m-0 mt-5 flex flex-wrap gap-2 border-0 p-0'>
@@ -274,7 +277,7 @@ export function CostEstimatorClient() {
 										<span className='inline-flex items-center gap-3'>
 											<span className='inline-flex items-center gap-1'>
 												<i className='inline-block size-2 rounded-full bg-[#005bff]/45' />
-												首登 ¥{ZEABUR_CREDIT_CNY}
+												首次下载登录并完成实名，赠 ¥{ZEABUR_CREDIT_CNY} 余额
 											</span>
 											{freeCoverage.inviteBonusCny > 0 && (
 												<span className='inline-flex items-center gap-1 text-zinc-600'>
@@ -289,17 +292,25 @@ export function CostEstimatorClient() {
 
 								<div className='mt-3.5 space-y-1.5 border-t border-zinc-100 pt-3 text-xs text-zinc-500'>
 									<p className='tabular-nums'>
-										合计体验金{' '}
+										首次下载登录并完成实名，赠{' '}
 										<strong className='font-semibold text-zinc-800'>
-											¥{freeCoverage.totalBalanceCny}
+											¥{ZEABUR_CREDIT_CNY} 余额
 										</strong>
-										{' · '}邀友无上限，好友首登双方实时到账
+										{freeCoverage.inviteBonusCny > 0 ? (
+											<>
+												{' + '}邀请奖励{' '}
+												<strong className='font-semibold text-zinc-800'>
+													¥{freeCoverage.inviteBonusCny}
+												</strong>
+											</>
+										) : null}
+										{' · '}邀友无上限，好友完成首登实名后双方实时到账
 									</p>
 									<p className='flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-zinc-500'>
-										<span>在 Sealos Desktop 左下角点头像 →「邀请好友」复制专属链接</span>
-										<a
-											href='#download'
-											className='group inline-flex shrink-0 items-center gap-0.5 font-medium text-[#005bff] transition-colors hover:text-[#0047cc]'
+										<span>在 Sealos 左下角点头像 →「邀请好友」复制专属链接</span>
+										<Link
+											href={ZEABUR_MIGRATION_DOWNLOADS_HREF}
+											className='group inline-flex shrink-0 items-center gap-0.5 font-medium text-[#005bff] transition-colors hover:text-[#004ce0]'
 										>
 											<span>前往下载</span>
 											<span
@@ -308,7 +319,7 @@ export function CostEstimatorClient() {
 											>
 												→
 											</span>
-										</a>
+										</Link>
 									</p>
 								</div>
 							</div>

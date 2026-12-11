@@ -51,10 +51,12 @@ const METHODS = [
 type SidebarMenuId = (typeof MENUS)[number]['id'];
 type DemoView = SidebarMenuId | DafeiyuSolutionKey;
 
+const DEMO_DOWNLOADS_HREF = '/downloads?from=/use-cases/deepseek-harness';
+
 const markdownComponents = {
 	a: ({ href, children }: React.ComponentProps<'a'>) => (
 		<a
-			href={href ?? '#download'}
+			href={href ?? DEMO_DOWNLOADS_HREF}
 			target={href?.startsWith('http') ? '_blank' : undefined}
 			rel={href?.startsWith('http') ? 'noopener noreferrer' : undefined}
 		>
@@ -598,7 +600,11 @@ function SolutionPlayback({
 																									1 ? (
 																								<div>
 																									{step}
-																									<a href='#download'>
+																									<a
+																										href={
+																											DEMO_DOWNLOADS_HREF
+																										}
+																									>
 																										{part.url}
 																									</a>
 																								</div>
@@ -817,7 +823,7 @@ function SolutionPlayback({
 													src={demoIcons.globe}
 													alt=''
 												/>
-												<a href='#download'>{sol.canvas.primary.url}</a>
+												<a href={DEMO_DOWNLOADS_HREF}>{sol.canvas.primary.url}</a>
 											</footer>
 										)}
 									</article>
@@ -850,7 +856,7 @@ function SolutionPlayback({
 															src={demoIcons.globe}
 															alt=''
 														/>
-														<a href='#download'>{sol.domain}</a>
+														<a href={DEMO_DOWNLOADS_HREF}>{sol.domain}</a>
 													</footer>
 												)}
 											</article>
@@ -944,7 +950,7 @@ export function DafeiyuDesktopDemo({ activeSolution, onSelectSolution }: Dafeiyu
 			<section
 				className={demoStyles['demo']}
 				ref={demoRef}
-				aria-label='Sealos Desktop 大肥鱼部署演示'
+				aria-label='Sealos 大肥鱼部署演示'
 			>
 				<aside className={demoStyles['sidebar']}>
 					<div
@@ -972,7 +978,7 @@ export function DafeiyuDesktopDemo({ activeSolution, onSelectSolution }: Dafeiyu
 
 					<nav
 						className={demoStyles['navigation']}
-						aria-label='桌面端导航'
+						aria-label='主导航'
 					>
 						{MENUS.map((menu) => (
 							<button

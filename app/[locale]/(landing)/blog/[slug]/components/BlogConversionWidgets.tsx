@@ -2,10 +2,29 @@ import { ArrowUpRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import type { BlogConversionTarget } from '@/libs/utils/console-links';
-import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 
-export { getDirectDesktopDownloadItems };
+export { BlogMobileStickyBar } from './BlogMobileStickyBar';
+
+const EXACT_REWARD_COPY = '首次下载登录并完成实名，赠 ¥10 余额';
+
+export function formatBlogConversionCopy(target: BlogConversionTarget): { headline: string; summary: string } {
+	if (!target.templateName) {
+		return {
+			headline: '一键部署热门开源应用模板',
+			summary: `${EXACT_REWARD_COPY}，按量计费、暂停不计费。`,
+		};
+	}
+
+	const normalizedSummary = target.summary
+		.replace(/首次下载登录\s*Sealos\s*并完成实名，赠\s*¥10\s*余额/g, EXACT_REWARD_COPY)
+		.replace(/一键拉起/g, '一键部署');
+
+	return {
+		headline: target.headline,
+		summary: normalizedSummary,
+	};
+}
 
 function resolveBlogConversionLinks(target: BlogConversionTarget, sourcePath?: string) {
 	const templateDeeplink = target.templateName ? buildSealosTemplateDeeplink(target.templateName) : null;
@@ -16,29 +35,20 @@ function resolveBlogConversionLinks(target: BlogConversionTarget, sourcePath?: s
 	return { templateDeeplink, downloadsHref, deeplinkLabel };
 }
 
-export function BlogTopActionBar({
-	target,
-	sourcePath,
-	downloads,
-	enabled,
-}: {
-	target: BlogConversionTarget;
-	sourcePath?: string;
-	downloads: DesktopDownloads;
-	enabled: boolean;
-}) {
-	const directLinks = getDirectDesktopDownloadItems(downloads, enabled);
-	const { templateDeeplink, downloadsHref, deeplinkLabel } = resolveBlogConversionLinks(target, sourcePath);
+export function BlogTopActionBar({ target, sourcePath }: { target: BlogConversionTarget; sourcePath?: string }) {
+	const { downloadsHref } = resolveBlogConversionLinks(target, sourcePath);
+	const { headline, summary } = formatBlogConversionCopy(target);
 
 	return (
 		<aside
 			aria-label='快速体验 Sealos'
-			className='border-border mb-10 rounded-xl border bg-zinc-50/90 p-4 sm:p-5'
+			data-blog-top-cta=''
+			className='border-border mb-8 rounded-xl border bg-zinc-50/90 p-4 sm:p-5 lg:hidden'
 		>
-			<div className='flex flex-col gap-3.5'>
+			<div className='flex flex-col gap-3'>
 				<div className='flex flex-col gap-1'>
-					<p className='text-foreground text-sm font-semibold sm:text-base'>{target.headline}</p>
-					<p className='text-muted-foreground text-xs leading-relaxed sm:text-sm'>{target.summary}</p>
+					<p className='text-foreground text-sm font-semibold sm:text-base'>{headline}</p>
+					<p className='text-muted-foreground text-xs leading-relaxed sm:text-sm'>{summary}</p>
 				</div>
 
 				<div className='flex flex-wrap items-center gap-2.5'>
@@ -46,48 +56,11 @@ export function BlogTopActionBar({
 						href={downloadsHref}
 						data-track='cta_click'
 						data-track-label='blog_top_download'
-						className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
+						className='bg-[#171717] hover:bg-black active:bg-black inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
 					>
 						<span>下载 Sealos</span>
 					</Link>
-					{templateDeeplink && (
-						<a
-							href={templateDeeplink}
-							data-track='template_click'
-							data-template-slug={target.trackTemplateSlug}
-							data-track-label='blog_top_deeplink'
-							className='desktop-deeplink border-brand/40 text-brand hover:bg-blue-50/70 hidden items-center gap-1.5 rounded-full border bg-white px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm lg:inline-flex'
-						>
-							<span>{deeplinkLabel}</span>
-							<Icon
-								src={ArrowUpRightIcon}
-								className='size-3.5 shrink-0'
-								aria-hidden
-							/>
-						</a>
-					)}
-
-					{enabled && directLinks.length > 0 && (
-						<div className='flex flex-wrap items-center gap-1.5'>
-							<span className='text-muted-foreground text-xs'>直接下载：</span>
-							{directLinks.map((item) => (
-								<a
-									key={item.label}
-									href={item.href}
-									download
-									data-desktop-download=''
-									className='border-border text-foreground hover:border-brand hover:text-brand inline-flex items-center rounded-full border bg-white px-3 py-1.5 text-xs font-medium transition-colors'
-								>
-									{item.shortLabel}
-								</a>
-							))}
-						</div>
-					)}
 				</div>
-
-				{templateDeeplink && (
-					<p className='text-muted-foreground text-xs'>已安装 Sealos 可直接打开部署计划页。</p>
-				)}
 			</div>
 		</aside>
 	);
@@ -96,32 +69,28 @@ export function BlogTopActionBar({
 export function BlogSidebarConversionCard({
 	target,
 	sourcePath,
-	downloads,
-	enabled,
 }: {
 	target: BlogConversionTarget;
 	sourcePath?: string;
-	downloads: DesktopDownloads;
-	enabled: boolean;
 }) {
-	const directLinks = getDirectDesktopDownloadItems(downloads, enabled);
 	const { templateDeeplink, downloadsHref, deeplinkLabel } = resolveBlogConversionLinks(target, sourcePath);
+	const { headline, summary } = formatBlogConversionCopy(target);
 
 	return (
 		<section
 			aria-label='立即在 Sealos 部署'
 			className='border-border rounded-xl border bg-zinc-50/90 p-4'
 		>
-			<p className='text-brand text-xs font-medium'>首次下载登录并完成实名，赠 ¥10 余额</p>
-			<p className='text-foreground mt-1 text-base leading-snug font-semibold'>{target.headline}</p>
-			<p className='text-muted-foreground mt-1.5 text-xs leading-relaxed'>{target.summary}</p>
+			<p className='text-brand text-xs font-medium'>{EXACT_REWARD_COPY}</p>
+			<p className='text-foreground mt-1 text-base leading-snug font-semibold'>{headline}</p>
+			<p className='text-muted-foreground mt-1.5 text-xs leading-relaxed'>{summary}</p>
 
 			<div className='mt-3.5 flex flex-col gap-2'>
 				<Link
 					href={downloadsHref}
 					data-track='cta_click'
 					data-track-label='blog_sidebar_download'
-					className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white transition-colors'
+					className='bg-[#171717] hover:bg-black active:bg-black inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 				>
 					<span>下载 Sealos</span>
 				</Link>
@@ -141,26 +110,6 @@ export function BlogSidebarConversionCard({
 						/>
 					</a>
 				)}
-
-				{enabled &&
-					(directLinks.length > 0 ? (
-						<div className='border-border mt-1 flex flex-col gap-1.5 border-t pt-2.5'>
-							<p className='text-muted-foreground text-[11px] font-medium'>直接下载 Sealos</p>
-							{directLinks.map((item) => (
-								<a
-									key={item.label}
-									href={item.href}
-									download
-									data-desktop-download=''
-									className='border-border text-foreground hover:border-brand hover:text-brand inline-flex w-full items-center justify-center rounded-full border bg-white px-3 py-1.5 text-xs font-medium transition-colors'
-								>
-									{item.label}
-								</a>
-							))}
-						</div>
-					) : (
-						<p className='text-muted-foreground mt-1 text-[11px]'>下载地址暂时不可用，请稍后刷新重试。</p>
-					))}
 			</div>
 
 			<div className='border-border mt-3 border-t pt-2.5'>
@@ -170,40 +119,9 @@ export function BlogSidebarConversionCard({
 					data-track-label='blog_sidebar_appstore'
 					className='text-muted-foreground hover:text-foreground block text-xs transition-colors'
 				>
-					浏览 300+ 应用商店模板 →
+					浏览应用商店模板 →
 				</Link>
 			</div>
 		</section>
-	);
-}
-
-export function BlogMobileStickyBar({ target, sourcePath }: { target: BlogConversionTarget; sourcePath?: string }) {
-	const downloadsHref = buildDownloadsHrefForIntercept(sourcePath, target.templateName ?? null);
-
-	return (
-		<aside
-			aria-label='下载 Sealos 悬浮栏'
-			data-mobile-sticky-bar=''
-			className='border-border fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur-md lg:hidden'
-		>
-			<div className='mx-auto flex max-w-3xl items-center justify-between gap-3'>
-				<div className='min-w-0 flex-1'>
-					<p className='text-foreground truncate text-xs font-semibold sm:text-sm'>
-						{target.templateLabel ? `下载 Sealos 部署 ${target.templateLabel}` : '下载 Sealos 体验本文方案'}
-					</p>
-					<p className='text-muted-foreground truncate text-[11px] sm:text-xs'>
-						首次下载登录并完成实名，赠 ¥10 余额
-					</p>
-				</div>
-				<Link
-					href={downloadsHref}
-					data-track='cta_click'
-					data-track-label='blog_mobile_sticky_download'
-					className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex shrink-0 items-center rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
-				>
-					下载 Sealos
-				</Link>
-			</div>
-		</aside>
 	);
 }

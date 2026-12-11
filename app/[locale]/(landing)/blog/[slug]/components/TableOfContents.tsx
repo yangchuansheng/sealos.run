@@ -1,5 +1,6 @@
 'use client';
 
+import { ChevronDown } from 'lucide-react';
 import React from 'react';
 import { useTranslations } from '@/libs/i18n/client';
 import { cn } from '@/libs/utils/styling';
@@ -12,21 +13,24 @@ export function TableOfContents() {
 	const t = useTranslations('pages.blog.tableOfContents');
 	const containerRef = React.useRef<HTMLOListElement>(null);
 	const containerWrapperRef = React.useRef<HTMLDivElement>(null);
-	const gradientIdRef = React.useRef(`highlight-gradient-${Math.random().toString(36).substring(2, 9)}`);
+	const rawId = React.useId();
+	const gradientId = `highlight-gradient-${rawId.replace(/:/g, '')}`;
+	const listId = `blog-toc-list-${rawId.replace(/:/g, '')}`;
+	const [isExpanded, setIsExpanded] = React.useState(true);
 
 	const { toc, activeId, visibleHeadings } = useTocHeadings();
 	const { svg, highlightSvg } = useTocSvg(toc, activeId, visibleHeadings, containerRef);
 
-	// Calculate container height based on viewport
 	const [containerHeight, setContainerHeight] = React.useState<number | undefined>(undefined);
 
 	React.useEffect(() => {
+		if (!isExpanded) return;
 		const updateHeight = () => {
 			if (containerWrapperRef.current) {
 				const rect = containerWrapperRef.current.getBoundingClientRect();
 				const viewportHeight = window.innerHeight;
 				const topOffset = rect.top;
-				const availableHeight = viewportHeight - topOffset - 20; // 20px padding
+				const availableHeight = viewportHeight - topOffset - 20;
 				setContainerHeight(Math.max(200, availableHeight));
 			}
 		};
@@ -39,77 +43,99 @@ export function TableOfContents() {
 			window.removeEventListener('resize', updateHeight);
 			window.removeEventListener('scroll', updateHeight);
 		};
-	}, []);
+	}, [isExpanded]);
 
 	if (toc.length === 0) return null;
 
 	return (
-		<nav className='sticky top-20'>
-			<div className='mb-3 flex items-center gap-3'>
-				<svg
-					className='text-muted-foreground size-4'
-					viewBox='0 0 16 16'
-					fill='none'
-					xmlns='http://www.w3.org/2000/svg'
+		<nav
+			aria-label='文章目录'
+			className='sticky top-20'
+		>
+			<div className='mb-3 flex items-center justify-between gap-2'>
+				<div className='flex items-center gap-2.5'>
+					<svg
+						className='text-muted-foreground size-4'
+						viewBox='0 0 16 16'
+						fill='none'
+						xmlns='http://www.w3.org/2000/svg'
+						aria-hidden='true'
+					>
+						<path
+							d='M2 3h12M2 8h12M2 13h12'
+							stroke='currentColor'
+							strokeWidth='2'
+							strokeLinecap='round'
+						/>
+					</svg>
+					<h2 className='text-foreground text-base font-semibold'>{t('title')}</h2>
+				</div>
+				<button
+					type='button'
+					aria-expanded={isExpanded}
+					aria-controls={listId}
+					onClick={() => setIsExpanded((prev) => !prev)}
+					className='text-muted-foreground hover:text-foreground inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 				>
-					<title>{t('title')}</title>
-					<path
-						d='M2 3h12M2 8h12M2 13h12'
-						stroke='currentColor'
-						strokeWidth='2'
-						strokeLinecap='round'
+					<span>{isExpanded ? '收起' : '展开'}</span>
+					<ChevronDown
+						className={cn('size-3.5 transition-transform duration-150', isExpanded && 'rotate-180')}
+						aria-hidden='true'
 					/>
-				</svg>
-				<h2 className='text-foreground text-xl font-semibold'>{t('title')}</h2>
+				</button>
 			</div>
-			<div
-				ref={containerWrapperRef}
-				className='relative overflow-visible overflow-y-auto pr-2'
-				style={{
-					paddingLeft: '16px',
-					maxHeight: containerHeight ? `${containerHeight}px` : undefined,
-				}}
-			>
-				{svg && (
-					<TocBackgroundSVG
-						path={svg.path}
-						width={svg.width}
-						height={svg.height}
-					/>
-				)}
-				{highlightSvg && (
-					<TocHighlightSVG
-						path={highlightSvg.path}
-						width={highlightSvg.width}
-						height={highlightSvg.height}
-						gradientId={gradientIdRef.current}
-						gradientStart={highlightSvg.gradientStart}
-						gradientEnd={highlightSvg.gradientEnd}
-					/>
-				)}
-				<ol
-					ref={containerRef}
-					className='relative space-y-2 pl-4 text-base'
-					style={{ paddingLeft: '1rem' }}
+
+			{isExpanded && (
+				<div
+					id={listId}
+					ref={containerWrapperRef}
+					className='relative overflow-visible overflow-y-auto pr-2'
+					style={{
+						paddingLeft: '16px',
+						maxHeight: containerHeight ? `${containerHeight}px` : undefined,
+					}}
 				>
-					{toc.map((item) => (
-						<li
-							key={item.id}
-							className={cn(item.level === 3 && 'ml-4')}
-						>
-							<a
-								href={`#${item.id}`}
-								className={cn(
-									'text-muted-foreground hover:text-foreground block py-1.5 transition-colors',
-									activeId === item.id && 'text-primary font-medium',
-								)}
+					{svg && (
+						<TocBackgroundSVG
+							path={svg.path}
+							width={svg.width}
+							height={svg.height}
+						/>
+					)}
+					{highlightSvg && (
+						<TocHighlightSVG
+							path={highlightSvg.path}
+							width={highlightSvg.width}
+							height={highlightSvg.height}
+							gradientId={gradientId}
+							gradientStart={highlightSvg.gradientStart}
+							gradientEnd={highlightSvg.gradientEnd}
+						/>
+					)}
+					<ol
+						ref={containerRef}
+						className='relative space-y-1.5 pl-4 text-sm'
+						style={{ paddingLeft: '1rem' }}
+					>
+						{toc.map((item) => (
+							<li
+								key={item.id}
+								className={cn(item.level === 3 && 'ml-3')}
 							>
-								{item.text}
-							</a>
-						</li>
-					))}
-				</ol>
-			</div>
+								<a
+									href={`#${item.id}`}
+									className={cn(
+										'text-muted-foreground hover:text-foreground block py-1 leading-snug transition-colors',
+										activeId === item.id && 'text-brand font-medium',
+									)}
+								>
+									{item.text}
+								</a>
+							</li>
+						))}
+					</ol>
+				</div>
+			)}
 		</nav>
 	);
 }

@@ -20,18 +20,18 @@ const fullstackBjaEstimatedMonthly = formatEstimatedMonthlyPrice(fullstackBja.mo
 
 export const MIGRATION_META = {
 	title: '从 Zeabur 迁移到 Sealos — 一句 Prompt 平滑迁入',
-	description: `面向 Zeabur 迁移的平滑方案：打开 Sealos Desktop 粘贴一句 Prompt，Agent 自动盘点服务、无损迁库并生成临时 HTTPS 验收，按量计费无月租（${liteBjaEstimatedMonthly}），首登送 ¥${ZEABUR_CREDIT_CNY}。`,
+	description: `面向 Zeabur 迁移的平滑方案：打开 Sealos 粘贴一句 Prompt，内置 Agent 自动盘点服务、无损迁库并生成临时 HTTPS 验收，按量计费无月租（${liteBjaEstimatedMonthly}），首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额。`,
 	h1Lead: '从 Zeabur 迁入 Sealos',
 	h1Prefix: '仅需',
 	h1Brand: '一句 Prompt',
-	lead: '盘点服务、导出数据、重建上线与域名切流，全部交给 Sealos Desktop 内置 Agent。',
+	lead: '盘点服务、导出数据、重建上线与域名切流，全部交给 Sealos 内置 Agent。',
 	datePublished: '2026-12-07',
 	dateModified: '2026-12-07',
 } as const;
 
-export const REWARD_BADGE_TEXT = `首登实名送 ¥${ZEABUR_CREDIT_CNY} · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · ${liteBjaEstimatedMonthly}`;
+export const REWARD_BADGE_TEXT = `首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额 · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} 邀请奖励 · ${liteBjaEstimatedMonthly}`;
 export const INDEPENDENT_DISCLAIMER = '本页面为独立第三方云平台迁移方案，与 Zeabur 官方无隶属关系。';
-export const ZEABUR_WORKORDER_URL = 'https://hzh.sealos.run/?openapp=system-workorder';
+export const ZEABUR_MIGRATION_DOWNLOADS_HREF = '/downloads?from=/use-cases/migrate-from-zeabur';
 
 export type ZeaburTopologyId = 'shared' | 'dedicated' | 'byos';
 
@@ -146,7 +146,7 @@ export const MIGRATION_COMPARISON_ROWS: readonly MigrationComparisonRow[] = [
 	},
 	{
 		dimension: '迁移方式',
-		sealos: '桌面端 Agent 一句迁入',
+		sealos: '内置 Agent 一句迁入',
 		zeabur: '仅提供导出指南',
 		overseasPaas: '逐项重建手导',
 		selfVps: '手配环境与脚本',
@@ -192,20 +192,20 @@ export const MIGRATION_FAQS: readonly MigrationFaqItem[] = [
 		answer: 'Zeabur 已公布 2026 年 12 月 1 日起独立服务器停止续费并按各自到期日停机、共享集群服务暂停，12 月 31 日全部集群停止运行。建议在服务到期前以并行方式完成迁移，在新环境通过 Sealos 临时 HTTPS 域名充分验收后再切 DNS，原环境在到期前始终可作为回滚保障。',
 	},
 	{
-		question: '共享集群、租用独立服务器还是自有服务器绑定，都能用桌面端迁移吗？',
+		question: '共享集群、租用独立服务器还是自有服务器绑定，都能用 Sealos 迁移吗？',
 		answer: '都支持。共享集群无 SSH 时，Agent 会通过 Zeabur 官方 CLI 导出配置、数据库与数据卷；租用独立服务器和自有服务器则支持按拓扑盘点应用、镜像与持久卷，统一重建为 Sealos 托管应用与托管数据库。',
 	},
 	{
 		question: 'Zeabur 的私有镜像和 .zeabur.internal 内网域名迁过去会失效吗？',
-		answer: '直接拷贝部署配置会失效，因为 Zeabur 私有镜像仓库和 zeabur-dns 停服后无法解析。Sealos Desktop 内置 BuildKit 会直接从源码重打 linux/amd64 镜像推送到你的 Sealos 私有仓库，并自动把 .zeabur.internal 与环境变量引用替换为同工作空间内网地址，彻底脱钩。',
+		answer: '直接拷贝部署配置会失效，因为 Zeabur 私有镜像仓库和 zeabur-dns 停服后无法解析。Sealos 内置 BuildKit 会直接从源码重打 linux/amd64 镜像推送到你的 Sealos 私有仓库，并自动把 .zeabur.internal 与环境变量引用替换为同工作空间内网地址，彻底脱钩。',
 	},
 	{
 		question: 'PostgreSQL、MySQL、Redis 和持久卷数据怎么无损迁移？',
-		answer: 'Sealos Desktop 通过本地加密隧道直连目标托管数据库，按分库逻辑导出（避免覆写新库默认凭证或暴露公网数据库端口）导入并逐表核对行数；持久卷支持打包校验恢复，迁完即可开启每日自动备份。',
+		answer: 'Sealos 通过本地加密隧道直连目标托管数据库，按分库逻辑导出（避免覆写新库默认凭证或暴露公网数据库端口）导入并逐表核对行数；持久卷支持打包校验恢复，迁完即可开启每日自动备份。',
 	},
 	{
 		question: '用 Agent 迁移安全吗？Zeabur Token 和数据库密码会不会泄露？',
-		answer: '安全。整个过程不会要求你在聊天框粘贴 Zeabur Token 或数据库密码，导出的凭证仅保存在本机 0600 权限的受限文件中且不回显；桌面端每次创建云端资源、执行导入或切换配置前，都会弹窗交由你人工确认。',
+		answer: '安全。整个过程不会要求你在聊天框粘贴 Zeabur Token 或数据库密码，导出的凭证仅保存在本机 0600 权限的受限文件中且不回显；Sealos 每次创建云端资源、执行导入或切换配置前，都会弹窗交由你人工确认。',
 	},
 	{
 		question: '没有国内备案怎么办？支持海外节点和微信/支付宝付款吗？',
@@ -213,11 +213,11 @@ export const MIGRATION_FAQS: readonly MigrationFaqItem[] = [
 	},
 	{
 		question: '把业务从 Zeabur 迁到 Sealos 会不会更贵？',
-		answer: `不会。Sealos 无固定月租订阅费，严格按 CPU、内存与存储实际使用秒数计费，暂停服务即停止算力扣费；北京区轻量单应用${liteBjaEstimatedMonthly}，全栈加数据库${fullstackBjaEstimatedMonthly}，首登实名即送 ¥${ZEABUR_CREDIT_CNY} 体验金，邀好友双方各再得 ¥${ZEABUR_INVITE_BONUS_CNY}。`,
+		answer: `不会。Sealos 无固定月租订阅费，严格按 CPU、内存与存储实际使用秒数计费，暂停服务即停止算力扣费；北京区轻量单应用${liteBjaEstimatedMonthly}，全栈加数据库${fullstackBjaEstimatedMonthly}；首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额；邀好友注册实名后，双方各再得 ¥${ZEABUR_INVITE_BONUS_CNY} 邀请奖励。`,
 	},
 	{
 		question: '项目服务很多，或者迁移遇到复杂问题，能找工程师协助吗？',
-		answer: '可以。如果涉及多服务拆分、大容量数据库低停机窗口迁移或私有化集群落地，点击下方「工单协助」提交工单并说明服务规模，由 Sealos 工程师一对一协助规划切流方案。',
+		answer: '可以。如果涉及多服务拆分、大容量数据库低停机窗口迁移或私有化集群落地，可通过页面顶栏「联系我们」或方案页提交需求，由 Sealos 工程师一对一协助规划切流方案。',
 	},
 ] as const;
 
@@ -285,24 +285,24 @@ export function buildZeaburMigrationJsonLd() {
 			{
 				'@type': 'SoftwareApplication',
 				'@id': `${ZEABUR_MIGRATION_CANONICAL_URL}#software`,
-				name: 'Sealos Desktop',
+				name: 'Sealos',
 				operatingSystem: 'macOS, Windows',
 				applicationCategory: 'DeveloperApplication',
 				url: SITE_URL,
 				description:
-					'Sealos Desktop 是内置云端部署 Agent 的桌面客户端，支持通过一句自然语言 Prompt 完成 Zeabur 服务盘点、私有镜像重打、数据库内网迁移与自动 HTTPS 上线。',
+					'Sealos 是内置云端部署 Agent 的开发部署平台，支持通过一句自然语言 Prompt 完成 Zeabur 服务盘点、私有镜像重打、数据库内网迁移与自动 HTTPS 上线。',
 				offers: {
 					'@type': 'Offer',
 					price: '0',
 					priceCurrency: 'CNY',
-					description: `免费下载，首登实名即送 ¥${ZEABUR_CREDIT_CNY} 体验金，邀好友双方各得 ¥${ZEABUR_INVITE_BONUS_CNY}，无月租按秒计费，${liteBjaEstimatedMonthly}`,
+					description: `免费下载，首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额；邀好友双方各得 ¥${ZEABUR_INVITE_BONUS_CNY} 邀请奖励；无月租按秒计费，${liteBjaEstimatedMonthly}`,
 				},
 				publisher: { '@id': `${SITE_URL}/#organization` },
 			},
 			{
 				'@type': 'HowTo',
 				'@id': `${ZEABUR_MIGRATION_CANONICAL_URL}#howto`,
-				name: '如何使用 Sealos Desktop 将 Zeabur 项目平滑迁入 Sealos',
+				name: '如何使用 Sealos 将 Zeabur 项目平滑迁入',
 				description: ZEABUR_GEO_DEFINITION_BLOCK,
 				totalTime: 'PT15M',
 				step: MIGRATION_STEPS.map((item, index) => ({

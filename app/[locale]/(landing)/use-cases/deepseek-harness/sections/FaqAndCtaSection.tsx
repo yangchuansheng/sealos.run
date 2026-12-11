@@ -2,14 +2,15 @@ import { ChevronDownIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { USE_CASES_PATH } from '@/libs/seo/deepseek-harness';
-import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
-import { DEEPSEEK_HARNESS_FAQS, INDEPENDENT_DISCLAIMER } from '../utils/cluster.config';
+import {
+	DEEPSEEK_HARNESS_DOWNLOADS_HREF,
+	DEEPSEEK_HARNESS_FAQS,
+	INDEPENDENT_DISCLAIMER,
+} from '../utils/cluster.config';
 import faqStyles from './FaqAccordion.module.css';
 
-export function FaqAndCtaSection({ downloads = {} }: { downloads?: DesktopDownloads }) {
-	const directDownloads = getDirectDesktopDownloadItems(downloads);
-
+export function FaqAndCtaSection() {
 	return (
 		<>
 			<section
@@ -76,60 +77,36 @@ export function FaqAndCtaSection({ downloads = {} }: { downloads?: DesktopDownlo
 						<div className='flex w-full flex-col items-start justify-between gap-8 lg:flex-row lg:items-center'>
 							<div className='flex flex-col items-start gap-2.5'>
 								<h2 className='text-foreground max-w-2xl text-2xl leading-snug font-semibold tracking-tight text-balance sm:text-[32px]'>
-									首登送 <span className='text-brand'>¥10 体验金</span>，邀同学几乎 0 元养鱼
+									24 小时云端托管，按量计费零月租
 								</h2>
-								<p className='text-sm text-zinc-500'>{INDEPENDENT_DISCLAIMER}</p>
+								<p className='text-sm font-medium text-[#005bff]'>
+									首次下载登录并完成实名，赠 ¥10 余额
+								</p>
+								<p className='text-xs text-zinc-500'>{INDEPENDENT_DISCLAIMER}</p>
 							</div>
 
 							<div className='flex w-full shrink-0 flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center'>
 								<Link
 									href={USE_CASES_PATH}
-									className='inline-flex h-11 items-center justify-center rounded-full border border-zinc-300/90 bg-white px-6 text-sm font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-zinc-400 hover:text-zinc-950'
+									className='inline-flex h-11 items-center justify-center rounded-full border border-zinc-300/90 bg-white px-6 text-sm font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-zinc-400 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 								>
 									更多场景
 								</Link>
-								<a
-									href='https://cloud.sealos.run/'
-									target='_blank'
-									rel='noopener noreferrer'
-									data-track-label='dafeiyu_bottom_web_console'
-									className='inline-flex h-11 items-center justify-center rounded-full border border-zinc-300/90 bg-white px-6 text-sm font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-[#005bff]/50 hover:text-[#005bff]'
+								<Link
+									href={DEEPSEEK_HARNESS_DOWNLOADS_HREF}
+									data-track='cta_click'
+									data-track-label='dafeiyu_bottom_download'
+									className='group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-sm font-medium text-white transition-all hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 								>
-									网页端直接部署
-								</a>
-								<a
-									href='#download'
-									className='group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-sm font-medium text-white shadow-[0_2px_10px_-2px_rgba(0,0,0,0.28)] transition-all hover:bg-zinc-800'
-								>
-									<span>下载 Sealos Desktop</span>
+									<span>下载 Sealos</span>
 									<Icon
 										src={FlatArrowRightIcon}
 										className='size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5'
 										aria-hidden
 									/>
-								</a>
+								</Link>
 							</div>
 						</div>
-
-						{directDownloads.length > 0 && (
-							<div className='mt-6 flex flex-wrap items-center gap-2 border-t border-zinc-200/80 pt-5'>
-								<span className='text-xs font-medium text-zinc-500 sm:text-sm'>
-									直接下载 Sealos Desktop 安装包：
-								</span>
-								{directDownloads.map((item) => (
-									<a
-										key={item.key}
-										href={item.href}
-										download
-										data-desktop-download=''
-										data-track-label={`dafeiyu_bottom_download_${item.key}`}
-										className='inline-flex items-center rounded-full border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-[#005bff]/50 hover:text-[#005bff] sm:text-sm'
-									>
-										{item.label}
-									</a>
-								))}
-							</div>
-						)}
 					</div>
 				</div>
 			</section>

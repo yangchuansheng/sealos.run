@@ -98,9 +98,9 @@ test('migrate-from-zeabur route is registered in sitemap, SEO canonical, llms.tx
 		MIGRATION_TOPOLOGY_MAP,
 		MIGRATION_TRUST_METRICS,
 		REWARD_BADGE_TEXT,
-		ZEABUR_WORKORDER_URL,
+		ZEABUR_MIGRATION_DOWNLOADS_HREF,
 	} = await import('./utils/migration.config.ts');
-	assert.equal(ZEABUR_WORKORDER_URL, 'https://hzh.sealos.run/?openapp=system-workorder');
+	assert.equal(ZEABUR_MIGRATION_DOWNLOADS_HREF, '/downloads?from=/use-cases/migrate-from-zeabur');
 	for (const topology of MIGRATION_TOPOLOGIES) {
 		assert.equal(MIGRATION_TOPOLOGY_MAP[topology.id].id, topology.id);
 		assert.equal(MIGRATION_TOPOLOGY_MAP[topology.id], topology);
@@ -111,8 +111,8 @@ test('migrate-from-zeabur route is registered in sitemap, SEO canonical, llms.tx
 		path.join(repoRoot, 'app/[locale]/(landing)/use-cases/migrate-from-zeabur/sections/FaqAndCtaSection.tsx'),
 		'utf8',
 	);
-	assert.ok(faqCtaSource.includes('ZEABUR_WORKORDER_URL'));
-	assert.ok(faqCtaSource.includes('工单协助'));
+	assert.ok(faqCtaSource.includes('ZEABUR_MIGRATION_DOWNLOADS_HREF'));
+	assert.equal(faqCtaSource.includes('ZEABUR_WORKORDER_URL'), false);
 	assert.equal(faqCtaSource.includes('预约人工协助'), false);
 
 	const sitemapEntries = buildSitemapEntries({

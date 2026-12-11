@@ -15,8 +15,9 @@ import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL } from '@/libs/seo/site';
 import type { TopicPageConfig } from '../../_shared/types';
 
-const RUSTDESK_TEMPLATE_URL = 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Drustdesk';
-const CROSSDESK_TEMPLATE_URL = 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Dcrossdesk';
+const RUSTDESK_DOWNLOADS_HREF = '/downloads?from=/use-cases/uu-remote-alternative&template=rustdesk';
+const CROSSDESK_DOWNLOADS_HREF = '/downloads?from=/use-cases/uu-remote-alternative&template=crossdesk';
+const UU_ALT_DOWNLOADS_HREF = '/downloads?from=/use-cases/uu-remote-alternative';
 
 const REGION_ID = 'bja' as const;
 const rustdeskBja = calculateRemoteDesktopCost('rustdesk-relay', REGION_ID);
@@ -50,7 +51,7 @@ const trafficPerGiB = formatCny(getNetworkPricePerGiB(REGION_ID));
 
 export const UU_REMOTE_ALTERNATIVE_META = {
 	title: 'UU 远程开源替代：RustDesk 与 CrossDesk 自建对比 | Sealos',
-	description: `想寻找 UU 远程的开源自建替代方案？从客户端形态、服务端架构（hbbs/hbbr vs 信令/Coturn/Web 后台）、公网端口与按量费用全面对比 RustDesk 与 CrossDesk，在 Sealos 领 ¥${ZEABUR_CREDIT_CNY} 体验金先用两台设备实测。`,
+	description: `想寻找 UU 远程的开源自建替代方案？从客户端形态、服务端架构（hbbs/hbbr vs 信令/Coturn/Web 后台）、公网端口与按量费用全面对比 RustDesk 与 CrossDesk，首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额，先用两台设备实测。`,
 	datePublished: '2026-12-07',
 	dateModified: '2026-12-10',
 } as const;
@@ -64,20 +65,19 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 		subtitle:
 			'想把远控服务端与设备连接握在自己手里？按设备系统、接入方式、是否需要 Web 后台和长期维护工作，对比 RustDesk 与 CrossDesk 的 Sealos 一键部署方案。',
 		primaryCta: {
+			label: '下载 Sealos',
+			href: RUSTDESK_DOWNLOADS_HREF,
+			trackEvent: 'template_click',
+			trackLabel: 'uu_alt_hero_rustdesk',
+			templateSlug: 'rustdesk',
+		},
+		secondaryCta: {
 			label: '对比 RustDesk 与 CrossDesk ↓',
 			href: '#comparison',
 			trackEvent: 'cta_click',
 			trackLabel: 'uu_alt_hero_compare',
 		},
-		secondaryCta: {
-			label: '一键部署 RustDesk 试测',
-			href: RUSTDESK_TEMPLATE_URL,
-			external: true,
-			trackEvent: 'template_click',
-			trackLabel: 'uu_alt_hero_rustdesk',
-			templateSlug: 'rustdesk',
-		},
-		rewardBadge: `首登实名送 ¥${ZEABUR_CREDIT_CNY} · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · ${regionLabel}含 ${sharedPortsText} 端口预估 ${minMonthly}–${maxMonthly}/月起（不含中继流量）`,
+		rewardBadge: `首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额 · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} 邀请奖励 · ${regionLabel}含 ${sharedPortsText} 端口预估 ${minMonthly}–${maxMonthly}/月起（不含中继流量）`,
 		highlights: ['开源协议透明', '私有中继可控', '按秒计费随时停机'],
 		architecture: {
 			sourceLabel: '你的远控设备',
@@ -98,7 +98,7 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				{
 					step: '03',
 					title: '实机两台验收',
-					detail: '领体验金先测连通、延迟与画质，再定长期方案',
+					detail: '用赠送余额先测连通、延迟与画质，再定长期方案',
 				},
 			],
 		},
@@ -123,7 +123,7 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				number: '03',
 				title: '把自建费用与维护边界算清楚',
 				description:
-					'自建方案需要承担云端算力、端口与中继流量费用，并自行管理设备授权和版本更新。先用两台自己的设备领体验金实测，再决定长期使用的路线。',
+					'自建方案需要承担云端算力、端口与中继流量费用，并自行管理设备授权和版本更新。先用两台自己的设备领余额实测，再决定长期使用的路线。',
 			},
 		],
 	},
@@ -140,9 +140,8 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				summary: '适合追求单容器轻量稳定、更低算力占用与全平台桌面/移动端客户端接入的个人开发者与多设备用户。',
 				highlighted: true,
 				primaryCta: {
-					label: '一键部署 RustDesk',
-					href: RUSTDESK_TEMPLATE_URL,
-					external: true,
+					label: '下载 Sealos 部署 RustDesk',
+					href: RUSTDESK_DOWNLOADS_HREF,
 					trackEvent: 'template_click',
 					trackLabel: 'uu_alt_card_rustdesk',
 					templateSlug: 'rustdesk',
@@ -161,9 +160,8 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				architecture: 'WSS 信令 + Coturn 中继 + Web 管理后台',
 				summary: '适合需要 Web 管理后台查看在线设备、会话与风控规则，或希望支持浏览器参与远控的小团队。',
 				primaryCta: {
-					label: '一键部署 CrossDesk',
-					href: CROSSDESK_TEMPLATE_URL,
-					external: true,
+					label: '下载 Sealos 部署 CrossDesk',
+					href: CROSSDESK_DOWNLOADS_HREF,
 					trackEvent: 'template_click',
 					trackLabel: 'uu_alt_card_crossdesk',
 					templateSlug: 'crossdesk',
@@ -232,7 +230,7 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 	steps: {
 		id: 'steps',
 		heading: '三步选定并实测你的自建远控路线',
-		subtitle: '不用靠猜测拍板，领体验金用两台真实设备跑一轮即可确认。',
+		subtitle: '不用靠猜测拍板，用赠送余额配两台真实设备跑一轮即可确认。',
 		ariaLabel: '三步选定并实测你的自建远控路线',
 		steps: [
 			{
@@ -268,7 +266,7 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 		id: 'pricing',
 		heading: '两条路线的按量费用透明对照',
 		subtitle: `统一按模板默认资源配置估算${regionFullLabel} 720 小时/月费用。`,
-		creditBanner: `首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金 · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · 暂停实例即停算力与端口扣费`,
+		creditBanner: `首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额 · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} 邀请奖励 · 暂停实例即停算力与端口扣费`,
 		cards: [
 			{
 				id: 'rustdesk-relay',
@@ -277,7 +275,7 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				specSummary: rustdeskBja.preset.specSummary,
 				monthlyAmountCny: rustdeskBja.monthlyTotal,
 				dailyAmountCny: rustdeskBja.dailyAverage,
-				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${rustdeskBja.creditCoverageDays} 天`,
+				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 余额约覆盖 ${rustdeskBja.creditCoverageDays} 天`,
 				highlighted: true,
 				breakdown: [
 					{
@@ -296,7 +294,7 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				specSummary: crossdeskBja.preset.specSummary,
 				monthlyAmountCny: crossdeskBja.monthlyTotal,
 				dailyAmountCny: crossdeskBja.dailyAverage,
-				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${crossdeskBja.creditCoverageDays} 天`,
+				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 余额约覆盖 ${crossdeskBja.creditCoverageDays} 天`,
 				breakdown: [
 					{
 						label: `信令 + Coturn 算力与 ${crossdeskStorage} 存储`,
@@ -342,22 +340,19 @@ export const UU_REMOTE_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 		],
 	},
 	bottomCta: {
-		headingPrefix: '首登送 ',
-		headingHighlight: `¥${ZEABUR_CREDIT_CNY} 体验金`,
+		headingPrefix: '首次下载登录并完成实名，赠 ',
+		headingHighlight: `¥${ZEABUR_CREDIT_CNY} 余额`,
 		headingSuffix: '，选一条路线先用两台设备实测',
 		disclaimer: UU_REMOTE_ALTERNATIVE_DISCLAIMER,
 		primaryCta: {
-			label: '一键部署 RustDesk',
-			href: RUSTDESK_TEMPLATE_URL,
-			external: true,
-			trackEvent: 'template_click',
-			trackLabel: 'uu_alt_bottom_rustdesk',
-			templateSlug: 'rustdesk',
+			label: '下载 Sealos',
+			href: UU_ALT_DOWNLOADS_HREF,
+			trackEvent: 'cta_click',
+			trackLabel: 'uu_alt_bottom_download',
 		},
 		secondaryCta: {
-			label: '一键部署 CrossDesk',
-			href: CROSSDESK_TEMPLATE_URL,
-			external: true,
+			label: '下载并部署 CrossDesk',
+			href: CROSSDESK_DOWNLOADS_HREF,
 			trackEvent: 'template_click',
 			trackLabel: 'uu_alt_bottom_crossdesk',
 			templateSlug: 'crossdesk',

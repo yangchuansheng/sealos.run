@@ -124,14 +124,14 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			},
 			{
 				dimension: '托管数据库与自动备份',
-				leftValue: '一键拉起托管 PostgreSQL / MySQL / Redis / MongoDB，同工作空间内网免流量费，内置定时备份',
+				leftValue: '一键部署托管 PostgreSQL / MySQL / Redis / MongoDB，同工作空间内网免流量费，内置定时备份',
 				rightValue: '云端托管即将停止；Zeabur OSS 模式下数据库备份、故障恢复与存储扩容需全部自管',
 				winner: 'left',
 				winnerLabel: '更优',
 			},
 			{
 				dimension: '计费结构与付款方式',
-				leftValue: `无固定月租订阅费，按实际资源用量计费，支持微信、支付宝与对公人民币开票，首次下载登录 Sealos 并完成实名，赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 余额`,
+				leftValue: `无固定月租订阅费，按实际资源用量计费，支持微信、支付宝与对公人民币开票，首次下载登录并完成实名，赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 余额`,
 				rightValue:
 					'官网定价页已改版为「管理自有服务器」订阅（Free $0 / Dev $5 / Pro $19 / Team $79，仅管理自有主机、不含云算力）；Zeabur OSS 软件免费但需自购整机 VPS',
 				winner: 'left',
@@ -140,7 +140,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			{
 				dimension: '单台 VPS 轻自托管门槛',
 				leftValue: '私有化版本面向完整 Kubernetes 生产集群，在单台极低配 VPS 上运行控制面开销偏高',
-				rightValue: 'Zeabur OSS 采用 Apache-2.0 协议，单台轻量 VPS 即可快速拉起面板，软件零许可费',
+				rightValue: 'Zeabur OSS 采用 Apache-2.0 协议，单台轻量 VPS 即可快速启动面板，软件零许可费',
 				winner: 'right',
 				winnerLabel: '更优',
 			},
@@ -320,7 +320,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			label: 'Sealos 按量付费实时估算器',
 			publisher: 'Sealos 官网',
 			url: `${SITE_URL}/pricing/payg`,
-			note: `按规格与可用区交互式核对 720 小时/月账单，首次下载登录 Sealos 并完成实名，赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 余额`,
+			note: `按规格与可用区交互式核对 720 小时/月账单，首次下载登录并完成实名，赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 余额`,
 		},
 	],
 	relatedReads: [

@@ -171,7 +171,7 @@ export function CostEstimatorClient({ tierId: controlledTierId, onTierChange }: 
 
 						<p className='mt-2.5 text-xs text-zinc-500 tabular-nums'>
 							预估 <span data-cost-kpi-value='daily'>{formatCny(breakdown.dailyAverage)}</span> / 天 ·
-							首登 ¥{DAFEIYU_CREDIT_CNY} 可用约{' '}
+							首次下载登录并完成实名，赠 ¥{DAFEIYU_CREDIT_CNY} 余额，可用约{' '}
 							<span data-cost-kpi-value='days'>{breakdown.creditCoverageDays}</span> 天
 						</p>
 
@@ -241,8 +241,10 @@ export function CostEstimatorClient({ tierId: controlledTierId, onTierChange }: 
 						</div>
 
 						<h3 className='text-foreground mt-4 text-xl leading-snug font-semibold tracking-tight'>
-							首登送 <span className='text-brand tabular-nums'>¥{DAFEIYU_CREDIT_CNY}</span>，每邀 1
-							位同学各得 <span className='text-brand tabular-nums'>¥{DAFEIYU_INVITE_BONUS_CNY}</span>
+							首次下载登录并完成实名，赠{' '}
+							<span className='text-brand tabular-nums'>¥{DAFEIYU_CREDIT_CNY}</span> 余额；每邀 1
+							位同学各得 <span className='text-brand tabular-nums'>¥{DAFEIYU_INVITE_BONUS_CNY}</span>{' '}
+							邀请奖励
 						</h3>
 
 						<div className='mt-5 flex flex-wrap gap-2'>
@@ -299,7 +301,7 @@ export function CostEstimatorClient({ tierId: controlledTierId, onTierChange }: 
 								<span className='inline-flex items-center gap-3'>
 									<span className='inline-flex items-center gap-1'>
 										<i className='inline-block size-2 rounded-full bg-[#005bff]/45' />
-										首登 ¥{DAFEIYU_CREDIT_CNY}
+										首次下载登录并完成实名，赠 ¥{DAFEIYU_CREDIT_CNY} 余额
 									</span>
 									{freeCoverage.inviteBonusCny > 0 && (
 										<span className='inline-flex items-center gap-1 text-zinc-600'>
@@ -313,9 +315,17 @@ export function CostEstimatorClient({ tierId: controlledTierId, onTierChange }: 
 						</div>
 
 						<p className='mt-3.5 border-t border-zinc-100 pt-3 text-xs text-zinc-500 tabular-nums'>
-							合计体验金{' '}
-							<strong className='font-semibold text-zinc-800'>¥{freeCoverage.totalBalanceCny}</strong>
-							{' · '}邀友无上限，好友首登双方实时到账
+							首次下载登录并完成实名，赠{' '}
+							<strong className='font-semibold text-zinc-800'>¥{DAFEIYU_CREDIT_CNY} 余额</strong>
+							{freeCoverage.inviteBonusCny > 0 ? (
+								<>
+									{' + '}邀请奖励{' '}
+									<strong className='font-semibold text-zinc-800'>
+										¥{freeCoverage.inviteBonusCny}
+									</strong>
+								</>
+							) : null}
+							{' · '}邀友无上限，好友完成首登实名后双方实时到账
 						</p>
 					</div>
 				</div>

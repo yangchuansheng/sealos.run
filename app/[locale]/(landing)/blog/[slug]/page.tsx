@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import type { StaticImageData } from 'next/image';
 import { notFound } from 'next/navigation';
-import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { DefaultBlogCoverImage } from '@/assets';
 import { FramedCalendarIcon, FramedClockIcon, PersonIcon } from '@/assets/icons';
 import { getBlogCategorySeoMeta } from '@/libs/blog/category-seo';
@@ -19,9 +18,8 @@ import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL, serializeJsonLd } from '@/libs/seo/site';
 import { resolveBlogConversionTarget } from '@/libs/utils/console-links';
-import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
-import { BlogMobileStickyBar, BlogTopActionBar } from './components/BlogConversionWidgets';
+import { BlogMobileStickyBar, BlogTopActionBar, formatBlogConversionCopy } from './components/BlogConversionWidgets';
 import { BlogSidebar } from './components/BlogSidebar';
 import { BlogViewTracker } from './components/BlogViewTracker';
 import { DafeiyuClusterBanner } from './components/DafeiyuClusterBanner';
@@ -78,6 +76,7 @@ export async function generateMetadata({
 			languages: {
 				'zh-CN': normalizedUrl,
 				zh: normalizedUrl,
+				'x-default': normalizedUrl,
 			},
 		},
 		openGraph: {
@@ -120,10 +119,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 	}
 
 	const isDafeiyuSpoke = SPOKE_ARTICLES.some((article) => article.slug === post.slug);
-	const [t, downloads] = await Promise.all([
-		getTranslations({ locale }),
-		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
-	]);
+	const t = await getTranslations({ locale });
 	const normalizedUrl = `/blog/${post.slug}`;
 	const currentPost: BlogPost = {
 		title: post.title,
@@ -170,7 +166,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 				dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
 			/>
 			<BlogViewTracker slug={currentPost.slug} />
-			<div className='grid w-full grid-cols-1 px-4 pt-14 pb-28 sm:px-6 lg:max-w-7xl lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8 lg:pb-14 xl:max-w-[90rem] xl:grid-cols-[14rem_minmax(0,1fr)_18rem] xl:gap-8 2xl:max-w-[96rem] 2xl:grid-cols-[18rem_minmax(0,52rem)_19rem] 2xl:gap-12'>
+			<div className='grid w-full grid-cols-1 px-4 pt-14 pb-28 sm:px-6 lg:max-w-7xl lg:grid-cols-[minmax(0,46rem)_18rem] lg:justify-center lg:gap-8 lg:pb-14 xl:max-w-[90rem] xl:grid-cols-[14rem_minmax(0,46rem)_18rem] xl:gap-8 2xl:max-w-[96rem] 2xl:grid-cols-[16rem_minmax(0,46rem)_19rem] 2xl:gap-10'>
 				<div className='hidden xl:block'>
 					<TableOfContents />
 				</div>
@@ -241,15 +237,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 						<DafeiyuClusterBanner
 							variant='top'
 							currentSlug={currentPost.slug}
-							downloads={downloads}
-							enabled={appDownloadsEnabled}
 						/>
 					) : (
 						<BlogTopActionBar
 							target={conversionTarget}
 							sourcePath={currentPost.url}
-							downloads={downloads}
-							enabled={appDownloadsEnabled}
 						/>
 					)}
 
@@ -261,19 +253,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 						<DafeiyuClusterBanner
 							variant='bottom'
 							currentSlug={currentPost.slug}
-							downloads={downloads}
-							enabled={appDownloadsEnabled}
 						/>
 					) : (
 						<DesktopConversionCta
 							ariaLabel='在 Sealos 上体验本文方案'
 							className='mt-14'
-							title={conversionTarget.headline}
+							title={formatBlogConversionCopy(conversionTarget).headline}
 							description={
 								<>
-									首次下载登录 Sealos 并完成实名，赠{' '}
+									首次下载登录并完成实名，赠{' '}
 									<strong className='text-foreground font-semibold'>¥10</strong>{' '}
-									余额，按需付费、暂停不计费；下载 Sealos 即可一键启动模板。
+									余额，按需付费、暂停不计费；下载 Sealos 即可一键部署模板。
 								</>
 							}
 							templateSlug={conversionTarget.trackTemplateSlug}
@@ -294,8 +284,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 					<BlogSidebar
 						currentPost={currentPost}
 						locale={locale}
-						downloads={downloads}
-						downloadsEnabled={appDownloadsEnabled}
 						conversionTarget={conversionTarget}
 					/>
 				</div>

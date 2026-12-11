@@ -45,11 +45,11 @@ export const SPOKE_ARTICLES: readonly SpokeArticleMeta[] = [
 		url: '/blog/deploy-deepseek-qq-bot-astrbot-napcat',
 		stage: '02 实操 · 合规多渠道接入',
 		shortLabel: '02 实操 · QQ 官方与多渠道接入',
-		title: '大肥鱼怎么接入 QQ？AstrBot 合规多渠道云端部署（含 NapCat 停更替代）',
-		seoTitle: '大肥鱼怎么接入 QQ？免挂电脑用 Sealos 云端部署 AstrBot 合规多渠道教程（含 NapCat 停更替代）',
+		title: '大肥鱼怎么接入 QQ？AstrBot 合规多渠道云端部署指南',
+		seoTitle: '大肥鱼怎么接入 QQ？免挂电脑用 Sealos 云端部署 AstrBot 合规多渠道教程',
 		summary:
-			'客观说明 NapCat 已停更不可用，提供完整合规替代实操：一键部署 AstrBot v4.29.4 模板，接入 QQ 官方开放平台、飞书与 Telegram 渠道并配置 DeepSeek API。',
-		keywords: ['AstrBot', 'QQ 官方机器人', 'NapCat 替代'],
+			'提供完整合规接入实操：一键部署 AstrBot v4.29.4 模板，接入 QQ 官方开放平台、飞书与 Telegram 渠道并配置 DeepSeek API。',
+		keywords: ['AstrBot', 'QQ 官方机器人', '合规多渠道接入'],
 		readingTime: 10,
 	},
 	{

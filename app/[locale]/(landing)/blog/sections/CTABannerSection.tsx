@@ -1,16 +1,10 @@
-import { DownloadButtons } from '@/app/[locale]/(landing)/downloads/components/DownloadButtons';
-import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
+import { Link } from '@/libs/i18n/navigation';
 import { renderRich } from '@/libs/i18n/rich';
 import { getTranslations } from '@/libs/i18n/server';
-import { TEMPLATE_CENTER_URL } from '@/libs/utils/console-links';
-import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 
 export default async function CTABannerSection() {
-	const [t, downloads] = await Promise.all([
-		getTranslations('pages.blog.sections.ctaBanner'),
-		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
-	]);
+	const t = await getTranslations('pages.blog.sections.ctaBanner');
 
 	return (
 		<section className='bg-muted py-16 lg:py-18'>
@@ -20,24 +14,26 @@ export default async function CTABannerSection() {
 						<h2 className='text-xl font-medium lg:text-2xl'>{t('title')}</h2>
 						<p className='text-2xl font-semibold sm:text-3xl'>{renderRich(t, 'description')}</p>
 						<p className='text-muted-foreground text-sm sm:text-base'>
-							首次下载登录 Sealos 并完成实名，赠 ¥10 余额，或直接在应用商店一键部署 300+ 开源应用。
+							<span className='text-brand font-medium'>首次下载登录并完成实名，赠 ¥10 余额</span>
+							，按量计费、暂停不计费。
 						</p>
 					</div>
-					<div className='flex flex-col items-start gap-3'>
-						<DownloadButtons
-							downloads={downloads}
-							enabled={appDownloadsEnabled}
-							align='start'
-						/>
-						<LandingOutlineButton
-							href={TEMPLATE_CENTER_URL}
-							target='_blank'
-							rel='noopener noreferrer'
-							size='md'
-							data-track='template_click'
-							data-template-slug='blog-index-cta'
+					<div className='flex flex-wrap items-center gap-3'>
+						<Link
+							href='/downloads?from=/blog'
+							data-track='cta_click'
+							data-track-label='blog_index_download'
+							className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-11 items-center justify-center rounded-full px-6 text-sm font-medium whitespace-nowrap text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 						>
-							应用模板一键部署
+							下载 Sealos
+						</Link>
+						<LandingOutlineButton
+							href='/products/app-store'
+							size='md'
+							data-track='cta_click'
+							data-track-label='blog_index_appstore'
+						>
+							浏览应用商店模板
 						</LandingOutlineButton>
 					</div>
 				</div>

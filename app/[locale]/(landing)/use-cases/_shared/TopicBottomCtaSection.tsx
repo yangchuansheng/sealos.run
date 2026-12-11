@@ -1,7 +1,6 @@
 import { ArrowUpRightIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
-import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import type { TopicActionLink, TopicBottomCtaConfig } from './types';
 
 function BottomCtaButton({ action, variant }: { action: TopicActionLink; variant: 'primary' | 'secondary' }) {
@@ -9,8 +8,8 @@ function BottomCtaButton({ action, variant }: { action: TopicActionLink; variant
 	const isHash = action.href.startsWith('#');
 	const className =
 		variant === 'primary'
-			? 'group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-sm font-medium text-white shadow-[0_2px_10px_-2px_rgba(0,0,0,0.28)] transition-all hover:bg-zinc-800'
-			: 'group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-zinc-300/90 bg-white px-6 text-sm font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-zinc-400 hover:text-zinc-950';
+			? 'group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-sm font-medium text-white transition-all hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+			: 'group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-zinc-300/90 bg-white px-6 text-sm font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-zinc-400 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]';
 
 	const icon = isExternal ? (
 		<Icon
@@ -73,13 +72,9 @@ function BottomCtaButton({ action, variant }: { action: TopicActionLink; variant
 
 export interface TopicBottomCtaSectionProps {
 	config: TopicBottomCtaConfig;
-	downloads?: DesktopDownloads;
-	downloadsEnabled?: boolean;
 }
 
-export function TopicBottomCtaSection({ config, downloads = {}, downloadsEnabled = true }: TopicBottomCtaSectionProps) {
-	const directDownloads = getDirectDesktopDownloadItems(downloads, downloadsEnabled);
-
+export function TopicBottomCtaSection({ config }: TopicBottomCtaSectionProps) {
 	return (
 		<section className='border-t border-zinc-200/70 bg-[#fafafa] py-16 lg:py-20'>
 			<div className='mx-auto max-w-[1140px] px-6'>
@@ -115,26 +110,6 @@ export function TopicBottomCtaSection({ config, downloads = {}, downloadsEnabled
 							/>
 						</div>
 					</div>
-
-					{directDownloads.length > 0 && (
-						<div className='mt-6 flex flex-wrap items-center gap-2 border-t border-zinc-200/80 pt-5'>
-							<span className='text-xs font-medium text-zinc-500 sm:text-sm'>
-								下载 Sealos Desktop 一键部署（首登赠 ¥10）：
-							</span>
-							{directDownloads.map((item) => (
-								<a
-									key={item.key}
-									href={item.href}
-									download
-									data-desktop-download=''
-									data-track-label={`topic_bottom_download_${item.key}`}
-									className='inline-flex items-center rounded-full border border-zinc-200/90 bg-[#fafafa] px-3.5 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-[#005bff]/50 hover:bg-white hover:text-[#005bff] sm:text-sm'
-								>
-									{item.label}
-								</a>
-							))}
-						</div>
-					)}
 				</div>
 			</div>
 		</section>
