@@ -9,6 +9,7 @@ export interface TOCItem {
 }
 
 export interface VisibleHeading {
+	id: string;
 	level: number;
 	content: string;
 }
@@ -19,121 +20,114 @@ export function useTocHeadings() {
 	const [visibleHeadings, setVisibleHeadings] = React.useState<VisibleHeading[]>([]);
 
 	React.useEffect(() => {
-		const headings = document.querySelectorAll('article h1, article h2, article h3');
-		const items: TOCItem[] = Array.from(headings).map((heading) => ({
-			id: heading.id,
-			text: heading.textContent || '',
-			level: Number(heading.tagName.charAt(1)),
-		}));
-		setToc(items);
+		const rawHeadings = Array.from(document.querySelectorAll('article h2[id], article h3[id]'));
+		const seenIds = new Set<string>();
+		const validHeadings: Element[] = [];
+		const items: TOCItem[] = [];
 
-		// Store heading data for Intersection Observer
-		const headingDataMap = new Map<string, VisibleHeading>();
-		for (const heading of headings) {
-			headingDataMap.set(heading.id, {
+		for (const heading of rawHeadings) {
+			const id = heading.id.trim();
+			const text = (heading.textContent ?? '').trim();
+			if (!id || !text || seenIds.has(id)) {
+				continue;
+			}
+			seenIds.add(id);
+			validHeadings.push(heading);
+			items.push({
+				id,
+				text,
 				level: Number(heading.tagName.charAt(1)),
-				content: heading.textContent || '',
 			});
 		}
+
+		setToc(items);
+		if (items.length === 0) {
+			setActiveId('');
+			setVisibleHeadings([]);
+			return;
+		}
+
+		const headingDataMap = new Map<string, VisibleHeading>();
+		for (const item of items) {
+			headingDataMap.set(item.id, {
+				id: item.id,
+				level: item.level,
+				content: item.text,
+			});
+		}
+
+		const sortByTocOrder = (list: VisibleHeading[]) => {
+			list.sort((a, b) => {
+				const indexA = items.findIndex((item) => item.id === a.id);
+				const indexB = items.findIndex((item) => item.id === b.id);
+				return indexA - indexB;
+			});
+			return list;
+		};
 
 		const observer = new IntersectionObserver(
 			(entries) => {
 				setVisibleHeadings((prev) => {
 					const next = new Map<string, VisibleHeading>();
-					// Keep existing visible headings
 					for (const heading of prev) {
-						next.set(heading.content, heading);
+						next.set(heading.id, heading);
 					}
 
-					// Update based on intersection changes
 					for (const entry of entries) {
-						const data = headingDataMap.get(entry.target.id);
+						const data = headingDataMap.get(entry.target.id.trim());
 						if (!data) continue;
 
 						if (entry.isIntersecting) {
-							next.set(data.content, data);
+							next.set(data.id, data);
 						} else {
-							next.delete(data.content);
+							next.delete(data.id);
 						}
 					}
 
-					// Convert to array and sort by TOC order
-					const visibleArray = Array.from(next.values());
-					visibleArray.sort((a, b) => {
-						const indexA = items.findIndex((item) => item.text === a.content);
-						const indexB = items.findIndex((item) => item.text === b.content);
-						return indexA - indexB;
-					});
-
-					// Active should be the first visible heading in viewport
-					if (visibleArray.length > 0) {
-						const first = visibleArray[0];
-						if (first) {
-							const match = items.find((i) => i.text === first.content);
-							if (match) setActiveId(match.id);
-						}
+					const visibleArray = sortByTocOrder(Array.from(next.values()));
+					if (visibleArray[0]) {
+						setActiveId(visibleArray[0].id);
 					}
-
 					return visibleArray;
 				});
 			},
 			{ rootMargin: '0px' },
 		);
 
-		for (const heading of headings) {
+		for (const heading of validHeadings) {
 			observer.observe(heading);
 		}
 
-		// Initial check: manually check all headings to see which are currently visible
 		const checkAllHeadings = () => {
 			const visibleSet = new Set<string>();
-			for (const heading of headings) {
+			for (const heading of validHeadings) {
 				const rect = heading.getBoundingClientRect();
-				const viewportTop = window.scrollY;
-				const viewportBottom = viewportTop + window.innerHeight;
-				const headingTop = rect.top + window.scrollY;
-				const headingBottom = rect.bottom + window.scrollY;
-				const isVisible = headingBottom > viewportTop && headingTop < viewportBottom;
-
+				const isVisible = rect.bottom > 0 && rect.top < window.innerHeight;
 				if (isVisible) {
-					visibleSet.add(heading.id);
+					visibleSet.add(heading.id.trim());
 				}
 			}
 
 			if (visibleSet.size > 0) {
-				setVisibleHeadings((_prev) => {
-					const next = new Map<string, VisibleHeading>();
-					for (const headingId of visibleSet) {
-						const data = headingDataMap.get(headingId);
-						if (data) {
-							next.set(data.content, data);
-						}
-					}
-
-					const visibleArray = Array.from(next.values());
-					visibleArray.sort((a, b) => {
-						const indexA = items.findIndex((item) => item.text === a.content);
-						const indexB = items.findIndex((item) => item.text === b.content);
-						return indexA - indexB;
-					});
-
-					// Set active to first visible on initial check as well
-					if (visibleArray.length > 0) {
-						const first = visibleArray[0];
-						if (first) {
-							const match = items.find((i) => i.text === first.content);
-							if (match) setActiveId(match.id);
-						}
-					}
-
-					return visibleArray;
-				});
+				const nextVisible: VisibleHeading[] = [];
+				for (const headingId of visibleSet) {
+					const data = headingDataMap.get(headingId);
+					if (data) nextVisible.push(data);
+				}
+				const visibleArray = sortByTocOrder(nextVisible);
+				setVisibleHeadings(visibleArray);
+				if (visibleArray[0]) {
+					setActiveId(visibleArray[0].id);
+				}
 			}
 		};
 
-		setTimeout(checkAllHeadings, 100);
+		const timer = setTimeout(checkAllHeadings, 100);
 
-		return () => observer.disconnect();
+		return () => {
+			clearTimeout(timer);
+			observer.disconnect();
+		};
 	}, []);
 
 	return { toc, activeId, visibleHeadings };

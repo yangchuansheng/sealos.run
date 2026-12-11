@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
-import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { getPrimaryLocale, isRoutingLocale } from '@/libs/i18n/routing';
 import { serializeJsonLd } from '@/libs/seo/site';
-import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { TopicBottomCtaSection } from '../_shared/TopicBottomCtaSection';
 import { TopicChecklistClient } from '../_shared/TopicChecklistClient';
 import { TopicComparisonSection } from '../_shared/TopicComparisonSection';
@@ -26,10 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function ZeaburAlternativePage({ params }: { params: Promise<{ locale: string }> }) {
-	const [{ locale }, downloads] = await Promise.all([
-		params,
-		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
-	]);
+	const { locale } = await params;
 	const isZh = isRoutingLocale(locale) && getPrimaryLocale(locale) === 'zh';
 	const jsonLd = buildZeaburAlternativeJsonLd();
 	const config = ZEABUR_ALTERNATIVE_PAGE_CONFIG;
@@ -44,11 +39,7 @@ export default async function ZeaburAlternativePage({ params }: { params: Promis
 				/>
 			)}
 
-			<TopicHeroSection
-				config={config.hero}
-				downloads={downloads}
-				downloadsEnabled={appDownloadsEnabled}
-			/>
+			<TopicHeroSection config={config.hero} />
 
 			<TopicHighlightsSection config={config.highlights} />
 
@@ -75,11 +66,7 @@ export default async function ZeaburAlternativePage({ params }: { params: Promis
 				surface='white'
 			/>
 
-			<TopicBottomCtaSection
-				config={config.bottomCta}
-				downloads={downloads}
-				downloadsEnabled={appDownloadsEnabled}
-			/>
+			<TopicBottomCtaSection config={config.bottomCta} />
 		</div>
 	);
 }

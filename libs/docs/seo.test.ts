@@ -104,7 +104,15 @@ test('buildDocsJsonLd emits TechArticle and deduplicated BreadcrumbList', () => 
 test('fumadocs i18n sets hideLocale default-locale, docs page renders JSON-LD, and placeholder content/docs/index.mdx is deleted', async () => {
 	const fumadocsSource = await fs.readFile(path.join(repoRoot, 'libs/i18n/fumadocs.ts'), 'utf8');
 	assert.ok(fumadocsSource.includes("hideLocale: 'default-locale'"));
+	assert.ok(fumadocsSource.includes("search: '搜索文档'") && fumadocsSource.includes("toc: '本页目录'"));
 	await assert.rejects(() => fs.stat(path.join(repoRoot, 'content/docs/index.mdx')));
+
+	const docsLayoutShared = await fs.readFile(path.join(repoRoot, 'libs/docs/layout.shared.tsx'), 'utf8');
+	assert.ok(docsLayoutShared.includes("title: 'Sealos 文档'"));
+	assert.equal(docsLayoutShared.includes('Sealos Docs'), false);
+
+	const docsRootMeta = await fs.readFile(path.join(repoRoot, 'content/docs/meta.json'), 'utf8');
+	assert.ok(docsRootMeta.includes('"private-cloud"'), 'root docs meta.json must expose private-cloud subtree');
 
 	const docsPage = await fs.readFile(path.join(repoRoot, 'app/[locale]/docs/[[...slug]]/page.tsx'), 'utf8');
 	assert.ok(docsPage.includes('source.getPage(params.slug, params.locale)'));
@@ -112,7 +120,12 @@ test('fumadocs i18n sets hideLocale default-locale, docs page renders JSON-LD, a
 	assert.ok(docsPage.includes("type='application/ld+json'"));
 	assert.ok(docsPage.includes('dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}'));
 	assert.equal(docsPage.includes('verification'), false);
-	assert.ok(docsPage.includes('getDesktopDownloads'));
+	assert.equal(
+		docsPage.includes('getDesktopDownloads'),
+		false,
+		'docs pages must not fetch inline desktop installers',
+	);
+	assert.ok(docsPage.includes('<DocsMobileDownloadBar'));
 	assert.ok(docsPage.includes('<DocsConversionCta'));
 	assert.ok(docsPage.includes('<DocsTocCta'));
 
@@ -145,8 +158,16 @@ test('fumadocs i18n sets hideLocale default-locale, docs page renders JSON-LD, a
 		'DesktopConversionCta must link to /products/app-store',
 	);
 	assert.ok(
-		sharedConversionCta.includes("data-track='template_click'") && docsCta.includes("data-track='template_click'"),
-		'DocsConversionCta and DesktopConversionCta must preserve template_click tracking',
+		sharedConversionCta.includes("data-track='template_click'"),
+		'DesktopConversionCta must preserve template_click tracking for optional desktop deeplink',
 	);
-	assert.ok(docsCta.includes('download'), 'DocsTocCta must expose direct a[download] installer links');
+	assert.equal(
+		docsCta.includes('TEMPLATE_CENTER_URL') || /桌面端|体验金|300\+/.test(docsCta),
+		false,
+		'DocsConversionCta/DocsTocCta must remove console CTAs, direct installers, and banned copy',
+	);
+	assert.ok(
+		docsCta.includes("href='/downloads?from=/docs'") && docsCta.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'DocsTocCta and DocsMobileDownloadBar must route cleanly to /downloads?from=/docs with exact reward copy',
+	);
 });

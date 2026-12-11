@@ -2,7 +2,6 @@ import { ArrowUpRightIcon, CheckIcon, ChevronRightIcon, FlatArrowRightIcon } fro
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { USE_CASES_PATH } from '@/libs/seo/migrate-from-zeabur';
-import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import { renderHighlightedPriceText } from './highlight-price-text';
 import { TopicArchitectureCard } from './TopicArchitectureCard';
 import type { TopicActionLink, TopicHeroConfig } from './types';
@@ -12,8 +11,8 @@ function HeroActionButton({ action, variant }: { action: TopicActionLink; varian
 	const isHash = action.href.startsWith('#');
 	const className =
 		variant === 'primary'
-			? 'group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 py-2.5 text-sm font-medium text-white shadow-[0_2px_10px_-2px_rgba(0,0,0,0.28)] transition-all hover:bg-zinc-800'
-			: 'group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-zinc-300/90 bg-white px-6 py-2.5 text-sm font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-zinc-400 hover:text-zinc-950';
+			? 'group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 py-2.5 text-sm font-medium text-white transition-all hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+			: 'group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-zinc-300/90 bg-white px-6 py-2.5 text-sm font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all hover:border-zinc-400 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]';
 
 	const icon = isExternal ? (
 		<Icon
@@ -76,13 +75,9 @@ function HeroActionButton({ action, variant }: { action: TopicActionLink; varian
 
 export interface TopicHeroSectionProps {
 	config: TopicHeroConfig;
-	downloads?: DesktopDownloads;
-	downloadsEnabled?: boolean;
 }
 
-export function TopicHeroSection({ config, downloads = {}, downloadsEnabled = true }: TopicHeroSectionProps) {
-	const directDownloads = getDirectDesktopDownloadItems(downloads, downloadsEnabled);
-
+export function TopicHeroSection({ config }: TopicHeroSectionProps) {
 	return (
 		<section className='relative isolate overflow-x-clip bg-[#fafafa]'>
 			<div
@@ -155,24 +150,6 @@ export function TopicHeroSection({ config, downloads = {}, downloadsEnabled = tr
 								variant='secondary'
 							/>
 						</div>
-
-						{directDownloads.length > 0 && (
-							<div className='mt-4 flex flex-wrap items-center gap-2'>
-								<span className='text-xs font-medium text-zinc-500'>或下载 Sealos Desktop：</span>
-								{directDownloads.map((item) => (
-									<a
-										key={item.key}
-										href={item.href}
-										download
-										data-desktop-download=''
-										data-track-label={`topic_hero_download_${item.key}`}
-										className='inline-flex items-center rounded-full border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-[#005bff]/50 hover:text-[#005bff]'
-									>
-										{item.shortLabel}
-									</a>
-								))}
-							</div>
-						)}
 
 						<p className='mt-5 inline-flex max-w-full items-start gap-2 rounded-2xl border border-[#005bff]/18 bg-white/95 px-4 py-2 text-[13px] leading-5 text-[#404040] shadow-[0_1px_2px_rgba(0,91,255,0.05)] sm:items-center sm:rounded-full'>
 							<span

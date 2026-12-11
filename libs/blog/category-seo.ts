@@ -120,6 +120,7 @@ export function buildBlogCategoryMetadata(input: {
 			languages: {
 				'zh-CN': pagePath,
 				zh: pagePath,
+				'x-default': pagePath,
 			},
 		},
 		openGraph: {

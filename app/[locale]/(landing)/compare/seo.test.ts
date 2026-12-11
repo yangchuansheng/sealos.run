@@ -230,6 +230,7 @@ test('compare routes are wired into sitemap, llms.txt, footer resources, and con
 		hubPageSource,
 		detailPageSource,
 		bottomCtaSource,
+		topicHeroSource,
 		compareCardSource,
 		compareSeoSource,
 	] = await Promise.all([
@@ -240,6 +241,7 @@ test('compare routes are wired into sitemap, llms.txt, footer resources, and con
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/compare/page.tsx'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/compare/[slug]/page.tsx'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/compare/components/CompareBottomCta.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/use-cases/_shared/TopicHeroSection.tsx'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/compare/components/CompareCard.tsx'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'libs/seo/compare.ts'), 'utf8'),
 	]);
@@ -253,7 +255,17 @@ test('compare routes are wired into sitemap, llms.txt, footer resources, and con
 		false,
 		'next.config.ts must not add /zh/compare redirect (next-intl rewrite loop risk)',
 	);
-	assert.equal(COMPARE_DOWNLOAD_HREF, '/#download');
+	assert.equal(COMPARE_DOWNLOAD_HREF, '/downloads?from=/compare');
+	assert.equal(
+		detailPageSource.includes('https://cloud.sealos.run'),
+		false,
+		'compare detail page must not include content-area web console links',
+	);
+	assert.equal(
+		bottomCtaSource.includes('https://cloud.sealos.run'),
+		false,
+		'CompareBottomCta must not include content-area web console links',
+	);
 	assert.ok(hubPageSource.includes('export const revalidate = 300;'));
 	assert.ok(detailPageSource.includes('export const revalidate = 300;'));
 	assert.equal(hubPageSource.includes('searchParams'), false);
@@ -293,17 +305,30 @@ test('compare routes are wired into sitemap, llms.txt, footer resources, and con
 	assert.equal(serializedAllData.includes('$1 额度'), false, 'Railway Free tier gives $5/mo credit, not $1');
 	assert.equal(serializedAllData.includes('20 个计算区域'), false, 'Vercel has 19 compute regions, not 20');
 	assert.equal(
-		serializedAllData.includes('/downloads'),
+		serializedAllData.includes('/#download'),
 		false,
-		'compare data must not link /downloads while 301 redirect is active',
+		'compare data must not link legacy /#download anchor',
 	);
 	const serializedHubMeta = JSON.stringify(COMPARE_HUB_META);
 	assert.ok(
-		bottomCtaSource.includes('首次下载登录 Sealos 并完成实名，赠') &&
+		bottomCtaSource.includes('首次下载登录并完成实名，赠 ¥') &&
 			bottomCtaSource.includes('余额') &&
 			bottomCtaSource.includes('下载 Sealos'),
-		'CompareBottomCta must use unified Sealos download and ¥10 balance wording',
+		'CompareBottomCta must use exact unified Sealos download and ¥10 balance wording',
 	);
+	for (const [label, source] of [
+		['compare detail', detailPageSource],
+		['compare bottom CTA', bottomCtaSource],
+		['topic hero', topicHeroSource],
+	] as const) {
+		assert.ok(source.includes('bg-[#171717]'), `${label} primary CTA must use the black base color`);
+		assert.equal(source.includes('bg-[#005bff] px-'), false, `${label} primary CTA must not use a solid blue fill`);
+		assert.equal(
+			source.includes('shadow-[0_2px_10px_-2px_rgba(0,91,255'),
+			false,
+			`${label} primary CTA must not use a blue glow shadow`,
+		);
+	}
 	for (const [label, source] of [
 		['compare data', serializedAllData],
 		['COMPARE_HUB_META', serializedHubMeta],

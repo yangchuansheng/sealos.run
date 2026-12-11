@@ -28,7 +28,7 @@ const rustdeskBja = calculateRemoteDesktopCost('rustdesk-relay', 'bja');
 const crossdeskBja = calculateRemoteDesktopCost('crossdesk-server', 'bja');
 const trafficGiBBja = getNetworkPricePerGiB('bja');
 
-export const ZEABUR_ALTERNATIVE_GEO_BLOCK = `面向 Zeabur 停服窗口的替代选型指南，支持源码、Docker 镜像、托管数据库与新加坡免备案节点，北京区轻量应用${formatEstimatedMonthlyPrice(zeaburLiteBja.monthlyTotal)}，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金。`;
+export const ZEABUR_ALTERNATIVE_GEO_BLOCK = `面向 Zeabur 停服窗口的替代选型指南，支持源码、Docker 镜像、托管数据库与新加坡免备案节点，北京区轻量应用${formatEstimatedMonthlyPrice(zeaburLiteBja.monthlyTotal)}，首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额。`;
 export const REMOTE_SELF_HOSTED_GEO_BLOCK = `在 Sealos 一键部署 RustDesk（hbbs 会合 + hbbr 中继）服务端与持久化密钥，${rustdeskBja.regionLabel}含 ${rustdeskBja.preset.ports} 个公网端口${formatEstimatedMonthlyPrice(rustdeskBja.monthlyTotal)}（不含中继流量 ${formatCny(trafficGiBBja)}/GiB）。`;
 export const UU_REMOTE_ALTERNATIVE_GEO_BLOCK = `对比 RustDesk（AGPL-3.0，${formatEstimatedMonthlyPrice(rustdeskBja.monthlyTotal)}）与 CrossDesk（LGPL-3.0，含 Coturn 与 Web 后台，${formatEstimatedMonthlyPrice(crossdeskBja.monthlyTotal)}）两种开源自建远控路线。`;
 

@@ -120,7 +120,7 @@ export const COMPARE_VERCEL_ENTRY: ComparePageEntry = {
 			},
 			{
 				dimension: '单人免费层入门门槛',
-				leftValue: `无永久 $0 免费套餐；首次下载登录 Sealos 并完成实名，赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 余额，用完后按实际用量付费`,
+				leftValue: `无永久 $0 免费套餐；首次下载登录并完成实名，赠 ¥${COMPARE_WELCOME_CREDIT_CNY} 余额，用完后按实际用量付费`,
 				rightValue:
 					'Hobby $0/月（单人账户）：含 100 GB Fast Data Transfer、10 GB Fast Origin Transfer、4 小时 Active CPU 与 100 万次函数调用；超限不可加购，需等周期重置（通常 30 天）或升 Pro',
 				winner: 'right',

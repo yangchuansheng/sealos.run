@@ -269,7 +269,7 @@ describe('deepseek-harness cluster', () => {
 		assert.equal(byId.get('openclaw')?.href, '/products/app-store?q=openclaw#templates');
 		assert.equal(byId.get('maibot')?.href, '/use-cases/deepseek-harness#maibot');
 		assert.equal(byId.get('maibot')?.secondaryLink?.href, '/products/app-store?q=maibot#templates');
-		assert.equal(byId.get('local-html-share')?.href, '/#download');
+		assert.equal(byId.get('local-html-share')?.href, '/downloads?from=/use-cases');
 		const graph = buildUseCasesIndexJsonLd()['@graph'];
 		assert.deepEqual(
 			graph.map((node) => node['@type']),
@@ -278,7 +278,7 @@ describe('deepseek-harness cluster', () => {
 		assert.equal(graph[0].url, 'https://sealos.cn/use-cases');
 	});
 
-	test('builds Blog detail canonical URL and Article + BreadcrumbList + optional FAQPage JSON-LD', () => {
+	test('builds Blog detail canonical URL and BlogPosting + BreadcrumbList + optional FAQPage JSON-LD', () => {
 		assert.equal(
 			buildCanonicalBlogUrl('/blog/deepseek-harness-blue-whale-guide'),
 			'https://sealos.cn/blog/deepseek-harness-blue-whale-guide',
@@ -293,7 +293,7 @@ describe('deepseek-harness cluster', () => {
 		});
 		assert.deepEqual(
 			withoutFaq['@graph'].map((node) => node['@type']),
-			['Article', 'BreadcrumbList'],
+			['BlogPosting', 'BreadcrumbList'],
 		);
 
 		const withFaq = buildBlogPostJsonLd({
@@ -306,7 +306,7 @@ describe('deepseek-harness cluster', () => {
 		});
 		assert.deepEqual(
 			withFaq['@graph'].map((node) => node['@type']),
-			['Article', 'BreadcrumbList', 'FAQPage'],
+			['BlogPosting', 'BreadcrumbList', 'FAQPage'],
 		);
 		assert.equal(withFaq['@graph'][2].mainEntity.length, 1);
 	});

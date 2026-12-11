@@ -71,7 +71,7 @@ export default async function BlogCategoryPage({ params }: { params: Promise<{ l
 				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data serialized with serializeJsonLd
 				dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
 			/>
-			<section className='container pt-28 pb-12'>
+			<section className='container px-4 pt-20 pb-8 sm:px-6 sm:pt-28 sm:pb-12'>
 				<nav
 					aria-label='面包屑'
 					className='text-muted-foreground mb-6 flex items-center gap-2 text-sm'

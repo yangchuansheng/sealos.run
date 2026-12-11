@@ -42,6 +42,7 @@ test('buildBlogCategoryMetadata indexes populated zh categories, noindexes empty
 	assert.deepEqual(activeMeta.alternates?.languages, {
 		'zh-CN': '/blog/category/ai-agent',
 		zh: '/blog/category/ai-agent',
+		'x-default': '/blog/category/ai-agent',
 	});
 	assert.equal(typeof activeMeta.robots === 'object' && activeMeta.robots?.index, true);
 
@@ -52,6 +53,11 @@ test('buildBlogCategoryMetadata indexes populated zh categories, noindexes empty
 		locale: 'zh',
 	});
 	assert.equal(page2Meta.alternates?.canonical, '/blog/category/devops/page/2');
+	assert.deepEqual(page2Meta.alternates?.languages, {
+		'zh-CN': '/blog/category/devops/page/2',
+		zh: '/blog/category/devops/page/2',
+		'x-default': '/blog/category/devops/page/2',
+	});
 	assert.ok(String(page2Meta.title).includes('第 2 页'));
 	assert.equal(typeof page2Meta.robots === 'object' && page2Meta.robots?.index, true);
 

@@ -2,19 +2,16 @@ import { HeroStageClient } from '@/app/[locale]/(landing)/use-cases/deepseek-har
 import { ChevronRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
-import { ZEABUR_SHUTDOWN_ANNOUNCEMENT_URL } from '@/libs/seo/ad-use-cases';
 import { USE_CASES_PATH } from '@/libs/seo/migrate-from-zeabur';
-import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { HeroActionClient } from '../components/HeroActionClient';
 import { ZeaburHeroDemo } from '../components/HeroDemo/ZeaburHeroDemo';
 import { MIGRATION_META, REWARD_BADGE_TEXT } from '../utils/migration.config';
 
 export interface HeroSectionProps {
-	downloads: DesktopDownloads;
 	inviteHandoffHref: string | null;
 }
 
-export function HeroSection({ downloads, inviteHandoffHref }: HeroSectionProps) {
+export function HeroSection({ inviteHandoffHref }: HeroSectionProps) {
 	return (
 		<>
 			<HeroStageClient>
@@ -62,12 +59,10 @@ export function HeroSection({ downloads, inviteHandoffHref }: HeroSectionProps) 
 							·
 						</span>
 						<a
-							href={ZEABUR_SHUTDOWN_ANNOUNCEMENT_URL}
-							target='_blank'
-							rel='noopener noreferrer'
+							href='#faq'
 							className='font-medium underline decoration-amber-400/80 underline-offset-2 transition-colors hover:text-amber-950'
 						>
-							查看官方安排 ↗
+							查看停服节点与迁移安排 ↓
 						</a>
 					</p>
 				</div>
@@ -85,7 +80,6 @@ export function HeroSection({ downloads, inviteHandoffHref }: HeroSectionProps) 
 				</p>
 
 				<HeroActionClient
-					downloads={downloads}
 					inviteHandoffHref={inviteHandoffHref}
 					rewardLine={REWARD_BADGE_TEXT}
 				/>

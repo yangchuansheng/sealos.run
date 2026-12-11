@@ -19,8 +19,7 @@ import { ZEABUR_MIGRATION_PATH } from '@/libs/seo/migrate-from-zeabur';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL } from '@/libs/seo/site';
 import type { TopicPageConfig } from '../../_shared/types';
 
-const LAUNCHPAD_CREATE_URL = 'https://cloud.sealos.run/?openapp=system-applaunchpad%3F%2Fapp%2Fedit%3F';
-const WORKORDER_URL = 'https://hzh.sealos.run/?openapp=system-workorder';
+const ZEABUR_ALT_DOWNLOADS_HREF = '/downloads?from=/use-cases/zeabur-alternative';
 
 const liteBja = calculateZeaburTierCost('lite', 'bja');
 const fullstackBja = calculateZeaburTierCost('fullstack', 'bja');
@@ -31,7 +30,7 @@ const fullstackMonthly = formatCny(fullstackBja.monthlyTotal);
 
 export const ZEABUR_ALTERNATIVE_META = {
 	title: '寻找 Zeabur 替代平台？按项目架构选型与试跑指南 | Sealos',
-	description: `寻找 Zeabur 国内替代平台？按源码、Docker 镜像、数据库、免备案节点与按量计费逐项对照 Sealos 承接能力，北京区轻量应用预估 ${liteMonthly}/月起，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金，先试跑一个代表项目再决定迁移。`,
+	description: `寻找 Zeabur 国内替代平台？按源码、Docker 镜像、数据库、免备案节点与按量计费逐项对照 Sealos 承接能力，北京区轻量应用预估 ${liteMonthly}/月起，首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额，先试跑一个代表项目再决定迁移。`,
 	datePublished: '2026-12-07',
 	dateModified: '2026-12-07',
 } as const;
@@ -45,19 +44,18 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 		subtitle:
 			'源码、容器镜像、数据库和域名分别怎么承接？先看 Sealos 的部署路径、免备案区域与按量费用，用一个代表项目试清楚再迁。',
 		primaryCta: {
+			label: '下载 Sealos',
+			href: ZEABUR_ALT_DOWNLOADS_HREF,
+			trackEvent: 'cta_click',
+			trackLabel: 'zeabur_alt_hero_download',
+		},
+		secondaryCta: {
 			label: '查看 Zeabur 一键迁移实操',
 			href: ZEABUR_MIGRATION_PATH,
 			trackEvent: 'cta_click',
 			trackLabel: 'zeabur_alt_to_migration',
 		},
-		secondaryCta: {
-			label: '立即部署一个试跑项目',
-			href: LAUNCHPAD_CREATE_URL,
-			external: true,
-			trackEvent: 'cta_click',
-			trackLabel: 'zeabur_alt_try_launchpad',
-		},
-		rewardBadge: `首登实名送 ¥${ZEABUR_CREDIT_CNY} · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} · 轻量应用预估 ${liteMonthly}/月起（无固定月租）`,
+		rewardBadge: `首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额 · 邀好友各得 ¥${ZEABUR_INVITE_BONUS_CNY} 邀请奖励 · 轻量应用预估 ${liteMonthly}/月起（无固定月租）`,
 		highlights: ['源码 / 镜像 / 模板全承接', '支持新加坡免备案', '微信 / 支付宝按秒计费'],
 		architecture: {
 			sourceLabel: '你的项目',
@@ -91,7 +89,7 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				number: '01',
 				title: '按手上的项目选入口',
 				description:
-					'有源码，直接确认构建方式与监听端口通过 Git 或 Sealos Desktop 部署；有可运行 Docker 镜像，核对拉取凭证和启动参数直拉上线；用现成开源软件，直接从应用商店一键模板启动。',
+					'有源码，直接确认构建方式与监听端口通过 Git 或 Sealos 部署；有可运行 Docker 镜像，核对拉取凭证和启动参数直拉上线；用现成开源软件，直接从应用商店一键模板启动。',
 			},
 			{
 				number: '02',
@@ -147,7 +145,7 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				{
 					dimension: '计费与付款方式',
 					cells: [
-						`无固定月租，按秒按量计费（轻量预估 ${liteMonthly}/月起），微信/支付宝充值，首登送 ¥${ZEABUR_CREDIT_CNY}`,
+						`无固定月租，按秒按量计费（轻量预估 ${liteMonthly}/月起），微信/支付宝充值，首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额`,
 						'普遍需绑定外币信用卡，存在月费套餐或休眠限制',
 						'需按月/按年包机，低负载也持续整机付费',
 					],
@@ -200,9 +198,9 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 	},
 	pricing: {
 		id: 'pricing',
-		heading: '无月租按量计费，先领体验金试跑',
+		heading: '无月租按量计费，先领余额试跑',
 		subtitle: '以北京可用区 720 小时/月公开单价估算，支持随时暂停停止算力扣费。',
-		creditBanner: `首登实名即送 ¥${ZEABUR_CREDIT_CNY} 永久有效体验金 · 邀好友双方各得 ¥${ZEABUR_INVITE_BONUS_CNY}`,
+		creditBanner: `首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额 · 邀好友双方各得 ¥${ZEABUR_INVITE_BONUS_CNY} 邀请奖励`,
 		cards: [
 			{
 				id: 'lite',
@@ -211,7 +209,7 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				specSummary: liteBja.tier.specChips.join(' · '),
 				monthlyAmountCny: liteBja.monthlyTotal,
 				dailyAmountCny: liteBja.dailyAverage,
-				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${liteBja.creditCoverageDays} 天`,
+				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 余额约覆盖 ${liteBja.creditCoverageDays} 天`,
 				highlighted: true,
 				breakdown: [
 					{ label: '算力与持久卷（720h/月）', value: `预估 ${liteMonthly}/月` },
@@ -227,7 +225,7 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 				specSummary: fullstackBja.tier.specChips.join(' · '),
 				monthlyAmountCny: fullstackBja.monthlyTotal,
 				dailyAmountCny: fullstackBja.dailyAverage,
-				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 体验金约覆盖 ${fullstackBja.creditCoverageDays} 天`,
+				creditCoverageText: `¥${ZEABUR_CREDIT_CNY} 余额约覆盖 ${fullstackBja.creditCoverageDays} 天`,
 				breakdown: [
 					{ label: '应用 + 托管数据库与持久卷', value: `预估 ${fullstackMonthly}/月` },
 					{ label: 'HTTPS 入口与自动证书', value: '内置自动签发' },
@@ -259,7 +257,7 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 		items: [
 			{
 				question: 'Sealos 怎样承接原来的 Zeabur 项目？',
-				answer: '可从本地代码、Git 仓库、Docker 镜像或应用商店模板启动；也可直接打开 Sealos Desktop，用内置 Agent 盘点服务清单、重打镜像并迁库。',
+				answer: '可从本地代码、Git 仓库、Docker 镜像或应用商店模板启动；也可直接打开 Sealos，用内置 Agent 盘点服务清单、重打镜像并迁库。',
 			},
 			{
 				question: '选替代平台时最先看哪几项？',
@@ -276,22 +274,21 @@ export const ZEABUR_ALTERNATIVE_PAGE_CONFIG: TopicPageConfig = {
 		],
 	},
 	bottomCta: {
-		headingPrefix: '首登实名送 ',
-		headingHighlight: `¥${ZEABUR_CREDIT_CNY} 体验金`,
+		headingPrefix: '首次下载登录并完成实名，赠 ',
+		headingHighlight: `¥${ZEABUR_CREDIT_CNY} 余额`,
 		headingSuffix: '，先试跑再迁移',
 		disclaimer: ZEABUR_ALTERNATIVE_DISCLAIMER,
 		primaryCta: {
-			label: '进入迁移方案与下载',
+			label: '下载 Sealos',
+			href: ZEABUR_ALT_DOWNLOADS_HREF,
+			trackEvent: 'cta_click',
+			trackLabel: 'zeabur_alt_bottom_download',
+		},
+		secondaryCta: {
+			label: '查看 Zeabur 一键迁移实操',
 			href: ZEABUR_MIGRATION_PATH,
 			trackEvent: 'cta_click',
 			trackLabel: 'zeabur_alt_bottom_migration',
-		},
-		secondaryCta: {
-			label: '工单协助',
-			href: WORKORDER_URL,
-			external: true,
-			trackEvent: 'cta_click',
-			trackLabel: 'zeabur_alt_bottom_workorder',
 		},
 	},
 };

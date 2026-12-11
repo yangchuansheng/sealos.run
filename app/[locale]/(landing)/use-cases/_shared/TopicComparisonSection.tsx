@@ -9,8 +9,8 @@ function ComparisonAction({ action, variant }: { action: TopicActionLink; varian
 	const isHash = action.href.startsWith('#');
 	const className =
 		variant === 'primary'
-			? 'group inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#171717] px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-800'
-			: 'group inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-zinc-300/90 bg-white px-5 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950';
+			? 'group inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#171717] px-5 text-sm font-medium text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+			: 'group inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-zinc-300/90 bg-white px-5 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]';
 
 	const trackProps = {
 		'data-track': action.trackEvent,

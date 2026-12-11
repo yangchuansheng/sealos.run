@@ -11,7 +11,7 @@ interface SharePostsViewProps {
 export function SharePostsView({ title, shareButtons = [] }: SharePostsViewProps) {
 	const t = useTranslations();
 	const tBlog = useTranslations('pages.blog');
-	const { handleShare } = useSharePosts();
+	const { copyStatus, handleShare } = useSharePosts();
 
 	if (shareButtons.length === 0) {
 		return null;
@@ -34,10 +34,26 @@ export function SharePostsView({ title, shareButtons = [] }: SharePostsViewProps
 						>
 							{button.icon}
 						</div>
-						<span>{t(button.textI18nKey)}</span>
+						<span>
+							{button.onClick === 'copy' && copyStatus === 'copied'
+								? tBlog('sharePosts.linkCopied')
+								: t(button.textI18nKey)}
+						</span>
 					</button>
 				))}
 			</div>
+			{copyStatus !== 'idle' && (
+				<output
+					aria-live='polite'
+					className={
+						copyStatus === 'failed'
+							? 'mt-3 block text-xs text-amber-700'
+							: 'text-brand mt-3 block text-xs font-medium'
+					}
+				>
+					{copyStatus === 'copied' ? tBlog('sharePosts.linkCopied') : '复制失败，请手动复制地址栏链接'}
+				</output>
+			)}
 		</section>
 	);
 }

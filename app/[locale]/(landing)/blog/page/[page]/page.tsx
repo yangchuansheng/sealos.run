@@ -53,6 +53,7 @@ export async function generateMetadata({
 			languages: {
 				'zh-CN': pagePath,
 				zh: pagePath,
+				'x-default': pagePath,
 			},
 		},
 		openGraph: {
@@ -152,6 +153,7 @@ export default async function BlogPaginatedPage({ params }: { params: Promise<{ 
 			<HeroSection
 				locale={locale}
 				isRoot={false}
+				page={parsedPage}
 			/>
 			<CategoriesAndListSection
 				locale={locale}

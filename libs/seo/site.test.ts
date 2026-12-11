@@ -1123,10 +1123,15 @@ test('Clarity 5-page dead-click and quick-back fixes', async () => {
 		'/docs/getting-started/create-database',
 		'/docs/getting-started/create-object-storage',
 		'/products/app-store',
-		'https://cloud.sealos.run/',
+		'/downloads?from=/docs',
 	]) {
 		assert.ok(docsIndex.includes(requiredLink), `/docs index missing actionable entry ${requiredLink}`);
 	}
+	assert.equal(
+		docsIndex.includes('https://cloud.sealos.run/'),
+		false,
+		'/docs index must not link directly to cloud console',
+	);
 
 	const appStoreTrends = await fs.readFile(
 		path.join(repoRoot, 'app/[locale]/(landing)/products/app-store/sections/TrendsSection.tsx'),
@@ -1181,8 +1186,13 @@ test('Clarity 5-page dead-click and quick-back fixes', async () => {
 		'utf8',
 	);
 	assert.ok(
-		deepseekHeroAction.includes('https://cloud.sealos.run/'),
-		'DeepSeek Harness HeroActionClient must expose direct Web Console entry for mobile/web users',
+		deepseekHeroAction.includes('DEEPSEEK_HARNESS_DOWNLOADS_HREF'),
+		'DeepSeek Harness HeroActionClient must route primary CTA to /downloads',
+	);
+	assert.equal(
+		deepseekHeroAction.includes('cloud.sealos.run'),
+		false,
+		'DeepSeek Harness HeroActionClient must not expose competing Web Console CTA',
 	);
 
 	const deepseekFaqCta = await fs.readFile(
@@ -1190,8 +1200,13 @@ test('Clarity 5-page dead-click and quick-back fixes', async () => {
 		'utf8',
 	);
 	assert.ok(
-		deepseekFaqCta.includes('https://cloud.sealos.run/'),
-		'DeepSeek Harness bottom CTA must expose direct Web Console entry alongside desktop download',
+		deepseekFaqCta.includes('DEEPSEEK_HARNESS_DOWNLOADS_HREF'),
+		'DeepSeek Harness bottom CTA must route primary CTA to /downloads',
+	);
+	assert.equal(
+		deepseekFaqCta.includes('cloud.sealos.run'),
+		false,
+		'DeepSeek Harness bottom CTA must not expose competing Web Console CTA',
 	);
 
 	const deepseekPainPoints = await fs.readFile(
@@ -1267,7 +1282,16 @@ test('P1 blog, product, solutions, about-us, and use-cases CRO & mobile layout c
 		'shared console-links must define template deploy CTA URL',
 	);
 
-	assert.ok(blogBanner.includes('<DownloadButtons'), '/blog CTABannerSection must render direct DownloadButtons');
+	assert.equal(
+		blogBanner.includes('<DownloadButtons'),
+		false,
+		'/blog CTABannerSection must not inline DownloadButtons',
+	);
+	assert.ok(
+		blogBanner.includes("href='/downloads?from=/blog'") &&
+			blogBanner.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'/blog CTABannerSection must link to /downloads?from=/blog with exact ¥10 balance copy',
+	);
 	assert.ok(blogBanner.includes('renderRich('), '/blog CTABannerSection must render rich <brand> tag');
 	assert.ok(blogBanner.includes('px-6 lg:px-20'), '/blog CTABannerSection must use responsive mobile padding');
 
@@ -1347,7 +1371,12 @@ test('P1 blog, product, solutions, about-us, and use-cases CRO & mobile layout c
 		);
 	}
 
-	assert.ok(useCasesPage.includes('<DownloadButtons'), '/use-cases must render direct DownloadButtons');
+	assert.equal(useCasesPage.includes('<DownloadButtons'), false, '/use-cases must not inline DownloadButtons');
+	assert.ok(
+		useCasesPage.includes("'/downloads?from=/use-cases'") &&
+			useCasesPage.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'/use-cases must link to /downloads?from=/use-cases with exact ¥10 balance copy',
+	);
 });
 
 test('P0-1 blog crawlability and P0-2 (#86) database/aiproxy/payg/postgresql contracts', async () => {
@@ -1783,8 +1812,10 @@ test('P0-1 blog CRO exposes above-the-fold, sticky sidebar, and dynamic dual-pat
 		'BlogSidebar must render sticky BlogSidebarConversionCard',
 	);
 	assert.ok(
-		blogWidgets.includes("data-track='template_click'") && blogWidgets.includes('download'),
-		'BlogConversionWidgets must expose both tracked web deploy CTA and direct desktop download links',
+		blogWidgets.includes("data-track='template_click'") &&
+			blogWidgets.includes('buildDownloadsHrefForIntercept(') &&
+			!blogWidgets.includes('data-desktop-download'),
+		'BlogConversionWidgets must route primary CTA to /downloads and keep desktop-only tracked sealos:// deeplinks without inline installers',
 	);
 	assert.equal(
 		blogWidgets.includes('<h2'),
@@ -1805,8 +1836,9 @@ test('P0-1 blog CRO exposes above-the-fold, sticky sidebar, and dynamic dual-pat
 		dafeiyuBanner.includes("buildSealosTemplateDeeplink('astrbot')") &&
 			dafeiyuBanner.includes("buildSealosTemplateDeeplink('deepseek-harness')") &&
 			dafeiyuBanner.includes("data-track='template_click'") &&
-			dafeiyuBanner.includes('<DownloadButtons'),
-		'DafeiyuClusterBanner must provide tracked AstrBot/DeepSeek Harness sealos:// deep links and desktop downloads',
+			!dafeiyuBanner.includes('<DownloadButtons') &&
+			!dafeiyuBanner.includes('data-desktop-download'),
+		'DafeiyuClusterBanner must route to /downloads with desktop-only AstrBot/DeepSeek Harness sealos:// deep links and no inline installers',
 	);
 	assert.ok(
 		desktopCta.includes("downloadsHref = '/downloads'") && desktopCta.includes('href={downloadsHref}'),
@@ -1979,22 +2011,23 @@ test('P0-3 (#111) exposes SSR .dmg/.exe direct links sitewide and desktop CTAs o
 	const topicHeroHtml = renderToStaticMarkup(
 		React.createElement(TopicHeroSection, {
 			config: ZEABUR_ALTERNATIVE_PAGE_CONFIG.hero,
-			downloads: sampleDownloads,
-			downloadsEnabled: true,
 		}),
 	);
 	const topicBottomHtml = renderToStaticMarkup(
 		React.createElement(TopicBottomCtaSection, {
 			config: ZEABUR_ALTERNATIVE_PAGE_CONFIG.bottomCta,
-			downloads: sampleDownloads,
-			downloadsEnabled: true,
 		}),
 	);
 	for (const html of [topicHeroHtml, topicBottomHtml]) {
-		for (const url of Object.values(sampleDownloads)) {
-			assert.ok(html.includes(`href="${url}"`), `shared use-cases section SSR must include ${url}`);
-		}
-		assert.ok(html.includes('data-desktop-download=""'));
+		assert.ok(
+			html.includes('href="/downloads?from=/use-cases/zeabur-alternative"') && html.includes('下载 Sealos'),
+			'shared use-cases section SSR must link cleanly to /downloads?from=/use-cases/zeabur-alternative',
+		);
+		assert.equal(
+			html.includes('data-desktop-download'),
+			false,
+			'shared use-cases section must not render inline installers',
+		);
 	}
 
 	const { HeroActionClient: ZeaburHeroAction } = await import(
@@ -2012,37 +2045,33 @@ test('P0-3 (#111) exposes SSR .dmg/.exe direct links sitewide and desktop CTAs o
 
 	const zeaburHeroHtml = renderToStaticMarkup(
 		React.createElement(ZeaburHeroAction, {
-			downloads: sampleDownloads,
 			inviteHandoffHref: null,
-			rewardLine: '首登送 ¥10',
+			rewardLine: '首次下载登录并完成实名，赠 ¥10 余额',
 		}),
 	);
 	const dshHeroHtml = renderToStaticMarkup(
 		React.createElement(DshHeroAction, {
-			downloads: sampleDownloads,
 			inviteHandoffHref: null,
 			shareCopyPayload: 'https://sealos.cn/use-cases/deepseek-harness',
-			rewardLine: '首登送 ¥10',
+			rewardLine: '首次下载登录并完成实名，赠 ¥10 余额',
 		}),
 	);
-	for (const html of [zeaburHeroHtml, dshHeroHtml]) {
-		assert.ok(
-			html.includes('Mac 版下载') && html.includes('Windows 版下载') && html.includes('role="menu"'),
-			'use-case HeroActionClient must preserve 2-button Mac dropdown + Windows layout',
-		);
-		assert.equal(html.includes('Windows 版下载下载'), false, 'HeroActionClient aria-label must not duplicate 下载');
-	}
 	const useCaseSsrOutputs = [
 		zeaburHeroHtml,
-		renderToStaticMarkup(React.createElement(ZeaburFaqCta, { downloads: sampleDownloads })),
+		renderToStaticMarkup(React.createElement(ZeaburFaqCta)),
 		dshHeroHtml,
-		renderToStaticMarkup(React.createElement(DshFaqCta, { downloads: sampleDownloads })),
+		renderToStaticMarkup(React.createElement(DshFaqCta)),
 	];
 	for (const html of useCaseSsrOutputs) {
-		for (const url of Object.values(sampleDownloads)) {
-			assert.ok(html.includes(`href="${url}"`), `use-case SSR HTML must expose direct installer link ${url}`);
-		}
-		assert.ok(html.includes('data-desktop-download=""'));
+		assert.ok(
+			html.includes('href="/downloads?from=/use-cases/') && html.includes('下载 Sealos'),
+			'use-case SSR HTML must expose clean /downloads?from=... primary CTA',
+		);
+		assert.equal(
+			html.includes('data-desktop-download') || html.includes('cloud.sealos.run'),
+			false,
+			'use-case SSR HTML must not render inline installers or cloud console links',
+		);
 	}
 
 	const [
@@ -2112,8 +2141,8 @@ test('P0-3 (#111) exposes SSR .dmg/.exe direct links sitewide and desktop CTAs o
 	];
 	for (const [label, source] of useCasePages) {
 		assert.ok(source.includes('export const revalidate = 300;'), `${label} must declare 300s ISR revalidation`);
-		assert.ok(source.includes('getDesktopDownloads()'), `${label} must fetch desktop downloads`);
-		assert.ok(source.includes('downloads={downloads}'), `${label} must pass downloads to CTA components`);
+		assert.equal(source.includes('getDesktopDownloads'), false, `${label} must not fetch inline desktop downloads`);
+		assert.equal(source.includes('downloads={downloads}'), false, `${label} must not pass inline downloads prop`);
 	}
 });
 
@@ -2924,33 +2953,46 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		React.createElement(BlogTopActionBar, {
 			target: matchedTarget,
 			sourcePath: '/blog/deploy-astrbot-guide',
-			downloads: sampleDownloads,
-			enabled: true,
 		}),
 	);
 	const matchedSidebarHtml = renderToStaticMarkup(
 		React.createElement(BlogSidebarConversionCard, {
 			target: matchedTarget,
 			sourcePath: '/blog/deploy-astrbot-guide',
-			downloads: sampleDownloads,
-			enabled: true,
 		}),
+	);
+	assert.ok(
+		matchedTopHtml.includes('data-blog-top-cta=""') &&
+			matchedTopHtml.includes('lg:hidden') &&
+			matchedTopHtml.includes('下载 Sealos') &&
+			matchedTopHtml.includes('from=%2Fblog%2Fdeploy-astrbot-guide') &&
+			matchedTopHtml.includes('template=astrbot'),
+		'BlogTopActionBar must render mobile-only /downloads CTA with data-blog-top-cta sentinel',
+	);
+	assert.equal(
+		matchedTopHtml.includes('sealos://') || matchedTopHtml.includes('data-desktop-download'),
+		false,
+		'BlogTopActionBar (mobile-only) must not emit sealos:// or inline installer anchors',
+	);
+	assert.ok(
+		matchedSidebarHtml.includes('href="sealos://template/deploy?name=astrbot"') &&
+			matchedSidebarHtml.includes('lg:inline-flex'),
+		'Matched BlogSidebarConversionCard must expose desktop-only verified template sealos:// deep link',
 	);
 	for (const html of [matchedTopHtml, matchedSidebarHtml]) {
 		assert.ok(
-			html.includes('href="sealos://template/deploy?name=astrbot"') && html.includes('lg:inline-flex'),
-			'Matched blog post CTA must expose desktop-only verified template sealos:// deep link',
-		);
-		assert.ok(
 			html.includes('下载 Sealos') &&
 				html.includes('from=%2Fblog%2Fdeploy-astrbot-guide') &&
-				html.includes('template=astrbot'),
-			'Matched blog post CTA must expose primary /downloads path with template context',
+				html.includes('template=astrbot') &&
+				html.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+			'Matched blog post CTA must expose primary /downloads path with template context and exact reward copy',
 		);
 		assert.equal(
-			html.includes('data-web-intercept="bypass"'),
+			html.includes('data-web-intercept="bypass"') ||
+				html.includes('data-desktop-download') ||
+				html.includes('300+'),
 			false,
-			'Matched blog conversion widgets must not expose outside-modal intercept bypass links',
+			'Matched blog conversion widgets must not expose bypass links, inline installers, or 300+ copy',
 		);
 		assert.equal(html.includes('<h2'), false, 'Blog conversion widgets must never emit <h2>');
 	}
@@ -2959,16 +3001,12 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		React.createElement(BlogTopActionBar, {
 			target: genericTarget,
 			sourcePath: '/blog/kubernetes-networking-basics',
-			downloads: sampleDownloads,
-			enabled: true,
 		}),
 	);
 	const genericSidebarHtml = renderToStaticMarkup(
 		React.createElement(BlogSidebarConversionCard, {
 			target: genericTarget,
 			sourcePath: '/blog/kubernetes-networking-basics',
-			downloads: sampleDownloads,
-			enabled: true,
 		}),
 	);
 	for (const html of [genericTopHtml, genericSidebarHtml]) {
@@ -2980,8 +3018,13 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		assert.ok(
 			html.includes('下载 Sealos') &&
 				html.includes('from=%2Fblog%2Fkubernetes-networking-basics') &&
-				html.includes('data-desktop-download=""'),
-			'Unmatched blog post must emphasize /downloads and direct installer links',
+				html.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+			'Unmatched blog post must emphasize /downloads with exact reward copy',
+		);
+		assert.equal(
+			html.includes('data-desktop-download') || html.includes('300+'),
+			false,
+			'Unmatched blog post must not render inline installers or 300+ copy',
 		);
 	}
 
@@ -2993,10 +3036,11 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 	);
 	assert.ok(
 		mobileStickyMatchedHtml.includes('lg:hidden') &&
+			mobileStickyMatchedHtml.includes('data-visible="false"') &&
 			mobileStickyMatchedHtml.includes('下载 Sealos') &&
 			mobileStickyMatchedHtml.includes('首次下载登录并完成实名，赠 ¥10 余额') &&
 			mobileStickyMatchedHtml.includes('from=%2Fblog%2Fdeploy-astrbot-guide'),
-		'BlogMobileStickyBar must render below lg with /downloads CTA and ¥10 balance copy',
+		'BlogMobileStickyBar must render below lg (initially hidden until top CTA scrolls past) with /downloads CTA and ¥10 balance copy',
 	);
 	assert.equal(
 		mobileStickyMatchedHtml.includes('sealos://'),
@@ -3009,31 +3053,29 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		React.createElement(DafeiyuClusterBanner, {
 			variant: 'top',
 			currentSlug: 'deploy-deepseek-qq-bot-astrbot-napcat',
-			downloads: sampleDownloads,
-			enabled: true,
 		}),
 	);
 	const dafeiyuBottomHtml = renderToStaticMarkup(
 		React.createElement(DafeiyuClusterBanner, {
 			variant: 'bottom',
 			currentSlug: 'deploy-deepseek-qq-bot-astrbot-napcat',
-			downloads: sampleDownloads,
-			enabled: true,
 		}),
 	);
 	assert.ok(
-		dafeiyuTopHtml.includes('href="sealos://template/deploy?name=astrbot"') &&
-			dafeiyuTopHtml.includes('lg:inline-flex') &&
+		dafeiyuTopHtml.includes('data-blog-top-cta=""') &&
 			dafeiyuTopHtml.includes('下载 Sealos') &&
-			dafeiyuTopHtml.includes('template=astrbot'),
-		'DafeiyuClusterBanner top must wire /downloads primary CTA and desktop-only astrbot sealos:// deep link',
+			dafeiyuTopHtml.includes('template=astrbot') &&
+			dafeiyuTopHtml.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'DafeiyuClusterBanner top must wire /downloads primary CTA with data-blog-top-cta sentinel and exact reward copy',
 	);
 	assert.ok(
 		dafeiyuBottomHtml.includes('href="sealos://template/deploy?name=astrbot"') &&
 			dafeiyuBottomHtml.includes('href="sealos://template/deploy?name=deepseek-harness"') &&
 			dafeiyuBottomHtml.includes('下载 Sealos') &&
-			!dafeiyuBottomHtml.includes('data-web-intercept="bypass"'),
-		'DafeiyuClusterBanner bottom must wire /downloads primary CTA and desktop-only astrbot/deepseek-harness sealos:// deep links without bypass links',
+			dafeiyuBottomHtml.includes('首次下载登录并完成实名，赠 ¥10 余额') &&
+			!dafeiyuBottomHtml.includes('data-web-intercept="bypass"') &&
+			!dafeiyuBottomHtml.includes('data-desktop-download'),
+		'DafeiyuClusterBanner bottom must wire /downloads primary CTA and desktop-only astrbot/deepseek-harness sealos:// deep links without bypass or inline installers',
 	);
 
 	// 4. Adversarial review regressions locked: static SSR /downloads + desktop-only sealos:// (Boundary 4), footer clearance, template_click cta_label

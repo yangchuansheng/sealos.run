@@ -33,7 +33,7 @@ export function DafeiyuInteractiveHub() {
 							{ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY}，邀同学几乎 0 元养
 						</h2>
 						<p className='mt-3 text-sm leading-relaxed text-zinc-500 sm:text-base'>
-							按秒计费透明可算，首登实名送体验金，拉上同学一起免费常驻。
+							按秒计费透明可算，首次下载登录并完成实名，赠 ¥10 余额，邀好友一起免费常驻。
 						</p>
 					</div>
 
