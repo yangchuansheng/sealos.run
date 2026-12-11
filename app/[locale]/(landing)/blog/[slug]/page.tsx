@@ -5,6 +5,7 @@ import { DefaultBlogCoverImage } from '@/assets';
 import { FramedCalendarIcon, FramedClockIcon, PersonIcon } from '@/assets/icons';
 import { getBlogCategorySeoMeta } from '@/libs/blog/category-seo';
 import { formatDate } from '@/libs/blog/date-utils';
+import { getBlogFaqsMissingFromBody, getValidBlogFaqs } from '@/libs/blog/faq';
 import { buildBlogCategoryPageHref } from '@/libs/blog/pagination';
 import { buildBlogPostJsonLd, buildCanonicalBlogUrl } from '@/libs/blog/seo';
 import type { BlogPost } from '@/libs/blog/types';
@@ -20,6 +21,7 @@ import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL, serializeJ
 import { resolveBlogConversionTarget } from '@/libs/utils/console-links';
 import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 import { BlogMobileStickyBar, BlogTopActionBar, formatBlogConversionCopy } from './components/BlogConversionWidgets';
+import { BlogFaqSection } from './components/BlogFaqSection';
 import { BlogSidebar } from './components/BlogSidebar';
 import { BlogViewTracker } from './components/BlogViewTracker';
 import { DafeiyuClusterBanner } from './components/DafeiyuClusterBanner';
@@ -144,6 +146,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 		tags: currentPost.tags,
 		isDafeiyuSpoke,
 	});
+	const validFaqs = getValidBlogFaqs(currentPost.faqs);
+	const missingFaqs = getBlogFaqsMissingFromBody(validFaqs, post.blocks);
 	const templateDeeplink = conversionTarget.templateName
 		? buildSealosTemplateDeeplink(conversionTarget.templateName)
 		: null;
@@ -155,7 +159,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 		date: currentPost.date || undefined,
 		author: currentPost.author || undefined,
 		tags: currentPost.tags,
-		faqs: currentPost.faqs,
+		faqs: validFaqs,
 	});
 
 	return (
@@ -248,6 +252,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 					<div className='prose prose-zinc dark:prose-invert prose-headings:font-semibold prose-headings:text-foreground prose-p:text-muted-foreground prose-p:leading-6 prose-a:text-primary prose-strong:text-foreground max-w-none'>
 						<FeishuBlogRenderer blocks={post.blocks} />
 					</div>
+
+					<BlogFaqSection faqs={missingFaqs} />
 
 					{isDafeiyuSpoke ? (
 						<DafeiyuClusterBanner
