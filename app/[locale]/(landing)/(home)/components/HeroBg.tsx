@@ -11,9 +11,10 @@ import { Link } from '@/libs/i18n/navigation';
 import { HeroAgentBoxImage, HeroBgImage } from '../assets';
 
 const appBoxIcons = [
-	{ id: 'oss', src: OssBoxImage, href: '/products/oss', x: 952.06, y: 319.58 },
+	{ id: 'oss', label: '对象存储', src: OssBoxImage, href: '/products/oss', x: 952.06, y: 319.58 },
 	{
 		id: 'launchpad',
+		label: '应用管理',
 		src: LaunchpadBoxImage,
 		href: '/products/launchpad',
 		x: 583.56,
@@ -21,6 +22,7 @@ const appBoxIcons = [
 	},
 	{
 		id: 'aiproxy',
+		label: 'AI Proxy',
 		src: AiproxyBoxImage,
 		href: '/products/aiproxy',
 		x: 276.56,
@@ -28,6 +30,7 @@ const appBoxIcons = [
 	},
 	{
 		id: 'database',
+		label: '数据库',
 		src: DatabaseBoxImage,
 		href: '/products/database',
 		x: 461.06,
@@ -35,6 +38,7 @@ const appBoxIcons = [
 	},
 	{
 		id: 'appstore',
+		label: '应用商店',
 		src: AppstoreBoxImage,
 		href: '/products/app-store',
 		x: 952.06,
@@ -42,15 +46,17 @@ const appBoxIcons = [
 	},
 	{
 		id: 'agents',
+		label: '下载 Sealos',
 		src: HeroAgentBoxImage,
-		href: '/',
+		href: '/downloads',
 		x: 767.6,
 		y: 213.38,
 	},
 	{
 		id: 'manage',
+		label: '私有云部署',
 		src: K8sBoxImage,
-		href: '#',
+		href: '/private-cloud',
 		x: 767.86,
 		y: 425.98,
 	},
@@ -103,6 +109,10 @@ export function HeroBg() {
 					.app-box:hover .agent-label,
 					.app-box:focus-within .agent-label {
 						opacity: 0;
+					}
+					@media (hover: none) {
+						.app-box-icon { opacity: 1; }
+						.agent-label { opacity: 0; }
 					}
 					@media (prefers-reduced-motion: reduce) {
 						.app-box-icon, .agent-label { transition: none; }
@@ -168,7 +178,7 @@ export function HeroBg() {
 						>
 							<Link
 								href={icon.href}
-								aria-label={icon.id === 'agents' ? 'Sealos Agents' : icon.id}
+								aria-label={icon.label}
 							>
 								<Image
 									src={icon.src}

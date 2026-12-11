@@ -1,12 +1,10 @@
 import { DownloadButtons } from '@/app/[locale]/(landing)/downloads/components/DownloadButtons';
 import { ArrowUpRightIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
-import { SealosTemplateDeeplinkAnchor } from '@/libs/components/SealosTemplateDeeplinkAnchor';
 import { Badge } from '@/libs/components/ui/badge';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { HUB_PATH, SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
-import { buildConsoleTemplateDeployUrl } from '@/libs/utils/console-links';
 import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 import { getDirectDesktopDownloadItems } from './BlogConversionWidgets';
@@ -21,14 +19,6 @@ export interface DafeiyuClusterBannerProps {
 export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled }: DafeiyuClusterBannerProps) {
 	const currentArticle = SPOKE_ARTICLES.find((item) => item.slug === currentSlug);
 	const siblingArticles = SPOKE_ARTICLES.filter((item) => item.slug !== currentSlug);
-	const astrbotDeployUrl = buildConsoleTemplateDeployUrl({
-		templateName: 'astrbot',
-		utmContent: currentSlug,
-	});
-	const dshDeployUrl = buildConsoleTemplateDeployUrl({
-		templateName: 'deepseek-harness',
-		utmContent: currentSlug,
-	});
 	const astrbotDeeplink = buildSealosTemplateDeeplink('astrbot');
 	const dshDeeplink = buildSealosTemplateDeeplink('deepseek-harness');
 	const downloadsHref = buildDownloadsHrefForIntercept(`/blog/${currentSlug}`, 'astrbot');
@@ -77,32 +67,23 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 					</div>
 
 					<div className='flex flex-wrap items-center gap-2.5'>
-						{astrbotDeeplink ? (
-							<SealosTemplateDeeplinkAnchor
-								deeplinkHref={astrbotDeeplink}
-								mobileHref={astrbotDeployUrl}
+						<Link
+							href={downloadsHref}
+							data-track='cta_click'
+							data-track-label='dafeiyu_top_download_guide'
+							className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
+						>
+							<span>下载 Sealos</span>
+						</Link>
+						{astrbotDeeplink && (
+							<a
+								href={astrbotDeeplink}
 								data-track='template_click'
 								data-template-slug='astrbot'
 								data-track-label='dafeiyu_top_astrbot_deeplink'
-								className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
+								className='desktop-deeplink border-brand/40 text-brand hover:bg-blue-50/70 hidden items-center gap-1.5 rounded-full border bg-white px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm lg:inline-flex'
 							>
-								<span>在 Sealos 中一键部署 AstrBot</span>
-								<Icon
-									src={ArrowUpRightIcon}
-									className='size-3.5 shrink-0'
-									aria-hidden
-								/>
-							</SealosTemplateDeeplinkAnchor>
-						) : (
-							<a
-								href={astrbotDeployUrl}
-								target='_blank'
-								rel='noopener noreferrer'
-								data-track='template_click'
-								data-template-slug='astrbot'
-								className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
-							>
-								<span>在 Sealos 中一键部署 AstrBot</span>
+								<span>已安装？在 Sealos 中部署 AstrBot</span>
 								<Icon
 									src={ArrowUpRightIcon}
 									className='size-3.5 shrink-0'
@@ -110,15 +91,6 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 								/>
 							</a>
 						)}
-
-						<Link
-							href={downloadsHref}
-							data-track='cta_click'
-							data-track-label='dafeiyu_top_download_guide'
-							className='border-brand/40 text-brand hover:bg-blue-50/70 inline-flex items-center rounded-full border bg-white px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm'
-						>
-							还没安装？立即下载 Sealos
-						</Link>
 
 						{enabled && directLinks.length > 0 && (
 							<div className='flex flex-wrap items-center gap-1.5'>
@@ -178,80 +150,46 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 
 				<div className='flex flex-col items-start gap-3'>
 					<div className='flex flex-wrap items-center gap-2.5'>
-						{astrbotDeeplink ? (
-							<SealosTemplateDeeplinkAnchor
-								deeplinkHref={astrbotDeeplink}
-								mobileHref={astrbotDeployUrl}
-								data-track='template_click'
-								data-template-slug='astrbot'
-								data-track-label='dafeiyu_bottom_astrbot_deeplink'
-								className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-colors'
-							>
-								<span>在 Sealos 中一键部署 AstrBot</span>
-								<Icon
-									src={ArrowUpRightIcon}
-									className='size-4 shrink-0'
-									aria-hidden
-								/>
-							</SealosTemplateDeeplinkAnchor>
-						) : (
-							<a
-								href={astrbotDeployUrl}
-								target='_blank'
-								rel='noopener noreferrer'
-								data-track='template_click'
-								data-template-slug='astrbot'
-								className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-colors'
-							>
-								<span>在 Sealos 中一键部署 AstrBot</span>
-								<Icon
-									src={ArrowUpRightIcon}
-									className='size-4 shrink-0'
-									aria-hidden
-								/>
-							</a>
-						)}
-						{dshDeeplink ? (
-							<SealosTemplateDeeplinkAnchor
-								deeplinkHref={dshDeeplink}
-								mobileHref={dshDeployUrl}
-								data-track='template_click'
-								data-template-slug='deepseek-harness'
-								data-track-label='dafeiyu_bottom_dsh_deeplink'
-								className='border-foreground text-foreground hover:border-brand hover:text-brand inline-flex h-11 items-center gap-1.5 rounded-full border bg-white px-4 text-sm font-medium transition-colors'
-							>
-								<span>在 Sealos 中部署 DeepSeek Harness</span>
-								<Icon
-									src={ArrowUpRightIcon}
-									className='size-4 shrink-0'
-									aria-hidden
-								/>
-							</SealosTemplateDeeplinkAnchor>
-						) : (
-							<a
-								href={dshDeployUrl}
-								target='_blank'
-								rel='noopener noreferrer'
-								data-track='template_click'
-								data-template-slug='deepseek-harness'
-								className='border-foreground text-foreground hover:border-brand hover:text-brand inline-flex h-11 items-center gap-1.5 rounded-full border bg-white px-4 text-sm font-medium transition-colors'
-							>
-								<span>在 Sealos 中部署 DeepSeek Harness</span>
-								<Icon
-									src={ArrowUpRightIcon}
-									className='size-4 shrink-0'
-									aria-hidden
-								/>
-							</a>
-						)}
 						<Link
 							href={downloadsHref}
 							data-track='cta_click'
 							data-track-label='dafeiyu_bottom_download_guide'
-							className='border-brand/40 text-brand hover:bg-blue-50/70 inline-flex h-11 items-center rounded-full border bg-white px-4 text-sm font-medium transition-colors'
+							className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-medium text-white transition-colors'
 						>
-							还没安装？立即下载 Sealos
+							<span>下载 Sealos</span>
 						</Link>
+						{astrbotDeeplink && (
+							<a
+								href={astrbotDeeplink}
+								data-track='template_click'
+								data-template-slug='astrbot'
+								data-track-label='dafeiyu_bottom_astrbot_deeplink'
+								className='desktop-deeplink border-brand/40 text-brand hover:bg-blue-50/70 hidden h-11 items-center gap-1.5 rounded-full border bg-white px-4 text-sm font-medium transition-colors lg:inline-flex'
+							>
+								<span>已安装？在 Sealos 中部署 AstrBot</span>
+								<Icon
+									src={ArrowUpRightIcon}
+									className='size-4 shrink-0'
+									aria-hidden
+								/>
+							</a>
+						)}
+						{dshDeeplink && (
+							<a
+								href={dshDeeplink}
+								data-track='template_click'
+								data-template-slug='deepseek-harness'
+								data-track-label='dafeiyu_bottom_dsh_deeplink'
+								className='desktop-deeplink border-foreground text-foreground hover:border-brand hover:text-brand hidden h-11 items-center gap-1.5 rounded-full border bg-white px-4 text-sm font-medium transition-colors lg:inline-flex'
+							>
+								<span>已安装？部署 DeepSeek Harness</span>
+								<Icon
+									src={ArrowUpRightIcon}
+									className='size-4 shrink-0'
+									aria-hidden
+								/>
+							</a>
+						)}
 						<LandingOutlineButton
 							href={HUB_PATH}
 							size='md'

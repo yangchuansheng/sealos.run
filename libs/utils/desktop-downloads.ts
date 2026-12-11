@@ -287,37 +287,53 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
 	});
 }
 
-const fetchManifest = async (manifest: 'latest-mac.yml' | 'latest.yml' | 'latest-release-notes.md') => {
+type ManifestFetchResult = {
+	manifest: 'latest-mac.yml' | 'latest.yml' | 'latest-release-notes.md';
+	content: string;
+	error?: string;
+};
+
+const fetchManifest = async (
+	manifest: 'latest-mac.yml' | 'latest.yml' | 'latest-release-notes.md',
+): Promise<ManifestFetchResult> => {
 	// Next.js 16 strips init.signal during stale background ISR revalidation, so pair
 	// AbortSignal.timeout with an explicit Promise timeout bound.
-	const response = await withTimeout(
-		fetch(desktopDownloadManifestUrl(manifest), {
-			next: { revalidate: MANIFEST_REVALIDATE_SECONDS },
-			signal: AbortSignal.timeout(MANIFEST_FETCH_TIMEOUT_MS),
-		}),
-		MANIFEST_FETCH_TIMEOUT_MS,
-	);
-	if (!response.ok) {
-		return '';
+	try {
+		const response = await withTimeout(
+			fetch(desktopDownloadManifestUrl(manifest), {
+				next: { revalidate: MANIFEST_REVALIDATE_SECONDS },
+				signal: AbortSignal.timeout(MANIFEST_FETCH_TIMEOUT_MS),
+			}),
+			MANIFEST_FETCH_TIMEOUT_MS,
+		);
+		if (!response.ok) {
+			return { manifest, content: '', error: `HTTP ${response.status}` };
+		}
+		const content = await withTimeout(response.text(), MANIFEST_FETCH_TIMEOUT_MS);
+		return { manifest, content };
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
+		return { manifest, content: '', error: message };
 	}
-	return withTimeout(response.text(), MANIFEST_FETCH_TIMEOUT_MS);
 };
 
 /**
  * Resolve direct installer links and official release metadata (version, releaseDate,
  * file size, SHA-512, and release notes) from the desktop release feed manifests.
- * Missing or unreachable feeds leave fields unset instead of fabricating fallback data.
+ * Missing or unreachable feeds leave fields unset instead of fabricating fallback data,
+ * and emit a structured server-side monitoring error log for alerting.
  */
 export async function getDesktopReleaseInfo(): Promise<DesktopReleaseInfo> {
-	// One unreachable feed must not fail the whole page SSR: fetch rejections
-	// (timeout, DNS) degrade that source to an empty manifest so only its own
-	// download buttons show the retry hint. Non-2xx already degrades in fetchManifest.
-	const [macManifest, winManifest, releaseNotesRaw] = await Promise.allSettled([
+	// One unreachable feed must not fail the whole page SSR: each source degrades
+	// independently to an empty manifest so only missing platforms render the honest
+	// disabled notice. Never retry client-side, never switch to unapproved mirrors,
+	// and never fabricate version/SHA-512 values.
+	const [macResult, winResult, releaseNotesResult] = await Promise.all([
 		fetchManifest('latest-mac.yml'),
 		fetchManifest('latest.yml'),
 		fetchManifest('latest-release-notes.md'),
-	]).then((results) => results.map((result) => (result.status === 'fulfilled' ? result.value : '')));
-	const manifests = [macManifest ?? '', winManifest ?? ''];
+	]);
+	const manifests = [macResult.content, winResult.content];
 	const downloads: DesktopDownloads = {};
 	const assets: Partial<Record<DesktopDownloadKey, DesktopInstallerAsset>> = {};
 	let version: string | undefined;
@@ -341,7 +357,22 @@ export async function getDesktopReleaseInfo(): Promise<DesktopReleaseInfo> {
 		}
 	}
 
-	const releaseNotes = parseReleaseNotesMarkdown(releaseNotesRaw ?? '');
+	const failedManifests = [macResult, winResult, releaseNotesResult]
+		.filter((result) => Boolean(result.error))
+		.map((result) => ({ manifest: result.manifest, error: result.error }));
+	const missingPlatforms = (['macArm64', 'macX64', 'windows'] as const).filter((key) => !downloads[key]);
+	if (failedManifests.length > 0 || missingPlatforms.length > 0) {
+		console.error(
+			'[desktop-downloads] release manifest monitoring alert',
+			JSON.stringify({
+				event: 'desktop_manifest_unavailable',
+				failedManifests,
+				missingPlatforms,
+			}),
+		);
+	}
+
+	const releaseNotes = parseReleaseNotesMarkdown(releaseNotesResult.content);
 
 	return {
 		downloads,

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { FlatArrowRightIcon } from '@/assets/icons';
 import { getRelatedAppStoreTemplates, isCanonicalSlug, normalizeTemplateSlug } from '@/libs/appstore/helpers';
 import { getAppStoreTemplateDetail, getAppStoreTemplates } from '@/libs/appstore/utils';
@@ -19,8 +18,7 @@ import {
 } from '@/libs/seo/ad-use-cases';
 import { HUB_PATH, isDafeiyuTemplateSlug } from '@/libs/seo/deepseek-harness';
 import { serializeJsonLd } from '@/libs/seo/site';
-import { buildConsoleTemplateDeployUrl, isCircuitBrokenTemplateSlug } from '@/libs/utils/console-links';
-import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { isCircuitBrokenTemplateSlug } from '@/libs/utils/console-links';
 import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 import { getMDXComponents } from '@/mdx-components';
 import { AppDetailHero } from './components/AppDetailHero';
@@ -66,22 +64,15 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 	}
 
 	const { template, body: MDX } = detail;
-	const [allTemplates, downloads] = await Promise.all([
-		Promise.resolve(getAppStoreTemplates(locale)),
-		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
-	]);
-	const relatedTemplates = getRelatedAppStoreTemplates(allTemplates, template, 4);
+	const allTemplates = getAppStoreTemplates(locale);
 	const isCircuitBroken =
 		isCircuitBrokenTemplateSlug(template.slug) || isCircuitBrokenTemplateSlug(template.templateName);
+	const relatedTemplates = isCircuitBroken ? [] : getRelatedAppStoreTemplates(allTemplates, template, 4);
 	const templateDeeplink = isCircuitBroken ? null : buildSealosTemplateDeeplink(template.templateName);
 	const downloadsHref = buildDownloadsHrefForIntercept(
 		`/products/app-store/${template.slug}`,
 		isCircuitBroken ? null : template.templateName,
 	);
-	const deployUrl = buildConsoleTemplateDeployUrl({
-		templateName: template.templateName,
-		utmContent: template.slug,
-	});
 	const jsonLd = buildAppDetailJsonLd(template, Config.pages.appstore.templateDeployUrlTemplate);
 
 	return (
@@ -94,9 +85,6 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 
 			<AppDetailHero
 				template={template}
-				deployUrl={deployUrl}
-				downloads={downloads}
-				downloadsEnabled={appDownloadsEnabled}
 				isCircuitBroken={isCircuitBroken}
 			/>
 
@@ -215,15 +203,12 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 					<div className='self-start lg:sticky lg:top-24'>
 						<AppDetailSidebar
 							template={template}
-							deployUrl={deployUrl}
-							downloads={downloads}
-							downloadsEnabled={appDownloadsEnabled}
 							isCircuitBroken={isCircuitBroken}
 						/>
 					</div>
 				</div>
 
-				<RelatedAppsSection templates={relatedTemplates} />
+				{!isCircuitBroken && <RelatedAppsSection templates={relatedTemplates} />}
 			</div>
 
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
@@ -232,32 +217,18 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 						ariaLabel={`使用 Sealos 部署 ${template.title}`}
 						title={
 							isCircuitBroken
-								? '下载 Sealos，浏览 300+ 开源应用模板'
-								: `在 Sealos 中一键部署 ${template.title}`
+								? `下载 Sealos，浏览 ${allTemplates.length} 款开源应用模板`
+								: `下载 Sealos 部署 ${template.title}`
 						}
 						description={
-							isCircuitBroken ? (
-								<>
-									当前模板维护中，建议前往应用商店选用同类模板，或下载 Sealos
-									一键部署其他开源应用，首次下载登录并完成实名，赠{' '}
-									<strong className='text-foreground font-semibold'>¥10</strong> 余额。
-								</>
-							) : (
-								<>
-									已安装 Sealos 可直接一键唤起 {template.title}{' '}
-									部署计划页；未安装可立即下载，首次下载登录并完成实名，赠{' '}
-									<strong className='text-foreground font-semibold'>¥10</strong> 余额。
-								</>
-							)
+							isCircuitBroken
+								? '当前模板维护中，暂不支持一键部署。您可下载 Sealos 后在应用商店按需搜索其他开源项目。'
+								: `下载并登录 Sealos 后即可在应用商店一键部署 ${template.title}，按量计费、暂停不计费；已安装 Sealos 可直接打开部署计划页。`
 						}
-						downloads={downloads}
-						enabled={appDownloadsEnabled}
 						templateSlug={isCircuitBroken ? undefined : template.templateName}
 						deeplinkHref={templateDeeplink}
-						deeplinkButtonText={`在 Sealos 中一键部署 ${template.title}`}
+						deeplinkButtonText={`已安装？直接打开 ${template.title} 部署页`}
 						downloadsHref={downloadsHref}
-						deployHref={isCircuitBroken ? null : deployUrl}
-						deployButtonText='继续在网页控制台部署 →'
 						appStoreTrackLabel='appstore_detail_bottom_browse'
 						appStoreButtonText='浏览全部应用商店模板'
 						className='bg-white'

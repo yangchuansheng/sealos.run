@@ -1,43 +1,38 @@
-import { DownloadButtons } from '@/app/[locale]/(landing)/downloads/components/DownloadButtons';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
-import { TEMPLATE_CENTER_URL } from '@/libs/utils/console-links';
-import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { Link } from '@/libs/i18n/navigation';
 
-export function CTASection({
-	downloads,
-	enabled,
-	templateTrackSlug,
-}: {
-	downloads: DesktopDownloads;
-	enabled: boolean;
-	templateTrackSlug: string;
-}) {
+export function CTASection() {
 	return (
 		<div className='flex w-full flex-col items-start justify-between gap-8 lg:flex-row lg:items-end'>
 			<div className='flex flex-col items-start justify-between gap-4'>
 				<p className='text-xl font-medium whitespace-pre-wrap'>Sealos</p>
 				<div className='flex flex-col justify-center'>
 					<p className='text-2xl font-semibold text-balance whitespace-pre-wrap sm:text-3xl lg:text-4xl'>
-						注册即领免费额度，30 秒开启云原生开发之旅。
+						下载 Sealos，把开发、部署与运维交给一个入口。
 					</p>
 				</div>
 			</div>
-			<div className='flex flex-col items-start gap-3'>
-				<DownloadButtons
-					downloads={downloads}
-					enabled={enabled}
-					align='start'
-				/>
-				<LandingOutlineButton
-					href={TEMPLATE_CENTER_URL}
-					target='_blank'
-					rel='noopener noreferrer'
-					size='md'
-					data-track='template_click'
-					data-template-slug={templateTrackSlug}
-				>
-					应用模板一键部署
-				</LandingOutlineButton>
+			<div className='flex flex-col items-start gap-2.5'>
+				<div className='flex flex-wrap items-center gap-3'>
+					<Link
+						href='/downloads?from=/products'
+						data-track='cta_click'
+						data-track-label='products_bottom_download'
+						className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-11 items-center justify-center rounded-full px-6 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+					>
+						下载 Sealos
+					</Link>
+					<LandingOutlineButton
+						href='/products/app-store'
+						size='md'
+						showIcon={false}
+						data-track='cta_click'
+						data-track-label='products_bottom_appstore'
+					>
+						浏览应用商店
+					</LandingOutlineButton>
+				</div>
+				<p className='text-muted-foreground text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
 			</div>
 		</div>
 	);

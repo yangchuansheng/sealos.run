@@ -48,8 +48,17 @@ export function buildAppDetailMetaDescription(template: AppStoreTemplate): strin
 
 export function buildAppDetailMetadata(template: AppStoreTemplate, locale: string): Metadata {
 	const canonicalPath = `/products/app-store/${template.slug}`;
-	const title = `${template.title} 一键部署与使用指南 - Sealos 应用商店`;
-	const description = buildAppDetailMetaDescription(template);
+	const isCircuitBroken =
+		isCircuitBrokenTemplateSlug(template.slug) || isCircuitBrokenTemplateSlug(template.templateName);
+	const title = isCircuitBroken
+		? `${template.title} 使用指南与维护说明 - Sealos 应用商店`
+		: `${template.title} 一键部署与使用指南 - Sealos 应用商店`;
+	const description = isCircuitBroken
+		? trimMetaDescription(
+				`${template.title} 当前模板维护中，暂不支持一键部署。本页保留项目介绍与参考说明，可前往 Sealos 应用商店浏览其他开源应用模板。`,
+				115,
+			)
+		: buildAppDetailMetaDescription(template);
 	const isIndexableLocale = locale.trim().toLowerCase().startsWith('zh');
 	const ogImageUrl = template.screenshot ? `${SITE_URL}/appstore/og/${template.slug}.jpg` : undefined;
 	const dateUpdateMeta = buildBaiduDateUpdateMeta(template.updatedAt);

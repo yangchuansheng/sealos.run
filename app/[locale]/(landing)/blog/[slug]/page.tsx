@@ -273,25 +273,19 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 								<>
 									首次下载登录 Sealos 并完成实名，赠{' '}
 									<strong className='text-foreground font-semibold'>¥10</strong>{' '}
-									余额，按需付费、暂停不计费；也可直接下载 Sealos 一键启动模板。
+									余额，按需付费、暂停不计费；下载 Sealos 即可一键启动模板。
 								</>
 							}
-							downloads={downloads}
-							enabled={appDownloadsEnabled}
 							templateSlug={conversionTarget.trackTemplateSlug}
 							deeplinkHref={templateDeeplink}
 							deeplinkButtonText={
 								conversionTarget.templateLabel
-									? `在 Sealos 中一键部署 ${conversionTarget.templateLabel}`
+									? `已安装？直接打开 ${conversionTarget.templateLabel} 部署页`
 									: undefined
 							}
 							downloadsHref={downloadsHref}
-							deployHref={conversionTarget.deployUrl}
-							deployButtonText={
-								templateDeeplink ? '继续在网页控制台部署 →' : conversionTarget.primaryCtaLabel
-							}
 							appStoreTrackLabel='blog_post_bottom_appstore'
-							appStoreButtonText='浏览 300+ 应用商店模板'
+							appStoreButtonText='浏览应用商店模板'
 						/>
 					)}
 				</article>

@@ -1,6 +1,5 @@
 import { buildComputeCostComparison } from '@/libs/pricing/payg-prices';
 
-// Set to true and redeploy once app downloads are ready on October 24.
 export const appDownloadsEnabled = true;
 
 export const DOWNLOAD_4C16G_VENDOR_A_MONTHLY = 720;
@@ -99,7 +98,7 @@ export const features = [
 		title: '应用商店',
 		description: (
 			<>
-				数百款模板即装即用，覆盖 GitHub <strong>9000+</strong> 个开源项目的部署需求。
+				覆盖主流 AI、数据库、自动化与开发工具模板，<strong>免写 YAML 一键部署</strong>。
 			</>
 		),
 	},
@@ -183,7 +182,7 @@ export const milestones = [
 
 export const faqs = [
 	['最小计费单位是什么？', '资源按量计费，具体计费单位与价格请在控制台的费用中心查看。'],
-	['新用户有什么优惠？', '登录控制台查看当前的新用户活动与可领取权益。'],
+	['新用户有什么优惠？', '首次下载登录并完成实名，赠 ¥10 余额，按量付费、暂停不计费。'],
 	['如何控制成本？', '根据业务负载选择资源规格，设置弹性伸缩，并在费用中心关注资源用量与账单。'],
 	['支持哪些付款方式？', '请在控制台的费用中心查看当前区域可用的充值与付款方式。'],
 ] as const;

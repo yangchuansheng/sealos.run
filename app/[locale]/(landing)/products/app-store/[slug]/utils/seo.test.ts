@@ -61,6 +61,24 @@ describe('app-store detail seo', () => {
 		});
 		const chromeMeta = buildAppDetailMetadata(chrome, 'zh');
 		assert.equal(chromeMeta.openGraph?.images, undefined);
+
+		const maibot = makeTemplate({
+			slug: 'maibot',
+			templateName: 'MaiBot',
+			title: 'MaiBot',
+			category: 'ai',
+		});
+		const maibotMeta = buildAppDetailMetadata(maibot, 'zh');
+		assert.equal(maibotMeta.title, 'MaiBot 使用指南与维护说明 - Sealos 应用商店');
+		assert.equal(
+			String(maibotMeta.title).includes('一键部署'),
+			false,
+			'circuit-broken template metadata title must not advertise one-click deploy',
+		);
+		assert.ok(
+			(maibotMeta.description ?? '').includes('维护中'),
+			'circuit-broken template metadata description must explain maintenance status',
+		);
 	});
 
 	test('buildAppDetailMetaDescription enriches short descriptions and clamps long ones within 70-115 chars', () => {

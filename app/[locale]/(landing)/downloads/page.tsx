@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist } from 'next/font/google';
 import { ChevronDownIcon } from '@/assets/icons';
+import { getAppStoreTemplates } from '@/libs/appstore/utils';
 import { ReleaseNotesBody } from '@/libs/components/ReleaseNotesBody';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
@@ -16,6 +17,7 @@ import {
 	SITE_URL,
 } from '@/libs/seo/downloads';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, serializeJsonLd } from '@/libs/seo/site';
+import { isCircuitBrokenTemplateSlug } from '@/libs/utils/console-links';
 import { type DesktopReleaseInfo, formatReleaseDateZh, getDesktopReleaseInfo } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
 import faqStyles from '../use-cases/deepseek-harness/sections/FaqAccordion.module.css';
@@ -99,6 +101,12 @@ export default async function DownloadsPage({ params }: { params: Promise<{ loca
 	]);
 	const isZh = getPrimaryLocale(locale) === 'zh';
 	const formattedDate = formatReleaseDateZh(releaseInfo.releaseDate);
+	const templateTitles: Record<string, string> = {};
+	for (const item of getAppStoreTemplates(locale)) {
+		if (isCircuitBrokenTemplateSlug(item.slug) || isCircuitBrokenTemplateSlug(item.templateName)) continue;
+		templateTitles[item.slug.toLowerCase()] = item.title;
+		templateTitles[item.templateName.toLowerCase()] = item.title;
+	}
 	const jsonLd = buildDownloadsJsonLd({
 		version: releaseInfo.version,
 		releaseDate: formattedDate,
@@ -120,6 +128,7 @@ export default async function DownloadsPage({ params }: { params: Promise<{ loca
 				h1={DOWNLOADS_META.h1}
 				lead={DOWNLOADS_META.lead}
 				preview={<HeroDemo />}
+				templateTitles={templateTitles}
 			/>
 
 			{releaseInfo.releaseNotes && releaseInfo.releaseNotes.sections.length > 0 && (

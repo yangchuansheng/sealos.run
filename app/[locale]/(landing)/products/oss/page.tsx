@@ -11,7 +11,7 @@ import { TypesSection } from './sections/TypesSection';
 
 const PAGE_PATH = '/products/oss';
 const OSS_DOC_HREF = '/docs/getting-started/create-object-storage';
-const OSS_CREATE_HREF = 'https://cloud.sealos.run/?openapp=system-objectstorage%3F%2FbucketConfig%3F';
+const OSS_DOWNLOADS_HREF = '/downloads?from=/products/oss';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
@@ -134,7 +134,10 @@ export default async function OssPage() {
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
 			<section className='container mx-auto px-6 pt-16 pb-6'>
-				<HeroSection createHref={OSS_CREATE_HREF} />
+				<HeroSection
+					downloadsHref={OSS_DOWNLOADS_HREF}
+					docHref={OSS_DOC_HREF}
+				/>
 			</section>
 
 			<section className='container mx-auto px-6 py-16'>
@@ -156,7 +159,7 @@ export default async function OssPage() {
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
 				<div className='container mx-auto px-6 lg:px-20'>
 					<CTASection
-						createHref={OSS_CREATE_HREF}
+						downloadsHref={OSS_DOWNLOADS_HREF}
 						docHref={OSS_DOC_HREF}
 					/>
 				</div>

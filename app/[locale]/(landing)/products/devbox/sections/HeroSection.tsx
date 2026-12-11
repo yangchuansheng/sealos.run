@@ -13,14 +13,15 @@ import {
 } from '@/assets/app-icons';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { Icon } from '@/libs/components/ui/icon';
+import { Link } from '@/libs/i18n/navigation';
 import { HeroBgImage } from '../assets';
 
 type HeroSectionProps = {
-	createHref: string;
+	downloadsHref: string;
 	docHref: string;
 };
 
-export function HeroSection({ createHref, docHref }: HeroSectionProps) {
+export function HeroSection({ downloadsHref, docHref }: HeroSectionProps) {
 	const languages = [
 		{ name: 'Claude Code', icon: ClaudeCodeIcon },
 		{ name: 'Python', icon: PythonIcon },
@@ -53,36 +54,37 @@ export function HeroSection({ createHref, docHref }: HeroSectionProps) {
 						<span className='text-brand'>云开发平台</span>
 					</h1>
 					<div className='text-muted-foreground gap-2 text-lg'>
-						「内置所有语言框架」 「云端环境隔离」 「自动构建镜像」 「一键发布上线」
+						「内置主流语言框架」 「云端环境隔离」 「自动构建镜像」 「一键发布上线」
 					</div>
-					<div className='flex flex-wrap items-center gap-4 pt-2'>
-						<LandingOutlineButton
-							href={createHref}
-							target='_blank'
-							rel='noopener noreferrer'
-							size='lg'
-							data-track='console_click'
-							data-track-label='devbox_hero_create'
-						>
-							立即创建 DevBox
-						</LandingOutlineButton>
-						<LandingOutlineButton
-							href={docHref}
-							size='lg'
-							borderStyle='dashed'
-							showIcon={false}
-							data-track='cta_click'
-							data-track-label='devbox_hero_docs'
-						>
-							查看文档
-						</LandingOutlineButton>
+					<div className='flex flex-col items-start gap-2.5 pt-2'>
+						<div className='flex flex-wrap items-center gap-4'>
+							<Link
+								href={downloadsHref}
+								data-track='cta_click'
+								data-track-label='devbox_hero_download'
+								className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-12 items-center justify-center rounded-full px-7 text-base font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+							>
+								下载 Sealos
+							</Link>
+							<LandingOutlineButton
+								href={docHref}
+								size='lg'
+								borderStyle='dashed'
+								showIcon={false}
+								data-track='cta_click'
+								data-track-label='devbox_hero_docs'
+							>
+								查看文档
+							</LandingOutlineButton>
+						</div>
+						<p className='text-muted-foreground text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
 					</div>
 				</div>
 			</div>
 
 			{/* Bottom: Supported Languages */}
 			<div className='flex w-full flex-col items-center gap-6 md:flex-row md:gap-12'>
-				<p className='text-muted-foreground w-fit text-center text-base text-nowrap'>支持所有编程语言框架</p>
+				<p className='text-muted-foreground w-fit text-center text-base text-nowrap'>支持主流编程语言与框架</p>
 				<div className='flex w-full flex-wrap items-center justify-center gap-6 lg:gap-8'>
 					{languages.map((lang) => (
 						<div

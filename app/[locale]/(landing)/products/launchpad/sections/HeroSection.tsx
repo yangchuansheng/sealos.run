@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { LaunchpadBoxImage } from '@/assets/app-boxes';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
+import { Link } from '@/libs/i18n/navigation';
 import { calculateZeaburTierCost, ZEABUR_CREDIT_CNY } from '@/libs/pricing/migrate-from-zeabur';
 import { formatCny, MONTHLY_HOURS, unitPricesByRegion } from '@/libs/pricing/payg-prices';
 import { Hero1Image, Hero2Image, Hero3Image, HeroBgImage } from '../assets';
@@ -37,18 +38,19 @@ export function HeroSection() {
 			</div>
 			<div className='flex flex-col items-center gap-4'>
 				<div className='flex flex-wrap items-center justify-center gap-4'>
-					<LandingOutlineButton
-						href='https://cloud.sealos.run/?openapp=system-applaunchpad%3F%2Fapp%2Fedit%3F'
-						size='lg'
+					<Link
+						href='/downloads?from=/products/launchpad'
 						data-track='cta_click'
-						data-track-label='launchpad_create'
+						data-track-label='launchpad_hero_download'
+						className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-12 items-center justify-center rounded-full px-7 text-base font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 					>
-						立即创建
-					</LandingOutlineButton>
+						下载 Sealos
+					</Link>
 					<LandingOutlineButton
 						href='/docs/getting-started/deploy-docker-image'
 						size='lg'
 						borderStyle='dashed'
+						showIcon={false}
 						data-track='cta_click'
 						data-track-label='launchpad_guide'
 					>
@@ -56,7 +58,9 @@ export function HeroSection() {
 					</LandingOutlineButton>
 				</div>
 				<p className='inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-zinc-200/85 bg-white/90 px-4 py-1.5 text-center text-xs font-medium text-zinc-600 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:rounded-full sm:text-sm'>
-					<span className='text-brand font-semibold'>首登实名送 ¥{ZEABUR_CREDIT_CNY} 体验金</span>
+					<span className='text-brand font-semibold'>
+						首次下载登录并完成实名，赠 ¥{ZEABUR_CREDIT_CNY} 余额
+					</span>
 					<span
 						aria-hidden='true'
 						className='text-zinc-300'

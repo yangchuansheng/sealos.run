@@ -76,37 +76,145 @@ export function DownloadButtons({
 			? `${styles['downloadControls']} ${styles['downloadControlsStart']}`
 			: styles['downloadControls'];
 	const [macMenuOpen, setMacMenuOpen] = React.useState(false);
+	const menuId = React.useId();
 	const wrapperRef = React.useRef<HTMLDivElement>(null);
 	const triggerRef = React.useRef<HTMLButtonElement>(null);
-	const lastPointerType = React.useRef<string>('');
+	const menuRef = React.useRef<HTMLDivElement>(null);
+	const openedByHoverOnlyRef = React.useRef(false);
 	const closeTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-	const cancelClose = () => clearTimeout(closeTimer.current);
+
+	const cancelClose = React.useCallback(() => clearTimeout(closeTimer.current), []);
+
+	const getEnabledMenuItems = React.useCallback((): HTMLElement[] => {
+		if (!menuRef.current) return [];
+		return Array.from(
+			menuRef.current.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])'),
+		);
+	}, []);
+
+	const focusMenuItem = React.useCallback(
+		(position: 'first' | 'last') => {
+			requestAnimationFrame(() => {
+				const items = getEnabledMenuItems();
+				if (items.length === 0) return;
+				const target = position === 'first' ? items[0] : items[items.length - 1];
+				target?.focus();
+			});
+		},
+		[getEnabledMenuItems],
+	);
+
 	const openOnMouseHover = (event: React.PointerEvent) => {
 		if (event.pointerType !== 'mouse') return;
 		cancelClose();
-		setMacMenuOpen(true);
+		setMacMenuOpen((prev) => {
+			if (!prev) {
+				openedByHoverOnlyRef.current = true;
+			}
+			return true;
+		});
 	};
+
 	const scheduleClose = (event: React.PointerEvent) => {
 		if (event.pointerType !== 'mouse') return;
 		cancelClose();
-		closeTimer.current = setTimeout(() => setMacMenuOpen(false), 250);
+		closeTimer.current = setTimeout(() => {
+			openedByHoverOnlyRef.current = false;
+			setMacMenuOpen(false);
+		}, 250);
 	};
+
 	const closeOnBlurOutside = (event: React.FocusEvent) => {
 		if (!wrapperRef.current?.contains(event.relatedTarget as Node | null)) {
+			openedByHoverOnlyRef.current = false;
 			setMacMenuOpen(false);
 		}
 	};
+
+	const handleTriggerClick = () => {
+		cancelClose();
+		if (openedByHoverOnlyRef.current) {
+			openedByHoverOnlyRef.current = false;
+			setMacMenuOpen(true);
+			return;
+		}
+		setMacMenuOpen((open) => !open);
+	};
+
+	const handleTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+		if (event.key === 'ArrowDown') {
+			event.preventDefault();
+			cancelClose();
+			openedByHoverOnlyRef.current = false;
+			setMacMenuOpen(true);
+			focusMenuItem('first');
+		} else if (event.key === 'ArrowUp') {
+			event.preventDefault();
+			cancelClose();
+			openedByHoverOnlyRef.current = false;
+			setMacMenuOpen(true);
+			focusMenuItem('last');
+		} else if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			cancelClose();
+			openedByHoverOnlyRef.current = false;
+			setMacMenuOpen((open) => {
+				const next = !open;
+				if (next) {
+					focusMenuItem('first');
+				}
+				return next;
+			});
+		} else if (event.key === 'Escape' && macMenuOpen) {
+			event.preventDefault();
+			openedByHoverOnlyRef.current = false;
+			setMacMenuOpen(false);
+			triggerRef.current?.focus();
+		}
+	};
+
+	const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			openedByHoverOnlyRef.current = false;
+			setMacMenuOpen(false);
+			triggerRef.current?.focus();
+			return;
+		}
+		const items = getEnabledMenuItems();
+		if (items.length === 0) return;
+		const currentIndex =
+			document.activeElement instanceof HTMLAnchorElement ? items.indexOf(document.activeElement) : -1;
+		if (event.key === 'ArrowDown') {
+			event.preventDefault();
+			const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % items.length : 0;
+			items[nextIndex]?.focus();
+		} else if (event.key === 'ArrowUp') {
+			event.preventDefault();
+			const prevIndex = currentIndex >= 0 ? (currentIndex - 1 + items.length) % items.length : items.length - 1;
+			items[prevIndex]?.focus();
+		} else if (event.key === 'Home') {
+			event.preventDefault();
+			items[0]?.focus();
+		} else if (event.key === 'End') {
+			event.preventDefault();
+			items[items.length - 1]?.focus();
+		}
+	};
+
 	React.useEffect(() => () => clearTimeout(closeTimer.current), []);
 	React.useEffect(() => {
 		if (!macMenuOpen) return;
 		const handlePointerDown = (event: PointerEvent) => {
 			if (!wrapperRef.current?.contains(event.target as Node)) {
+				openedByHoverOnlyRef.current = false;
 				setMacMenuOpen(false);
 			}
 		};
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
 				const shouldRestoreFocus = wrapperRef.current?.contains(document.activeElement);
+				openedByHoverOnlyRef.current = false;
 				setMacMenuOpen(false);
 				if (shouldRestoreFocus) {
 					triggerRef.current?.focus();
@@ -120,6 +228,7 @@ export function DownloadButtons({
 			document.removeEventListener('keydown', handleKeyDown);
 		};
 	}, [macMenuOpen]);
+
 	if (!enabled) {
 		return (
 			<div className={controlsClassName}>
@@ -131,7 +240,7 @@ export function DownloadButtons({
 									<span className={styles['disabledDownload']}>
 										<button
 											type='button'
-											aria-label={`${platform} 版下载，10 月 24 日开放下载`}
+											aria-label={`${platform} 版下载暂不可用`}
 											disabled
 										>
 											<DownloadPlatformIcon platform={platform} />
@@ -145,7 +254,7 @@ export function DownloadButtons({
 										sideOffset={10}
 										className={styles['downloadTooltip']}
 									>
-										10 月 24 日开放下载，敬请期待
+										当前安装包信息更新中，请稍后手动刷新页面
 									</Tooltip.Content>
 								</Tooltip.Portal>
 							</Tooltip.Root>
@@ -159,7 +268,7 @@ export function DownloadButtons({
 	return (
 		<div className={controlsClassName}>
 			<div className={styles['downloadButtons']}>
-				{macUrl && (
+				{macUrl ? (
 					<div
 						ref={wrapperRef}
 						className={styles['macDownloadWrapper']}
@@ -171,25 +280,12 @@ export function DownloadButtons({
 							aria-label='Mac 版下载，选择芯片'
 							aria-haspopup='menu'
 							aria-expanded={macMenuOpen}
+							aria-controls={menuId}
 							onPointerEnter={openOnMouseHover}
 							onPointerLeave={scheduleClose}
 							onBlur={closeOnBlurOutside}
-							onPointerDown={(event) => {
-								lastPointerType.current = event.pointerType;
-								if (event.pointerType === 'mouse') {
-									cancelClose();
-									setMacMenuOpen(true);
-								}
-							}}
-							onClick={() => {
-								if (lastPointerType.current === 'mouse') {
-									lastPointerType.current = '';
-									return;
-								}
-								lastPointerType.current = '';
-								cancelClose();
-								setMacMenuOpen((open) => !open);
-							}}
+							onClick={handleTriggerClick}
+							onKeyDown={handleTriggerKeyDown}
 						>
 							<DownloadPlatformIcon platform='Mac' />
 							Mac 版下载
@@ -200,6 +296,8 @@ export function DownloadButtons({
 							/>
 						</button>
 						<div
+							id={menuId}
+							ref={menuRef}
 							role='menu'
 							aria-label='选择 Mac 芯片版本'
 							aria-hidden={!macMenuOpen}
@@ -207,7 +305,12 @@ export function DownloadButtons({
 							onPointerEnter={openOnMouseHover}
 							onPointerLeave={scheduleClose}
 							onBlur={closeOnBlurOutside}
-							onClick={() => setMacMenuOpen(false)}
+							onKeyDown={handleMenuKeyDown}
+							onClick={() => {
+								openedByHoverOnlyRef.current = false;
+								setMacMenuOpen(false);
+								triggerRef.current?.focus();
+							}}
 						>
 							{[
 								{ label: 'Apple 芯片', url: downloads.macArm64, trackLabel: 'download_btn_mac_arm64' },
@@ -241,8 +344,19 @@ export function DownloadButtons({
 							)}
 						</div>
 					</div>
+				) : (
+					<span className={styles['disabledDownload']}>
+						<button
+							type='button'
+							disabled
+							aria-disabled='true'
+						>
+							<DownloadPlatformIcon platform='Mac' />
+							Mac 版下载（暂不可用）
+						</button>
+					</span>
 				)}
-				{downloads.windows && (
+				{downloads.windows ? (
 					<a
 						href={downloads.windows}
 						download
@@ -253,6 +367,17 @@ export function DownloadButtons({
 						<DownloadPlatformIcon platform='Windows' />
 						Windows 版下载
 					</a>
+				) : (
+					<span className={styles['disabledDownload']}>
+						<button
+							type='button'
+							disabled
+							aria-disabled='true'
+						>
+							<DownloadPlatformIcon platform='Windows' />
+							Windows 版下载（暂不可用）
+						</button>
+					</span>
 				)}
 			</div>
 			{showReward && (
@@ -264,11 +389,7 @@ export function DownloadButtons({
 				</p>
 			)}
 			{(!macUrl || !downloads.windows) && (
-				<p className={styles['downloadUnavailable']}>
-					{!macUrl && !downloads.windows
-						? '下载地址暂时不可用，请稍后刷新重试。'
-						: `${!macUrl ? 'Mac' : 'Windows'} 下载暂时不可用，请稍后刷新重试。`}
-				</p>
+				<output className={styles['downloadUnavailable']}>当前安装包信息更新中，请稍后手动刷新页面</output>
 			)}
 		</div>
 	);

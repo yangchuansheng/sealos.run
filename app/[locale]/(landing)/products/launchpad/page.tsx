@@ -92,7 +92,7 @@ export default async function LaunchpadPage() {
 						priceCurrency: 'CNY',
 						unitCode: 'MON',
 					},
-					description: `按量计费，北京区轻量容器（含 1 个公网端口）${formatEstimatedMonthlyPrice(launchpadStartingMonthly)}，首登实名送 ¥${ZEABUR_CREDIT_CNY} 体验金`,
+					description: `按量计费，北京区轻量容器（含 1 个公网端口）${formatEstimatedMonthlyPrice(launchpadStartingMonthly)}，首次下载登录并完成实名，赠 ¥${ZEABUR_CREDIT_CNY} 余额`,
 				},
 			},
 			{

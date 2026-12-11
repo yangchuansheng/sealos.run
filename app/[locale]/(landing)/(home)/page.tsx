@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import { Geist } from 'next/font/google';
+import { getAppStoreTemplates } from '@/libs/appstore/utils';
 import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SEALOS_GLOBAL_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { getStaticRouteLastModified } from '@/libs/seo/sitemap';
 import { DownloadContent } from '../downloads/sections/DownloadContent';
 import { DafeiyuCampaignBanner } from './components/DafeiyuCampaignBanner';
 
+const APP_STORE_TEMPLATE_COUNT = getAppStoreTemplates('zh').length;
 const TITLE = 'Sealos — AI Agent 云端部署、应用商店与按量付费云服务';
-const DESCRIPTION =
-	'Sealos 是面向开发者的 AI 原生云平台，提供内置云端部署 Agent、网页控制台、300+ 开源应用模板、托管数据库与按量付费云托管，首次下载登录并完成实名，赠 ¥10 余额。';
+const DESCRIPTION = `Sealos 是面向开发者的 AI 原生云平台，提供内置云端部署 Agent、${APP_STORE_TEMPLATE_COUNT} 款开源应用模板、托管数据库与按量付费云托管，首次下载登录并完成实名，赠 ¥10 余额。`;
 const HOME_CANONICAL_URL = `${SITE_URL}/`;
 const GLOBAL_HOME_URL = `${SEALOS_GLOBAL_URL}/`;
 

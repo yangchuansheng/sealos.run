@@ -1,13 +1,14 @@
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
+import { Link } from '@/libs/i18n/navigation';
 
 type CTASectionProps = {
-	createHref: string;
+	downloadsHref: string;
 	docHref: string;
 };
 
-export function CTASection({ createHref, docHref }: CTASectionProps) {
+export function CTASection({ downloadsHref, docHref }: CTASectionProps) {
 	return (
-		<div className='flex w-full flex-col items-start justify-between gap-12 lg:flex-row lg:items-end'>
+		<div className='flex w-full flex-col items-start justify-between gap-10 lg:flex-row lg:items-end'>
 			<div className='flex flex-col items-start justify-between gap-4'>
 				<p className='text-xl font-medium whitespace-pre-wrap'>现在开始构建</p>
 				<div className='flex flex-col justify-center'>
@@ -17,22 +18,29 @@ export function CTASection({ createHref, docHref }: CTASectionProps) {
 					</p>
 				</div>
 			</div>
-			<div className='flex w-full flex-col gap-5 sm:w-auto sm:flex-row'>
-				<LandingOutlineButton
-					href={docHref}
-					size='lg'
-					borderStyle='dashed'
-					className='w-full sm:w-auto'
-				>
-					查看文档
-				</LandingOutlineButton>
-				<LandingOutlineButton
-					href={createHref}
-					size='lg'
-					className='w-full sm:w-auto'
-				>
-					立即创建
-				</LandingOutlineButton>
+			<div className='flex w-full flex-col items-start gap-2.5 sm:w-auto'>
+				<div className='flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center'>
+					<Link
+						href={downloadsHref}
+						data-track='cta_click'
+						data-track-label='oss_bottom_download'
+						className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-12 w-full items-center justify-center rounded-full px-7 text-base font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:w-auto'
+					>
+						下载 Sealos
+					</Link>
+					<LandingOutlineButton
+						href={docHref}
+						size='lg'
+						borderStyle='dashed'
+						showIcon={false}
+						className='w-full sm:w-auto'
+						data-track='cta_click'
+						data-track-label='oss_bottom_docs'
+					>
+						查看文档
+					</LandingOutlineButton>
+				</div>
+				<p className='text-muted-foreground text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
 			</div>
 		</div>
 	);

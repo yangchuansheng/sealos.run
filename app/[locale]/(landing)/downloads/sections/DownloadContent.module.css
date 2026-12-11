@@ -76,6 +76,34 @@
 	align-items: center;
 	gap: 10px;
 }
+.page .heroPrimaryDownload {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	min-height: 48px;
+	padding: 12px 26px;
+	border: 1px solid #171717;
+	border-radius: 999px;
+	background: #171717;
+	color: #ffffff;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	cursor: pointer;
+	text-decoration: none;
+	transition: background-color 140ms ease;
+}
+.page .heroPrimaryDownload:hover {
+	background: #000000;
+}
+.page .heroPrimaryDownload:active {
+	background: #000000;
+}
+.page .heroPrimaryDownload:focus-visible {
+	outline: 2px solid #005bff;
+	outline-offset: 2px;
+}
 .downloadButtons {
 	display: flex;
 	flex-wrap: wrap;
@@ -95,25 +123,26 @@
 	gap: 9px;
 	min-height: 44px;
 	padding: 11px 22px;
-	border: 1px solid var(--border);
+	border: 1px solid transparent;
 	border-radius: 999px;
-	background: var(--primary);
+	background: #171717;
 	color: var(--color-white);
 	font: inherit;
 	font-size: 14px;
 	font-weight: 500;
 	cursor: pointer;
 	text-decoration: none;
+	transition: background-color 140ms ease;
 }
 .downloadControls .downloadButtons :is(a, button):not(.macDownloadItem):not(:disabled):hover {
-	background-image: linear-gradient(
-		color-mix(in srgb, var(--color-white) 16%, transparent),
-		color-mix(in srgb, var(--color-white) 16%, transparent)
-	);
+	background: #000000;
+}
+.downloadControls .downloadButtons :is(a, button):not(.macDownloadItem):not(:disabled):active {
+	background: #000000;
 }
 .downloadControls .downloadButtons :is(a, button):not(.macDownloadItem):focus-visible {
-	outline: 2px solid var(--ring);
-	outline-offset: 3px;
+	outline: 2px solid #005bff;
+	outline-offset: 2px;
 }
 .downloadButtons svg {
 	flex-shrink: 0;

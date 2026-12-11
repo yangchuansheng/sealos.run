@@ -1,12 +1,10 @@
 import { ArrowUpRightIcon, ChevronRightIcon, StarIcon } from '@/assets/icons';
 import { APPSTORE_CATEGORY_LABELS } from '@/libs/appstore/constants';
 import type { AppStoreTemplate } from '@/libs/appstore/types';
-import { SealosTemplateDeeplinkAnchor } from '@/libs/components/SealosTemplateDeeplinkAnchor';
 import { Badge } from '@/libs/components/ui/badge';
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
-import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 import { AppStoreIcon } from '../../components/AppStoreIcon';
 
@@ -23,21 +21,14 @@ function formatUpdatedDate(isoDate?: string): string | undefined {
 
 export function AppDetailHero({
 	template,
-	deployUrl,
-	downloads = {},
-	downloadsEnabled = true,
 	isCircuitBroken = false,
 }: {
 	template: AppStoreTemplate;
-	deployUrl: string;
-	downloads?: DesktopDownloads;
-	downloadsEnabled?: boolean;
 	isCircuitBroken?: boolean;
 }) {
 	const categoryLabel = APPSTORE_CATEGORY_LABELS[template.category];
 	const updatedDate = formatUpdatedDate(template.updatedAt);
 	const showWebsite = Boolean(template.website && template.website !== template.github);
-	const directDownloads = getDirectDesktopDownloadItems(downloads, downloadsEnabled);
 	const templateDeeplink = isCircuitBroken ? null : buildSealosTemplateDeeplink(template.templateName);
 	const downloadsHref = buildDownloadsHrefForIntercept(
 		`/products/app-store/${template.slug}`,
@@ -102,7 +93,9 @@ export function AppDetailHero({
 						<div className='min-w-0 flex-1'>
 							<div className='flex flex-wrap items-center gap-3'>
 								<h1 className='text-foreground text-3xl font-semibold tracking-tight break-words sm:text-4xl'>
-									{template.title} 一键云端部署
+									{isCircuitBroken
+										? `${template.title} 使用指南与维护说明`
+										: `${template.title} 一键云端部署`}
 								</h1>
 								<Badge
 									className='bg-accent text-muted-foreground rounded-sm border-none'
@@ -111,6 +104,14 @@ export function AppDetailHero({
 									<span className='bg-brand mr-1.5 inline-block size-1.5 rounded-full' />
 									{categoryLabel}
 								</Badge>
+								{isCircuitBroken && (
+									<Badge
+										className='rounded-sm border border-amber-200 bg-amber-50 text-amber-800'
+										size='sm'
+									>
+										维护中
+									</Badge>
+								)}
 							</div>
 							<p className='text-muted-foreground mt-3 max-w-3xl text-base leading-relaxed sm:text-lg'>
 								{template.description}
@@ -135,188 +136,141 @@ export function AppDetailHero({
 						<span className='font-mono text-xs text-zinc-500'>模板：{template.templateName}</span>
 					</div>
 
-					<div className='flex flex-wrap items-center gap-3'>
-						{isCircuitBroken ? (
+					{isCircuitBroken && (
+						<output className='block max-w-3xl rounded-xl border border-amber-200/90 bg-amber-50/80 px-4 py-3 text-sm leading-relaxed text-amber-900'>
+							当前模板维护中，暂不支持一键部署。您仍可下载 Sealos
+							部署其他开源应用，或前往应用商店按需浏览。
+						</output>
+					)}
+
+					<div className='flex flex-col items-start gap-2.5'>
+						<div className='flex flex-wrap items-center gap-3'>
+							<Link
+								href={downloadsHref}
+								data-track='cta_click'
+								data-track-label='appstore_hero_download'
+								className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-11 items-center justify-center rounded-full px-6 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+							>
+								下载 Sealos
+							</Link>
+
+							{!isCircuitBroken && templateDeeplink && (
+								<a
+									href={templateDeeplink}
+									data-track='template_click'
+									data-template-slug={template.templateName}
+									data-track-label='appstore_hero_deeplink'
+									className='desktop-deeplink border-brand/40 text-brand hover:bg-blue-50/70 hidden h-11 items-center gap-1.5 rounded-full border bg-white px-5 text-sm font-medium transition-colors lg:inline-flex'
+								>
+									<span>已安装？直接打开 Sealos</span>
+									<Icon
+										src={ArrowUpRightIcon}
+										className='size-4'
+										aria-hidden
+									/>
+								</a>
+							)}
+
+							{isCircuitBroken && (
+								<Button
+									asChild
+									variant='outline'
+									size='lg'
+									className='rounded-full px-5'
+								>
+									<Link
+										href='/products/app-store'
+										data-track='cta_click'
+										data-track-label='appstore_hero_browse_alternatives'
+									>
+										<span>返回应用商店</span>
+									</Link>
+								</Button>
+							)}
+
 							<Button
 								asChild
 								variant='outline'
 								size='lg'
-								className='rounded-full px-6'
+								className='rounded-full px-5'
 							>
-								<Link
-									href='/products/app-store'
-									data-track='cta_click'
-									data-track-label='appstore_hero_browse_alternatives'
-								>
-									<span>浏览其他应用模板</span>
-								</Link>
+								<a href='#guide'>{isCircuitBroken ? '使用说明' : '部署指南'}</a>
 							</Button>
-						) : templateDeeplink ? (
-							<>
+
+							{template.github && (
 								<Button
 									asChild
+									variant='outline'
 									size='lg'
-									className='rounded-full px-6'
+									className='rounded-full px-5'
 								>
-									<SealosTemplateDeeplinkAnchor
-										deeplinkHref={templateDeeplink}
-										mobileHref={deployUrl}
-										data-track='template_click'
-										data-template-slug={template.templateName}
-										data-track-label='appstore_hero_deeplink'
+									<a
+										href={template.github}
+										target='_blank'
+										rel='noopener noreferrer'
 									>
-										<span>在 Sealos 中一键部署</span>
+										<span>GitHub</span>
 										<Icon
 											src={ArrowUpRightIcon}
 											className='size-4'
 											aria-hidden
 										/>
-									</SealosTemplateDeeplinkAnchor>
+									</a>
 								</Button>
+							)}
+
+							{showWebsite && (
 								<Button
 									asChild
 									variant='outline'
 									size='lg'
-									className='border-brand/40 text-brand hover:bg-blue-50/70 rounded-full bg-white px-5'
+									className='rounded-full px-5'
 								>
-									<Link
-										href={downloadsHref}
-										data-track='cta_click'
-										data-track-label='appstore_hero_download_guide'
+									<a
+										href={template.website}
+										target='_blank'
+										rel='noopener noreferrer'
 									>
-										<span>还没安装？立即下载 Sealos</span>
-									</Link>
+										<span>官网</span>
+										<Icon
+											src={ArrowUpRightIcon}
+											className='size-4'
+											aria-hidden
+										/>
+									</a>
 								</Button>
-							</>
-						) : (
-							<Button
-								asChild
-								size='lg'
-								className='rounded-full px-6'
-							>
-								<a
-									href={deployUrl}
-									target='_blank'
-									rel='noopener noreferrer'
-									data-track='template_click'
-									data-template-slug={template.templateName}
+							)}
+
+							{template.youtube && (
+								<Button
+									asChild
+									variant='outline'
+									size='lg'
+									className='rounded-full px-5'
 								>
-									<span>在 Sealos 一键部署</span>
-									<Icon
-										src={ArrowUpRightIcon}
-										className='size-4'
-										aria-hidden
-									/>
-								</a>
-							</Button>
-						)}
-
-						<Button
-							asChild
-							variant='outline'
-							size='lg'
-							className='rounded-full px-5'
-						>
-							<a href='#guide'>部署指南</a>
-						</Button>
-
-						{template.github && (
-							<Button
-								asChild
-								variant='outline'
-								size='lg'
-								className='rounded-full px-5'
-							>
-								<a
-									href={template.github}
-									target='_blank'
-									rel='noopener noreferrer'
-								>
-									<span>GitHub</span>
-									<Icon
-										src={ArrowUpRightIcon}
-										className='size-4'
-										aria-hidden
-									/>
-								</a>
-							</Button>
-						)}
-
-						{showWebsite && (
-							<Button
-								asChild
-								variant='outline'
-								size='lg'
-								className='rounded-full px-5'
-							>
-								<a
-									href={template.website}
-									target='_blank'
-									rel='noopener noreferrer'
-								>
-									<span>官网</span>
-									<Icon
-										src={ArrowUpRightIcon}
-										className='size-4'
-										aria-hidden
-									/>
-								</a>
-							</Button>
-						)}
-
-						{template.youtube && (
-							<Button
-								asChild
-								variant='outline'
-								size='lg'
-								className='rounded-full px-5'
-							>
-								<a
-									href={template.youtube}
-									target='_blank'
-									rel='noopener noreferrer'
-								>
-									<span>演示视频</span>
-									<Icon
-										src={ArrowUpRightIcon}
-										className='size-4'
-										aria-hidden
-									/>
-								</a>
-							</Button>
-						)}
-					</div>
-
-					{!isCircuitBroken && templateDeeplink && (
-						<p className='text-muted-foreground text-xs'>
-							已安装 Sealos 将直接打开部署计划页（不自动扣费）。
-						</p>
-					)}
-
-					{isCircuitBroken && (
-						<p className='text-muted-foreground text-xs sm:text-sm'>
-							当前模板维护中，建议优先前往应用商店选用同类模板，或下载 Sealos 一键部署其他开源应用。
-						</p>
-					)}
-
-					{directDownloads.length > 0 && (
-						<div className='border-border/80 flex flex-wrap items-center gap-2 rounded-xl border bg-white/90 px-4 py-3'>
-							<span className='text-muted-foreground text-xs font-medium sm:text-sm'>
-								直接下载 Sealos（首次下载登录并完成实名，赠 ¥10 余额）：
-							</span>
-							{directDownloads.map((item) => (
-								<a
-									key={item.key}
-									href={item.href}
-									download
-									data-desktop-download=''
-									className='border-border text-foreground hover:border-brand hover:text-brand inline-flex items-center rounded-full border bg-zinc-50 px-3.5 py-1.5 text-xs font-medium transition-colors sm:text-sm'
-								>
-									{item.label}
-								</a>
-							))}
+									<a
+										href={template.youtube}
+										target='_blank'
+										rel='noopener noreferrer'
+									>
+										<span>演示视频</span>
+										<Icon
+											src={ArrowUpRightIcon}
+											className='size-4'
+											aria-hidden
+										/>
+									</a>
+								</Button>
+							)}
 						</div>
-					)}
+
+						<p className='text-muted-foreground text-xs'>
+							首次下载登录并完成实名，赠 ¥10 余额
+							{!isCircuitBroken && templateDeeplink && (
+								<span className='hidden lg:inline'> · 已安装可直接打开部署计划页（不自动扣费）</span>
+							)}
+						</p>
+					</div>
 				</div>
 			</div>
 		</section>

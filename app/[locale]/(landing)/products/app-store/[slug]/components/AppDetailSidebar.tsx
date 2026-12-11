@@ -1,30 +1,21 @@
 import { ArrowUpRightIcon } from '@/assets/icons';
 import { APPSTORE_CATEGORY_LABELS } from '@/libs/appstore/constants';
 import type { AppStoreTemplate } from '@/libs/appstore/types';
-import { SealosTemplateDeeplinkAnchor } from '@/libs/components/SealosTemplateDeeplinkAnchor';
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
-import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 import { AppInputsTable } from './AppInputsTable';
 
 export function AppDetailSidebar({
 	template,
-	deployUrl,
-	downloads = {},
-	downloadsEnabled = true,
 	isCircuitBroken = false,
 }: {
 	template: AppStoreTemplate;
-	deployUrl: string;
-	downloads?: DesktopDownloads;
-	downloadsEnabled?: boolean;
 	isCircuitBroken?: boolean;
 }) {
 	const categoryLabel = APPSTORE_CATEGORY_LABELS[template.category];
 	const showWebsite = Boolean(template.website && template.website !== template.github);
-	const directDownloads = getDirectDesktopDownloadItems(downloads, downloadsEnabled);
 	const templateDeeplink = isCircuitBroken ? null : buildSealosTemplateDeeplink(template.templateName);
 	const downloadsHref = buildDownloadsHrefForIntercept(
 		`/products/app-store/${template.slug}`,
@@ -35,12 +26,12 @@ export function AppDetailSidebar({
 		<aside className='flex flex-col gap-5'>
 			<div className='border-border border-hairline rounded-xl border bg-zinc-50 p-5'>
 				<h2 className='text-foreground text-base font-semibold'>
-					{isCircuitBroken ? '使用 Sealos 部署开源应用' : `部署 ${template.title} 到 Sealos`}
+					{isCircuitBroken ? '模板维护说明' : `部署 ${template.title} 到 Sealos`}
 				</h2>
 				<p className='text-muted-foreground mt-2 text-sm leading-relaxed'>
 					{isCircuitBroken
-						? '当前模板维护中，建议前往应用商店选用同类模板，或下载 Sealos 一键启动其他项目。'
-						: '无需编写 Kubernetes YAML，系统自动拉起所需容器与依赖服务，并生成公网 HTTPS 访问入口。'}
+						? '当前模板维护中，暂不支持一键部署。您可前往应用商店按需搜索其他开源项目。'
+						: '无需编写 Kubernetes YAML，系统自动部署所需容器与依赖服务，并生成公网 HTTPS 访问入口。'}
 				</p>
 				{isCircuitBroken ? (
 					<Button
@@ -54,87 +45,41 @@ export function AppDetailSidebar({
 							data-track='cta_click'
 							data-track-label='appstore_sidebar_browse_alternatives'
 						>
-							<span>浏览其他应用模板</span>
+							<span>前往应用商店</span>
 						</Link>
 					</Button>
-				) : templateDeeplink ? (
+				) : (
 					<div className='mt-4 flex flex-col gap-2'>
-						<Button
-							asChild
-							size='lg'
-							className='w-full rounded-full'
+						<Link
+							href={downloadsHref}
+							data-track='cta_click'
+							data-track-label='appstore_sidebar_download'
+							className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-10 w-full items-center justify-center rounded-full px-4 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 						>
-							<SealosTemplateDeeplinkAnchor
-								deeplinkHref={templateDeeplink}
-								mobileHref={deployUrl}
+							下载 Sealos
+						</Link>
+						{templateDeeplink && (
+							<a
+								href={templateDeeplink}
 								data-track='template_click'
 								data-template-slug={template.templateName}
 								data-track-label='appstore_sidebar_deeplink'
+								className='desktop-deeplink border-brand/40 text-brand hover:bg-blue-50/70 hidden h-9 w-full items-center justify-center gap-1.5 rounded-full border bg-white px-4 text-xs font-medium transition-colors lg:inline-flex'
 							>
-								<span>在 Sealos 中一键部署</span>
+								<span>已安装？直接打开 Sealos</span>
 								<Icon
 									src={ArrowUpRightIcon}
-									className='size-4'
+									className='size-3.5'
 									aria-hidden
 								/>
-							</SealosTemplateDeeplinkAnchor>
-						</Button>
-						<Button
-							asChild
-							variant='outline'
-							size='sm'
-							className='border-brand/40 text-brand hover:bg-blue-50/70 w-full rounded-full bg-white'
-						>
-							<Link
-								href={downloadsHref}
-								data-track='cta_click'
-								data-track-label='appstore_sidebar_download_guide'
-							>
-								<span>还没安装？立即下载 Sealos</span>
-							</Link>
-						</Button>
-					</div>
-				) : (
-					<Button
-						asChild
-						size='lg'
-						className='mt-4 w-full rounded-full'
-					>
-						<a
-							href={deployUrl}
-							target='_blank'
-							rel='noopener noreferrer'
-							data-track='template_click'
-							data-template-slug={template.templateName}
-						>
-							<span>立即在 Sealos 部署</span>
-							<Icon
-								src={ArrowUpRightIcon}
-								className='size-4'
-								aria-hidden
-							/>
-						</a>
-					</Button>
-				)}
-				{directDownloads.length > 0 && (
-					<div className='border-border mt-4 flex flex-col gap-1.5 border-t pt-3.5'>
-						<p className='text-muted-foreground text-xs font-medium'>首次下载登录并完成实名，赠 ¥10 余额</p>
-						{directDownloads.map((item) => (
-							<a
-								key={item.key}
-								href={item.href}
-								download
-								data-desktop-download=''
-								className='border-border text-foreground hover:border-brand hover:text-brand inline-flex w-full items-center justify-center rounded-full border bg-white px-3 py-1.5 text-xs font-medium transition-colors'
-							>
-								{item.label}
 							</a>
-						))}
+						)}
+						<p className='text-muted-foreground mt-1 text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
 					</div>
 				)}
 			</div>
 
-			<AppInputsTable inputs={template.inputs} />
+			{!isCircuitBroken && <AppInputsTable inputs={template.inputs} />}
 
 			<div className='border-border border-hairline rounded-xl border bg-white p-5'>
 				<h2 className='text-foreground text-base font-semibold'>应用信息</h2>

@@ -3,23 +3,22 @@ import { Link } from '@/libs/i18n/navigation';
 import { TEMPLATE_CENTER_URL } from '@/libs/utils/console-links';
 import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 
-export function DocsConversionCta({ downloads, enabled }: { downloads: DesktopDownloads; enabled: boolean }) {
+export function DocsConversionCta(_props: { downloads?: DesktopDownloads; enabled?: boolean }) {
 	return (
 		<DesktopConversionCta
 			ariaLabel='开始使用 Sealos'
 			className='mt-12'
-			title='下载 Sealos Desktop，或一键部署开源应用模板'
+			title='下载 Sealos，或一键部署开源应用模板'
 			description={
 				<>
-					下载桌面端首登实名即赠 <strong className='text-foreground font-semibold'>¥10</strong>{' '}
-					永久体验金；也可直接在应用商店从 300+ 开源应用模板一键启动。
+					首次下载登录并完成实名，赠 <strong className='text-foreground font-semibold'>¥10</strong>{' '}
+					余额；也可直接在应用商店挑选开源应用模板一键启动。
 				</>
 			}
-			downloads={downloads}
-			enabled={enabled}
 			templateSlug='docs-bottom-cta'
+			downloadsHref='/downloads?from=/docs'
 			appStoreTrackLabel='docs_bottom_appstore'
-			appStoreButtonText='浏览 300+ 应用商店模板'
+			appStoreButtonText='浏览应用商店模板'
 		/>
 	);
 }

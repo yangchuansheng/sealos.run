@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 	const { locale } = await params;
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
 	const modelCount = getAiproxyModels().length;
-	const title = 'AI Proxy - 全球 AI 大模型统一接入平台，一键生成 API Key - Sealos';
-	const description = `Sealos AI Proxy 用一个 API Key 接入 ${modelCount} 款主流大模型，覆盖语言、语音、图片、视频等多模态能力。统一计费、按量付费，免去多平台密钥管理，快速集成到你的 AI 应用。`;
+	const title = 'AI Proxy - 国内多模型 AI API 统一接入平台 - Sealos';
+	const description = `Sealos AI Proxy 用一个 API Key 接入国内目录 ${modelCount} 款主流大模型，覆盖语言、语音、图片、视频等多模态能力。统一计费、按量付费，免去多平台密钥管理，快速集成到你的 AI 应用。`;
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -75,7 +75,7 @@ export default async function AiproxyPage() {
 				'@id': `${SITE_URL}${PAGE_PATH}#webpage`,
 				url: `${SITE_URL}${PAGE_PATH}`,
 				name: 'AI Proxy',
-				description: `Sealos AI Proxy 用一个 API Key 接入 ${modelCount} 款主流大模型，覆盖语言、语音、图片、视频等多模态能力。统一计费、按量付费，免去多平台密钥管理，快速集成到你的 AI 应用。`,
+				description: `Sealos AI Proxy 用一个 API Key 接入国内目录 ${modelCount} 款主流大模型，覆盖语言、语音、图片、视频等多模态能力。统一计费、按量付费，免去多平台密钥管理，快速集成到你的 AI 应用。`,
 				inLanguage: 'zh-CN',
 			},
 			{
@@ -85,7 +85,8 @@ export default async function AiproxyPage() {
 				applicationCategory: 'DeveloperApplication',
 				operatingSystem: 'Cloud',
 				url: `${SITE_URL}${PAGE_PATH}`,
-				description: '统一接入全球 AI 大模型的平台，支持 API Key 管理、OpenAI 协议兼容与多模型调用。',
+				description:
+					'统一接入国内主流 AI 大模型的 API 网关平台，支持 API Key 管理、OpenAI 协议兼容与多模型调用。',
 				offers: {
 					'@type': 'Offer',
 					price: '0',

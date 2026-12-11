@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { buildStaticRouteBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_URL } from '@/libs/seo/site';
-import { DATABASE_CREATE_URL } from '@/libs/utils/console-links';
 import { CapsSection } from './sections/CapsSection';
 import { CTASection } from './sections/CTASection';
 import { DatabasesSection } from './sections/DatabasesSection';
@@ -11,6 +10,7 @@ import { HeroSection } from './sections/HeroSection';
 
 const PAGE_PATH = '/products/database';
 const DATABASE_DOC_HREF = '/docs/getting-started/create-database';
+const DATABASE_DOWNLOADS_HREF = '/downloads?from=/products/database';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
@@ -133,11 +133,14 @@ export default async function DatabasePage() {
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
 			<section className='container mx-auto px-6 pt-16 pb-6'>
-				<HeroSection createHref={DATABASE_CREATE_URL} />
+				<HeroSection
+					downloadsHref={DATABASE_DOWNLOADS_HREF}
+					docHref={DATABASE_DOC_HREF}
+				/>
 			</section>
 
 			<section className='container mx-auto px-6 py-16'>
-				<DatabasesSection createHref={DATABASE_CREATE_URL} />
+				<DatabasesSection downloadsHref={DATABASE_DOWNLOADS_HREF} />
 			</section>
 
 			<section className='container mx-auto px-6 py-16'>
@@ -151,7 +154,7 @@ export default async function DatabasePage() {
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>
 				<div className='container mx-auto px-6 lg:px-20'>
 					<CTASection
-						createHref={DATABASE_CREATE_URL}
+						downloadsHref={DATABASE_DOWNLOADS_HREF}
 						docHref={DATABASE_DOC_HREF}
 					/>
 				</div>

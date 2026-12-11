@@ -678,6 +678,8 @@ test('download pages remain ordinary installer anchors when acquisition UI and h
 			useState: (value) => [value, () => {}],
 			useRef: (current) => ({ current }),
 			useEffect: () => {},
+			useCallback: (fn) => fn,
+			useId: () => 'mac-menu-test-id',
 		};
 		const stub = new Proxy(
 			{},
@@ -2978,4 +2980,327 @@ test('downloads funnel entry points, layout mount order, and installer anchors k
 		'SSR changelog links must stay clean without ?from=',
 	);
 	assert.ok(modalSource.includes("data-track-label='desktop_modal_web_continue'"));
+});
+
+test('PR-B behavioral: DownloadButtons Mac menu supports hover -> first click stays open -> second click closes -> Escape closes with focus restore', async () => {
+	const downloads = {
+		macArm64: 'https://installer.example/sealos-arm64.dmg',
+		macX64: 'https://installer.example/sealos-x64.dmg',
+		windows: 'https://installer.example/sealos.exe',
+	};
+	const states = [];
+	const refs = [];
+	let stateCursor = 0;
+	let refCursor = 0;
+	let triggerFocused = false;
+	const triggerEl = {
+		focus: () => {
+			triggerFocused = true;
+		},
+	};
+	const react = {
+		useState: (initial) => {
+			const idx = stateCursor++;
+			if (!(idx in states)) {
+				states[idx] = typeof initial === 'function' ? initial() : initial;
+			}
+			const setState = (next) => {
+				states[idx] = typeof next === 'function' ? next(states[idx]) : next;
+			};
+			return [states[idx], setState];
+		},
+		useRef: (initial) => {
+			const idx = refCursor++;
+			if (!(idx in refs)) {
+				refs[idx] = { current: initial };
+			}
+			return refs[idx];
+		},
+		useEffect: () => {},
+		useCallback: (fn) => fn,
+		useId: () => 'mac-menu-behavioral-id',
+	};
+	const jsx = (type, props) => ({ type, props });
+	const stub = new Proxy({}, { get: (_target, key) => String(key) });
+	const exports = {};
+	const source = await readFile('app/[locale]/(landing)/downloads/components/DownloadButtons.tsx', 'utf8');
+	vm.runInNewContext(
+		ts.transpileModule(source, {
+			compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+		}).outputText,
+		{
+			exports,
+			require: (name) =>
+				name === 'react'
+					? { default: react, ...react }
+					: name === 'react/jsx-runtime'
+						? { jsx, jsxs: jsx, Fragment: 'Fragment' }
+						: stub,
+			requestAnimationFrame: (cb) => cb(),
+			setTimeout,
+			clearTimeout,
+			document: { activeElement: null },
+			HTMLAnchorElement: class {},
+		},
+	);
+
+	const renderTree = () => {
+		stateCursor = 0;
+		refCursor = 0;
+		return exports.DownloadButtons({ downloads, enabled: true });
+	};
+	const findNode = (node, pred) => {
+		if (!node || typeof node !== 'object') return null;
+		if (pred(node)) return node;
+		for (const child of [node.props?.children].flat(Infinity)) {
+			const hit = findNode(child, pred);
+			if (hit) return hit;
+		}
+		return null;
+	};
+
+	let tree = renderTree();
+	let trigger = findNode(tree, (n) => n.type === 'button' && n.props?.['aria-haspopup'] === 'menu');
+	assert.ok(trigger, 'Mac trigger button must exist');
+	assert.equal(trigger.props['aria-expanded'], false, 'menu starts closed');
+	// Wire triggerRef so Escape restores focus
+	if (trigger.props.ref) trigger.props.ref.current = triggerEl;
+
+	// 1. Hover opens the menu
+	trigger.props.onPointerEnter({ pointerType: 'mouse' });
+	tree = renderTree();
+	trigger = findNode(tree, (n) => n.type === 'button' && n.props?.['aria-haspopup'] === 'menu');
+	assert.equal(trigger.props['aria-expanded'], true, 'mouse hover must open menu');
+
+	// 2. First click after hover keeps menu open (does NOT flicker shut)
+	trigger.props.onClick();
+	tree = renderTree();
+	trigger = findNode(tree, (n) => n.type === 'button' && n.props?.['aria-haspopup'] === 'menu');
+	assert.equal(trigger.props['aria-expanded'], true, 'first click after hover must keep menu open');
+
+	// 3. Second click closes the menu
+	trigger.props.onClick();
+	tree = renderTree();
+	trigger = findNode(tree, (n) => n.type === 'button' && n.props?.['aria-haspopup'] === 'menu');
+	assert.equal(trigger.props['aria-expanded'], false, 'second click must close menu');
+
+	// 4. ArrowDown opens menu, then Escape closes it and restores trigger focus
+	trigger.props.onKeyDown({ key: 'ArrowDown', preventDefault() {} });
+	tree = renderTree();
+	let menu = findNode(tree, (n) => n.props?.role === 'menu');
+	assert.equal(menu.props['aria-hidden'], false, 'ArrowDown must open menu');
+
+	triggerFocused = false;
+	menu.props.onKeyDown({ key: 'Escape', preventDefault() {} });
+	tree = renderTree();
+	trigger = findNode(tree, (n) => n.type === 'button' && n.props?.['aria-haspopup'] === 'menu');
+	assert.equal(trigger.props['aria-expanded'], false, 'Escape must close menu');
+	assert.equal(triggerFocused, true, 'Escape must restore focus to Mac trigger button');
+});
+
+test('PR-B behavioral: DownloadsPlatformCards renders mobile guide with zero .dmg/.exe links for iOS/Android UAs and exact notice for invalid/prototype ?template=', async () => {
+	const releaseInfo = {
+		version: '0.10.12',
+		releaseDate: '2026-12-10T00:00:00Z',
+		downloads: {
+			macArm64: 'https://download.sealos.run/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg',
+			macX64: 'https://download.sealos.run/releases/0.10.12/Sealos-0.10.12-mac-x64.dmg',
+			windows: 'https://download.sealos.run/releases/0.10.12/Sealos-0.10.12-win-x64.exe',
+		},
+		assets: {
+			macArm64: {
+				key: 'macArm64',
+				url: 'https://download.sealos.run/releases/0.10.12/Sealos-0.10.12-mac-arm64.dmg',
+				fileName: 'Sealos-0.10.12-mac-arm64.dmg',
+				sha512: 'arm-sha',
+			},
+			macX64: {
+				key: 'macX64',
+				url: 'https://download.sealos.run/releases/0.10.12/Sealos-0.10.12-mac-x64.dmg',
+				fileName: 'Sealos-0.10.12-mac-x64.dmg',
+				sha512: 'x64-sha',
+			},
+			windows: {
+				key: 'windows',
+				url: 'https://download.sealos.run/releases/0.10.12/Sealos-0.10.12-win-x64.exe',
+				fileName: 'Sealos-0.10.12-win-x64.exe',
+				sha512: 'win-sha',
+			},
+		},
+	};
+
+	const deeplinkSource = await readFile('libs/utils/sealos-deeplink.ts', 'utf8');
+	const consoleLinksSource = await readFile('libs/utils/console-links.ts', 'utf8');
+	const handoffSource = await readFile('libs/utils/acquisition-handoff.ts', 'utf8');
+	const cardsSource = await readFile(
+		'app/[locale]/(landing)/downloads/components/DownloadsPlatformCards.tsx',
+		'utf8',
+	);
+
+	const runCardsScenario = ({ userAgent, platform, maxTouchPoints, search }) => {
+		const states = [];
+		const refs = [];
+		const effects = [];
+		let stateCursor = 0;
+		let refCursor = 0;
+		const react = {
+			Suspense: ({ children }) => children,
+			useState: (initial) => {
+				const idx = stateCursor++;
+				if (!(idx in states)) {
+					states[idx] = typeof initial === 'function' ? initial() : initial;
+				}
+				const setState = (next) => {
+					states[idx] = typeof next === 'function' ? next(states[idx]) : next;
+				};
+				return [states[idx], setState];
+			},
+			useRef: (initial) => {
+				const idx = refCursor++;
+				if (!(idx in refs)) refs[idx] = { current: initial };
+				return refs[idx];
+			},
+			useEffect: (fn) => {
+				effects.push(fn);
+			},
+			useCallback: (fn) => fn,
+			useId: () => 'downloads-behavioral-id',
+		};
+		const jsx = (type, props) => ({ type, props });
+		const moduleCache = new Map();
+		const loadTs = (key, src, extraRequire) => {
+			if (moduleCache.has(key)) return moduleCache.get(key);
+			const mod = { exports: {} };
+			moduleCache.set(key, mod.exports);
+			vm.runInNewContext(
+				ts.transpileModule(src, {
+					compilerOptions: {
+						module: ts.ModuleKind.CommonJS,
+						jsx: ts.JsxEmit.ReactJSX,
+						esModuleInterop: true,
+					},
+				}).outputText,
+				{
+					exports: mod.exports,
+					module: mod,
+					require: extraRequire,
+					navigator: { userAgent, platform, maxTouchPoints },
+					URL,
+					URLSearchParams,
+					setTimeout,
+					clearTimeout,
+					Object,
+				},
+			);
+			return mod.exports;
+		};
+		const stub = new Proxy(
+			{
+				cn: (...xs) => xs.filter(Boolean).join(' '),
+				formatReleaseDateZh: () => '2026-12-10',
+				dispatchAcquisitionEvent: () => {},
+				Link: (props) => jsx('a', props),
+				Icon: () => null,
+				useSearchParams: () => new URLSearchParams(search),
+			},
+			{ get: (target, key) => (key in target ? target[key] : String(key)) },
+		);
+		const requireFn = (name) => {
+			if (name === 'react') return { default: react, ...react };
+			if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
+			if (name === 'next/navigation') return { useSearchParams: () => new URLSearchParams(search) };
+			if (name.endsWith('sealos-deeplink')) return loadTs('deeplink', deeplinkSource, requireFn);
+			if (name.endsWith('console-links')) return loadTs('console-links', consoleLinksSource, requireFn);
+			if (name.endsWith('acquisition-handoff')) return loadTs('handoff', handoffSource, requireFn);
+			return stub;
+		};
+
+		const mod = loadTs('cards', cardsSource, requireFn);
+		const renderOnce = () => {
+			stateCursor = 0;
+			refCursor = 0;
+			effects.length = 0;
+			const expand = (node) => {
+				if (!node || typeof node !== 'object') return node;
+				if (typeof node.type === 'function') {
+					return expand(node.type(node.props || {}));
+				}
+				const children = [node.props?.children].flat(Infinity).map(expand);
+				return { ...node, props: { ...node.props, children } };
+			};
+			return expand(
+				mod.DownloadsPlatformCards({
+					releaseInfo,
+					enabled: true,
+					h1: '下载 Sealos',
+					lead: 'lead',
+					templateTitles: { dify: 'Dify' },
+				}),
+			);
+		};
+
+		// Initial render + run hydration effects + re-render
+		renderOnce();
+		for (const fn of [...effects]) fn();
+		const hydratedTree = renderOnce();
+
+		const anchors = [];
+		const texts = [];
+		const collect = (node) => {
+			if (typeof node === 'string' || typeof node === 'number') {
+				texts.push(String(node));
+				return;
+			}
+			if (!node || typeof node !== 'object') return;
+			if (node.type === 'a' && node.props?.href) anchors.push(String(node.props.href));
+			for (const child of [node.props?.children].flat(Infinity)) collect(child);
+		};
+		collect(hydratedTree);
+		return { anchors, text: texts.join(' ') };
+	};
+
+	// 1. iPhone Safari UA & Android Chrome UA: zero .dmg/.exe anchors anywhere in Hero or Matrix
+	for (const mobileUa of [
+		{
+			label: 'iPhone Safari',
+			userAgent:
+				'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1',
+			platform: 'iPhone',
+			maxTouchPoints: 5,
+		},
+		{
+			label: 'Android Chrome',
+			userAgent:
+				'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36',
+			platform: 'Linux armv81',
+			maxTouchPoints: 5,
+		},
+	]) {
+		const res = runCardsScenario({ ...mobileUa, search: '' });
+		assert.ok(res.text.includes('请在电脑上下载并安装 Sealos'), `${mobileUa.label} must render mobile-only guide`);
+		assert.equal(
+			res.anchors.some((href) => /\.(dmg|exe)$/i.test(href)),
+			false,
+			`${mobileUa.label} must contain ZERO .dmg/.exe anchors in Hero or Matrix (found: ${res.anchors.join(', ')})`,
+		);
+	}
+
+	// 2. Unknown and Object.prototype ?template= values render exact neutral notice instead of crashing or emitting deep links
+	for (const badQuery of ['template=does-not-exist', 'template=maibot', 'template=constructor']) {
+		const res = runCardsScenario({
+			userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+			platform: 'MacIntel',
+			maxTouchPoints: 0,
+			search: badQuery,
+		});
+		assert.ok(
+			res.text.includes('未找到对应模板，可下载 Sealos 后在应用商店搜索'),
+			`?${badQuery} must render exact Boundary 3 invalid-template notice`,
+		);
+		assert.equal(
+			res.anchors.some((href) => href.startsWith('sealos://')),
+			false,
+			`?${badQuery} must never render a sealos:// template deeplink`,
+		);
+	}
 });

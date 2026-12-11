@@ -1,12 +1,24 @@
+import { getAiproxyModels } from '@/libs/aiproxy/utils';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/libs/components/ui/accordion';
+
+const AIPROXY_MODEL_COUNT = getAiproxyModels().length;
 
 export const faqs = [
 	{
-		question: '是否支持 Claude Code / GPT?',
-		answer: '是，全模型支持 claude-opus-4.8、gpt-5.5等，受区域影响，国外模型请访问 Sealos.io。',
+		question: '目前支持哪些主流模型？是否包含海外模型？',
+		answer: `国内站 AI Proxy 已收录 ${AIPROXY_MODEL_COUNT} 款主流模型，包括 deepseek-v3.2、deepseek-reasoner、qwen3-max、qwen3-coder-plus、kimi-k2.5、glm-4.5-air、Doubao-1.5-pro-32k、MiniMax-M2.1 等多模态模型，完整清单可在上方模型广场查看。受区域合规要求影响，Claude、GPT 等海外模型请访问 Sealos.io。`,
 		answerContent: (
 			<>
-				是，全模型支持 claude-opus-4.8、gpt-5.5等，受区域影响，国外模型请访问{' '}
+				国内站 AI Proxy 已收录 {AIPROXY_MODEL_COUNT} 款主流模型，包括{' '}
+				<code className='font-mono text-xs'>deepseek-v3.2</code>、
+				<code className='font-mono text-xs'>deepseek-reasoner</code>、
+				<code className='font-mono text-xs'>qwen3-max</code>、
+				<code className='font-mono text-xs'>qwen3-coder-plus</code>、
+				<code className='font-mono text-xs'>kimi-k2.5</code>、
+				<code className='font-mono text-xs'>glm-4.5-air</code>、
+				<code className='font-mono text-xs'>Doubao-1.5-pro-32k</code> 与{' '}
+				<code className='font-mono text-xs'>MiniMax-M2.1</code>{' '}
+				等多模态模型，完整清单可在上方模型广场查看。受区域合规要求影响，Claude、GPT 等海外模型请访问{' '}
 				<a
 					href='https://sealos.io'
 					target='_blank'
@@ -21,15 +33,15 @@ export const faqs = [
 	},
 	{
 		question: '如何接入？需要修改现有代码吗？',
-		answer: '完全兼容 OpenAI 接口标准。 您只需将现有代码或客户端（如 LangChain、NextChat）中的 BASE_URL 替换为 Sealos 的接口地址，并填入 Sealos API Key 即可，0 代码改动 实现无缝迁移。',
+		answer: '完全兼容 OpenAI 接口标准。您只需将现有代码或客户端（如 LangChain、NextChat）中的 BASE_URL 替换为 Sealos 的接口地址，并填入 Sealos API Key 即可零代码改动完成迁移。',
 	},
 	{
 		question: '国内网络能直接访问吗？',
-		answer: '支持国内直连，无需魔法。 Sealos AI Proxy 在全球多地部署了加速节点，自动优化路由。无论您身在何处，都能享受低延迟、高稳定的 API 调用体验，彻底解决 Connection Timed Out 问题。',
+		answer: '支持国内直连，无需额外配置代理。Sealos AI Proxy 在国内多区域部署接入节点并自动优化路由，保障低延迟与高稳定的 API 调用体验。',
 	},
 	{
 		question: '并发量有限制吗？适合生产环境吗？',
-		answer: '企业级高并发支持，官方API,无论是个人调试还是企业级大规模生产环境，都能保证极高的可用性与吞吐量。',
+		answer: '支持生产级高并发调用，按实际 Token 用量统一计费与监控，无论是个人调试还是企业生产环境均可稳定接入。',
 	},
 ];
 

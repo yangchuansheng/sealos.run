@@ -15,6 +15,7 @@ import {
 	ToolIcon,
 	TrendingDownIcon,
 } from '@/assets/icons';
+import { getAppStoreTemplates } from '@/libs/appstore/utils';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
@@ -56,6 +57,7 @@ function SectionTitle({ title, children }: { title: React.ReactNode; children?: 
 
 export async function DownloadContent() {
 	const downloads = appDownloadsEnabled ? await getDesktopDownloads() : {};
+	const appStoreCount = getAppStoreTemplates('zh').length;
 	const valueIcons = [CheckOverFrameIcon, TrendingDownIcon, PricetagIcon, FramedClockIcon, FramedPrivateIcon];
 	const specialistIcons = [AppLaunchpadIcon, ToolIcon, MonitorIcon];
 	return (
@@ -258,10 +260,19 @@ export async function DownloadContent() {
 								<p>{item.description}</p>
 								{'detail' in item && <p>{item.detail}</p>}
 								{index === 0 && (
-									<DownloadButtons
-										downloads={downloads}
-										enabled={appDownloadsEnabled}
-									/>
+									<div className='mt-2 flex flex-col items-start gap-2'>
+										<Link
+											href='/downloads'
+											data-track='cta_click'
+											data-track-label='home_workflow_downloads'
+											className={styles['heroPrimaryDownload']}
+										>
+											下载 Sealos
+										</Link>
+										<p className='text-muted-foreground text-xs'>
+											首次下载登录并完成实名，赠 ¥10 余额
+										</p>
+									</div>
 								)}
 							</div>
 							<WorkflowDiagram
@@ -399,11 +410,17 @@ export async function DownloadContent() {
 				<SectionTitle title='你的下一个业务，一句话上线'>
 					下载 Sealos，让 Agent 负责上线与运维，你专注业务本身。
 				</SectionTitle>
-				<DownloadButtons
-					downloads={downloads}
-					enabled={appDownloadsEnabled}
-					showReward
-				/>
+				<div className='relative z-10 flex flex-col items-center gap-2.5'>
+					<Link
+						href='/downloads'
+						data-track='cta_click'
+						data-track-label='home_final_downloads'
+						className={styles['heroPrimaryDownload']}
+					>
+						下载 Sealos
+					</Link>
+					<p className='text-muted-foreground text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
+				</div>
 			</section>
 
 			<section className={cn(styles['section'], styles['container'])}>
@@ -431,7 +448,7 @@ export async function DownloadContent() {
 						},
 						{
 							tag: '开源模板',
-							title: '应用商店 300+ 项目一键部署',
+							title: `应用商店 ${appStoreCount} 款项目一键部署`,
 							summary: '覆盖 AI、数据库、自动化与开发工具，免写 YAML 几分钟上线。',
 							href: '/products/app-store',
 						},

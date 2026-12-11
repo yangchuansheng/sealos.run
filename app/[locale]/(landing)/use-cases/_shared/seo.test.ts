@@ -426,8 +426,9 @@ test('existing 4 ad landing pages implement hero refinements, SSOT pricing, and 
 	assert.equal(launchpadHeroSource.includes('5.95'), false, 'launchpad HeroSection must not hardcode 5.95');
 	assert.equal(launchpadHeroSource.includes('10.99'), false, 'launchpad HeroSection must not hardcode 10.99');
 	assert.ok(launchpadHeroSource.includes('/docs/getting-started/deploy-docker-image'));
+	assert.ok(launchpadHeroSource.includes('/downloads?from=/products/launchpad'));
 	assert.ok(launchpadHeroSource.includes("data-track='cta_click'"));
-	assert.ok(launchpadHeroSource.includes("data-track-label='launchpad_create'"));
+	assert.ok(launchpadHeroSource.includes("data-track-label='launchpad_hero_download'"));
 	assert.ok(launchpadHeroSource.includes("data-track-label='launchpad_guide'"));
 
 	const launchpadPageSource = await fs.readFile(
@@ -468,8 +469,9 @@ test('existing 4 ad landing pages implement hero refinements, SSOT pricing, and 
 		path.join(repoRoot, 'app/[locale]/(landing)/products/launchpad/sections/CTASection.tsx'),
 		'utf8',
 	);
+	assert.ok(launchpadCtaSource.includes('/downloads?from=/products/launchpad'));
 	assert.ok(launchpadCtaSource.includes("data-track='cta_click'"));
-	assert.ok(launchpadCtaSource.includes("data-track-label='launchpad_create'"));
+	assert.ok(launchpadCtaSource.includes("data-track-label='launchpad_bottom_download'"));
 	assert.ok(launchpadCtaSource.includes("data-track-label='launchpad_docs'"));
 
 	const appDetailHeroSource = await fs.readFile(

@@ -267,7 +267,7 @@ export function AppStoreSearchExperience({
 			<React.Suspense fallback={null}>
 				<AppStoreUrlQuerySync onUrlQueryChange={handleUrlQueryChange} />
 			</React.Suspense>
-			<section className='relative w-full overflow-hidden pt-64 pb-6'>
+			<section className='relative w-full overflow-hidden pt-20 pb-8 sm:pt-24'>
 				<div className='pointer-events-none absolute inset-x-0 top-0 -z-10 select-none'>
 					<Image
 						src={HeroBgImage}
@@ -280,6 +280,7 @@ export function AppStoreSearchExperience({
 				<div className='container mx-auto px-6'>
 					<HeroSection
 						query={query}
+						totalCount={totalCount}
 						onQueryChange={handleQueryChange}
 						onQueryFocus={ensureFullCatalog}
 						onSearch={handleSearch}
@@ -287,7 +288,7 @@ export function AppStoreSearchExperience({
 				</div>
 			</section>
 
-			<section className='container mx-auto px-6 py-16 pt-36'>
+			<section className='container mx-auto px-6 py-12 pt-10'>
 				<div
 					id='templates'
 					className='flex w-full flex-col items-center gap-12'

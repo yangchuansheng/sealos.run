@@ -1,5 +1,4 @@
 import { ArrowUpRightIcon } from '@/assets/icons';
-import { SealosTemplateDeeplinkAnchor } from '@/libs/components/SealosTemplateDeeplinkAnchor';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import type { BlogConversionTarget } from '@/libs/utils/console-links';
@@ -12,8 +11,8 @@ function resolveBlogConversionLinks(target: BlogConversionTarget, sourcePath?: s
 	const templateDeeplink = target.templateName ? buildSealosTemplateDeeplink(target.templateName) : null;
 	const downloadsHref = buildDownloadsHrefForIntercept(sourcePath, target.templateName ?? null);
 	const deeplinkLabel = target.templateLabel
-		? `在 Sealos 中一键部署 ${target.templateLabel}`
-		: '在 Sealos 中一键部署';
+		? `已安装？直接打开 ${target.templateLabel} 部署页`
+		: '已安装？直接打开 Sealos';
 	return { templateDeeplink, downloadsHref, deeplinkLabel };
 }
 
@@ -43,41 +42,29 @@ export function BlogTopActionBar({
 				</div>
 
 				<div className='flex flex-wrap items-center gap-2.5'>
-					{templateDeeplink ? (
-						<>
-							<SealosTemplateDeeplinkAnchor
-								deeplinkHref={templateDeeplink}
-								mobileHref={target.deployUrl}
-								data-track='template_click'
-								data-template-slug={target.trackTemplateSlug}
-								data-track-label='blog_top_deeplink'
-								className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
-							>
-								<span>{deeplinkLabel}</span>
-								<Icon
-									src={ArrowUpRightIcon}
-									className='size-3.5 shrink-0'
-									aria-hidden
-								/>
-							</SealosTemplateDeeplinkAnchor>
-							<Link
-								href={downloadsHref}
-								data-track='cta_click'
-								data-track-label='blog_top_download_guide'
-								className='border-brand/40 text-brand hover:bg-blue-50/70 inline-flex items-center rounded-full border bg-white px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm'
-							>
-								还没安装？立即下载 Sealos
-							</Link>
-						</>
-					) : (
-						<Link
-							href={downloadsHref}
-							data-track='cta_click'
-							data-track-label='blog_top_download'
-							className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
+					<Link
+						href={downloadsHref}
+						data-track='cta_click'
+						data-track-label='blog_top_download'
+						className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
+					>
+						<span>下载 Sealos</span>
+					</Link>
+					{templateDeeplink && (
+						<a
+							href={templateDeeplink}
+							data-track='template_click'
+							data-template-slug={target.trackTemplateSlug}
+							data-track-label='blog_top_deeplink'
+							className='desktop-deeplink border-brand/40 text-brand hover:bg-blue-50/70 hidden items-center gap-1.5 rounded-full border bg-white px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm lg:inline-flex'
 						>
-							<span>下载 Sealos</span>
-						</Link>
+							<span>{deeplinkLabel}</span>
+							<Icon
+								src={ArrowUpRightIcon}
+								className='size-3.5 shrink-0'
+								aria-hidden
+							/>
+						</a>
 					)}
 
 					{enabled && directLinks.length > 0 && (
@@ -130,41 +117,29 @@ export function BlogSidebarConversionCard({
 			<p className='text-muted-foreground mt-1.5 text-xs leading-relaxed'>{target.summary}</p>
 
 			<div className='mt-3.5 flex flex-col gap-2'>
-				{templateDeeplink ? (
-					<>
-						<SealosTemplateDeeplinkAnchor
-							deeplinkHref={templateDeeplink}
-							mobileHref={target.deployUrl}
-							data-track='template_click'
-							data-template-slug={target.trackTemplateSlug}
-							data-track-label='blog_sidebar_deeplink'
-							className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white transition-colors'
-						>
-							<span>{deeplinkLabel}</span>
-							<Icon
-								src={ArrowUpRightIcon}
-								className='size-3.5 shrink-0'
-								aria-hidden
-							/>
-						</SealosTemplateDeeplinkAnchor>
-						<Link
-							href={downloadsHref}
-							data-track='cta_click'
-							data-track-label='blog_sidebar_download_guide'
-							className='border-brand/40 text-brand hover:bg-blue-50/70 inline-flex w-full items-center justify-center rounded-full border bg-white px-3.5 py-1.5 text-xs font-medium transition-colors'
-						>
-							还没安装？立即下载 Sealos
-						</Link>
-					</>
-				) : (
-					<Link
-						href={downloadsHref}
-						data-track='cta_click'
-						data-track-label='blog_sidebar_download'
-						className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white transition-colors'
+				<Link
+					href={downloadsHref}
+					data-track='cta_click'
+					data-track-label='blog_sidebar_download'
+					className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white transition-colors'
+				>
+					<span>下载 Sealos</span>
+				</Link>
+				{templateDeeplink && (
+					<a
+						href={templateDeeplink}
+						data-track='template_click'
+						data-template-slug={target.trackTemplateSlug}
+						data-track-label='blog_sidebar_deeplink'
+						className='desktop-deeplink border-brand/40 text-brand hover:bg-blue-50/70 hidden w-full items-center justify-center gap-1.5 rounded-full border bg-white px-3.5 py-1.5 text-xs font-medium transition-colors lg:inline-flex'
 					>
-						<span>下载 Sealos</span>
-					</Link>
+						<span>{deeplinkLabel}</span>
+						<Icon
+							src={ArrowUpRightIcon}
+							className='size-3.5 shrink-0'
+							aria-hidden
+						/>
+					</a>
 				)}
 
 				{enabled &&

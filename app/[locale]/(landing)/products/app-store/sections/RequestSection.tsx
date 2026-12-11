@@ -11,15 +11,15 @@ const TemplateRequestFormInputSchema = z.object({
 	repoUrl: z
 		.string()
 		.trim()
-		.min(1, '请输入 GitHub 仓库地址')
-		.url('请输入有效的 GitHub 仓库地址')
+		.min(1, '请输入完整的 GitHub 仓库链接，例如 https://github.com/owner/repo')
+		.url('请输入完整的 GitHub 仓库链接，例如 https://github.com/owner/repo')
 		.refine((value) => {
 			try {
 				return new URL(value).hostname === 'github.com';
 			} catch {
 				return false;
 			}
-		}, '请输入有效的 GitHub 仓库地址'),
+		}, '请输入有效的 GitHub 仓库链接，例如 https://github.com/owner/repo'),
 });
 
 const TemplateRequestFormSchema = z.object({
@@ -96,7 +96,7 @@ export function RequestSection({ templateRequestFormConfig }: RequestSectionProp
 
 			if (!templateRequestFormConfig.endpoint) {
 				setErrors({
-					form: '表单提交地址未配置，请先在 site config 中补充 endpoint。',
+					form: '当前暂未开启自助提交，请稍后再试或联系客服协助收录。',
 				});
 				return;
 			}
@@ -105,7 +105,7 @@ export function RequestSection({ templateRequestFormConfig }: RequestSectionProp
 			const parsedRequest = SubmitTemplateRequestFormRequestSchema.safeParse(requestBody);
 
 			if (!parsedRequest.success) {
-				setErrors({ form: '表单配置异常，请稍后重试。' });
+				setErrors({ form: '提交参数校验失败，请检查仓库链接格式后重试。' });
 				return;
 			}
 
@@ -121,16 +121,9 @@ export function RequestSection({ templateRequestFormConfig }: RequestSectionProp
 					body: JSON.stringify(parsedRequest.data),
 				});
 
-				const responseData = (await response.json().catch(() => null)) as {
-					error?: {
-						code?: string;
-						message?: string;
-					};
-				} | null;
-
 				if (!response.ok) {
 					setErrors({
-						form: responseData?.error?.message ?? '提交失败，请检查表单内容后重试。',
+						form: '提交未能完成，请检查网络或稍后再试。',
 					});
 					return;
 				}
@@ -202,7 +195,7 @@ export function RequestSection({ templateRequestFormConfig }: RequestSectionProp
 					<div className='bg-muted flex w-full flex-col gap-3 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pr-2 sm:pl-5'>
 						<Input
 							className='min-w-0 flex-1 border-0 bg-transparent px-0 py-0 text-base shadow-none focus-visible:border-transparent focus-visible:ring-0'
-							placeholder='输入 GitHub 仓库地址'
+							placeholder='输入 GitHub 仓库地址，例如 https://github.com/owner/repo'
 							name='repoUrl'
 							aria-label='输入 GitHub 仓库地址'
 							aria-invalid={Boolean(errors.repoUrl)}
@@ -230,7 +223,7 @@ export function RequestSection({ templateRequestFormConfig }: RequestSectionProp
 			<div className='flex flex-wrap items-center justify-center gap-8'>
 				<FeaturePill
 					icon={CheckOverFrameIcon}
-					text='自动生成部署模版'
+					text='自动生成部署模板'
 				/>
 				<FeaturePill
 					icon={LightningOverFrameIcon}

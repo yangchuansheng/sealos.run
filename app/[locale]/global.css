@@ -188,3 +188,9 @@
 		padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 	}
 }
+
+@media (hover: none), (pointer: coarse) {
+	a.desktop-deeplink {
+		display: none;
+	}
+}

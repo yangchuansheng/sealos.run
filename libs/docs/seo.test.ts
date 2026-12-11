@@ -126,14 +126,19 @@ test('fumadocs i18n sets hideLocale default-locale, docs page renders JSON-LD, a
 	);
 	const consoleLinks = await fs.readFile(path.join(repoRoot, 'libs/utils/console-links.ts'), 'utf8');
 	assert.ok(docsCta.includes('<DesktopConversionCta'), 'DocsConversionCta must render shared DesktopConversionCta');
-	assert.ok(
+	assert.equal(
 		sharedConversionCta.includes('<DownloadButtons'),
-		'DesktopConversionCta must render direct desktop DownloadButtons',
+		false,
+		'DesktopConversionCta must route to /downloads instead of rendering inline DownloadButtons',
 	);
 	assert.ok(
-		consoleLinks.includes('https://cloud.sealos.run/?openapp=system-template') &&
-			sharedConversionCta.includes('TEMPLATE_CENTER_URL'),
-		'DocsConversionCta must expose direct template center deployment CTA',
+		sharedConversionCta.includes("downloadsHref = '/downloads'") &&
+			sharedConversionCta.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'DesktopConversionCta must link to /downloads with unified ¥10 reward copy',
+	);
+	assert.ok(
+		consoleLinks.includes('https://cloud.sealos.run/?openapp=system-template'),
+		'libs/utils/console-links.ts must preserve frozen TEMPLATE_CENTER_URL',
 	);
 	assert.ok(
 		sharedConversionCta.includes("href='/products/app-store'"),
@@ -141,7 +146,7 @@ test('fumadocs i18n sets hideLocale default-locale, docs page renders JSON-LD, a
 	);
 	assert.ok(
 		sharedConversionCta.includes("data-track='template_click'") && docsCta.includes("data-track='template_click'"),
-		'DocsConversionCta must emit template_click tracking',
+		'DocsConversionCta and DesktopConversionCta must preserve template_click tracking',
 	);
 	assert.ok(docsCta.includes('download'), 'DocsTocCta must expose direct a[download] installer links');
 });
