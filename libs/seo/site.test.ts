@@ -1503,6 +1503,11 @@ test('PR-D download-first brand, invite, changelog, about-us, and legal contract
 			changelogView.includes('active:bg-black'),
 		'/changelog primary download buttons must use the black primary color system',
 	);
+	assert.equal(
+		changelogView.includes('hover:bg-zinc-800'),
+		false,
+		'/changelog must not contain an invalid hover color class',
+	);
 	assert.ok(
 		changelogView.includes("'/downloads?from=/changelog'") &&
 			changelogView.includes('/downloads?from=/changelog/page/') &&

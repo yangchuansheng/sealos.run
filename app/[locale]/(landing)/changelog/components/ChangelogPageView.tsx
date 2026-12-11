@@ -147,7 +147,7 @@ export function ChangelogPageView({
 								className={cn(
 									'rounded-full px-2.5 py-1 font-mono text-[12px] tabular-nums transition-colors',
 									release.isLatest
-										? 'bg-[#171717] font-medium text-white hover:bg-zinc-800'
+										? 'bg-[#171717] font-medium text-white hover:bg-black active:bg-black'
 										: 'bg-white text-zinc-600 ring-1 ring-zinc-200/90 hover:text-[#005bff] hover:ring-[#005bff]/35',
 								)}
 							>
