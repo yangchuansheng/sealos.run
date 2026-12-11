@@ -162,7 +162,6 @@ test('compare pricing derives strictly from payg-prices.ts SSOT including public
 	assert.ok(zeabur);
 	assert.ok(zeabur.billing.rows[0]?.leftCost.includes(liteBja.formattedMonthly));
 	assert.ok(zeabur.billing.rows[1]?.leftCost.includes(fullstackBja.formattedMonthly));
-	assert.ok(zeabur.billing.rows[2]?.leftCost.includes(overseasSgp.formattedMonthly));
 
 	const vercel = getComparePageBySlug('vercel');
 	assert.ok(vercel);
@@ -191,6 +190,30 @@ test('compare pricing derives strictly from payg-prices.ts SSOT including public
 			assert.ok(source.url.startsWith('https://'), `source URL must be https: ${source.url}`);
 		}
 	}
+});
+
+test('Zeabur comparison leads with shutdown and Agent without promoting Singapore', () => {
+	const zeabur = getComparePageBySlug('zeabur');
+	assert.ok(zeabur);
+
+	const serialized = JSON.stringify(zeabur);
+	assert.equal(
+		serialized.includes('新加坡'),
+		false,
+		'Zeabur comparison must not promote the retiring Singapore region',
+	);
+	assert.equal(serialized.includes('sgp'), false, 'Zeabur comparison must not include Singapore pricing data');
+	assert.equal(zeabur.matrix.rows[0]?.dimension, '云端持续运营状态');
+	assert.equal(zeabur.matrix.rows[1]?.dimension, '内置 Agent 自动部署与迁移');
+	assert.equal(zeabur.matrix.rows[1]?.winner, 'left');
+	assert.equal(zeabur.matrix.rows[1]?.winnerLabel, '明显更优');
+	assert.equal(zeabur.matrix.rows.length, 9);
+	assert.ok(zeabur.matrix.subtitle.includes('9 个关键选型维度'));
+	assert.equal(zeabur.card.verdict.label, 'Sealos 7 : 2');
+	assert.equal(zeabur.billing.rows.length, 2);
+	assert.deepEqual(zeabur.billing.sealosRegionIds, ['bja', 'gzg', 'hzh']);
+	assert.ok(zeabur.hero.lead.includes('Agent'));
+	assert.ok(zeabur.hero.lead.includes('2026 年 12 月 31 日'));
 });
 
 test('compare routes are wired into sitemap, llms.txt, footer resources, and contain no forbidden copy or redirect loops', async (t) => {
