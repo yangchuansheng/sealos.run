@@ -702,7 +702,7 @@ test('download pages remain ordinary installer anchors when acquisition UI and h
 		if (node.type === 'a') anchors.push(node.props);
 		for (const child of [node.props?.children].flat(Infinity)) walk(child);
 	};
-	walk(exports.DownloadButtons({ downloads, enabled: true }));
+	walk(exports.DownloadButtons({ downloads, enabled: true, trackLabelPrefix: 'download_btn' }));
 	assert.ok(anchors.length >= 2, file);
 	for (const anchor of anchors) {
 		assert.ok(Object.values(downloads).includes(anchor.href));
@@ -2932,6 +2932,8 @@ test('downloads funnel entry points, layout mount order, and installer anchors k
 		layoutSource,
 		platformCards,
 		landingDownloadBtns,
+		downloadContentSource,
+		productsHeroSource,
 		footerSource,
 		configSource,
 		changelogSource,
@@ -2941,6 +2943,8 @@ test('downloads funnel entry points, layout mount order, and installer anchors k
 		readFile('app/[locale]/layout.tsx', 'utf8'),
 		readFile('app/[locale]/(landing)/downloads/components/DownloadsPlatformCards.tsx', 'utf8'),
 		readFile('app/[locale]/(landing)/downloads/components/DownloadButtons.tsx', 'utf8'),
+		readFile('app/[locale]/(landing)/downloads/sections/DownloadContent.tsx', 'utf8'),
+		readFile('app/[locale]/(landing)/(home)/sections/HeroSection.tsx', 'utf8'),
 		readFile('libs/components/Footer.tsx', 'utf8'),
 		readFile('libs/config.tsx', 'utf8'),
 		readFile('app/[locale]/(landing)/changelog/components/ChangelogPageView.tsx', 'utf8'),
@@ -2957,8 +2961,12 @@ test('downloads funnel entry points, layout mount order, and installer anchors k
 	assert.ok(platformCards.includes('<React.Suspense fallback={null}>'));
 	assert.ok(platformCards.includes("dispatchAcquisitionEvent('downloads_page_view'"));
 	assert.ok(platformCards.includes("data-track-label='downloads_template_deeplink'"));
-	assert.ok(landingDownloadBtns.includes("trackLabel: 'download_btn_mac_arm64'"));
-	assert.ok(landingDownloadBtns.includes("data-track-label='download_btn_windows'"));
+	assert.ok(!landingDownloadBtns.includes("trackLabelPrefix = 'download_btn'"));
+	assert.ok(downloadContentSource.includes("trackLabelPrefix='download_btn'"));
+	assert.ok(productsHeroSource.includes("trackLabelPrefix='products_hero'"));
+	const trackLabelPrefixExpression = '$' + '{trackLabelPrefix}';
+	assert.ok(landingDownloadBtns.includes(`trackLabel: \`${trackLabelPrefixExpression}_mac_arm64\``));
+	assert.ok(landingDownloadBtns.includes(`data-track-label={\`${trackLabelPrefixExpression}_windows\`}`));
 	assert.ok(
 		inviteHeroSource.includes("href='/downloads?from=/invite'") &&
 			inviteHeroSource.includes("preview.status === 'valid' && <GiftCard />"),
@@ -3082,7 +3090,7 @@ test('PR-B behavioral: DownloadButtons Mac menu supports hover -> first click st
 	// 4. ArrowDown opens menu, then Escape closes it and restores trigger focus
 	trigger.props.onKeyDown({ key: 'ArrowDown', preventDefault() {} });
 	tree = renderTree();
-	let menu = findNode(tree, (n) => n.props?.role === 'menu');
+	const menu = findNode(tree, (n) => n.props?.role === 'menu');
 	assert.equal(menu.props['aria-hidden'], false, 'ArrowDown must open menu');
 
 	triggerFocused = false;

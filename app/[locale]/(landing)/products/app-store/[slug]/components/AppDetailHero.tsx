@@ -28,7 +28,6 @@ export function AppDetailHero({
 }) {
 	const categoryLabel = APPSTORE_CATEGORY_LABELS[template.category];
 	const updatedDate = formatUpdatedDate(template.updatedAt);
-	const showWebsite = Boolean(template.website && template.website !== template.github);
 	const templateDeeplink = isCircuitBroken ? null : buildSealosTemplateDeeplink(template.templateName);
 	const downloadsHref = buildDownloadsHrefForIntercept(
 		`/products/app-store/${template.slug}`,
@@ -187,89 +186,9 @@ export function AppDetailHero({
 									</Link>
 								</Button>
 							)}
-
-							<Button
-								asChild
-								variant='outline'
-								size='lg'
-								className='rounded-full px-5'
-							>
-								<a href='#guide'>{isCircuitBroken ? '使用说明' : '部署指南'}</a>
-							</Button>
-
-							{template.github && (
-								<Button
-									asChild
-									variant='outline'
-									size='lg'
-									className='rounded-full px-5'
-								>
-									<a
-										href={template.github}
-										target='_blank'
-										rel='noopener noreferrer'
-									>
-										<span>GitHub</span>
-										<Icon
-											src={ArrowUpRightIcon}
-											className='size-4'
-											aria-hidden
-										/>
-									</a>
-								</Button>
-							)}
-
-							{showWebsite && (
-								<Button
-									asChild
-									variant='outline'
-									size='lg'
-									className='rounded-full px-5'
-								>
-									<a
-										href={template.website}
-										target='_blank'
-										rel='noopener noreferrer'
-									>
-										<span>官网</span>
-										<Icon
-											src={ArrowUpRightIcon}
-											className='size-4'
-											aria-hidden
-										/>
-									</a>
-								</Button>
-							)}
-
-							{template.youtube && (
-								<Button
-									asChild
-									variant='outline'
-									size='lg'
-									className='rounded-full px-5'
-								>
-									<a
-										href={template.youtube}
-										target='_blank'
-										rel='noopener noreferrer'
-									>
-										<span>演示视频</span>
-										<Icon
-											src={ArrowUpRightIcon}
-											className='size-4'
-											aria-hidden
-										/>
-									</a>
-								</Button>
-							)}
 						</div>
 
-						<p className='text-muted-foreground text-xs'>
-							首次下载登录并完成实名，赠 ¥10 余额
-							{!isCircuitBroken && templateDeeplink && (
-								<span className='hidden lg:inline'> · 已安装可直接打开部署计划页（不自动扣费）</span>
-							)}
-						</p>
+						<p className='text-muted-foreground text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
 					</div>
 				</div>
 			</div>

@@ -84,6 +84,7 @@ export async function DownloadContent() {
 						downloads={downloads}
 						enabled={appDownloadsEnabled}
 						showReward
+						trackLabelPrefix='download_btn'
 					/>
 				</div>
 				<HeroDemo />

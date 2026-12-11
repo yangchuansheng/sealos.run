@@ -231,7 +231,8 @@
 	color: var(--muted-foreground);
 	font-size: 12px;
 }
-.page .downloadReward {
+.page .downloadReward,
+.downloadReward {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -249,7 +250,8 @@
 	flex-shrink: 0;
 	color: #005bff;
 }
-.page .downloadRewardAmount {
+.page .downloadRewardAmount,
+.downloadRewardAmount {
 	color: #005bff;
 	font-size: 14px;
 	font-weight: 600;

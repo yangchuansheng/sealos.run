@@ -38,7 +38,7 @@ export function StepItem({ icon, title, description, tags, image, variant, hideD
 				{variant === 'left' ? (
 					<>
 						{/* Tags on the left (outermost, near page edge) */}
-						<div className='flex shrink-0 flex-row items-end gap-2 sm:self-end'>
+						<div className='flex max-w-full flex-wrap items-end gap-2 sm:self-end'>
 							{tags.map((tag) => (
 								<Badge
 									key={tag}
@@ -97,7 +97,7 @@ export function StepItem({ icon, title, description, tags, image, variant, hideD
 							<p className='text-muted-foreground text-sm'>{description}</p>
 						</div>
 						{/* Tags on the right (outermost, near page edge) */}
-						<div className='flex shrink-0 flex-row items-end gap-2 sm:self-end'>
+						<div className='flex max-w-full flex-wrap items-end gap-2 sm:self-end'>
 							{tags.map((tag) => (
 								<Badge
 									key={tag}
