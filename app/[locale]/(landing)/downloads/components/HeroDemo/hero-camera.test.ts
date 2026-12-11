@@ -109,3 +109,48 @@ test('opening beat checks the visible draft click point', () => {
 	assert.ok(heroSceneSource.includes('0.42'));
 	assert.ok(heroSceneSource.includes('hostBox'));
 });
+
+const heroDemoSource = readFileSync(
+	path.resolve(process.cwd(), 'app/[locale]/(landing)/downloads/components/HeroDemo/HeroDemo.tsx'),
+	'utf8',
+);
+const heroDemoCssSource = readFileSync(
+	path.resolve(process.cwd(), 'app/[locale]/(landing)/downloads/components/HeroDemo/HeroDemo.module.css'),
+	'utf8',
+);
+
+test('HeroDemo owns responsive camera state and accessible semantics', () => {
+	assert.ok(heroDemoSource.includes("from './hero-camera'"));
+	assert.ok(heroDemoSource.includes('<section'));
+	assert.ok(heroDemoSource.includes('aria-label={isMobile ?'));
+	assert.ok(heroDemoSource.includes('new ResizeObserver('));
+	assert.ok(heroDemoSource.includes("matchMedia('(max-width: 639px)')"));
+	assert.ok(heroDemoSource.includes('getHeroCameraTranslation('));
+	assert.ok(heroDemoSource.includes('data-camera-target={focus?.target}'));
+	assert.ok(heroDemoSource.includes('tabIndex={isMobile ? 0 : undefined}'));
+	assert.ok(heroDemoSource.includes("aria-hidden='true'"));
+});
+
+test('HeroDemo handles pointer drag and keyboard pan without trapping page scroll', () => {
+	assert.ok(heroDemoSource.includes('setPointerCapture('));
+	assert.ok(heroDemoSource.includes('onPointerCancel={releaseDrag}'));
+	assert.ok(heroDemoSource.includes('onLostPointerCapture={releaseDrag}'));
+	assert.ok(heroDemoSource.includes('getHeroDragAxis('));
+	assert.ok(heroDemoSource.includes('getHeroDragTranslation('));
+	for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home']) {
+		assert.ok(heroDemoSource.includes(key === 'Home' ? "'Home'" : `${key}:`));
+	}
+	assert.ok(heroDemoSource.includes('event.preventDefault()'));
+});
+
+test('mobile viewport CSS clips the wide stage and respects reduced motion', () => {
+	assert.ok(heroDemoCssSource.includes('@media (width < 640px)'));
+	assert.ok(heroDemoCssSource.includes('overflow: hidden'));
+	assert.ok(heroDemoCssSource.includes('touch-action: pan-y pinch-zoom'));
+	assert.ok(heroDemoCssSource.includes('width: 1180px'));
+	assert.ok(heroDemoCssSource.includes('height: 768px'));
+	assert.ok(heroDemoCssSource.includes('--hero-camera-x'));
+	assert.ok(heroDemoCssSource.includes('transform: translate3d'));
+	assert.ok(heroDemoCssSource.includes('@media (prefers-reduced-motion: reduce)'));
+	assert.ok(heroDemoCssSource.includes('transition: none'));
+});

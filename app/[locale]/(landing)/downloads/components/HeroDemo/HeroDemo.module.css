@@ -6,8 +6,38 @@
 	width: min(1180px, 100%);
 	aspect-ratio: 1180 / 768;
 }
+.stageFrame {
+	width: 100%;
+}
 @media (width < 640px) {
 	.host {
 		aspect-ratio: 358 / 364;
+		overflow: hidden;
+		touch-action: pan-y pinch-zoom;
+		overscroll-behavior-x: contain;
+		cursor: grab;
+		user-select: none;
+	}
+	.host[data-camera-dragging='true'] {
+		cursor: grabbing;
+	}
+	.stageFrame {
+		width: 1180px;
+		height: 768px;
+		transform: translate3d(var(--hero-camera-x, 0px), var(--hero-camera-y, 0px), 0);
+		transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+		will-change: transform;
+	}
+	.host[data-camera-dragging='true'] .stageFrame {
+		transition: none;
+	}
+	.host:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 4px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.stageFrame {
+		transition: none;
 	}
 }
