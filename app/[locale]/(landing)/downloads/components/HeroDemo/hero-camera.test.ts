@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+	getHeroCameraFocusPoint,
+	getHeroCameraTarget,
+	getHeroCameraTranslation,
+	getHeroDragAxis,
+	getHeroDragTranslation,
+	HERO_SCENE_SIZE,
+	type HeroCameraStory,
+} from './hero-camera.ts';
+
+const session: HeroCameraStory = {
+	view: 'session',
+	asked: true,
+	app: 1,
+	pg: 0,
+	redis: 0,
+	done: false,
+};
+
+test('new task frames the draft', () => {
+	assert.equal(getHeroCameraTarget({ ...session, view: 'new' }), 'draft');
+});
+
+test('target selection follows explicit story precedence', () => {
+	assert.equal(getHeroCameraTarget({ ...session, asked: false }), 'ask');
+	assert.equal(getHeroCameraTarget(session), 'conversation');
+	assert.equal(getHeroCameraTarget({ ...session, pg: 1 }), 'pg');
+	assert.equal(getHeroCameraTarget({ ...session, pg: 1, redis: 1 }), 'redis');
+	assert.equal(getHeroCameraTarget({ ...session, pg: 2, redis: 2, app: 2 }), 'app');
+	assert.equal(getHeroCameraTarget({ ...session, pg: 2, redis: 2, app: 4, done: true }), 'address');
+});
+
+test('draft focus is left-biased and other targets are centered', () => {
+	const rect = { x: 100, y: 200, width: 720, height: 80 };
+	assert.deepEqual(getHeroCameraFocusPoint(rect, 'draft'), { x: 244, y: 240 });
+	assert.deepEqual(getHeroCameraFocusPoint(rect, 'address'), { x: 460, y: 240 });
+});
+
+test('camera translation centers a focus point within the viewport', () => {
+	assert.deepEqual(getHeroCameraTranslation({ x: 590, y: 384 }, { width: 358, height: 364 }), {
+		x: -411,
+		y: -202,
+	});
+});
+
+test('camera translation clamps to all four scene edges', () => {
+	const viewport = { width: 358, height: 364 };
+	assert.deepEqual(getHeroCameraTranslation({ x: 0, y: 0 }, viewport), { x: 0, y: 0 });
+	assert.deepEqual(getHeroCameraTranslation({ x: 1180, y: 768 }, viewport), {
+		x: 358 - HERO_SCENE_SIZE.width,
+		y: 364 - HERO_SCENE_SIZE.height,
+	});
+});
+
+test('drag translation follows the pointer and clamps to scene edges', () => {
+	const viewport = { width: 358, height: 364 };
+	assert.deepEqual(getHeroDragTranslation({ x: -411, y: -202 }, { x: 100, y: 50 }, viewport), {
+		x: -311,
+		y: -152,
+	});
+	assert.deepEqual(getHeroDragTranslation({ x: -10, y: -10 }, { x: 500, y: 500 }, viewport), {
+		x: 0,
+		y: 0,
+	});
+	assert.deepEqual(getHeroDragTranslation({ x: -800, y: -390 }, { x: -500, y: -500 }, viewport), {
+		x: 358 - HERO_SCENE_SIZE.width,
+		y: 364 - HERO_SCENE_SIZE.height,
+	});
+});
+
+test('drag intent ignores tiny movement and picks the dominant axis', () => {
+	assert.equal(getHeroDragAxis(7, 7), null);
+	assert.equal(getHeroDragAxis(8, 0), 'horizontal');
+	assert.equal(getHeroDragAxis(10, 5), 'horizontal');
+	assert.equal(getHeroDragAxis(5, 10), 'vertical');
+});
