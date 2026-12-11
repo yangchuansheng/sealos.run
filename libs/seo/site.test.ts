@@ -812,8 +812,15 @@ test('IA blog navigation, zero sealos.io reverse leaks, conversion CTAs, pricing
 
 	const paygPage = await fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/pricing/payg/page.tsx'), 'utf8');
 	assert.equal(paygPage.includes('¥100'), false, 'pricing/payg metadata must not claim stale ¥100 credit');
-	assert.ok(paygPage.includes('¥10'), 'pricing/payg metadata must reflect ¥10 credit');
-	assert.ok(paygPage.includes('getDesktopDownloads'), 'pricing/payg page must resolve desktop installer downloads');
+	assert.ok(
+		paygPage.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'pricing/payg metadata must use the exact reward copy',
+	);
+	assert.equal(
+		paygPage.includes('getDesktopDownloads'),
+		false,
+		'pricing/payg page must not resolve desktop installer downloads',
+	);
 	assert.ok(paygPage.includes('export const revalidate = 300;'), 'pricing/payg page must declare ISR revalidation');
 
 	const paygConfig = await fs.readFile(
@@ -830,18 +837,18 @@ test('IA blog navigation, zero sealos.io reverse leaks, conversion CTAs, pricing
 	]) {
 		const content = await fs.readFile(path.join(repoRoot, paygSection), 'utf8');
 		assert.ok(
+			content.includes("href='/downloads?from=/pricing/payg'") &&
+				content.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+			`${paygSection} must route the primary CTA to /downloads?from=/pricing/payg with unified reward copy`,
+		);
+		assert.ok(content.includes('/products/app-store'), `${paygSection} must keep an app-store secondary CTA`);
+		assert.equal(content.includes('<DownloadButtons'), false, `${paygSection} must not inline DownloadButtons`);
+		assert.equal(
 			content.includes('https://cloud.sealos.run/'),
-			`${paygSection} must include Web Console conversion CTA`,
+			false,
+			`${paygSection} must not render a competing console CTA`,
 		);
-		assert.ok(
-			content.includes('<DownloadButtons'),
-			`${paygSection} must expose direct in-page desktop DownloadButtons`,
-		);
-		assert.ok(
-			content.includes('/products/app-store') ||
-				content.includes('https://cloud.sealos.run/?openapp=system-template'),
-			`${paygSection} must include template deployment conversion path`,
-		);
+		assert.equal(content.includes('openapp='), false, `${paygSection} must not render console deeplinks`);
 	}
 
 	for (const aiproxySection of [
@@ -1085,6 +1092,11 @@ test('Clarity 5-page dead-click and quick-back fixes', async () => {
 		'utf8',
 	);
 	assert.ok(
+		privateCloudHero.includes("href='/downloads?from=/private-cloud'") &&
+			privateCloudHero.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'private-cloud HeroSection must keep consultation primary and add a prominent download CTA with unified reward copy',
+	);
+	assert.ok(
 		privateCloudHero.includes("href='/docs/private-cloud'"),
 		'private-cloud HeroSection must link directly to private cloud docs',
 	);
@@ -1102,8 +1114,14 @@ test('Clarity 5-page dead-click and quick-back fixes', async () => {
 		'private-cloud CTASection must link to private-cloud operations docs',
 	);
 	assert.ok(
+		privateCloudCta.includes("href='/downloads?from=/private-cloud'") &&
+			privateCloudCta.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'private-cloud CTASection must add a prominent download CTA with unified reward copy',
+	);
+	assert.equal(
 		privateCloudCta.includes('https://cloud.sealos.run/'),
-		'private-cloud CTASection must offer public cloud trial link',
+		false,
+		'private-cloud CTASection must not render a competing public-cloud console CTA',
 	);
 
 	const docsIndex = await fs.readFile(path.join(repoRoot, 'content/docs/index.zh.mdx'), 'utf8');
@@ -1323,9 +1341,13 @@ test('P1 blog, product, solutions, about-us, and use-cases CRO & mobile layout c
 	);
 
 	assert.ok(
-		solutionsPage.includes('contactFormConfig={contactFormConfig}') &&
-			solutionsPage.includes('webConsoleHref={Config.components.navbar.webConsoleLink}'),
-		'/solutions page must pass contactFormConfig and webConsoleHref to CTASection',
+		solutionsPage.includes('contactFormConfig={contactFormConfig}'),
+		'/solutions page must pass contactFormConfig to conversion sections',
+	);
+	assert.equal(
+		solutionsPage.includes('webConsoleHref=') || solutionsPage.includes('githubHref='),
+		false,
+		'/solutions page must not pass competing console or GitHub CTAs into sections',
 	);
 	assert.ok(
 		solutionsCta.includes('SolutionsLeadDialog') && solutionsCta.includes('trigger={'),
@@ -1336,12 +1358,27 @@ test('P1 blog, product, solutions, about-us, and use-cases CRO & mobile layout c
 		false,
 		'/solutions CTASection must not use a hash link for the dialog trigger',
 	);
-	assert.ok(solutionsCta.includes('href={webConsoleHref}'), '/solutions CTASection must offer public cloud CTA');
-
-	assert.ok(aboutCta.includes('<DownloadButtons'), '/about-us CTASection must render DownloadButtons');
 	assert.ok(
+		solutionsCta.includes("href='/downloads?from=/solutions'") &&
+			solutionsCta.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'/solutions CTASection must keep consultation primary and add a download CTA with unified reward copy',
+	);
+	assert.equal(
+		solutionsCta.includes('webConsoleHref'),
+		false,
+		'/solutions CTASection must not offer a competing console CTA',
+	);
+
+	assert.ok(
+		aboutCta.includes("href='/downloads?from=/about-us'") &&
+			aboutCta.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'/about-us CTASection must render a download CTA with unified reward copy',
+	);
+	assert.equal(aboutCta.includes('<DownloadButtons'), false, '/about-us CTASection must not inline DownloadButtons');
+	assert.equal(
 		aboutCta.includes('Config.components.navbar.webConsoleLink'),
-		'/about-us CTASection must link to cloud console via Config',
+		false,
+		'/about-us CTASection must not link to a competing cloud console',
 	);
 
 	assert.ok(
@@ -1377,6 +1414,111 @@ test('P1 blog, product, solutions, about-us, and use-cases CRO & mobile layout c
 			useCasesPage.includes('首次下载登录并完成实名，赠 ¥10 余额'),
 		'/use-cases must link to /downloads?from=/use-cases with exact ¥10 balance copy',
 	);
+});
+
+test('PR-D download-first brand, invite, changelog, about-us, and legal contracts', async () => {
+	const [
+		showcaseConfig,
+		showcasePage,
+		showcaseHero,
+		showcaseDetail,
+		invitePage,
+		inviteHero,
+		zhMessages,
+		enMessages,
+		changelogView,
+		aboutHero,
+		legalPage,
+	] = await Promise.all([
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/showcase/utils/showcase.config.ts'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/showcase/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/showcase/sections/HeroSection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/showcase/[id]/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(invite)/invite/[code]/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(invite)/invite/[code]/sections/HeroSection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/zh.json'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/en.json'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/changelog/components/ChangelogPageView.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/about-us/sections/HeroSection.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/legal/components/LegalPage.tsx'), 'utf8'),
+	]);
+
+	assert.ok(showcaseConfig.includes("download: '/downloads?from=/showcase'"));
+	assert.equal(showcasePage.includes('Sealos Desktop'), false);
+	assert.ok(
+		showcaseHero.includes('href={showcaseLinks.download}') &&
+			showcaseHero.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'/showcase hero must use the clean download route and unified reward copy',
+	);
+	assert.equal(showcaseDetail.includes('<DownloadButtons'), false);
+	assert.equal(showcaseDetail.includes('getDesktopDownloads'), false);
+	assert.ok(
+		showcaseDetail.includes('href={`/downloads?from=/showcase/${id}`}') &&
+			showcaseDetail.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'/showcase detail must promote the clean download route over the external project link',
+	);
+
+	assert.ok(
+		invitePage.includes("preview.status === 'valid' ? t('description') : t('descriptionInvalid')"),
+		'/invite metadata must not promise the ¥5 referral reward for invalid or unavailable links',
+	);
+	assert.ok(
+		invitePage.includes("preview.status === 'valid' && <RulesSection />"),
+		'/invite must hide fixed ¥5 reward terms when the code is invalid or unavailable',
+	);
+	assert.ok(
+		inviteHero.includes("preview.status === 'valid' && <GiftCard />") &&
+			inviteHero.includes("t('journey.rewardInvalid')"),
+		'/invite must not promise the ¥5 referral card or reward for invalid links',
+	);
+	assert.ok(
+		zhMessages.includes('领取 ¥10 首登礼。邀请好友双方各得 ¥5 邀请奖励'),
+		'/invite must state the ¥10 first-login gift and ¥5 referral reward in separate sentences',
+	);
+	assert.equal(zhMessages.includes('合计 ¥15'), false);
+	assert.equal(enMessages.includes('¥15 in total'), false);
+	assert.ok(zhMessages.includes('首次下载登录并完成实名，赠 ¥10 余额'));
+	assert.ok(zhMessages.includes('"title": "首次登录礼"'));
+
+	assert.ok(
+		changelogView.includes('bg-[#171717]') &&
+			changelogView.includes('hover:bg-black') &&
+			changelogView.includes('active:bg-black'),
+		'/changelog primary download buttons must use the black primary color system',
+	);
+	assert.ok(
+		changelogView.includes("'/downloads?from=/changelog'") &&
+			changelogView.includes('/downloads?from=/changelog/page/') &&
+			changelogView.includes('href={downloadsHref}'),
+		'/changelog download CTAs must preserve source attribution on both page one and paginated pages',
+	);
+	assert.equal(changelogView.includes("href='/downloads'"), false);
+
+	assert.ok(
+		aboutHero.includes("href='/downloads?from=/about-us'") &&
+			aboutHero.includes('首次下载登录并完成实名，赠 ¥10 余额'),
+		'/about-us hero must keep the download CTA above the fold',
+	);
+	assert.ok(
+		aboutHero.includes('absolute inset-x-0') && !aboutHero.includes('pointer-events-none'),
+		'/about-us hero decoration must stay behind content without disabling its product links',
+	);
+
+	assert.ok(legalPage.includes("aria-label='条款目录'"), '/legal pages must expose a clickable clause TOC');
+	assert.ok(legalPage.includes('id={`section-${index + 1}`}'), '/legal sections must have matching anchor ids');
+	assert.ok(legalPage.includes('tabIndex={-1}'), '/legal TOC targets must become keyboard focus landmarks');
+	assert.equal(legalPage.includes('/downloads'), false, '/legal pages must not add conversion CTAs');
+});
+
+test('changelog JSON-LD offer keeps the exact first-login reward sentence', async () => {
+	registerTsxTestHooks();
+	const { buildChangelogJsonLd } = await import('./changelog.ts');
+	const jsonLd = buildChangelogJsonLd();
+	const software = jsonLd['@graph'].find((node) => node['@type'] === 'SoftwareApplication') as
+		| { offers?: { description?: string } }
+		| undefined;
+
+	assert.equal(software?.offers?.description, '免费下载使用，云端资源按量计费，首次下载登录并完成实名，赠 ¥10 余额');
 });
 
 test('P0-1 blog crawlability and P0-2 (#86) database/aiproxy/payg/postgresql contracts', async () => {

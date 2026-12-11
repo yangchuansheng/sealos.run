@@ -10,7 +10,7 @@ const features: Array<{
 	{
 		icon: ClockCounterIcon,
 		title: '秒级部署',
-		description: '可视化界面配置，30秒内自动拉起包含主从架构、监控告警、自动备份的生产级数据库',
+		description: '可视化界面配置，30秒内自动部署包含主从架构、监控告警、自动备份的生产级数据库',
 	},
 	{
 		icon: TrendingDownIcon,

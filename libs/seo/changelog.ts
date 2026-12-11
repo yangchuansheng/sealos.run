@@ -53,7 +53,7 @@ export function buildChangelogJsonLd(input?: {
 			'@type': 'Offer',
 			price: '0',
 			priceCurrency: 'CNY',
-			description: '免费下载使用，云端资源按量计费，首次下载登录并完成实名即赠 ¥10 余额',
+			description: '免费下载使用，云端资源按量计费，首次下载登录并完成实名，赠 ¥10 余额',
 		},
 		publisher: { '@id': `${SITE_URL}/#organization` },
 	};

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
+import { Link } from '@/libs/i18n/navigation';
 import { SolutionsLeadDialog } from '../components/SolutionsLeadDialog';
 
 type CTASectionProps = {
@@ -9,10 +9,9 @@ type CTASectionProps = {
 		endpoint: string;
 		version: string;
 	};
-	webConsoleHref: string;
 };
 
-export function CTASection({ contactFormConfig, webConsoleHref }: CTASectionProps) {
+export function CTASection({ contactFormConfig }: CTASectionProps) {
 	const [open, setOpen] = React.useState(false);
 
 	return (
@@ -26,36 +25,34 @@ export function CTASection({ contactFormConfig, webConsoleHref }: CTASectionProp
 					</p>
 				</div>
 			</div>
-			<div className='flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap'>
-				<SolutionsLeadDialog
-					endpoint={contactFormConfig.endpoint}
-					formVersion={contactFormConfig.version}
-					open={open}
-					onOpenChange={setOpen}
-					trigger={
-						<LandingOutlineButton
-							size='lg'
-							className='w-full sm:w-auto'
-							data-track='cta_click'
-							data-track-label='solutions_bottom_consult'
-						>
-							预约方案咨询
-						</LandingOutlineButton>
-					}
-				/>
-				<LandingOutlineButton
-					href={webConsoleHref}
-					target='_blank'
-					rel='noopener noreferrer'
-					size='lg'
-					borderStyle='dashed'
-					showIcon={false}
-					className='w-full sm:w-auto'
-					data-track='console_click'
-					data-track-label='solutions_bottom_console'
-				>
-					免费体验公有云
-				</LandingOutlineButton>
+			<div className='flex w-full flex-col gap-3 sm:w-auto sm:items-end'>
+				<div className='flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap'>
+					<SolutionsLeadDialog
+						endpoint={contactFormConfig.endpoint}
+						formVersion={contactFormConfig.version}
+						open={open}
+						onOpenChange={setOpen}
+						trigger={
+							<button
+								type='button'
+								className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-12 items-center justify-center rounded-full px-7 text-base font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+								data-track='cta_click'
+								data-track-label='solutions_bottom_consult'
+							>
+								预约方案咨询
+							</button>
+						}
+					/>
+					<Link
+						href='/downloads?from=/solutions'
+						data-track='cta_click'
+						data-track-label='solutions_bottom_download'
+						className='border-brand/50 text-brand hover:bg-blue-50 inline-flex h-12 items-center justify-center rounded-full border bg-white px-6 text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+					>
+						下载 Sealos
+					</Link>
+				</div>
+				<p className='text-muted-foreground text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
 			</div>
 		</div>
 	);

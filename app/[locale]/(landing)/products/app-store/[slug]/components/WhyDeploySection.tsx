@@ -1,6 +1,6 @@
 const advantages = [
 	{
-		title: '免配置编排，一键拉起整套依赖',
+		title: '免配置编排，一键部署整套依赖',
 		description: '自动初始化应用本体与数据库、缓存、对象存储等配套服务，无需手写 Docker Compose 或 YAML。',
 	},
 	{

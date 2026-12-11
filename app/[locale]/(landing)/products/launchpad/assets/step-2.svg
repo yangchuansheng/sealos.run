@@ -570,7 +570,7 @@
                 请到您的域名服务商处，添加该域名的 `CNAME` 解析到
               </tspan>
               <tspan x="615.9" y="323.4">
-                pxgxodpbmdih.usw.sealos.io，解析生效后即可绑定自定义域名。
+                app.example.com，解析生效后即可绑定自定义域名。
               </tspan>
             </text>
             <g clip-path="url(#r)">
@@ -685,7 +685,7 @@
                 letter-spacing="0em"
                 style="white-space: pre"
               >
-                <tspan x="794.8" y="391.2">pxgxodpbmdih.usw.sealos.io</tspan>
+                <tspan x="794.8" y="391.2">app.example.com</tspan>
               </text>
               <g clip-path="url(#y)">
                 <path

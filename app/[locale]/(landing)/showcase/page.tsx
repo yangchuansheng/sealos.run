@@ -13,8 +13,8 @@ import { ShowcaseSection } from './sections/ShowcaseSection';
 
 export const dynamic = 'force-dynamic';
 
-const title = 'Vibe Coding 作品馆 — 晒出你用 Sealos Desktop 上线的项目';
-const description = '别让代码停在本地。用 Sealos Desktop 把项目上线，提交作品并邀请朋友投票，前三名在作品馆置顶展示。';
+const title = 'Vibe Coding 作品馆 — 晒出你用 Sealos 上线的项目';
+const description = '别让代码停在本地。用 Sealos 把项目上线，提交作品并邀请朋友投票，前三名在作品馆置顶展示。';
 
 const PAGE_SIZE = 10;
 type PageProps = {

@@ -1,3 +1,4 @@
+import { Link } from '@/libs/i18n/navigation';
 import { HeroBg } from '../../(home)/components/HeroBg';
 
 const HERO_CONTENT = {
@@ -18,11 +19,13 @@ export function HeroSection() {
 	const hero = HERO_CONTENT;
 
 	return (
-		<div className='relative overflow-hidden py-20 sm:py-24'>
-			<HeroBg />
+		<div className='relative overflow-hidden py-16 sm:py-24'>
+			<div className='absolute inset-x-0 top-0 -z-10 hidden opacity-70 sm:block'>
+				<HeroBg />
+			</div>
 
-			<div className='container mx-auto px-6'>
-				<div className='mx-auto flex max-w-4xl flex-col items-center gap-32 text-center'>
+			<div className='container relative mx-auto px-6'>
+				<div className='mx-auto flex max-w-4xl flex-col items-center gap-8 text-center sm:gap-12'>
 					<div className='flex flex-col items-center gap-6'>
 						<h1 className='text-4xl leading-tight font-semibold sm:text-5xl'>
 							{hero.title.prefix} <span className='text-brand'>{hero.title.highlight}</span>
@@ -33,9 +36,20 @@ export function HeroSection() {
 								<p key={line}>{line}</p>
 							))}
 						</div>
+						<div className='flex flex-col items-center gap-2'>
+							<Link
+								href='/downloads?from=/about-us'
+								data-track='cta_click'
+								data-track-label='about_hero_download'
+								className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-12 items-center justify-center rounded-full px-7 text-base font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+							>
+								下载 Sealos
+							</Link>
+							<p className='text-muted-foreground text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
+						</div>
 					</div>
 
-					<div className='grid w-full grid-cols-2 gap-y-8 sm:grid-cols-4'>
+					<div className='grid w-full grid-cols-2 gap-y-8 sm:mt-16 sm:grid-cols-4'>
 						{hero.stats.map((stat) => (
 							<div
 								key={stat.label}

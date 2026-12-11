@@ -1,21 +1,14 @@
 import Image from 'next/image';
 import { LandingOutlineButton } from '@/libs/components/LandingOutlineButton';
 import { Badge } from '@/libs/components/ui/badge';
-import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
-import { DownloadButtons } from '../../../downloads/components/DownloadButtons';
+import { Link } from '@/libs/i18n/navigation';
 import { HeroBgImage } from '../../assets';
 import { formatUnitPriceCny, getLowestCpuRegionMeta } from '../utils/payg.config';
 
-export function HeroSection({
-	downloads,
-	downloadsEnabled,
-}: {
-	downloads: DesktopDownloads;
-	downloadsEnabled: boolean;
-}) {
+export function HeroSection() {
 	const lowestCpuRegion = getLowestCpuRegionMeta();
 	const lowestCpuPrice = formatUnitPriceCny(lowestCpuRegion.prices.cpuCoreHour);
-	const highlights = ['超低单价', '即开即用', '暂停不计费', '首登实名赠 ¥10 体验金'];
+	const highlights = ['超低单价', '即开即用', '暂停不计费', '首次下载登录并完成实名，赠 ¥10 余额'];
 
 	return (
 		<div className='relative flex min-h-128 w-full flex-col justify-end gap-6 py-20 lg:py-28'>
@@ -52,21 +45,15 @@ export function HeroSection({
 				</div>
 
 				<div className='flex flex-col items-start gap-3 pt-2'>
-					<DownloadButtons
-						downloads={downloads}
-						enabled={downloadsEnabled}
-						align='start'
-					/>
 					<div className='flex flex-wrap items-center gap-3'>
-						<LandingOutlineButton
-							href='https://cloud.sealos.run/'
-							target='_blank'
-							rel='noopener noreferrer'
-							size='md'
-							data-track-label='payg_hero_console'
+						<Link
+							href='/downloads?from=/pricing/payg'
+							data-track='cta_click'
+							data-track-label='payg_hero_download'
+							className='bg-[#171717] hover:bg-black active:bg-black inline-flex h-12 items-center justify-center rounded-full px-7 text-base font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 						>
-							立即免费开始（网页端）
-						</LandingOutlineButton>
+							下载 Sealos
+						</Link>
 						<LandingOutlineButton
 							href='/products/app-store'
 							size='md'
@@ -78,6 +65,7 @@ export function HeroSection({
 							浏览应用模板一键部署
 						</LandingOutlineButton>
 					</div>
+					<p className='text-muted-foreground text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
 				</div>
 			</div>
 		</div>

@@ -288,6 +288,6 @@ test('#123 unifies open-source and commercial cluster scale copy across private-
 	);
 	assert.match(
 		comparisonSection,
-		/component:\s*'适合集群'[\s\S]{0,160}openSource:\s*'5 台以下'[\s\S]{0,80}privateCloud:\s*'不限'/u,
+		/component:\s*'适合集群'[\s\S]{0,160}openSource:\s*'适合 5 台以下测试集群使用'[\s\S]{0,100}privateCloud:\s*'商业版集群规模不限'/u,
 	);
 });

@@ -5,19 +5,18 @@ import { BigRightArrowImage as BigRightArrow } from '@/assets';
 import { FlatArrowRightIcon, Number01Icon, Number02Icon, Number03Icon, Number04Icon } from '@/assets/icons';
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
+import { Link } from '@/libs/i18n/navigation';
 import { SolutionsLeadDialog } from '../components/SolutionsLeadDialog';
 
 type BootstrapItemData = {
 	key: string;
 	icon: typeof Number01Icon;
 	actionText: string;
-	actionType: 'link' | 'dialog';
 	title: string;
 	bullets: string[];
-};
+} & ({ actionType: 'link'; href: string } | { actionType: 'dialog'; href?: never });
 
 type BootstrapSectionProps = {
-	githubHref: string;
 	contactFormConfig: {
 		endpoint: string;
 		version: string;
@@ -28,15 +27,16 @@ const items: BootstrapItemData[] = [
 	{
 		key: 'trial',
 		icon: Number01Icon,
-		actionText: '跳转 GitHub',
+		actionText: '下载 Sealos',
 		actionType: 'link',
+		href: '/downloads?from=/solutions',
 		title: '开源社区版',
 		bullets: ['针对极客/个人开发者', '单机/集群一键部署', '全球开发者社区技术支持'],
 	},
 	{
 		key: 'consulting',
 		icon: Number02Icon,
-		actionText: '弹出表单',
+		actionText: '预约 POC 体验',
 		actionType: 'dialog',
 		title: '企业版 POC 体验',
 		bullets: ['全功能私有化环境体验', '30 天免费授权', '零成本验证业务适配性'],
@@ -44,7 +44,7 @@ const items: BootstrapItemData[] = [
 	{
 		key: 'community',
 		icon: Number03Icon,
-		actionText: '弹出表单',
+		actionText: '预约架构咨询',
 		actionType: 'dialog',
 		title: '架构设计咨询',
 		bullets: ['复杂需求的用户', '社区技术支持', '丰富学习资源'],
@@ -52,7 +52,7 @@ const items: BootstrapItemData[] = [
 	{
 		key: 'enterprise',
 		icon: Number04Icon,
-		actionText: '弹出表单',
+		actionText: '咨询私有化交付',
 		actionType: 'dialog',
 		title: '企业级私有云交付',
 		bullets: ['根据业务场景定制开发插件', '企业级 SLA 运维保障', '信创国产化适配与安全合规'],
@@ -90,14 +90,12 @@ function LinkActionPill({ href, children }: { href: string; children: string }) 
 			size='sm'
 			className='group w-[16ch] shrink-0 bg-white px-0 hover:bg-white'
 		>
-			<a
+			<Link
 				href={href}
-				target='_blank'
-				rel='noreferrer'
 				className='relative inline-flex items-center justify-center'
 			>
 				<ActionPillInner>{children}</ActionPillInner>
-			</a>
+			</Link>
 		</Button>
 	);
 }
@@ -118,15 +116,7 @@ function DialogActionPill({ children, onClick }: { children: string; onClick: ()
 	);
 }
 
-function BootstrapItem({
-	data,
-	githubHref,
-	onOpenDialog,
-}: {
-	data: BootstrapItemData;
-	githubHref: string;
-	onOpenDialog: () => void;
-}) {
+function BootstrapItem({ data, onOpenDialog }: { data: BootstrapItemData; onOpenDialog: () => void }) {
 	return (
 		<div className='flex w-full max-w-md flex-col items-center gap-6'>
 			<div className='w-full'>
@@ -138,7 +128,7 @@ function BootstrapItem({
 						/>
 					</div>
 					{data.actionType === 'link' ? (
-						<LinkActionPill href={githubHref}>{data.actionText}</LinkActionPill>
+						<LinkActionPill href={data.href}>{data.actionText}</LinkActionPill>
 					) : (
 						<DialogActionPill onClick={onOpenDialog}>{data.actionText}</DialogActionPill>
 					)}
@@ -158,7 +148,7 @@ function BootstrapItem({
 	);
 }
 
-export function BootstrapSection({ githubHref, contactFormConfig }: BootstrapSectionProps) {
+export function BootstrapSection({ contactFormConfig }: BootstrapSectionProps) {
 	const [open, setOpen] = React.useState(false);
 
 	return (
@@ -173,7 +163,6 @@ export function BootstrapSection({ githubHref, contactFormConfig }: BootstrapSec
 						<BootstrapItem
 							key={item.key}
 							data={item}
-							githubHref={githubHref}
 							onOpenDialog={() => setOpen(true)}
 						/>
 					))}
