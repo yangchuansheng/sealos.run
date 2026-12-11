@@ -1422,6 +1422,7 @@ test('PR-D download-first brand, invite, changelog, about-us, and legal contract
 		showcasePage,
 		showcaseHero,
 		showcaseDetail,
+		participationScenes,
 		invitePage,
 		inviteHero,
 		zhMessages,
@@ -1436,6 +1437,7 @@ test('PR-D download-first brand, invite, changelog, about-us, and legal contract
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/showcase/page.tsx'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/showcase/sections/HeroSection.tsx'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/showcase/[id]/page.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/showcase/components/ParticipationScenes.tsx'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(invite)/invite/[code]/page.tsx'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(invite)/invite/[code]/sections/HeroSection.tsx'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/zh.json'), 'utf8'),
@@ -1452,6 +1454,11 @@ test('PR-D download-first brand, invite, changelog, about-us, and legal contract
 
 	assert.ok(showcaseConfig.includes("download: '/downloads?from=/showcase'"));
 	assert.equal(showcasePage.includes('Sealos Desktop'), false);
+	assert.equal(
+		participationScenes.includes('#SealosDesktop') || participationScenes.includes('桌面'),
+		false,
+		'/showcase participation scenes must not render Desktop wording in visible sample content',
+	);
 	assert.ok(
 		showcaseHero.includes('href={showcaseLinks.download}') &&
 			showcaseHero.includes('首次下载登录并完成实名，赠 ¥10 余额'),
