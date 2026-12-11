@@ -86,7 +86,6 @@ export const Config = (() => {
 		},
 		components: {
 			navbar: {
-				contactButtonLink: 'https://fael3z0zfze.feishu.cn/share/base/form/shrcnamY6ULVuhDVLtPeA2izC5f',
 				contactLink: 'https://cloud.sealos.run/',
 				webConsoleLink: 'https://cloud.sealos.run/',
 				links: [
@@ -129,6 +128,10 @@ export const Config = (() => {
 				titleI18nKey: t('components.footer.title'),
 				taglineI18nKey: t('components.footer.tagline'),
 				copyrightI18nKey: t('components.footer.copyright'),
+				contactForm: {
+					endpoint: 'https://ksfxpfyz65.sealoshzh.site/submit-contact-form',
+					version: 'ff15c990-cf33-47bc-b5fc-b886cbc6e28e',
+				},
 				menuItems: [
 					{
 						titleI18nKey: t('components.footer.menuItems.resources.title'),
@@ -219,7 +222,8 @@ export const Config = (() => {
 							},
 							{
 								textI18nKey: t('components.footer.menuItems.support.links.contactUs'),
-								url: 'https://fael3z0zfze.feishu.cn/share/base/form/shrcnamY6ULVuhDVLtPeA2izC5f',
+								action: 'contact' as const,
+								trackLabel: 'footer_contact',
 							},
 						],
 					},

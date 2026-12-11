@@ -114,7 +114,7 @@ export const NAV_MENU_ITEMS_BASE: NavMenuItem[] = [
 	},
 	{
 		id: 'app',
-		label: '开源应用',
+		label: '应用商店',
 		icon: CubesIcon,
 		largeImage: AppstoreBoxImage,
 		largeImageAlt: '应用商店',

@@ -2794,9 +2794,10 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 				html.includes('template=dify'),
 			'App store detail CTA must expose explicit /downloads companion path',
 		);
-		assert.ok(
-			html.includes('data-web-intercept="bypass"') && html.includes('继续在网页控制台部署'),
-			'App store detail CTA must expose muted web deploy option with intercept bypass',
+		assert.equal(
+			html.includes('data-web-intercept="bypass"'),
+			false,
+			'App store detail CTA must not expose outside-modal intercept bypass links',
 		);
 		assert.equal(legacyCopyPattern.test(html), false, 'App store detail SSR must contain zero legacy copy');
 	}
@@ -2874,7 +2875,11 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 			html.includes('还没安装？立即下载 Sealos') && html.includes('data-desktop-download=""'),
 			'Matched blog post CTA must expose /downloads companion and direct installer links',
 		);
-		assert.ok(html.includes('data-web-intercept="bypass"'), 'Matched blog web link must bypass modal');
+		assert.equal(
+			html.includes('data-web-intercept="bypass"'),
+			false,
+			'Matched blog conversion widgets must not expose outside-modal intercept bypass links',
+		);
 		assert.equal(html.includes('<h2'), false, 'Blog conversion widgets must never emit <h2>');
 	}
 
@@ -2954,8 +2959,8 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		dafeiyuBottomHtml.includes('href="sealos://template/deploy?name=astrbot"') &&
 			dafeiyuBottomHtml.includes('href="sealos://template/deploy?name=deepseek-harness"') &&
 			dafeiyuBottomHtml.includes('还没安装？立即下载 Sealos') &&
-			dafeiyuBottomHtml.includes('data-web-intercept="bypass"'),
-		'DafeiyuClusterBanner bottom must wire both astrbot and deepseek-harness sealos:// deep links',
+			!dafeiyuBottomHtml.includes('data-web-intercept="bypass"'),
+		'DafeiyuClusterBanner bottom must wire both astrbot and deepseek-harness sealos:// deep links without bypass links',
 	);
 
 	// 4. Adversarial review regressions locked: mobile-gated deeplink anchor, footer clearance, template_click cta_label, Safari Mac Intel option
@@ -2996,4 +3001,234 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		downloadContentSource.includes('<DownloadButtons') && !downloadContentSource.includes('HomeHeroDownloadCta'),
 		'Homepage Hero must use the original DownloadButtons component and no Web Console CTA component',
 	);
+});
+
+test('PR-A shell unification: single bypass in WebConsoleInterceptModal, Navbar/Drawer/Footer/Dialog/404 contracts', async () => {
+	const walkTsxFiles = async (dir: string): Promise<string[]> => {
+		const entries = await fs.readdir(dir, { withFileTypes: true });
+		const out: string[] = [];
+		for (const entry of entries) {
+			const full = path.join(dir, entry.name);
+			if (entry.isDirectory()) {
+				out.push(...(await walkTsxFiles(full)));
+			} else if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.endsWith('.test.ts')) {
+				out.push(full);
+			}
+		}
+		return out;
+	};
+
+	const prodFiles = [
+		...(await walkTsxFiles(path.join(repoRoot, 'app'))),
+		...(await walkTsxFiles(path.join(repoRoot, 'libs'))),
+	];
+	const bypassFiles: string[] = [];
+	for (const fullPath of prodFiles) {
+		const content = await fs.readFile(fullPath, 'utf8');
+		if (/data-web-intercept=['"]bypass['"]/.test(content)) {
+			bypassFiles.push(path.relative(repoRoot, fullPath));
+		}
+	}
+	assert.deepEqual(
+		bypassFiles,
+		['libs/components/WebConsoleInterceptModal.tsx'],
+		'data-web-intercept="bypass" must exist ONLY inside WebConsoleInterceptModal.tsx',
+	);
+
+	const [
+		navbarSource,
+		navbarClientSource,
+		navbarActionsSource,
+		navbarMobileSource,
+		navbarContainerSource,
+		productsPanelDataSource,
+		footerSource,
+		configSource,
+		inviteLayoutSource,
+		leadDialogSource,
+		modalSource,
+		notFoundContentSource,
+		globalNotFoundSource,
+		localeNotFoundSource,
+	] = await Promise.all([
+		fs.readFile(path.join(repoRoot, 'libs/components/Navbar/index.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/components/Navbar/NavbarClient.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/components/Navbar/NavbarActions.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/components/Navbar/NavbarMobileNav.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/components/Navbar/NavbarContainer.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/components/Navbar/products-panel-data.ts'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/components/Footer.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/config.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(invite)/layout.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/solutions/components/SolutionsLeadDialog.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/components/WebConsoleInterceptModal.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'libs/components/NotFoundContent.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/global-not-found.tsx'), 'utf8'),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/not-found.tsx'), 'utf8'),
+	]);
+
+	// S1: Navbar & Mobile Drawer
+	assert.equal(
+		navbarSource.includes('getSealosStarsCount'),
+		false,
+		'Navbar must not fetch or render GitHub star badge',
+	);
+	assert.equal(navbarSource.includes('18373'), false, 'Navbar must not contain hardcoded fallback star count');
+	assert.ok(navbarSource.includes("downloadHref = '/downloads'"), 'Navbar must wire /downloads CTA');
+	assert.ok(navbarClientSource.includes(', 300);'), 'NavbarClient hover close delay must be 300ms');
+	assert.equal(
+		navbarClientSource.includes('text-blue-600'),
+		false,
+		'NavbarClient must use text-brand instead of text-blue-600',
+	);
+	assert.equal(
+		navbarClientSource.includes('Close products panel overlay'),
+		false,
+		'NavbarClient overlay aria-label must be localized Chinese',
+	);
+	assert.ok(
+		navbarClientSource.includes('aria-controls={isOpen ? PRODUCTS_PANEL_ID : undefined}') &&
+			navbarClientSource.includes("event.key === ' '") &&
+			navbarClientSource.includes("event.key === 'Enter'") &&
+			navbarClientSource.includes('suppressFocusOpenRef') &&
+			navbarClientSource.includes('activeHref'),
+		'NavbarClient products trigger must support keyboard focus/Enter/Space, suppress Escape reopen, and emit single aria-current',
+	);
+	assert.ok(
+		navbarActionsSource.includes('bg-[#171717]') &&
+			navbarActionsSource.includes('hover:bg-black') &&
+			navbarActionsSource.includes('navbar_download'),
+		'NavbarActions must render a black download CTA',
+	);
+	assert.equal(navbarActionsSource.includes('bg-brand'), false, 'NavbarActions must not use a blue primary fill');
+	assert.equal(
+		navbarActionsSource.includes('data-web-intercept'),
+		false,
+		'NavbarActions 网页登录 must remain intercepted (no bypass)',
+	);
+	assert.ok(
+		navbarContainerSource.includes("document.body.style.overflow = 'hidden'") &&
+			navbarContainerSource.includes("window.matchMedia('(min-width: 1024px)')"),
+		'NavbarContainer must lock body scroll when mobile drawer is open and release on lg viewport crossover',
+	);
+	assert.ok(
+		navbarMobileSource.includes("l.href !== '/products/app-store'") &&
+			navbarMobileSource.includes('首次下载登录并完成实名，赠') &&
+			navbarMobileSource.includes('关闭导航菜单') &&
+			navbarMobileSource.includes('打开导航菜单'),
+		'NavbarMobileNav must deduplicate app-store, show download CTA + ¥10 reward, and use Chinese aria-labels',
+	);
+	assert.equal(
+		navbarMobileSource.includes('...(menuButtonRef.current ? [menuButtonRef.current] : [])'),
+		false,
+		'NavbarMobileNav focus trap must keep Tab focus inside the aria-modal drawer',
+	);
+	assert.equal(
+		navbarMobileSource.includes("label: '云开发'") || navbarMobileSource.includes("label: '开源应用'"),
+		false,
+		'NavbarMobileNav must align with canonical 6-product names',
+	);
+	assert.ok(
+		productsPanelDataSource.includes("label: '应用商店'"),
+		'products-panel-data must name app-store 应用商店',
+	);
+
+	// S2: Footer unified in-site contact dialog + muted GitHub attribution
+	assert.ok(footerSource.includes('FooterContactTrigger'), 'Footer must wire in-site contact dialog trigger');
+	assert.ok(
+		footerSource.includes('GitHub · labring/sealos'),
+		'Footer must display muted GitHub open-source signature',
+	);
+	assert.equal(
+		footerSource.includes("from 'next/headers'"),
+		false,
+		'Footer must stay RSC-clean without next/headers',
+	);
+	assert.equal(
+		configSource.includes('feishu.cn/share/base/form') || configSource.includes('contactButtonLink'),
+		false,
+		'libs/config.tsx must not retain external Feishu contact form links or dead contactButtonLink',
+	);
+	assert.equal(
+		inviteLayoutSource.includes('contactButtonLink'),
+		false,
+		'Invite footer must also use unified in-site contact dialog',
+	);
+
+	// S3: SolutionsLeadDialog hygiene
+	assert.equal(
+		/9年|5年|30W/.test(leadDialogSource),
+		false,
+		'SolutionsLeadDialog must remove unverified 9年/5年/30W stats',
+	);
+	assert.ok(
+		leadDialogSource.includes('document.activeElement') && leadDialogSource.includes('.focus()'),
+		'SolutionsLeadDialog must restore focus to the trigger after closing',
+	);
+	assert.ok(
+		leadDialogSource.includes('bg-[#171717]') &&
+			leadDialogSource.includes('hover:bg-black') &&
+			leadDialogSource.includes('active:bg-black'),
+		'SolutionsLeadDialog submit CTA must use the black primary color system',
+	);
+	assert.equal(
+		leadDialogSource.includes('bg-brand h-10 w-24'),
+		false,
+		'SolutionsLeadDialog submit CTA must not use a blue primary fill',
+	);
+	assert.equal(
+		leadDialogSource.includes('https://cloud.sealos.run'),
+		false,
+		'SolutionsLeadDialog must not expose bare cloud.sealos.run URL',
+	);
+	assert.equal(
+		leadDialogSource.includes('site config') || leadDialogSource.includes('responseData'),
+		false,
+		'SolutionsLeadDialog must not leak internal site config or backend raw error messages',
+	);
+	assert.ok(
+		leadDialogSource.includes("placeholder='例如：10'") &&
+			leadDialogSource.includes("placeholder='请输入您的姓名'"),
+		'SolutionsLeadDialog must use clear Chinese placeholders consistent with min=1',
+	);
+
+	// S4: WebConsoleInterceptModal (keeping SealosMiniMark untouched per Boss signoff)
+	assert.ok(
+		modalSource.includes('function SealosMiniMark') && modalSource.includes("fill='#005BFF'"),
+		'WebConsoleInterceptModal SealosMiniMark must remain untouched until Boss signoff',
+	);
+	assert.ok(
+		modalSource.includes('bg-[#171717]') &&
+			modalSource.includes('hover:bg-black') &&
+			modalSource.includes('active:bg-black'),
+		'WebConsoleInterceptModal primary CTAs must use the black primary color system',
+	);
+	assert.equal(modalSource.includes('bg-brand'), false, 'WebConsoleInterceptModal must not use blue primary fills');
+	assert.equal(
+		modalSource.includes("href='/changelog'"),
+		false,
+		'WebConsoleInterceptModal must remove changelog link',
+	);
+	assert.ok(
+		modalSource.includes('new URL(target.downloadsHref, SITE_URL).toString()') &&
+			modalSource.includes('select-all'),
+		'WebConsoleInterceptModal copy-failure state must expose a selectable absolute downloads URL',
+	);
+
+	// S12: Unified 404 shells
+	assert.ok(
+		notFoundContentSource.includes("href='/downloads'") &&
+			notFoundContentSource.includes('首次下载登录并完成实名，赠') &&
+			notFoundContentSource.includes("href='/products/app-store'") &&
+			notFoundContentSource.includes("href='/docs'") &&
+			notFoundContentSource.includes('export function NotFoundShell'),
+		'NotFoundContent must provide unified download CTA, reward copy, site links, and NotFoundShell',
+	);
+	assert.ok(
+		notFoundContentSource.includes('bg-[#171717]') && notFoundContentSource.includes('hover:bg-black'),
+		'NotFoundContent primary CTAs must use the black primary color system',
+	);
+	assert.equal(notFoundContentSource.includes('bg-brand'), false, 'NotFoundContent must not use blue primary fills');
+	assert.ok(globalNotFoundSource.includes('<NotFoundShell />'), 'global-not-found must render NotFoundShell');
+	assert.ok(localeNotFoundSource.includes('<NotFoundShell />'), '[locale]/not-found must render NotFoundShell');
 });

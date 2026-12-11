@@ -1,5 +1,5 @@
 import { Inter } from 'next/font/google';
-import { NotFoundContent } from '@/libs/components/NotFoundContent';
+import { NotFoundShell } from '@/libs/components/NotFoundContent';
 import { cn } from '@/libs/utils/styling';
 
 import './[locale]/global.css';
@@ -41,7 +41,7 @@ export default function GlobalNotFound() {
 				/>
 			</head>
 			<body className='bg-background text-foreground flex min-h-screen flex-col overflow-x-hidden'>
-				<NotFoundContent />
+				<NotFoundShell />
 			</body>
 		</html>
 	);

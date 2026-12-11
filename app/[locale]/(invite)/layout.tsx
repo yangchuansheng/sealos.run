@@ -18,7 +18,11 @@ const menuItems = [
 	{
 		titleI18nKey: 'pages.invite.footer.shortcuts',
 		links: [
-			{ textI18nKey: 'pages.invite.footer.business', url: Config.components.navbar.contactButtonLink },
+			{
+				textI18nKey: 'pages.invite.footer.business',
+				action: 'contact' as const,
+				trackLabel: 'invite_footer_contact',
+			},
 			{ textI18nKey: 'pages.invite.footer.sales', url: '/solutions' },
 			{ textI18nKey: 'pages.invite.footer.docs', url: '/docs' },
 		],

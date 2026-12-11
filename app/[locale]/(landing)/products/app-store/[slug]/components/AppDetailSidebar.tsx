@@ -93,18 +93,6 @@ export function AppDetailSidebar({
 								<span>还没安装？立即下载 Sealos</span>
 							</Link>
 						</Button>
-						<a
-							href={deployUrl}
-							target='_blank'
-							rel='noopener noreferrer'
-							data-track='console_click'
-							data-template-slug={template.templateName}
-							data-track-label='appstore_sidebar_web_deploy'
-							data-web-intercept='bypass'
-							className='text-muted-foreground hover:text-foreground pt-1 text-center text-xs underline-offset-4 transition-colors hover:underline'
-						>
-							继续在网页控制台部署 →
-						</a>
 					</div>
 				) : (
 					<Button

@@ -73,6 +73,7 @@ type SolutionsLeadDialogProps = {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	trigger?: React.ReactNode;
+	returnFocusRef?: React.RefObject<HTMLElement | null>;
 };
 
 type FormFieldName = keyof ContactFormValues;
@@ -140,11 +141,33 @@ function buildRequestBody(values: ContactFormValues, formVersion: string) {
 	};
 }
 
-export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange, trigger }: SolutionsLeadDialogProps) {
+export function SolutionsLeadDialog({
+	endpoint,
+	formVersion,
+	open,
+	onOpenChange,
+	trigger,
+	returnFocusRef,
+}: SolutionsLeadDialogProps) {
 	const [values, setValues] = React.useState<ContactFormValues>(initialValues);
 	const [errors, setErrors] = React.useState<FormErrors>({});
 	const [isSubmitting, setIsSubmitting] = React.useState(false);
 	const [isSubmitted, setIsSubmitted] = React.useState(false);
+	const fallbackFocusRef = React.useRef<HTMLElement | null>(null);
+
+	const handleOpenAutoFocus = React.useCallback(() => {
+		fallbackFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+	}, []);
+
+	const handleCloseAutoFocus = React.useCallback(
+		(event: Event) => {
+			const target = returnFocusRef?.current ?? fallbackFocusRef.current;
+			if (!target) return;
+			event.preventDefault();
+			target.focus();
+		},
+		[returnFocusRef],
+	);
 
 	const updateField = React.useCallback(<K extends FormFieldName>(field: K, value: ContactFormValues[K]) => {
 		setValues((current) => ({
@@ -189,7 +212,7 @@ export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange,
 
 			if (!endpoint) {
 				setErrors({
-					form: '表单提交地址未配置，请先在 site config 中补充 endpoint。',
+					form: '提交服务暂不可用，请稍后再试。',
 				});
 				return;
 			}
@@ -199,7 +222,7 @@ export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange,
 			const parsedRequest = SubmitContactFormRequestSchema.safeParse(requestBody);
 
 			if (!parsedRequest.success) {
-				setErrors({ form: '表单配置异常，请稍后重试。' });
+				setErrors({ form: '表单信息校验未通过，请检查填写内容后重试。' });
 				return;
 			}
 
@@ -215,23 +238,16 @@ export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange,
 					body: JSON.stringify(parsedRequest.data),
 				});
 
-				const responseData = (await response.json().catch(() => null)) as {
-					error?: {
-						code?: string;
-						message?: string;
-					};
-				} | null;
-
 				if (!response.ok) {
 					setErrors({
-						form: responseData?.error?.message ?? '提交失败，请检查表单内容后重试。',
+						form: '提交未能完成，请检查表单内容或稍后再试。',
 					});
 					return;
 				}
 
 				setIsSubmitted(true);
 			} catch {
-				setErrors({ form: '网络异常，提交失败，请稍后重试。' });
+				setErrors({ form: '网络连接异常，提交未能完成，请稍后再试。' });
 			} finally {
 				setIsSubmitting(false);
 			}
@@ -247,6 +263,8 @@ export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange,
 			{trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
 			<DialogContent
 				id='solutions-lead-dialog'
+				onOpenAutoFocus={handleOpenAutoFocus}
+				onCloseAutoFocus={handleCloseAutoFocus}
 				className='max-h-[calc(100svh-2rem)] w-full max-w-2xl overflow-y-auto p-6 shadow-lg sm:p-7'
 			>
 				{isSubmitted ? (
@@ -288,22 +306,10 @@ export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange,
 								获取解决方案
 							</DialogTitle>
 							<DialogDescription asChild>
-								<div className='text-muted-foreground max-w-xl space-y-5 text-sm leading-5'>
+								<div className='text-muted-foreground max-w-xl text-sm leading-6'>
 									<p>
-										Sealos 历经 9年研发，公有云稳定运行 5年，30W
-										开发者验证，满足企业所有部门的用云诉求。
-									</p>
-									<p>
-										如果您的团队有兴趣在 私有云 / 公有云 环境中完全拥有 Sealos cloud（
-										<a
-											href='https://cloud.sealos.run'
-											target='_blank'
-											rel='noreferrer'
-											className='text-brand underline underline-offset-2'
-										>
-											https://cloud.sealos.run
-										</a>
-										）的能力，请填写如下表单联系我们，Sealos 商务会在 2小时内与您联系。
+										如果您的团队计划在私有云或公有云环境中部署与使用 Sealos，请填写如下信息，Sealos
+										商务顾问将在 2 小时内与您联系。
 									</p>
 								</div>
 							</DialogDescription>
@@ -342,7 +348,7 @@ export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange,
 									inputMode='numeric'
 									value={values.serverCount}
 									onChange={(event) => updateField('serverCount', event.target.value)}
-									placeholder='0'
+									placeholder='例如：10'
 									aria-invalid={Boolean(errors.serverCount)}
 									className='border-border h-10 rounded-md px-3 text-sm shadow-none'
 								/>
@@ -390,6 +396,7 @@ export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange,
 									name='contactName'
 									value={values.contactName}
 									onChange={(event) => updateField('contactName', event.target.value)}
+									placeholder='请输入您的姓名'
 									aria-invalid={Boolean(errors.contactName)}
 									className='border-border h-10 rounded-md px-3 text-sm shadow-none'
 								/>
@@ -427,7 +434,7 @@ export function SolutionsLeadDialog({ endpoint, formVersion, open, onOpenChange,
 							<Button
 								type='submit'
 								disabled={isSubmitting}
-								className='bg-brand hover:bg-brand/90 h-10 w-24 text-sm font-medium text-white'
+								className='bg-[#171717] h-10 w-24 text-sm font-medium text-white hover:bg-black active:bg-black'
 							>
 								{isSubmitting ? '提交中...' : '提交'}
 							</Button>

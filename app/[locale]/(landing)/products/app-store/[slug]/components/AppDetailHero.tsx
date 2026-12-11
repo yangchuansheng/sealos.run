@@ -289,19 +289,7 @@ export function AppDetailHero({
 
 					{!isCircuitBroken && templateDeeplink && (
 						<p className='text-muted-foreground text-xs'>
-							已安装 Sealos 将直接唤起部署计划页（不自动扣费）；也可{' '}
-							<a
-								href={deployUrl}
-								target='_blank'
-								rel='noopener noreferrer'
-								data-track='console_click'
-								data-template-slug={template.templateName}
-								data-track-label='appstore_hero_web_deploy'
-								data-web-intercept='bypass'
-								className='hover:text-foreground underline underline-offset-4 transition-colors'
-							>
-								继续在网页控制台部署 →
-							</a>
+							已安装 Sealos 将直接打开部署计划页（不自动扣费）。
 						</p>
 					)}
 

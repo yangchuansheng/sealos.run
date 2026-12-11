@@ -51,7 +51,7 @@ export function BlogTopActionBar({
 								data-track='template_click'
 								data-template-slug={target.trackTemplateSlug}
 								data-track-label='blog_top_deeplink'
-								className='bg-brand hover:bg-brand/90 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
+								className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
 							>
 								<span>{deeplinkLabel}</span>
 								<Icon
@@ -70,32 +70,14 @@ export function BlogTopActionBar({
 							</Link>
 						</>
 					) : (
-						<>
-							<Link
-								href={downloadsHref}
-								data-track='cta_click'
-								data-track-label='blog_top_download'
-								className='bg-brand hover:bg-brand/90 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
-							>
-								<span>下载 Sealos</span>
-							</Link>
-							<a
-								href={target.deployUrl}
-								target='_blank'
-								rel='noopener noreferrer'
-								data-track='template_click'
-								data-template-slug={target.trackTemplateSlug}
-								data-web-intercept='bypass'
-								className='border-border text-foreground hover:border-brand hover:text-brand inline-flex items-center gap-1.5 rounded-full border bg-white px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm'
-							>
-								<span>{target.primaryCtaLabel}</span>
-								<Icon
-									src={ArrowUpRightIcon}
-									className='size-3.5 shrink-0'
-									aria-hidden
-								/>
-							</a>
-						</>
+						<Link
+							href={downloadsHref}
+							data-track='cta_click'
+							data-track-label='blog_top_download'
+							className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
+						>
+							<span>下载 Sealos</span>
+						</Link>
 					)}
 
 					{enabled && directLinks.length > 0 && (
@@ -117,21 +99,7 @@ export function BlogTopActionBar({
 				</div>
 
 				{templateDeeplink && (
-					<p className='text-muted-foreground text-xs'>
-						已安装 Sealos 可直接唤起部署计划页；也可{' '}
-						<a
-							href={target.deployUrl}
-							target='_blank'
-							rel='noopener noreferrer'
-							data-track='console_click'
-							data-template-slug={target.trackTemplateSlug}
-							data-track-label='blog_top_web_deploy'
-							data-web-intercept='bypass'
-							className='hover:text-foreground underline underline-offset-4 transition-colors'
-						>
-							继续在网页控制台部署 →
-						</a>
-					</p>
+					<p className='text-muted-foreground text-xs'>已安装 Sealos 可直接打开部署计划页。</p>
 				)}
 			</div>
 		</aside>
@@ -170,7 +138,7 @@ export function BlogSidebarConversionCard({
 							data-track='template_click'
 							data-template-slug={target.trackTemplateSlug}
 							data-track-label='blog_sidebar_deeplink'
-							className='bg-brand hover:bg-brand/90 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white transition-colors'
+							className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white transition-colors'
 						>
 							<span>{deeplinkLabel}</span>
 							<Icon
@@ -187,46 +155,16 @@ export function BlogSidebarConversionCard({
 						>
 							还没安装？立即下载 Sealos
 						</Link>
-						<a
-							href={target.deployUrl}
-							target='_blank'
-							rel='noopener noreferrer'
-							data-track='console_click'
-							data-template-slug={target.trackTemplateSlug}
-							data-track-label='blog_sidebar_web_deploy'
-							data-web-intercept='bypass'
-							className='text-muted-foreground hover:text-foreground pt-0.5 text-center text-xs underline-offset-4 transition-colors hover:underline'
-						>
-							继续在网页控制台部署 →
-						</a>
 					</>
 				) : (
-					<>
-						<Link
-							href={downloadsHref}
-							data-track='cta_click'
-							data-track-label='blog_sidebar_download'
-							className='bg-brand hover:bg-brand/90 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white transition-colors'
-						>
-							<span>下载 Sealos</span>
-						</Link>
-						<a
-							href={target.deployUrl}
-							target='_blank'
-							rel='noopener noreferrer'
-							data-track='template_click'
-							data-template-slug={target.trackTemplateSlug}
-							data-web-intercept='bypass'
-							className='border-border text-foreground hover:border-brand hover:text-brand inline-flex w-full items-center justify-center gap-1.5 rounded-full border bg-white px-3.5 py-1.5 text-xs font-medium transition-colors'
-						>
-							<span>{target.primaryCtaLabel}</span>
-							<Icon
-								src={ArrowUpRightIcon}
-								className='size-3.5 shrink-0'
-								aria-hidden
-							/>
-						</a>
-					</>
+					<Link
+						href={downloadsHref}
+						data-track='cta_click'
+						data-track-label='blog_sidebar_download'
+						className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white transition-colors'
+					>
+						<span>下载 Sealos</span>
+					</Link>
 				)}
 
 				{enabled &&
@@ -286,7 +224,7 @@ export function BlogMobileStickyBar({ target, sourcePath }: { target: BlogConver
 					href={downloadsHref}
 					data-track='cta_click'
 					data-track-label='blog_mobile_sticky_download'
-					className='bg-brand hover:bg-brand/90 inline-flex shrink-0 items-center rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
+					className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex shrink-0 items-center rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
 				>
 					下载 Sealos
 				</Link>

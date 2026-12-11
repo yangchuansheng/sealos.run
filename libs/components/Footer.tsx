@@ -4,15 +4,25 @@ import { FooterHexagonalPattern } from '@/assets';
 import { Link } from '@/libs/i18n/navigation';
 import { getTranslations } from '@/libs/i18n/server';
 import { cn } from '@/libs/utils/styling';
+import { FooterContactTrigger } from './FooterContactTrigger';
 import { Logo } from './Logo';
 
 const ICP_FILING = '粤ICP备2023048773号';
+const SEALOS_GITHUB_URL = 'https://github.com/labring/sealos';
 
-export interface MenuLink {
-	textI18nKey: string;
-	url: string;
-	trackLabel?: string;
-}
+export type MenuLink =
+	| {
+			textI18nKey: string;
+			url: string;
+			action?: undefined;
+			trackLabel?: string;
+	  }
+	| {
+			textI18nKey: string;
+			action: 'contact';
+			url?: undefined;
+			trackLabel?: string;
+	  };
 
 export interface MenuItem {
 	titleI18nKey: string;
@@ -35,6 +45,10 @@ interface FooterConfig {
 	titleI18nKey: string;
 	taglineI18nKey: string;
 	copyrightI18nKey: string;
+	contactForm: {
+		endpoint: string;
+		version: string;
+	};
 	menuItems: MenuItem[];
 	bottomLinks: BottomLink[];
 	socialLinks: SocialLink[];
@@ -119,14 +133,23 @@ export async function Footer({
 									<li
 										key={link.textI18nKey}
 										className={cn(
-											'text-sm leading-normal font-normal hover:underline',
+											'text-sm leading-normal font-normal',
+											link.action !== 'contact' && 'hover:underline',
 											isInvite && 'text-zinc-500',
 										)}
 									>
-										{isExternalUrl(link.url) ? (
+										{link.action === 'contact' ? (
+											<FooterContactTrigger
+												label={t(link.textI18nKey)}
+												endpoint={config.contactForm.endpoint}
+												formVersion={config.contactForm.version}
+												trackLabel={link.trackLabel}
+											/>
+										) : isExternalUrl(link.url) ? (
 											<a
 												href={link.url}
 												target='_blank'
+												rel='noopener noreferrer'
 												data-track={link.trackLabel ? 'cta_click' : undefined}
 												data-track-label={link.trackLabel}
 											>
@@ -165,6 +188,7 @@ export async function Footer({
 									<a
 										href={link.url}
 										target='_blank'
+										rel='noopener noreferrer'
 									>
 										{t(link.textI18nKey)}
 									</a>
@@ -190,22 +214,34 @@ export async function Footer({
 								</a>
 							</>
 						) : null}
+						<span aria-hidden='true'> · </span>
+						<a
+							href={SEALOS_GITHUB_URL}
+							target='_blank'
+							rel='noopener noreferrer'
+							className='whitespace-nowrap hover:text-primary hover:underline'
+						>
+							GitHub · labring/sealos
+						</a>
 					</p>
 				</div>
 				<ul className='flex shrink-0 gap-8'>
 					{config.socialLinks.map((link) => (
-						<a
+						<li
 							key={link.name}
-							href={link.url}
-							target='_blank'
+							className='size-5'
 						>
-							<li
-								className='not-hover:text-foreground size-5 hover:text-(--brand-color)'
-								style={{ '--brand-color': link.brandColor }}
+							<a
+								href={link.url}
+								target={isExternalUrl(link.url) ? '_blank' : undefined}
+								rel={isExternalUrl(link.url) ? 'noopener noreferrer' : undefined}
+								aria-label={link.name}
+								className='not-hover:text-foreground block h-full w-full hover:text-(--brand-color)'
+								style={{ '--brand-color': link.brandColor } as React.CSSProperties}
 							>
-								<div className='h-full w-full'>{link.icon}</div>
-							</li>
-						</a>
+								{link.icon}
+							</a>
+						</li>
 					))}
 				</ul>
 			</div>

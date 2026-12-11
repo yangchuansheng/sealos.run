@@ -84,7 +84,7 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 								data-track='template_click'
 								data-template-slug='astrbot'
 								data-track-label='dafeiyu_top_astrbot_deeplink'
-								className='bg-brand hover:bg-brand/90 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
+								className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
 							>
 								<span>在 Sealos 中一键部署 AstrBot</span>
 								<Icon
@@ -100,7 +100,7 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 								rel='noopener noreferrer'
 								data-track='template_click'
 								data-template-slug='astrbot'
-								className='bg-brand hover:bg-brand/90 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
+								className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white transition-colors sm:text-sm'
 							>
 								<span>在 Sealos 中一键部署 AstrBot</span>
 								<Icon
@@ -138,21 +138,7 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 						)}
 					</div>
 
-					<p className='text-muted-foreground text-xs'>
-						已安装 Sealos 可直接唤起部署计划页；也可{' '}
-						<a
-							href={astrbotDeployUrl}
-							target='_blank'
-							rel='noopener noreferrer'
-							data-track='console_click'
-							data-template-slug='astrbot'
-							data-track-label='dafeiyu_top_web_deploy'
-							data-web-intercept='bypass'
-							className='hover:text-foreground underline underline-offset-4 transition-colors'
-						>
-							继续在网页控制台部署 AstrBot →
-						</a>
-					</p>
+					<p className='text-muted-foreground text-xs'>已安装 Sealos 可直接打开部署计划页。</p>
 				</div>
 
 				<div className='border-border mt-4 flex flex-wrap items-center gap-2 border-t pt-3.5 text-xs'>
@@ -199,7 +185,7 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 								data-track='template_click'
 								data-template-slug='astrbot'
 								data-track-label='dafeiyu_bottom_astrbot_deeplink'
-								className='bg-brand hover:bg-brand/90 inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-colors'
+								className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-colors'
 							>
 								<span>在 Sealos 中一键部署 AstrBot</span>
 								<Icon
@@ -215,7 +201,7 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 								rel='noopener noreferrer'
 								data-track='template_click'
 								data-template-slug='astrbot'
-								className='bg-brand hover:bg-brand/90 inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-colors'
+								className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-colors'
 							>
 								<span>在 Sealos 中一键部署 AstrBot</span>
 								<Icon
@@ -283,35 +269,6 @@ export function DafeiyuClusterBanner({ variant, currentSlug, downloads, enabled 
 						enabled={enabled}
 						align='start'
 					/>
-
-					<p className='text-muted-foreground text-xs'>
-						也可在网页控制台直接部署：{' '}
-						<a
-							href={astrbotDeployUrl}
-							target='_blank'
-							rel='noopener noreferrer'
-							data-track='console_click'
-							data-template-slug='astrbot'
-							data-track-label='dafeiyu_bottom_web_astrbot'
-							data-web-intercept='bypass'
-							className='hover:text-foreground underline underline-offset-4 transition-colors'
-						>
-							AstrBot
-						</a>
-						{' · '}
-						<a
-							href={dshDeployUrl}
-							target='_blank'
-							rel='noopener noreferrer'
-							data-track='console_click'
-							data-template-slug='deepseek-harness'
-							data-track-label='dafeiyu_bottom_web_dsh'
-							data-web-intercept='bypass'
-							className='hover:text-foreground underline underline-offset-4 transition-colors'
-						>
-							DeepSeek Harness
-						</a>
-					</p>
 				</div>
 			</div>
 

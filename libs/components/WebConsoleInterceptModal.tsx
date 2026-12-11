@@ -12,6 +12,7 @@ import {
 	DialogTitle,
 } from '@/libs/components/ui/dialog';
 import { Link } from '@/libs/i18n/navigation';
+import { SITE_URL } from '@/libs/seo/site';
 import { dispatchAcquisitionEvent } from '@/libs/utils/acquisition-events';
 import {
 	type ConsoleInterceptTarget,
@@ -314,7 +315,7 @@ export function WebConsoleInterceptModal() {
 									<button
 										type='button'
 										onClick={handleCopyDownloadsLink}
-										className='mt-7 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#171717] px-4 text-sm font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+										className='bg-[#171717] mt-7 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-medium text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 									>
 										{copyState === 'copied' ? (
 											<CheckMarkIcon className='size-4 shrink-0' />
@@ -330,9 +331,9 @@ export function WebConsoleInterceptModal() {
 									)}
 									{copyState === 'failed' && (
 										<p className='animate-in fade-in-0 mt-3 text-center text-[12.5px] leading-relaxed text-zinc-500 duration-150'>
-											自动复制失败，请点击下方「继续使用网页版」或手动在电脑访问{' '}
+											自动复制未能完成，可手动在电脑访问{' '}
 											<span className='font-mono text-[#171717] select-all'>
-												sealos.cn/downloads
+												{new URL(target.downloadsHref, SITE_URL).toString()}
 											</span>
 										</p>
 									)}
@@ -343,7 +344,7 @@ export function WebConsoleInterceptModal() {
 										<Link
 											href={target.downloadsHref}
 											onClick={handleDownloadClick}
-											className='inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#171717] px-3 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+											className='bg-[#171717] inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 										>
 											<DownloadActionIcon className='size-4 shrink-0' />
 											<span>下载 Sealos</span>
@@ -383,7 +384,7 @@ export function WebConsoleInterceptModal() {
 								</span>
 							</div>
 
-							<div className='mt-4 flex items-center justify-center gap-x-4 text-[12.5px]'>
+							<div className='mt-4 flex items-center justify-center text-[12.5px]'>
 								<a
 									href={target.webUrl}
 									target='_blank'
@@ -401,19 +402,6 @@ export function WebConsoleInterceptModal() {
 										→
 									</span>
 								</a>
-								<Link
-									href='/changelog'
-									onClick={() => setActive(null)}
-									className='group inline-flex items-center gap-1 rounded-md px-2 py-1 text-zinc-400 transition-colors hover:text-zinc-600'
-								>
-									<span>更新日志</span>
-									<span
-										aria-hidden='true'
-										className='transition-transform duration-150 group-hover:translate-x-0.5'
-									>
-										→
-									</span>
-								</Link>
 							</div>
 						</div>
 					)}

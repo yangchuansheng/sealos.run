@@ -65,7 +65,7 @@ export function DesktopConversionCta({
 								data-track='template_click'
 								data-template-slug={templateSlug}
 								data-track-label='conversion_cta_deeplink'
-								className='bg-brand hover:bg-brand/90 inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-colors'
+								className='bg-brand hover:bg-brand-hover active:bg-brand-active inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-colors'
 							>
 								<span>{deeplinkButtonText}</span>
 								<Icon
@@ -92,33 +92,18 @@ export function DesktopConversionCta({
 						align='start'
 					/>
 					<div className='flex flex-wrap items-center gap-3'>
-						{deployHref &&
-							templateSlug &&
-							(deeplinkHref ? (
-								<a
-									href={deployHref}
-									target='_blank'
-									rel='noopener noreferrer'
-									data-track='console_click'
-									data-template-slug={templateSlug}
-									data-track-label='conversion_cta_web_deploy'
-									data-web-intercept='bypass'
-									className='text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs underline-offset-4 transition-colors hover:underline'
-								>
-									<span>{deployButtonText}</span>
-								</a>
-							) : (
-								<LandingOutlineButton
-									href={deployHref}
-									target='_blank'
-									rel='noopener noreferrer'
-									size='md'
-									data-track='template_click'
-									data-template-slug={templateSlug}
-								>
-									{deployButtonText}
-								</LandingOutlineButton>
-							))}
+						{deployHref && templateSlug && !deeplinkHref && (
+							<LandingOutlineButton
+								href={deployHref}
+								target='_blank'
+								rel='noopener noreferrer'
+								size='md'
+								data-track='template_click'
+								data-template-slug={templateSlug}
+							>
+								{deployButtonText}
+							</LandingOutlineButton>
+						)}
 						<LandingOutlineButton
 							href='/products/app-store'
 							size='md'
