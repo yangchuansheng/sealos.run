@@ -25,8 +25,11 @@
 		width: 1180px;
 		height: 768px;
 		transform: translate3d(var(--hero-camera-x, 0px), var(--hero-camera-y, 0px), 0);
-		transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+		transition: none;
 		will-change: transform;
+	}
+	.host[data-camera-ready="true"] .stageFrame {
+		transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 	.host[data-camera-dragging="true"] .stageFrame {
 		transition: none;
@@ -37,7 +40,7 @@
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	.stageFrame {
+	.host[data-camera-ready="true"] .stageFrame {
 		transition: none;
 	}
 }

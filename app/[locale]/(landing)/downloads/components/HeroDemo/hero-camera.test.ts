@@ -10,6 +10,7 @@ import {
 	getHeroDragTranslation,
 	HERO_SCENE_SIZE,
 	type HeroCameraStory,
+	shouldReleaseHeroCamera,
 } from './hero-camera.ts';
 
 const session: HeroCameraStory = {
@@ -79,6 +80,12 @@ test('drag intent ignores tiny movement and picks the dominant axis', () => {
 	assert.equal(getHeroDragAxis(5, 10), 'vertical');
 });
 
+test('manual camera is released only after horizontal drag ownership', () => {
+	assert.equal(shouldReleaseHeroCamera(null), false);
+	assert.equal(shouldReleaseHeroCamera('vertical'), false);
+	assert.equal(shouldReleaseHeroCamera('horizontal'), true);
+});
+
 const heroSceneSource = readFileSync(
 	path.resolve(process.cwd(), 'app/[locale]/(landing)/downloads/components/HeroDemo/HeroScene.tsx'),
 	'utf8',
@@ -108,6 +115,7 @@ test('opening beat checks the visible draft click point', () => {
 	assert.ok(heroSceneSource.includes('0.2'));
 	assert.ok(heroSceneSource.includes('0.42'));
 	assert.ok(heroSceneSource.includes('hostBox'));
+	assert.ok(heroSceneSource.includes('window.innerWidth'));
 });
 
 const heroDemoSource = readFileSync(
@@ -127,8 +135,23 @@ test('HeroDemo owns responsive camera state and accessible semantics', () => {
 	assert.ok(heroDemoSource.includes("matchMedia('(max-width: 639px)')"));
 	assert.ok(heroDemoSource.includes('getHeroCameraTranslation('));
 	assert.ok(heroDemoSource.includes('data-camera-target={focus?.target}'));
+	assert.ok(heroDemoSource.includes("data-camera-ready={cameraReady ? 'true' : 'false'}"));
+	assert.ok(heroDemoSource.includes('setCameraReady(true)'));
+	assert.ok(heroDemoSource.includes('setCameraReady(false)'));
+	assert.ok(heroDemoSource.includes('setFocus(null)'));
+	assert.ok(heroDemoSource.includes('viewport.width !== host.clientWidth'));
+	assert.ok(heroDemoSource.includes('viewport.height !== host.clientHeight'));
 	assert.ok(heroDemoSource.includes('tabIndex={isMobile ? 0 : undefined}'));
 	assert.ok(heroDemoSource.includes("aria-hidden='true'"));
+});
+
+test('HeroDemo measures the mobile host before applying camera focus', () => {
+	const handler = heroDemoSource.slice(
+		heroDemoSource.indexOf('const handleCameraFocus'),
+		heroDemoSource.indexOf('const getRenderedTranslation'),
+	);
+	assert.ok(handler.includes('hostRef.current'));
+	assert.ok(handler.includes('setViewport('));
 });
 
 test('HeroDemo handles pointer drag and keyboard pan without trapping page scroll', () => {
@@ -137,6 +160,11 @@ test('HeroDemo handles pointer drag and keyboard pan without trapping page scrol
 	assert.ok(heroDemoSource.includes('onLostPointerCapture={releaseDrag}'));
 	assert.ok(heroDemoSource.includes('getHeroDragAxis('));
 	assert.ok(heroDemoSource.includes('getHeroDragTranslation('));
+	assert.ok(heroDemoSource.includes('getComputedStyle('));
+	assert.ok(heroDemoSource.includes('DOMMatrixReadOnly'));
+	assert.ok(heroDemoSource.includes('drag.origin ='));
+	assert.ok(heroDemoSource.includes('shouldReleaseHeroCamera('));
+	assert.ok(heroDemoSource.includes('getHeroDragTranslation(current, ZERO_POINT, viewport)'));
 	for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home']) {
 		assert.ok(heroDemoSource.includes(key === 'Home' ? "'Home'" : `${key}:`));
 	}
@@ -150,6 +178,7 @@ test('mobile viewport CSS clips the wide stage and respects reduced motion', () 
 	assert.ok(heroDemoCssSource.includes('width: 1180px'));
 	assert.ok(heroDemoCssSource.includes('height: 768px'));
 	assert.ok(heroDemoCssSource.includes('--hero-camera-x'));
+	assert.ok(heroDemoCssSource.includes('.host[data-camera-ready="true"] .stageFrame'));
 	assert.ok(heroDemoCssSource.includes('transform: translate3d'));
 	assert.ok(heroDemoCssSource.includes('@media (prefers-reduced-motion: reduce)'));
 	assert.ok(heroDemoCssSource.includes('transition: none'));

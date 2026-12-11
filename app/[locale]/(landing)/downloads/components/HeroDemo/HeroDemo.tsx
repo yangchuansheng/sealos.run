@@ -11,6 +11,7 @@ import {
 	getHeroDragTranslation,
 	type HeroCameraPoint,
 	type HeroCameraSize,
+	shouldReleaseHeroCamera,
 } from './hero-camera';
 
 // The stage measures its container to pick the wide or the phone design, so it
@@ -40,10 +41,12 @@ export function HeroDemo({
 	ariaLabel?: string;
 } = {}) {
 	const hostRef = React.useRef<HTMLElement>(null);
+	const frameRef = React.useRef<HTMLDivElement>(null);
 	const dragRef = React.useRef<DragState | null>(null);
 	const [isMobile, setIsMobile] = React.useState(false);
 	const [viewport, setViewport] = React.useState<HeroCameraSize>({ width: 358, height: 364 });
 	const [focus, setFocus] = React.useState<HeroCameraFocus | null>(null);
+	const [cameraReady, setCameraReady] = React.useState(false);
 	const [manual, setManual] = React.useState<HeroCameraPoint | null>(null);
 	const [dragging, setDragging] = React.useState(false);
 
@@ -69,6 +72,22 @@ export function HeroDemo({
 		};
 	}, []);
 
+	React.useEffect(() => {
+		if (!isMobile) {
+			setCameraReady(false);
+			setFocus(null);
+			return;
+		}
+		const host = hostRef.current;
+		if (!focus || !host) return;
+		if (viewport.width !== host.clientWidth || viewport.height !== host.clientHeight) return;
+		setCameraReady(true);
+	}, [focus, isMobile, viewport]);
+
+	React.useEffect(() => {
+		setManual((current) => (current ? getHeroDragTranslation(current, ZERO_POINT, viewport) : current));
+	}, [viewport]);
+
 	const autoTranslation = React.useMemo(
 		() => (focus ? getHeroCameraTranslation(focus, viewport) : ZERO_POINT),
 		[focus, viewport],
@@ -76,11 +95,27 @@ export function HeroDemo({
 	const translation = isMobile ? (manual ?? autoTranslation) : ZERO_POINT;
 
 	const handleCameraFocus = React.useCallback((next: HeroCameraFocus) => {
+		const host = hostRef.current;
+		if (host) {
+			const nextViewport = { width: host.clientWidth, height: host.clientHeight };
+			setViewport((current) =>
+				current.width === nextViewport.width && current.height === nextViewport.height ? current : nextViewport,
+			);
+		}
 		setFocus((current) =>
 			current?.target === next.target && Math.abs(current.x - next.x) < 0.5 && Math.abs(current.y - next.y) < 0.5
 				? current
 				: next,
 		);
+	}, []);
+
+	const getRenderedTranslation = React.useCallback((): HeroCameraPoint => {
+		const frame = frameRef.current;
+		if (!frame) return ZERO_POINT;
+		const transform = window.getComputedStyle(frame).transform;
+		if (!transform || transform === 'none') return ZERO_POINT;
+		const matrix = new DOMMatrixReadOnly(transform);
+		return { x: matrix.m41, y: matrix.m42 };
 	}, []);
 
 	const releaseDrag = React.useCallback((event?: React.PointerEvent<HTMLElement>) => {
@@ -89,9 +124,10 @@ export function HeroDemo({
 		if (event?.currentTarget.hasPointerCapture(event.pointerId)) {
 			event.currentTarget.releasePointerCapture(event.pointerId);
 		}
+		const releaseManual = shouldReleaseHeroCamera(drag?.axis ?? null);
 		dragRef.current = null;
 		setDragging(false);
-		setManual(null);
+		if (releaseManual) setManual(null);
 	}, []);
 
 	const handlePointerDown = React.useCallback(
@@ -121,12 +157,13 @@ export function HeroDemo({
 					releaseDrag(event);
 					return;
 				}
+				drag.origin = getRenderedTranslation();
 				drag.axis = 'horizontal';
 				setDragging(true);
 			}
 			setManual(getHeroDragTranslation(drag.origin, { x: dx, y: 0 }, viewport));
 		},
-		[releaseDrag, viewport],
+		[getRenderedTranslation, releaseDrag, viewport],
 	);
 
 	const handleKeyDown = React.useCallback(
@@ -157,6 +194,7 @@ export function HeroDemo({
 			aria-label={isMobile ? `${ariaLabel}。可拖动或使用方向键查看。` : ariaLabel}
 			tabIndex={isMobile ? 0 : undefined}
 			data-camera-target={focus?.target}
+			data-camera-ready={cameraReady ? 'true' : 'false'}
 			data-camera-dragging={dragging || undefined}
 			onPointerDown={handlePointerDown}
 			onPointerMove={handlePointerMove}
@@ -166,6 +204,7 @@ export function HeroDemo({
 			onKeyDown={handleKeyDown}
 		>
 			<div
+				ref={frameRef}
 				className={styles['stageFrame']}
 				style={frameStyle}
 				aria-hidden='true'

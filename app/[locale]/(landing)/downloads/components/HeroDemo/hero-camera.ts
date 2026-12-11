@@ -66,3 +66,7 @@ export function getHeroDragAxis(dx: number, dy: number): 'horizontal' | 'vertica
 	if (Math.max(Math.abs(dx), Math.abs(dy)) < DRAG_THRESHOLD) return null;
 	return Math.abs(dx) >= Math.abs(dy) ? 'horizontal' : 'vertical';
 }
+
+export function shouldReleaseHeroCamera(axis: 'horizontal' | 'vertical' | null) {
+	return axis === 'horizontal';
+}

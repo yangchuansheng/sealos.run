@@ -59,14 +59,19 @@ the clipped `.shd-host` bounds, so the first beat cannot start offscreen.
 ## Verification
 
 - `pnpm lint:check`: passed with the repository's existing 68 warnings and no errors.
-- `pnpm test:appstore`: 162/162 passed.
+- `pnpm test:appstore`: 163/163 passed.
 - `pnpm test:acquisition`: 81/81 passed.
 - `pnpm build`: passed.
 - Chromium touch emulation at 390×844: wide Stage inside a 358×364 host, `pan-y pinch-zoom`, focusable region, and no horizontal page overflow.
+- The first measured `draft` focus rendered with `data-camera-ready="false"` and no transition; later target changes enabled the 720ms easing without a top-left flash. Desktop→mobile resize measures the mobile host in the same update as focus, so the first mobile frame is already centered.
 - The loop exposed all camera targets in order: `draft`, `ask`, `conversation`, `pg`, `redis`, `app`, `address`.
 - A 100px horizontal touch drag moved the camera 100px, clamped correctly, and eased back to the automatic target on release.
-- A vertical touch swipe scrolled the page from `scrollY 351.5` to `721` without taking camera ownership.
+- A drag started during an in-progress target transition captured the rendered matrix, disabled the transition, and continued from the visible frame without a jump.
+- A vertical touch swipe scrolled the page from `scrollY 351.5` to `702` without taking camera ownership.
+- A two-finger pinch reached `visualViewport.scale 1.024` while the document width stayed 390px.
 - Keyboard checks: ArrowLeft panned 48px, Home restored automatic framing, and both keys prevented default only while the region was focused.
+- A tap after keyboard panning preserved the manual frame instead of returning to automatic framing.
+- With the camera manually clamped at `-822px`, resizing from 390px to 430px re-clamped it to the new `-782px` edge with no horizontal overflow.
 - Reduced motion: the poster framed `address`, Stage exposed `data-still`, and the camera transition computed to `none`.
 - 320×568: document width stayed 320px and the host narrowed to 288px.
 - 1440×900: the full 1180×768 Stage remained visible with no camera transform and no horizontal overflow.

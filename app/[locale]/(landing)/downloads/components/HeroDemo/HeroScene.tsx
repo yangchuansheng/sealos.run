@@ -164,6 +164,8 @@ function composerOnScreen() {
 	return (
 		x >= hostBox.left &&
 		x <= hostBox.right &&
+		x >= 0 &&
+		x <= window.innerWidth &&
 		y >= hostBox.top &&
 		y <= hostBox.bottom &&
 		y >= 0 &&
