@@ -1429,6 +1429,8 @@ test('PR-D download-first brand, invite, changelog, about-us, and legal contract
 		changelogView,
 		aboutHero,
 		legalPage,
+		downloadContentCss,
+		voteButtonCss,
 	] = await Promise.all([
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/showcase/utils/showcase.config.ts'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/showcase/page.tsx'), 'utf8'),
@@ -1441,6 +1443,11 @@ test('PR-D download-first brand, invite, changelog, about-us, and legal contract
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/changelog/components/ChangelogPageView.tsx'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/about-us/sections/HeroSection.tsx'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/legal/components/LegalPage.tsx'), 'utf8'),
+		fs.readFile(
+			path.join(repoRoot, 'app/[locale]/(landing)/downloads/sections/DownloadContent.module.css'),
+			'utf8',
+		),
+		fs.readFile(path.join(repoRoot, 'app/[locale]/(landing)/showcase/components/VoteButton.module.css'), 'utf8'),
 	]);
 
 	assert.ok(showcaseConfig.includes("download: '/downloads?from=/showcase'"));
@@ -1456,6 +1463,16 @@ test('PR-D download-first brand, invite, changelog, about-us, and legal contract
 		showcaseDetail.includes('href={`/downloads?from=/showcase/${id}`}') &&
 			showcaseDetail.includes('首次下载登录并完成实名，赠 ¥10 余额'),
 		'/showcase detail must promote the clean download route over the external project link',
+	);
+	assert.ok(
+		downloadContentCss.includes('background: #171717;') && !downloadContentCss.includes('background: #005bff;'),
+		'/downloads primary controls must use black solid fills instead of brand blue',
+	);
+	assert.ok(
+		voteButtonCss.includes('background: #171717;') &&
+			!voteButtonCss.includes('background: #005bff;') &&
+			!voteButtonCss.includes('rgba(0, 91, 255'),
+		'/showcase vote button must keep black fills across hover, active, pressed, and busy states',
 	);
 
 	assert.ok(
