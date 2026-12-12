@@ -32,7 +32,7 @@ import {
 	X,
 } from 'lucide-react';
 import Image from 'next/image';
-import type React from 'react';
+import React from 'react';
 import SealosLogo from '@/assets/sealos.svg';
 import { Icon } from '@/libs/components/ui/icon';
 import type { Act } from '@/libs/stageshow/kit/act';
@@ -56,6 +56,10 @@ import {
 	redisLogo,
 } from '../../assets/hero';
 import './hero-demo.css';
+import { getHeroCameraFocusPoint, getHeroCameraTarget, type HeroCameraTarget } from './hero-camera';
+
+export type HeroCameraFocus = { target: HeroCameraTarget; x: number; y: number };
+type HeroSceneProps = { onCameraFocus?: (focus: HeroCameraFocus) => void };
 
 // The Sealos desktop app deploying a local project from one sentence. One loop:
 // the request is typed on the New task page and sent; the typed line flies out
@@ -147,12 +151,26 @@ const poster: S = {
 // Where the pointer rests between loops, in stage pixels: empty page under the chips, right of center.
 const REST = { wide: { x: 880, y: 620 }, compact: { x: 286, y: 288 } };
 
-/** True once the composer's send button is inside the viewport, so the first beat is never played below the fold. */
+/** True once the draft's scripted click point is inside the visible demo viewport. */
 function composerOnScreen() {
-	const send = document.querySelector('.shd-host [data-target="send"]');
-	if (!send) return true;
-	const box = send.getBoundingClientRect();
-	return box.top >= 0 && box.bottom <= window.innerHeight;
+	const draft = document.querySelector('.shd-host [data-target="draft"]');
+	const host = document.querySelector('.shd-host');
+	if (!draft || !host) return false;
+	const box = draft.getBoundingClientRect();
+	const hostBox = host.getBoundingClientRect();
+	const mobile = window.matchMedia('(max-width: 639px)').matches;
+	const x = box.left + box.width * (mobile ? 0.2 : 0.42);
+	const y = box.top + box.height * 0.5;
+	return (
+		x >= hostBox.left &&
+		x <= hostBox.right &&
+		x >= 0 &&
+		x <= window.innerWidth &&
+		y >= hostBox.top &&
+		y <= hostBox.bottom &&
+		y >= 0 &&
+		y <= window.innerHeight
+	);
 }
 
 async function script(a: Act<S>) {
@@ -162,7 +180,8 @@ async function script(a: Act<S>) {
 
 	// 1. The request, typed where a task starts
 	a.mark('type');
-	await a.click({ at: 'draft', x: 0.42, y: 0.5 });
+	const draftClickX = window.matchMedia('(max-width: 639px)').matches ? 0.2 : 0.42;
+	await a.click({ at: 'draft', x: draftClickX, y: 0.5 });
 	await a.set({ focus: true });
 	await a.wait(260);
 	await a.type('draft', PROMPT, { interval: 95 });
@@ -418,7 +437,10 @@ function Working({ s, compact }: { s: S; compact: boolean }) {
 
 function Thread({ s }: { s: S }) {
 	return (
-		<div className='shd-chat'>
+		<div
+			className='shd-chat'
+			data-target='conversation'
+		>
 			<div className='shd-pane-head'>
 				<span className='shd-chat__title'>部署 {PROJECT}</span>
 				<ChevronDown
@@ -518,13 +540,15 @@ export type NodeProps = {
 	status: string;
 	address?: string;
 	live?: boolean;
+	target?: string;
 	className: string;
 };
 
-export function ServiceNode({ name, source, logo, on, tone, status, address, live, className }: NodeProps) {
+export function ServiceNode({ name, source, logo, on, tone, status, address, live, target, className }: NodeProps) {
 	return (
 		<div
 			className={`shd-node ${className}`}
+			data-target={target}
 			data-on={on || undefined}
 		>
 			<div className='shd-node__main'>
@@ -605,6 +629,7 @@ function Canvas({ s, compact }: { s: S; compact: boolean }) {
 			<div className='shd-canvas'>
 				<ServiceNode
 					className='shd-node--app'
+					target='app'
 					name={PROJECT}
 					source={`${PROJECT}:1127`}
 					logo={<Icon src={dockerLogo} />}
@@ -616,6 +641,7 @@ function Canvas({ s, compact }: { s: S; compact: boolean }) {
 				/>
 				<ServiceNode
 					className='shd-node--pg'
+					target='pg'
 					name={`${PROJECT}-pg`}
 					source='postgresql'
 					logo={<Icon src={postgresLogo} />}
@@ -625,6 +651,7 @@ function Canvas({ s, compact }: { s: S; compact: boolean }) {
 				/>
 				<ServiceNode
 					className='shd-node--redis'
+					target='redis'
 					name={`${PROJECT}-redis`}
 					source='redis'
 					logo={<Icon src={redisLogo} />}
@@ -675,10 +702,39 @@ function SentLine({ rect, go }: { rect: (name: string) => Rect; go: boolean }) {
 	);
 }
 
-function Scene({ s, rect, layout }: { s: S; rect: (name: string) => Rect; layout: Layout }) {
+function CameraFocus({
+	s,
+	measure,
+	onCameraFocus,
+}: {
+	s: S;
+	measure: (name: string) => Rect;
+	onCameraFocus?: HeroSceneProps['onCameraFocus'];
+}) {
+	React.useLayoutEffect(() => {
+		if (!onCameraFocus) return;
+		const target = getHeroCameraTarget(s);
+		const rect = measure(target);
+		if (!rect.width || !rect.height) return;
+		onCameraFocus({ target, ...getHeroCameraFocusPoint(rect, target) });
+	});
+	return null;
+}
+
+function Scene({
+	s,
+	rect,
+	layout,
+	onCameraFocus,
+}: HeroSceneProps & { s: S; rect: (name: string) => Rect; layout: Layout }) {
 	const compact = layout === 'compact';
 	return (
 		<>
+			<CameraFocus
+				s={s}
+				measure={rect}
+				onCameraFocus={onCameraFocus}
+			/>
 			<Window
 				className='shd-window'
 				lead={
@@ -728,7 +784,7 @@ function Scene({ s, rect, layout }: { s: S; rect: (name: string) => Rect; layout
 	);
 }
 
-export function HeroScene() {
+export function HeroScene({ onCameraFocus }: HeroSceneProps = {}) {
 	return (
 		<Stage
 			className='shd'
@@ -749,6 +805,7 @@ export function HeroScene() {
 					s={s}
 					rect={rect}
 					layout={layout}
+					onCameraFocus={onCameraFocus}
 				/>
 			)}
 		</Stage>
