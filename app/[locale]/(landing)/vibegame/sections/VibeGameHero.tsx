@@ -61,7 +61,7 @@ function getRankMeta(rank: number) {
 
 export function VibeGameHero() {
 	const router = useRouter();
-	const { games, submitFormUrl } = useVibeGameStore();
+	const { games, playEnabled, submitFormUrl } = useVibeGameStore();
 
 	// Live real-time Top 4 popularity leaderboard drives the Steam-style top showcase
 	const hotGames = React.useMemo(() => games.slice(0, 4), [games]);
@@ -103,6 +103,7 @@ export function VibeGameHero() {
 	};
 
 	const playRandom = () => {
+		if (!playEnabled) return;
 		const pick = games[Math.floor(Math.random() * games.length)];
 		if (pick) router.push(`/vibegame/play/${pick.id}`);
 	};
@@ -149,15 +150,17 @@ export function VibeGameHero() {
 						>
 							{submitFormUrl ? '提交作品参赛' : '报名通道即将开启'}
 						</LandingOutlineButton>
-						<Button
-							type='button'
-							variant='outline'
-							onClick={playRandom}
-							className='h-11 rounded-full border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-800 hover:border-[#005bff] hover:text-[#005bff]'
-						>
-							<Dices className='size-4' />
-							随机全屏试玩
-						</Button>
+						{playEnabled && (
+							<Button
+								type='button'
+								variant='outline'
+								onClick={playRandom}
+								className='h-11 rounded-full border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-800 hover:border-[#005bff] hover:text-[#005bff]'
+							>
+								<Dices className='size-4' />
+								随机全屏试玩
+							</Button>
+						)}
 					</div>
 				</div>
 
@@ -395,19 +398,27 @@ export function VibeGameHero() {
 								<div className='flex flex-wrap items-center gap-2'>
 									<Button
 										asChild
-										className='h-10 flex-1 rounded-full bg-[#005bff] px-4 text-sm font-semibold text-white hover:bg-[#004ce0]'
+										className={cn(
+											'h-10 rounded-full px-4 text-sm font-semibold text-white hover:bg-[#004ce0]',
+											playEnabled ? 'flex-1 bg-[#005bff]' : 'w-full bg-[#005bff]',
+										)}
 									>
-										<Link href={`/vibegame/play/${activeGame.id}`}>
-											<Play className='size-4 fill-white text-white' />
-											全屏试玩
+										<Link
+											href={
+												playEnabled
+													? `/vibegame/play/${activeGame.id}`
+													: `/vibegame/${activeGame.id}`
+											}
+										>
+											{playEnabled ? (
+												<>
+													<Play className='size-4 fill-white text-white' />
+													全屏试玩
+												</>
+											) : (
+												'查看详情'
+											)}
 										</Link>
-									</Button>
-									<Button
-										asChild
-										variant='outline'
-										className='h-10 rounded-full border-zinc-200 px-4 text-sm font-medium text-zinc-800 hover:border-[#005bff] hover:text-[#005bff]'
-									>
-										<Link href={`/vibegame/${activeGame.id}`}>查看详情</Link>
 									</Button>
 									<GameVoteButton
 										gameId={activeGame.id}

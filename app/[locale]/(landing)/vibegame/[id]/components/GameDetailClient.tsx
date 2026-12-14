@@ -38,7 +38,8 @@ type GameDetailClientProps = {
 
 export function GameDetailClient({ initialGame, related, downloads, downloadsEnabled }: GameDetailClientProps) {
 	const router = useRouter();
-	const { games, user, remainingVotes, logout, status, error, refresh, submitFormUrl } = useVibeGameStore();
+	const { games, playEnabled, user, remainingVotes, logout, status, error, refresh, submitFormUrl } =
+		useVibeGameStore();
 	const game = games.find((item) => item.id === initialGame.id) ?? initialGame;
 	const relatedGames = related.map((item) => games.find((candidate) => candidate.id === item.id) ?? item);
 
@@ -226,27 +227,42 @@ export function GameDetailClient({ initialGame, related, downloads, downloadsEna
 
 						{/* Prominent Fullscreen Play CTA Block */}
 						<div className='rounded-xl border border-[#005bff]/20 bg-[#edf3ff]/65 p-4'>
-							<Button
-								asChild
-								size='lg'
-								className='h-12 w-full rounded-full bg-[#005bff] text-base font-semibold text-white shadow-sm hover:bg-[#004ce0]'
-							>
-								<Link href={`/vibegame/play/${game.id}`}>
-									<Maximize2 className='size-4' />
-									立即全屏试玩
-								</Link>
-							</Button>
-							<div className='mt-2 flex items-center justify-between text-[11px] text-zinc-500'>
-								<span>免下载 · 浏览器 3 秒即开玩</span>
-								<a
-									href={game.url}
-									target='_blank'
-									rel='noopener noreferrer'
-									className='inline-flex items-center gap-1 font-medium text-zinc-600 hover:text-[#005bff]'
+							{playEnabled ? (
+								<Button
+									asChild
+									size='lg'
+									className='h-12 w-full rounded-full bg-[#005bff] text-base font-semibold text-white shadow-sm hover:bg-[#004ce0]'
 								>
-									新窗口打开
-									<ExternalLink className='size-3' />
-								</a>
+									<Link href={`/vibegame/play/${game.id}`}>
+										<Maximize2 className='size-4' />
+										立即全屏试玩
+									</Link>
+								</Button>
+							) : (
+								<Button
+									disabled
+									size='lg'
+									className='h-12 w-full rounded-full bg-[#005bff] text-base font-semibold text-white'
+								>
+									<Maximize2 className='size-4' />
+									试玩暂未开放
+								</Button>
+							)}
+							<div className='mt-2 flex items-center justify-between text-[11px] text-zinc-500'>
+								<span>{playEnabled ? '免下载 · 浏览器 3 秒即开玩' : '开放后再来体验这款作品'}</span>
+								{playEnabled ? (
+									<a
+										href={game.url}
+										target='_blank'
+										rel='noopener noreferrer'
+										className='inline-flex items-center gap-1 font-medium text-zinc-600 hover:text-[#005bff]'
+									>
+										新窗口打开
+										<ExternalLink className='size-3' />
+									</a>
+								) : (
+									<span className='font-medium text-zinc-400'>暂未开放</span>
+								)}
 							</div>
 						</div>
 

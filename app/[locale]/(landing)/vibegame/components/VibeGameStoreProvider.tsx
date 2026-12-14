@@ -31,6 +31,7 @@ export type VibeGameVoteOutcome = {
 
 type VibeGameStoreContextValue = {
 	games: RankedVibegameGame[];
+	playEnabled: boolean;
 	user: VibeGameUser | null;
 	submitFormUrl: string | null;
 	votedIds: readonly string[];
@@ -68,6 +69,7 @@ export function VibeGameStoreProvider({
 	submitFormUrl,
 	initialError,
 	votingDisabled = false,
+	playEnabled = false,
 	children,
 }: {
 	initialGames: RankedVibegameGame[];
@@ -76,6 +78,7 @@ export function VibeGameStoreProvider({
 	submitFormUrl: string | null;
 	initialError?: string | null;
 	votingDisabled?: boolean;
+	playEnabled?: boolean;
 	children: React.ReactNode;
 }) {
 	const router = useRouter();
@@ -399,6 +402,7 @@ export function VibeGameStoreProvider({
 	const value = React.useMemo<VibeGameStoreContextValue>(
 		() => ({
 			games,
+			playEnabled,
 			user,
 			submitFormUrl,
 			votedIds,
@@ -418,6 +422,7 @@ export function VibeGameStoreProvider({
 		}),
 		[
 			games,
+			playEnabled,
 			user,
 			submitFormUrl,
 			votedIds,

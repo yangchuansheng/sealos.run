@@ -40,11 +40,14 @@ psql -v ON_ERROR_STOP=1 "$VIBEGAME_DATABASE_URL" -f db/vibegame.sql
 - 飞书：`VIBEGAME_FEISHU_APP_ID`、`VIBEGAME_FEISHU_APP_SECRET`、`VIBEGAME_FEISHU_BASE_TOKEN`、`VIBEGAME_FEISHU_TABLE_ID`、`VIBEGAME_FEISHU_FORM_URL`。
 - 调度与运维：`VIBEGAME_SYNC_ENABLED`、`VIBEGAME_SYNC_SECRET`、`VIBEGAME_ALERT_CHAT_ID`。
 - 投票开关：`VIBEGAME_VOTING_DISABLED`。
+- 试玩开关：`VIBEGAME_PLAY_ENABLED`。仅设为 `1` 时开放试玩页、试玩入口与试玩统计；未设置或其他值均关闭。该开关不影响作品详情、广场、投票和分享。
 - 共享登录与限频：`SHOWCASE_AUTH_*`、`SHOWCASE_ALIYUN_CAPTCHA_*`、`RATE_LIMIT_HASH_SECRET`、`PG_POOL_MAX`。
 
 反向代理必须覆盖客户端可伪造的 IP 请求头，并传入可信的 `x-real-ip` 或 `x-forwarded-for`。试玩去重与 `vibegame_playtest` 限频都使用该 IP；若代理直接透传客户端头，攻击者可通过轮换 IP 绕过自然日去重和限频。上线前必须在真实 ingress 上核对头覆盖行为。
 
 试玩页由服务端签发绑定游戏与时间的凭证，上报接口根据凭证计算实际经过时长，不接受客户端自报的 `activeSeconds`。`RATE_LIMIT_HASH_SECRET` 同时用于该凭证，所有副本必须配置一致；缺失时页面仍可打开，但试玩统计明确显示为不可用。前台可见、聚焦和交互条件仍由浏览器上报，结榜核验时应结合导出数据与人工复核。
+
+`VIBEGAME_PLAY_ENABLED` 默认关闭。关闭时 `/vibegame/play/[id]` 返回 404，`POST /api/vibegame/playtest` 在读取数据库或请求体之前返回 `403 play_disabled`，广场与详情页不提供站内试玩链接，分享链接改为作品详情页。需要开放试玩时，在所有官网副本设置 `VIBEGAME_PLAY_ENABLED=1` 并滚动更新；关闭时删除变量或设为其他值。
 
 `VIBEGAME_FEISHU_FORM_URL` 缺失时，所有投稿按钮明确显示「报名通道即将开启」，不会跳转到其他表单。
 

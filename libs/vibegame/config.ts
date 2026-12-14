@@ -27,6 +27,10 @@ export class VibegameConfigError extends Error {
 
 type Env = Record<string, string | undefined>;
 
+export function isVibegamePlayEnabled(env: Env = process.env): boolean {
+	return env['VIBEGAME_PLAY_ENABLED'] === '1';
+}
+
 export function loadVibegamePlaytestOrigins(env: Env = process.env): string[] {
 	const origins = new Set([new URL(SITE_URL).origin]);
 	const allowLocalHttp = env['NODE_ENV'] !== 'production';

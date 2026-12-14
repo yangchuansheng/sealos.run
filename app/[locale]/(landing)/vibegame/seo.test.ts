@@ -37,3 +37,13 @@ test('unconfirmed contest amounts and dates never render template placeholders',
 		assert.doesNotMatch(source, /\[(?:¥[A-Z]+|MM\.DD|N|X)\]/);
 	}
 });
+
+test('mobile award amounts wrap inside a single-column tier without overflowing', async () => {
+	const css = await readFile('app/[locale]/(landing)/showcase/sections/BountySection.module.css', 'utf8');
+	const mobile = css.match(/@media \(max-width: 767px\) \{([\s\S]*?)\n\}/)?.[1];
+	assert.ok(mobile, 'missing mobile award layout rules');
+	assert.match(mobile, /\.tier\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\);/);
+	assert.match(mobile, /\.amount,\s*\.topAmount\s*\{[^}]*white-space:\s*normal;/);
+	assert.match(mobile, /\.amount,\s*\.topAmount\s*\{[^}]*min-width:\s*0;/);
+	assert.match(mobile, /\.amount,\s*\.topAmount\s*\{[^}]*overflow-wrap:\s*anywhere;/);
+});

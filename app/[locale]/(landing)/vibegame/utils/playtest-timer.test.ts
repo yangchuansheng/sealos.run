@@ -58,3 +58,29 @@ test('detail and play pages use real loaders and contain no mock catalog', async
 	assert.equal(poster.includes('el.src = game.coverUrl'), false);
 	assert.equal(config.includes('submitForm:'), false);
 });
+
+test('play pages, reporting, and entry points honor the server-provided play switch', async () => {
+	const [layout, play, plaza, hero, detail, poster, route] = await Promise.all([
+		readFile('app/[locale]/(landing)/vibegame/layout.tsx', 'utf8'),
+		readFile('app/[locale]/(landing)/vibegame/play/[id]/page.tsx', 'utf8'),
+		readFile('app/[locale]/(landing)/vibegame/sections/VibeGamePlaza.tsx', 'utf8'),
+		readFile('app/[locale]/(landing)/vibegame/sections/VibeGameHero.tsx', 'utf8'),
+		readFile('app/[locale]/(landing)/vibegame/[id]/components/GameDetailClient.tsx', 'utf8'),
+		readFile('app/[locale]/(landing)/vibegame/components/SharePosterDialog.tsx', 'utf8'),
+		readFile('app/api/vibegame/playtest/route.ts', 'utf8'),
+	]);
+	assert.match(layout, /playEnabled=\{isVibegamePlayEnabled\(\)\}/);
+	assert.match(play, /if \(!isVibegamePlayEnabled\(\)\) notFound\(\);/);
+	assert.ok(
+		play.indexOf('if (!isVibegamePlayEnabled()) notFound();') <
+			play.indexOf('getVibegameGame(id), getVibegameRelatedGames'),
+	);
+	assert.match(route, /if \(!\(deps\.playEnabled \?\? isVibegamePlayEnabled\(\)\)\)[\s\S]*?status:\s*403/);
+	assert.match(route, /error:\s*'play_disabled'/);
+	for (const source of [plaza, hero, detail]) {
+		assert.match(source, /playEnabled/);
+		assert.match(source, /playEnabled\s*\?[\s\S]*?`\/vibegame\/play\//);
+	}
+	assert.match(detail, /试玩暂未开放/);
+	assert.match(poster, /playEnabled/);
+});

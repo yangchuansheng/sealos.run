@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { parseRateLimitSecret } from '@/libs/db/rate-limit';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { isVibegamePlayEnabled } from '@/libs/vibegame/config';
 import { getVibegameGame, getVibegameRelatedGames } from '@/libs/vibegame/load';
 import { signVibegamePlaytestToken } from '@/libs/vibegame/playtest-token';
 import { appDownloadsEnabled } from '../../../downloads/utils/download.config';
@@ -13,6 +14,7 @@ export const dynamic = 'force-dynamic';
 type PageProps = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+	if (!isVibegamePlayEnabled()) return {};
 	const { id } = await params;
 	const game = await getVibegameGame(id).catch(() => null);
 	if (!game) return {};
@@ -42,6 +44,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function VibeGamePlayPage({ params }: PageProps) {
+	if (!isVibegamePlayEnabled()) notFound();
 	const { id } = await params;
 	const [game, related] = await Promise.all([getVibegameGame(id), getVibegameRelatedGames(id, 3)]);
 	if (!game) notFound();

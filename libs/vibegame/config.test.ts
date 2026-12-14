@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SITE_URL } from '../seo/site.ts';
 import {
+	isVibegamePlayEnabled,
 	loadVibegameConfig,
 	loadVibegamePlaytestOrigins,
 	loadVibegameReadConfig,
@@ -117,6 +118,14 @@ test('playtest origins keep the canonical site available without Showcase auth c
 		}),
 		[new URL(SITE_URL).origin],
 	);
+});
+
+test('game play is disabled unless VIBEGAME_PLAY_ENABLED is exactly 1', () => {
+	assert.equal(isVibegamePlayEnabled({}), false);
+	for (const value of [undefined, '', '0', 'false', 'true', 'yes', ' 1 ']) {
+		assert.equal(isVibegamePlayEnabled({ VIBEGAME_PLAY_ENABLED: value }), false);
+	}
+	assert.equal(isVibegamePlayEnabled({ VIBEGAME_PLAY_ENABLED: '1' }), true);
 });
 
 test('cover configuration only requires object storage settings', () => {

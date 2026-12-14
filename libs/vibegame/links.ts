@@ -11,3 +11,11 @@ export function buildVibegameSubmitUrl(value: string | null, gameId: string): st
 		return null;
 	}
 }
+
+export function buildVibegameShareUrl(origin: string, gameId: string, playEnabled: boolean): string {
+	const url = new URL(`/vibegame/${encodeURIComponent(gameId)}`, origin);
+	url.searchParams.set('utm_source', 'vibegame_share');
+	url.searchParams.set('utm_medium', playEnabled ? 'play' : 'detail');
+	url.searchParams.set('utm_campaign', 's1');
+	return url.toString();
+}

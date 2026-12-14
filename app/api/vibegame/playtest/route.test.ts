@@ -32,6 +32,7 @@ function deps(overrides: Partial<VibegamePlaytestRouteDeps> = {}): VibegamePlayt
 	const client = { query: async () => ({ rows: [] }), release: () => {} };
 	return {
 		secret,
+		playEnabled: true,
 		allowedOrigins: ['https://sealos.run'],
 		getPool: () => ({ connect: async () => client, query: async () => ({ rows: [] }) }) as unknown as PlaytestPool,
 		enforceRateLimit: async () => 'allowed',
@@ -102,6 +103,37 @@ test('anonymous playtests remain enabled when Showcase voting is disabled', asyn
 	} finally {
 		if (previous === undefined) delete process.env['SHOWCASE_VOTING_DISABLED'];
 		else process.env['SHOWCASE_VOTING_DISABLED'] = previous;
+	}
+});
+
+test('playtests are rejected before infrastructure access when game play is disabled', async () => {
+	let poolAccessed = false;
+	const response = await handleVibegamePlaytestRequest(
+		request(),
+		deps({
+			playEnabled: false,
+			getPool: () => {
+				poolAccessed = true;
+				return null;
+			},
+		}),
+	);
+	assert.equal(response.status, 403);
+	assert.equal(response.headers.get('cache-control'), 'no-store');
+	assert.deepEqual(await response.json(), { error: 'play_disabled' });
+	assert.equal(poolAccessed, false);
+});
+
+test('playtest route defaults to disabled without an explicit environment opt-in', async () => {
+	const previous = process.env['VIBEGAME_PLAY_ENABLED'];
+	delete process.env['VIBEGAME_PLAY_ENABLED'];
+	try {
+		const response = await handleVibegamePlaytestRequest(request(), deps({ playEnabled: undefined }));
+		assert.equal(response.status, 403);
+		assert.deepEqual(await response.json(), { error: 'play_disabled' });
+	} finally {
+		if (previous === undefined) delete process.env['VIBEGAME_PLAY_ENABLED'];
+		else process.env['VIBEGAME_PLAY_ENABLED'] = previous;
 	}
 });
 

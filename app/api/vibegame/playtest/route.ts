@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { parseRateLimitSecret } from '../../../../libs/db/rate-limit.ts';
 import { enforcePgRateLimit, SHOWCASE_RATE_LIMITS } from '../../../../libs/showcase/rate-limit-guard.ts';
 import { clientIp } from '../../../../libs/showcase/vote-request.ts';
-import { loadVibegamePlaytestOrigins } from '../../../../libs/vibegame/config.ts';
+import { isVibegamePlayEnabled, loadVibegamePlaytestOrigins } from '../../../../libs/vibegame/config.ts';
 import { getVibegamePool } from '../../../../libs/vibegame/db.ts';
 import { recordVibegamePlaytest, VibegameGameNotFoundError } from '../../../../libs/vibegame/playtest.ts';
 import { verifyVibegamePlaytestToken } from '../../../../libs/vibegame/playtest-token.ts';
@@ -18,6 +18,7 @@ const bodySchema = z.object({
 type PlaytestPool = Pick<Pool, 'connect' | 'query'>;
 
 export type VibegamePlaytestRouteDeps = {
+	playEnabled?: boolean;
 	secret?: string;
 	allowedOrigins?: readonly string[];
 	getPool?: () => PlaytestPool | null;
@@ -31,6 +32,9 @@ export async function handleVibegamePlaytestRequest(
 	deps: VibegamePlaytestRouteDeps = {},
 ): Promise<Response> {
 	const noStore = { 'Cache-Control': 'no-store' };
+	if (!(deps.playEnabled ?? isVibegamePlayEnabled())) {
+		return Response.json({ error: 'play_disabled' }, { status: 403, headers: noStore });
+	}
 	const pool = (deps.getPool ?? getVibegamePool)();
 	if (!pool) return Response.json({ error: 'unavailable' }, { status: 503, headers: noStore });
 	const allowedOrigins = deps.allowedOrigins ?? loadVibegamePlaytestOrigins(process.env);

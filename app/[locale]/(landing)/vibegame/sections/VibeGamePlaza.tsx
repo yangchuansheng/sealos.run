@@ -35,7 +35,15 @@ function plazaPageFromParam(value: string | null): number {
 	return Number.isSafeInteger(page) && page > 0 ? page : 1;
 }
 
-function PlazaGameCard({ game, onShare }: { game: RankedVibegameGame; onShare: (game: RankedVibegameGame) => void }) {
+function PlazaGameCard({
+	game,
+	onShare,
+	playEnabled,
+}: {
+	game: RankedVibegameGame;
+	onShare: (game: RankedVibegameGame) => void;
+	playEnabled: boolean;
+}) {
 	const hasVideo = game.gallery.some((slide) => slide.type === 'video');
 
 	return (
@@ -120,13 +128,13 @@ function PlazaGameCard({ game, onShare }: { game: RankedVibegameGame; onShare: (
 					</div>
 					<div className='flex items-center gap-1.5'>
 						<Link
-							href={`/vibegame/play/${game.id}`}
-							title='直接全屏试玩'
-							aria-label={`全屏试玩「${game.name}」`}
+							href={playEnabled ? `/vibegame/play/${game.id}` : `/vibegame/${game.id}`}
+							title={playEnabled ? '直接全屏试玩' : '查看游戏详情'}
+							aria-label={playEnabled ? `全屏试玩「${game.name}」` : `查看「${game.name}」详情`}
 							className='inline-flex h-9 items-center gap-1 rounded-full bg-[#edf3ff] px-3 text-xs font-semibold text-[#005bff] transition-colors hover:bg-[#005bff] hover:text-white'
 						>
 							<Play className='size-3 fill-current' />
-							试玩
+							{playEnabled ? '试玩' : '详情'}
 						</Link>
 						<button
 							type='button'
@@ -148,7 +156,15 @@ function PlazaGameCard({ game, onShare }: { game: RankedVibegameGame; onShare: (
 	);
 }
 
-function SteamListRow({ game, onShare }: { game: RankedVibegameGame; onShare: (game: RankedVibegameGame) => void }) {
+function SteamListRow({
+	game,
+	onShare,
+	playEnabled,
+}: {
+	game: RankedVibegameGame;
+	onShare: (game: RankedVibegameGame) => void;
+	playEnabled: boolean;
+}) {
 	const hasVideo = game.gallery.some((slide) => slide.type === 'video');
 
 	return (
@@ -221,11 +237,11 @@ function SteamListRow({ game, onShare }: { game: RankedVibegameGame; onShare: (g
 				</div>
 				<div className='flex items-center gap-1.5'>
 					<Link
-						href={`/vibegame/play/${game.id}`}
+						href={playEnabled ? `/vibegame/play/${game.id}` : `/vibegame/${game.id}`}
 						className='inline-flex h-9 items-center gap-1 rounded-full bg-[#005bff] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#004ce0]'
 					>
 						<Play className='size-3 fill-white text-white' />
-						全屏试玩
+						{playEnabled ? '全屏试玩' : '查看详情'}
 					</Link>
 					<button
 						type='button'
@@ -250,7 +266,8 @@ export function VibeGamePlaza() {
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
-	const { games, user, remainingVotes, logout, status, error, refresh, submitFormUrl } = useVibeGameStore();
+	const { games, playEnabled, user, remainingVotes, logout, status, error, refresh, submitFormUrl } =
+		useVibeGameStore();
 	const tab = plazaTabFromParam(searchParams.get('tab'));
 	const category = plazaCategoryFromParam(searchParams.get('cat'));
 	const urlQuery = searchParams.get('q') ?? '';
@@ -302,6 +319,7 @@ export function VibeGamePlaza() {
 	const visibleGames = pagination.items;
 
 	const playRandom = () => {
+		if (!playEnabled) return;
 		const pool = filteredGames.length > 0 ? filteredGames : games;
 		const pick = pool[Math.floor(Math.random() * pool.length)];
 		if (pick) router.push(`/vibegame/play/${pick.id}`);
@@ -323,7 +341,9 @@ export function VibeGamePlaza() {
 								<span className='text-[#005bff]'>参赛游戏</span>
 							</h2>
 							<div className='mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-500'>
-								<span>共 {games.length} 款在线可玩作品 · 点击查看实机介绍或直接全屏试玩</span>
+								<span>
+									共 {games.length} 款作品 · 点击查看实机介绍{playEnabled ? '或直接全屏试玩' : ''}
+								</span>
 								{user && (
 									<span className='inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-0.5 text-xs font-medium text-zinc-700 ring-1 ring-zinc-200'>
 										<span>{user.name ?? 'Sealos 用户'}</span>
@@ -404,15 +424,17 @@ export function VibeGamePlaza() {
 									<List className='size-4' />
 								</button>
 							</div>
-							<Button
-								type='button'
-								variant='outline'
-								onClick={playRandom}
-								className='h-10 rounded-full border-zinc-200 bg-white px-4 text-sm font-medium hover:border-[#005bff] hover:text-[#005bff]'
-							>
-								<Dices className='size-4' />
-								随机试玩
-							</Button>
+							{playEnabled && (
+								<Button
+									type='button'
+									variant='outline'
+									onClick={playRandom}
+									className='h-10 rounded-full border-zinc-200 bg-white px-4 text-sm font-medium hover:border-[#005bff] hover:text-[#005bff]'
+								>
+									<Dices className='size-4' />
+									随机试玩
+								</Button>
+							)}
 						</div>
 					</div>
 
@@ -538,6 +560,7 @@ export function VibeGamePlaza() {
 								key={game.id}
 								game={game}
 								onShare={setSharingGame}
+								playEnabled={playEnabled}
 							/>
 						))}
 					</div>
@@ -548,6 +571,7 @@ export function VibeGamePlaza() {
 								key={game.id}
 								game={game}
 								onShare={setSharingGame}
+								playEnabled={playEnabled}
 							/>
 						))}
 					</div>

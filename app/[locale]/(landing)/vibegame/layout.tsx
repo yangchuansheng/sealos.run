@@ -1,6 +1,7 @@
 import { Geist } from 'next/font/google';
 import { cookies } from 'next/headers';
 import { parseAuthConfig, parsePhoneLoginConfig, readSessionAccount, SESSION_COOKIE } from '@/libs/showcase/auth';
+import { isVibegamePlayEnabled } from '@/libs/vibegame/config';
 import { getVibegamePool } from '@/libs/vibegame/db';
 import { loadVibegameInitialUser } from '@/libs/vibegame/initial-user';
 import { listVibegameGames } from '@/libs/vibegame/load';
@@ -44,6 +45,7 @@ export default async function VibeGameLayout({ children }: { children: React.Rea
 				submitFormUrl={submitFormUrl}
 				initialError={initialError}
 				votingDisabled={process.env['VIBEGAME_VOTING_DISABLED'] === '1'}
+				playEnabled={isVibegamePlayEnabled()}
 			>
 				{children}
 			</VibeGameStoreProvider>

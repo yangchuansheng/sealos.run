@@ -7,7 +7,9 @@ import React from 'react';
 import { Button } from '@/libs/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/libs/components/ui/dialog';
 import { cn } from '@/libs/utils/styling';
+import { buildVibegameShareUrl } from '@/libs/vibegame/links';
 import type { RankedVibegameGame } from '@/libs/vibegame/types';
+import { useVibeGameStore } from './VibeGameStoreProvider';
 
 type SharePosterDialogProps = {
 	open: boolean;
@@ -48,6 +50,7 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
 }
 
 export function SharePosterDialog({ open, onOpenChange, game }: SharePosterDialogProps) {
+	const { playEnabled } = useVibeGameStore();
 	const [tab, setTab] = React.useState<'link' | 'poster'>('poster');
 	const [copied, setCopied] = React.useState(false);
 	const [posterDataUrl, setPosterDataUrl] = React.useState<string | null>(null);
@@ -56,8 +59,8 @@ export function SharePosterDialog({ open, onOpenChange, game }: SharePosterDialo
 
 	const shareUrl = React.useMemo(() => {
 		const origin = typeof window !== 'undefined' ? window.location.origin : 'https://sealos.run';
-		return `${origin}/vibegame/${game.id}?utm_source=vibegame_share&utm_medium=link&utm_campaign=s1`;
-	}, [game.id]);
+		return buildVibegameShareUrl(origin, game.id, playEnabled);
+	}, [game.id, playEnabled]);
 
 	React.useEffect(() => {
 		if (!open) {
@@ -219,11 +222,11 @@ export function SharePosterDialog({ open, onOpenChange, game }: SharePosterDialo
 
 				ctx.fillStyle = '#171717';
 				ctx.font = '700 26px "Geist", "PingFang SC", -apple-system, sans-serif';
-				ctx.fillText('扫码直接开玩，为 TA 投一票', 82, 886);
+				ctx.fillText(playEnabled ? '扫码直接开玩，为 TA 投一票' : '扫码查看作品，为 TA 投一票', 82, 886);
 
 				ctx.fillStyle = '#686873';
 				ctx.font = '400 19px "Geist", "PingFang SC", -apple-system, sans-serif';
-				ctx.fillText('无需下载 · 浏览器 3 秒即玩', 82, 926);
+				ctx.fillText(playEnabled ? '无需下载 · 浏览器 3 秒即玩' : '扫码了解玩法与创作者故事', 82, 926);
 
 				ctx.fillStyle = '#005bff';
 				ctx.font = '600 18px "Geist", "PingFang SC", -apple-system, sans-serif';
@@ -252,7 +255,7 @@ export function SharePosterDialog({ open, onOpenChange, game }: SharePosterDialo
 		return () => {
 			cancelled = true;
 		};
-	}, [open, game, shareUrl]);
+	}, [open, game, playEnabled, shareUrl]);
 
 	const copyLink = async () => {
 		try {
@@ -280,7 +283,11 @@ export function SharePosterDialog({ open, onOpenChange, game }: SharePosterDialo
 			<DialogContent className='max-h-[92dvh] overflow-y-auto p-6 sm:max-w-lg sm:p-7'>
 				<DialogHeader className='gap-1.5'>
 					<DialogTitle className='text-xl'>分享《{game.name}》</DialogTitle>
-					<DialogDescription>发给朋友直接点开试玩，顺手为这款作品拉一票。</DialogDescription>
+					<DialogDescription>
+						{playEnabled
+							? '发给朋友直接点开试玩，顺手为这款作品拉一票。'
+							: '发给朋友查看作品详情，顺手为这款作品拉一票。'}
+					</DialogDescription>
 				</DialogHeader>
 
 				<div className='bg-muted mt-2 grid grid-cols-2 gap-1 rounded-full p-1'>
@@ -308,7 +315,7 @@ export function SharePosterDialog({ open, onOpenChange, game }: SharePosterDialo
 						)}
 					>
 						<Link2 className='size-4' />
-						复制试玩链接
+						{playEnabled ? '复制试玩链接' : '复制作品链接'}
 					</button>
 				</div>
 
@@ -364,7 +371,7 @@ export function SharePosterDialog({ open, onOpenChange, game }: SharePosterDialo
 							<input
 								readOnly
 								value={shareUrl}
-								aria-label='专属试玩链接'
+								aria-label={playEnabled ? '专属试玩链接' : '专属作品链接'}
 								className='w-full bg-transparent font-mono text-xs outline-none'
 								onFocus={(e) => e.currentTarget.select()}
 							/>
@@ -379,7 +386,9 @@ export function SharePosterDialog({ open, onOpenChange, game }: SharePosterDialo
 							</Button>
 						</div>
 						<p className='text-muted-foreground text-xs leading-relaxed'>
-							朋友点开链接无需注册即可 3 秒开玩，游玩结束后可直接为你点赞支持。
+							{playEnabled
+								? '朋友点开链接无需注册即可 3 秒开玩，游玩结束后可直接为你点赞支持。'
+								: '试玩暂未开放。朋友点开链接可查看作品详情，并直接为你点赞支持。'}
 						</p>
 					</div>
 				)}

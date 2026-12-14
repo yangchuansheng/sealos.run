@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildVibegameSubmitUrl } from './links.ts';
+import { buildVibegameShareUrl, buildVibegameSubmitUrl } from './links.ts';
 
 test('submission links add contest attribution to an absolute HTTPS URL', () => {
 	const value = buildVibegameSubmitUrl('https://form.example/join?foo=bar', 'game1');
@@ -19,4 +19,15 @@ test('malformed or insecure submission configuration disables the link without t
 	]) {
 		assert.equal(buildVibegameSubmitUrl(value, 'game1'), null);
 	}
+});
+
+test('share links point to the detail page while play is disabled', () => {
+	assert.equal(
+		buildVibegameShareUrl('https://sealos.cn', 'game1', false),
+		'https://sealos.cn/vibegame/game1?utm_source=vibegame_share&utm_medium=detail&utm_campaign=s1',
+	);
+	assert.equal(
+		buildVibegameShareUrl('https://sealos.cn', 'game1', true),
+		'https://sealos.cn/vibegame/game1?utm_source=vibegame_share&utm_medium=play&utm_campaign=s1',
+	);
 });

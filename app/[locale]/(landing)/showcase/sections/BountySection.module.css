@@ -176,8 +176,8 @@
 	}
 	.tier {
 		width: 100%;
-		grid-template-columns: minmax(0, 1fr) 96px;
-		gap: 12px;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 8px;
 	}
 	.tierInfo {
 		min-height: 82px;
@@ -198,7 +198,13 @@
 	}
 	.amount,
 	.topAmount {
+		min-width: 0;
+		padding-inline: 4px;
 		font-size: 26px;
+		line-height: 1.2;
+		white-space: normal;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
 	}
 	.note {
 		margin-top: 36px;
