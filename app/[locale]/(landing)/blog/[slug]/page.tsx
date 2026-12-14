@@ -3,6 +3,8 @@ import type { StaticImageData } from 'next/image';
 import { notFound } from 'next/navigation';
 import { DefaultBlogCoverImage } from '@/assets';
 import { FramedCalendarIcon, FramedClockIcon, PersonIcon } from '@/assets/icons';
+import { getRelatedAppStoreTemplatesForBlogPost } from '@/libs/appstore/blog-links';
+import { getAppStoreTemplates } from '@/libs/appstore/utils';
 import { getBlogCategorySeoMeta } from '@/libs/blog/category-seo';
 import { formatDate } from '@/libs/blog/date-utils';
 import { getBlogFaqsMissingFromBody, getValidBlogFaqs } from '@/libs/blog/faq';
@@ -27,6 +29,7 @@ import { BlogViewTracker } from './components/BlogViewTracker';
 import { DafeiyuClusterBanner } from './components/DafeiyuClusterBanner';
 import { FeishuBlogRenderer } from './components/FeishuBlogRenderer';
 import { TableOfContents } from './components/TableOfContents';
+import { RelatedAppTemplatesSection } from './sections/RelatedAppTemplatesSection';
 
 function getImageSrc(src: string | StaticImageData | undefined): string {
 	if (!src) return '';
@@ -161,6 +164,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 		tags: currentPost.tags,
 		faqs: validFaqs,
 	});
+	const relatedAppTemplates = getRelatedAppStoreTemplatesForBlogPost(currentPost, getAppStoreTemplates(locale), 3);
 
 	return (
 		<div className='flex min-h-screen justify-center'>
@@ -253,6 +257,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 						<FeishuBlogRenderer blocks={post.blocks} />
 					</div>
 
+					<RelatedAppTemplatesSection templates={relatedAppTemplates} />
 					<BlogFaqSection faqs={missingFaqs} />
 
 					{isDafeiyuSpoke ? (

@@ -112,7 +112,7 @@ describe('app-store detail seo', () => {
 		assert.ok(longDesc.endsWith('…'));
 	});
 
-	test('buildAppDetailJsonLd builds SoftwareApplication + BreadcrumbList with mixed-case installUrl and optional screenshot/sameAs', () => {
+	test('buildAppDetailJsonLd builds SoftwareApplication + BreadcrumbList + FAQPage with mixed-case installUrl and optional screenshot/sameAs', () => {
 		const reactiveResume = makeTemplate({
 			slug: 'reactive-resume',
 			templateName: 'Reactive-Resume',
@@ -126,7 +126,7 @@ describe('app-store detail seo', () => {
 		const graph = buildAppDetailJsonLd(reactiveResume)['@graph'] as Array<Record<string, unknown>>;
 		assert.deepEqual(
 			graph.map((node) => node['@type']),
-			['SoftwareApplication', 'BreadcrumbList'],
+			['SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
 		);
 
 		const software = graph[0];
@@ -157,23 +157,34 @@ describe('app-store detail seo', () => {
 		assert.deepEqual(kodSoftware?.['sameAs'], ['https://kodcloud.com/']);
 	});
 
-	test('buildAppDetailJsonLd omits installUrl for circuit-broken templates while keeping SoftwareApplication and BreadcrumbList', () => {
+	test('buildAppDetailMetadata, buildAppDetailMetaDescription, and buildAppDetailJsonLd stay neutral and omit installUrl for circuit-broken templates', () => {
 		for (const variant of [
 			{ slug: 'maibot', templateName: 'maibot', title: 'MaiBot' },
 			{ slug: 'maibot', templateName: 'MaiBot', title: 'MaiBot' },
 			{ slug: 'custom-slug', templateName: 'MaiBot', title: 'MaiBot' },
+			{ slug: 'maibot-custom-slug', templateName: 'maibot', title: 'MaiBot' },
 		]) {
 			const maibot = makeTemplate({
 				...variant,
+				description:
+					'MaiBot 是开源的大语言模型数字伴侣，提供多 Bot 宿主、浏览器管理面板、持久记忆、插件和即时通讯平台适配能力。',
 				category: 'ai',
 				github: 'https://github.com/MaiM-with-u/MaiBot',
 				website: 'https://docs.mai-mai.org/',
 			});
+
+			const meta = buildAppDetailMetadata(maibot, 'zh');
+			assert.equal(meta.title, 'MaiBot 使用指南与维护说明 - Sealos 应用商店');
+			assert.equal(String(meta.description ?? '').includes('一键部署'), false);
+			assert.ok(String(meta.description ?? '').includes('维护升级中'));
+			assert.ok((meta.description ?? '').length >= 70 && (meta.description ?? '').length <= 115);
+
 			const graph = buildAppDetailJsonLd(maibot)['@graph'] as Array<Record<string, unknown>>;
 			assert.deepEqual(
 				graph.map((node) => node['@type']),
-				['SoftwareApplication', 'BreadcrumbList'],
+				['SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
 			);
+
 			const software = graph[0];
 			assert.equal(software && 'installUrl' in software, false, 'circuit-broken template must omit installUrl');
 			assert.equal(software?.['url'], `https://sealos.cn/products/app-store/${variant.slug}`);
@@ -181,6 +192,15 @@ describe('app-store detail seo', () => {
 				'https://docs.mai-mai.org/',
 				'https://github.com/MaiM-with-u/MaiBot',
 			]);
+
+			const faqNode = graph[2];
+			const mainEntity = faqNode?.['mainEntity'] as Array<{
+				name: string;
+				acceptedAnswer: { text: string };
+			}>;
+			assert.equal(mainEntity.length, 4);
+			assert.ok(mainEntity[0]?.acceptedAnswer.text.includes('维护升级中'));
+			assert.ok(mainEntity[0]?.acceptedAnswer.text.includes('下载并打开 Sealos'));
 		}
 
 		const astrbot = makeTemplate({

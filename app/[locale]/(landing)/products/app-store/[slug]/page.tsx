@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { FlatArrowRightIcon } from '@/assets/icons';
+import { getRelatedBlogPostsForTemplate } from '@/libs/appstore/blog-links';
+import { buildAppDetailFaqs } from '@/libs/appstore/faq';
 import { getRelatedAppStoreTemplates, isCanonicalSlug, normalizeTemplateSlug } from '@/libs/appstore/helpers';
 import { getAppStoreTemplateDetail, getAppStoreTemplates } from '@/libs/appstore/utils';
+import { getAllPosts } from '@/libs/blog/utils';
 import { DesktopConversionCta } from '@/libs/components/DesktopConversionCta';
 import { ProseImage } from '@/libs/components/prose';
 import { Icon } from '@/libs/components/ui/icon';
@@ -21,10 +24,12 @@ import { serializeJsonLd } from '@/libs/seo/site';
 import { isCircuitBrokenTemplateSlug } from '@/libs/utils/console-links';
 import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 import { getMDXComponents } from '@/mdx-components';
+import { AppDetailFaqSection } from './components/AppDetailFaqSection';
 import { AppDetailHero } from './components/AppDetailHero';
 import { AppDetailSidebar } from './components/AppDetailSidebar';
 import { AppScreenshotPreview } from './components/AppScreenshotPreview';
 import { RelatedAppsSection } from './components/RelatedAppsSection';
+import { RelatedBlogPostsSection } from './components/RelatedBlogPostsSection';
 import { WhyDeploySection } from './components/WhyDeploySection';
 import { buildAppDetailJsonLd, buildAppDetailMetadata } from './utils/seo';
 
@@ -65,6 +70,7 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 
 	const { template, body: MDX } = detail;
 	const allTemplates = getAppStoreTemplates(locale);
+	const liveBlogPosts = await getAllPosts(locale);
 	const isCircuitBroken =
 		isCircuitBrokenTemplateSlug(template.slug) || isCircuitBrokenTemplateSlug(template.templateName);
 	const relatedTemplates = isCircuitBroken ? [] : getRelatedAppStoreTemplates(allTemplates, template, 4);
@@ -73,7 +79,12 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 		`/products/app-store/${template.slug}`,
 		isCircuitBroken ? null : template.templateName,
 	);
-	const jsonLd = buildAppDetailJsonLd(template, Config.pages.appstore.templateDeployUrlTemplate);
+	const faqs = buildAppDetailFaqs(template, { isCircuitBroken });
+	const relatedBlogPosts = getRelatedBlogPostsForTemplate(template, liveBlogPosts, 4);
+	const jsonLd = buildAppDetailJsonLd(template, Config.pages.appstore.templateDeployUrlTemplate, {
+		isCircuitBroken,
+		faqs,
+	});
 
 	return (
 		<div className='flex w-full flex-col'>
@@ -198,6 +209,17 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 						</section>
 
 						<WhyDeploySection title={template.title} />
+
+						<AppDetailFaqSection
+							title={template.title}
+							faqs={faqs}
+						/>
+
+						<RelatedBlogPostsSection
+							title={template.title}
+							locale={locale}
+							posts={relatedBlogPosts}
+						/>
 					</article>
 
 					<div className='self-start lg:sticky lg:top-24'>
