@@ -167,7 +167,11 @@ export function safeReturnPath(input: string | null): string | null {
 		return null;
 	}
 	const url = new URL(input, 'https://showcase.invalid');
-	if (url.origin !== 'https://showcase.invalid' || url.hash || !/^\/(?:zh\/)?showcase(?:\/|$)/.test(url.pathname)) {
+	if (
+		url.origin !== 'https://showcase.invalid' ||
+		url.hash ||
+		!/^\/(?:zh\/)?(?:showcase|vibegame)(?:\/|$)/.test(url.pathname)
+	) {
 		return null;
 	}
 	return `${url.pathname}${url.search}`;

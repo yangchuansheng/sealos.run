@@ -11,6 +11,8 @@ export type RateLimitOutcome = 'allowed' | 'rate_limited' | 'unavailable';
 
 export const SHOWCASE_RATE_LIMITS = {
 	vote: { scope: 'showcase_vote', limit: 10, windowSeconds: 60 },
+	vibegameVote: { scope: 'vibegame_vote', limit: 20, windowSeconds: 60 },
+	vibegamePlaytest: { scope: 'vibegame_playtest', limit: 5, windowSeconds: 60 },
 	phoneCode: { scope: 'showcase_phone_code', limit: 3, windowSeconds: 600 },
 	phoneLogin: { scope: 'showcase_phone_login', limit: 10, windowSeconds: 600 },
 } as const;

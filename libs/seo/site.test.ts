@@ -26,6 +26,7 @@ import {
 	SITE_URL,
 	serializeJsonLd,
 } from './site.ts';
+import { buildSitemapEntries } from './sitemap.ts';
 import { createSitemapProxyResponse } from './sitemap-proxy.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
@@ -2337,6 +2338,35 @@ test('P0-3 (#111) exposes SSR .dmg/.exe direct links sitewide and desktop CTAs o
 		assert.equal(source.includes('getDesktopDownloads'), false, `${label} must not fetch inline desktop downloads`);
 		assert.equal(source.includes('downloads={downloads}'), false, `${label} must not pass inline downloads prop`);
 	}
+});
+
+test('Vibe Game navigation, translations, sitemap, and proxy mock cleanup are wired', async () => {
+	const configSource = await fs.readFile(path.join(repoRoot, 'libs/config.tsx'), 'utf8');
+	assert.ok(configSource.includes("textI18nKey: t('components.navbar.links.vibegame')"));
+	assert.ok(configSource.includes("href: '/vibegame'"));
+
+	const zhMessages = JSON.parse(await fs.readFile(path.join(repoRoot, 'libs/i18n/messages/zh.json'), 'utf8')) as {
+		components: { navbar: { links: Record<string, string> } };
+	};
+	const enMessages = JSON.parse(await fs.readFile(path.join(repoRoot, 'libs/i18n/messages/en.json'), 'utf8')) as {
+		components: { navbar: { links: Record<string, string> } };
+	};
+	assert.equal(zhMessages.components.navbar.links['vibegame'], '游戏大赛');
+	assert.equal(enMessages.components.navbar.links['vibegame'], 'Vibe Game Contest');
+
+	const sitemap = buildSitemapEntries({
+		siteUrl: SITE_URL,
+		docsPages: [],
+		blogPosts: [],
+		appStoreTemplates: [],
+	});
+	assert.equal(
+		sitemap.some((entry) => entry.url === `${SITE_URL}/vibegame`),
+		true,
+	);
+
+	const proxySource = await fs.readFile(path.join(repoRoot, 'proxy.ts'), 'utf8');
+	assert.equal(proxySource.includes('vibegame-mock/'), false);
 });
 
 async function collectDocRoutesCaseSensitive(dir: string, prefix = ''): Promise<Set<string>> {

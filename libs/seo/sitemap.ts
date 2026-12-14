@@ -35,6 +35,7 @@ const STATIC_SITEMAP_ROUTES: ReadonlyArray<{
 	{ path: '/products', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'weekly', priority: 0.9 },
 	...COMPARE_SITEMAP_ROUTES,
 	{ path: '/showcase', lastModified: '2026-12-07T23:57:42Z', changeFrequency: 'daily', priority: 0.8 },
+	{ path: '/vibegame', lastModified: '2026-12-09T00:00:00Z', changeFrequency: 'daily', priority: 0.8 },
 	{ path: '/about-us', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'monthly', priority: 0.7 },
 	{ path: '/pricing/payg', lastModified: '2026-12-08T03:44:36Z', changeFrequency: 'monthly', priority: 0.8 },
 	{ path: '/private-cloud', lastModified: '2026-12-10T14:30:00Z', changeFrequency: 'monthly', priority: 0.8 },

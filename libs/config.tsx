@@ -99,6 +99,10 @@ export const Config = (() => {
 						href: '/showcase',
 					},
 					{
+						textI18nKey: t('components.navbar.links.vibegame'),
+						href: '/vibegame',
+					},
+					{
 						textI18nKey: t('components.navbar.links.pricing'),
 						href: '/pricing/payg',
 					},

@@ -107,6 +107,16 @@ SHOWCASE_TEST_DATABASE_URL=postgres://localhost/<独立测试库名> pnpm test:s
 
 不设置该变量时，数据库测试会跳过。不要将测试连接指向生产数据库。
 
+## Vibe Game 大赛
+
+`/vibegame` 使用独立的飞书 Base、报名表单、对象存储前缀和数据库表，不复用作品馆数据。运营审核通过并勾选「上架」后，官网每 5 分钟同步公开目录；死链、不可嵌入链接和媒体失败会隐藏对应作品，修复后自动恢复。投票每个账号对同一作品永久一票、每天最多 10 票且可撤回；有效试玩按浏览器特征与 IP 的 HMAC 摘要，在同一访客/游戏/北京时间自然日只计一次。
+
+首次部署、同步、Top 15 导出、告警、下架恢复、结榜冻结与回滚步骤见 [Vibe Game 运营手册](docs/superpowers/runbooks/vibegame-operations.md)。投稿地址通过 `VIBEGAME_FEISHU_FORM_URL` 注入；未配置时按钮显示「报名通道即将开启」。生产镜像仍只在 `labring/sealos-run-content` 的构建流水线中生成。
+
+```bash
+VIBEGAME_TEST_DATABASE_URL=<独立测试库连接> pnpm test:vibegame
+```
+
 ## 部署
 
 项目支持多种部署方式：

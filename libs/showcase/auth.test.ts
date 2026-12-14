@@ -3,20 +3,24 @@ import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import * as auth from './auth.ts';
 
-test('login return paths stay within the showcase', () => {
+test('login return paths stay within the showcase and vibegame', () => {
 	assert.equal(typeof auth.safeReturnPath, 'function');
 	assert.equal(auth.safeReturnPath('/showcase/rec123?page=2'), '/showcase/rec123?page=2');
 	assert.equal(auth.safeReturnPath('/zh/showcase?q=a'), '/zh/showcase?q=a');
+	assert.equal(auth.safeReturnPath('/vibegame/play/x'), '/vibegame/play/x');
+	assert.equal(auth.safeReturnPath('/zh/vibegame'), '/zh/vibegame');
 	for (const invalid of [
 		null,
 		'',
 		'https://evil.example/',
-		'//evil.example/',
+		'//evil.com',
 		'/\\evil.example/',
 		'/other',
 		'/showcase/../api',
 		'/showcase#fragment',
 		'/showcase\n',
+		'/vibegame.evil.com',
+		'/showcase.evil.com',
 	]) {
 		assert.equal(auth.safeReturnPath(invalid), null);
 	}

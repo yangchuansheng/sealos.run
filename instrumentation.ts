@@ -8,6 +8,11 @@ export async function register() {
 		startShowcaseScheduler();
 	}
 
+	if (process.env['VIBEGAME_SYNC_ENABLED'] === '1') {
+		const { startVibegameScheduler } = await import('./libs/vibegame/scheduler.ts');
+		startVibegameScheduler();
+	}
+
 	if (process.env['BLOG_SYNC_ENABLED'] === '1' || process.env['BLOG_VIEWS_SYNC_ENABLED'] === '1') {
 		const { startBlogSchedulers } = await import('./libs/blog/scheduler.ts');
 		startBlogSchedulers();

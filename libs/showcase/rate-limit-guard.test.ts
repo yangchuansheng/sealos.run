@@ -4,6 +4,18 @@ import { enforcePgRateLimit, SHOWCASE_RATE_LIMITS } from './rate-limit-guard.ts'
 
 const secret = 's'.repeat(32);
 
+test('vibegame voting has its own bounded rate limit', () => {
+	assert.deepEqual(SHOWCASE_RATE_LIMITS.vibegameVote, { scope: 'vibegame_vote', limit: 20, windowSeconds: 60 });
+});
+
+test('vibegame playtests have their own bounded rate limit', () => {
+	assert.deepEqual(SHOWCASE_RATE_LIMITS.vibegamePlaytest, {
+		scope: 'vibegame_playtest',
+		limit: 5,
+		windowSeconds: 60,
+	});
+});
+
 test('enforcePgRateLimit fails closed as unavailable when db or secret is missing or query throws', async () => {
 	assert.equal(
 		await enforcePgRateLimit({ db: null, secret, ...SHOWCASE_RATE_LIMITS.vote, rawKey: '192.0.2.1' }),

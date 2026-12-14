@@ -18,6 +18,7 @@ type ShowcaseLoginDialogProps = {
 	onDismiss: () => void;
 	onSuccess: () => void;
 	phoneLogin: PhoneLoginConfig | null;
+	description?: string;
 };
 
 type CloudFailure = { reason: string; retryAfter?: number; remainingAttempts?: number };
@@ -82,7 +83,14 @@ function failureMessage(failure: CloudFailure): string {
 	}
 }
 
-export function ShowcaseLoginDialog({ open, onLogin, onDismiss, onSuccess, phoneLogin }: ShowcaseLoginDialogProps) {
+export function ShowcaseLoginDialog({
+	open,
+	onLogin,
+	onDismiss,
+	onSuccess,
+	phoneLogin,
+	description,
+}: ShowcaseLoginDialogProps) {
 	const [step, setStep] = React.useState<'phone' | 'code'>('phone');
 	const [phone, setPhone] = React.useState('');
 	const [code, setCode] = React.useState('');
@@ -239,7 +247,7 @@ export function ShowcaseLoginDialog({ open, onLogin, onDismiss, onSuccess, phone
 				<DialogHeader className='mt-6 gap-3 sm:text-center'>
 					<DialogTitle className='text-2xl leading-tight'>登录 Sealos 账号</DialogTitle>
 					<DialogDescription className='leading-relaxed'>
-						用 Sealos 账号登录后，就能为喜欢的作品点赞，每个账号每天一票。
+						{description ?? '用 Sealos 账号登录后，就能为喜欢的作品点赞，每个账号每天一票。'}
 					</DialogDescription>
 				</DialogHeader>
 				<div className='mt-8 flex flex-col gap-3'>
