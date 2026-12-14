@@ -135,3 +135,122 @@ test('case-insensitive Mandarin tokenizer preserves duplicates when allowDuplica
 	assert.equal(stopTokenizer.normalizeToken('title', 'BAR', false), '');
 	assert.equal(stopTokenizer.normalizeToken('title', 'Sealos', false), 'sealos');
 });
+
+test('blog search route projects hits onto display-ready PublicBlogPost objects and drops unmatched hits fail-visibly', async () => {
+	const { projectBlogSearchResults, toPublicBlogPost } = await import('../../../../libs/blog/search-projection.ts');
+
+	const firstCatalogPost = {
+		recordId: 'rec-1',
+		slug: 'first',
+		title: 'Kubernetes 集群指南',
+		description: 'K8s 教程与运维实践',
+		date: '2026-12-01',
+		author: 'Sealos 团队',
+		category: 'Kubernetes 教程',
+		categorySlug: 'kubernetes',
+		tags: ['K8s', '集群'],
+		readingTime: 8,
+		views: 42,
+		featured: true,
+		url: '/blog/first',
+	};
+	const aiCatalogPost = {
+		recordId: 'rec-2',
+		slug: 'ai-post',
+		title: 'DeepSeek 实战',
+		description: 'AI 托管指南',
+		date: '2026-12-02',
+		author: 'Sealos 团队',
+		category: 'AI 实战',
+		categorySlug: 'ai-agent',
+		tags: ['AI'],
+		readingTime: 5,
+		views: 7,
+		thumbnail: 'https://cdn.example.com/blog/ai-cover.jpg',
+		featured: false,
+		url: '/blog/ai-post',
+	};
+	const catalogPosts = [firstCatalogPost, aiCatalogPost];
+
+	const toPublic = toPublicBlogPost(firstCatalogPost);
+	assert.equal(toPublic.url, '/blog/first');
+	assert.equal(toPublic.slug, 'first');
+	assert.equal('views' in toPublic, false, 'PublicBlogPost projection must omit views');
+	assert.equal('faqs' in toPublic, false, 'PublicBlogPost projection must omit faqs');
+	assert.equal('recordId' in toPublic, false, 'PublicBlogPost projection must omit recordId');
+
+	const aiPost = toPublicBlogPost(aiCatalogPost);
+	assert.equal(aiPost.thumbnail, 'https://cdn.example.com/blog/ai-cover.jpg');
+
+	const aiHit = {
+		id: '/blog/ai-post',
+		url: '/blog/ai-post',
+		title: 'DeepSeek 实战',
+		description: 'AI 托管指南',
+		locale: 'zh',
+		category: 'AI 实战',
+		categorySlug: 'ai-agent',
+		score: 0.9,
+	};
+	const goneHit = {
+		id: '/blog/gone',
+		url: '/blog/gone',
+		title: '已下线文章',
+		description: '目录已刷新',
+		locale: 'zh',
+		category: 'DevOps 实践',
+		categorySlug: 'devops',
+		score: 0.5,
+	};
+	const firstHit = {
+		id: '/blog/first',
+		url: '/blog/first',
+		title: 'Kubernetes 集群指南',
+		description: 'K8s 教程与运维实践',
+		locale: 'zh',
+		category: 'Kubernetes 教程',
+		categorySlug: 'kubernetes',
+		score: 0.7,
+	};
+	const hits = [aiHit, goneHit, firstHit];
+
+	const originalConsoleError = console.error;
+	const errorCalls: unknown[][] = [];
+	console.error = (...args: unknown[]) => {
+		errorCalls.push(args);
+	};
+	try {
+		const projected = projectBlogSearchResults(hits, catalogPosts);
+		assert.deepEqual(
+			projected.map((post) => post.url),
+			['/blog/ai-post', '/blog/first'],
+			'Projection must keep hit order and drop hits missing from the catalog',
+		);
+		assert.equal(errorCalls.length, 1, 'Dropped hits must be logged fail-visibly via console.error');
+		assert.ok(
+			errorCalls[0]?.some((part) => String(part).includes('/blog/gone')),
+			'Dropped hit log must name the missing URL',
+		);
+	} finally {
+		console.error = originalConsoleError;
+	}
+
+	// Full-hit projection keeps the display fields the /blog list cards render.
+	const [firstProjected] = projectBlogSearchResults([firstHit], catalogPosts);
+	assert.equal(firstProjected?.title, 'Kubernetes 集群指南');
+	assert.equal(firstProjected?.description, 'K8s 教程与运维实践');
+	assert.equal(firstProjected?.date, '2026-12-01');
+	assert.equal(firstProjected?.author, 'Sealos 团队');
+	assert.equal(firstProjected?.category, 'Kubernetes 教程');
+	assert.equal(firstProjected?.categorySlug, 'kubernetes');
+	assert.deepEqual(firstProjected?.tags, ['K8s', '集群']);
+	assert.equal(firstProjected?.readingTime, 8);
+	assert.equal(firstProjected?.featured, true);
+
+	// Route wiring: the live GET handler must project hits through the same mapper.
+	const routeSource = await fs.readFile(path.resolve(import.meta.dirname, './route.ts'), 'utf8');
+	assert.ok(
+		routeSource.includes('projectBlogSearchResults(result, catalog.posts)'),
+		'blog search route must project hits through projectBlogSearchResults with the live catalog',
+	);
+});

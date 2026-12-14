@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { BlogStorageUnavailableError, defaultBlogCatalogReader } from '@/libs/blog/catalog';
 import { createVersionedBlogSearchIndex } from '@/libs/blog/search-index';
+import { projectBlogSearchResults } from '@/libs/blog/search-projection';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 
 export const dynamic = 'force-dynamic';
@@ -56,7 +57,10 @@ export async function GET(request: NextRequest) {
 			category,
 		});
 
-		return Response.json({ result });
+		// Same 30s-cached catalog reader as the index builder above, so hits project
+		// onto display-ready PublicBlogPost objects with identical field shape.
+		const { catalog } = await defaultBlogCatalogReader.getCatalog();
+		return Response.json({ result: projectBlogSearchResults(result, catalog.posts) });
 	} catch (error) {
 		console.error('[blog] search error:', error);
 		const status = error instanceof BlogStorageUnavailableError ? 503 : 500;

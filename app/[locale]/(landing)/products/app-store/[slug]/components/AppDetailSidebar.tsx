@@ -4,18 +4,30 @@ import type { AppStoreTemplate } from '@/libs/appstore/types';
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
+import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 import { AppInputsTable } from './AppInputsTable';
 
+const installerTrackSuffixes = {
+	macArm64: 'mac_arm64',
+	macX64: 'mac_x64',
+	windows: 'windows',
+} as const;
+
 export function AppDetailSidebar({
 	template,
+	downloads = {},
+	downloadsEnabled = true,
 	isCircuitBroken = false,
 }: {
 	template: AppStoreTemplate;
+	downloads?: DesktopDownloads;
+	downloadsEnabled?: boolean;
 	isCircuitBroken?: boolean;
 }) {
 	const categoryLabel = APPSTORE_CATEGORY_LABELS[template.category];
 	const showWebsite = Boolean(template.website && template.website !== template.github);
+	const directDownloads = getDirectDesktopDownloadItems(downloads, downloadsEnabled);
 	const templateDeeplink = isCircuitBroken ? null : buildSealosTemplateDeeplink(template.templateName);
 	const downloadsHref = buildDownloadsHrefForIntercept(
 		`/products/app-store/${template.slug}`,
@@ -75,6 +87,25 @@ export function AppDetailSidebar({
 							</a>
 						)}
 						<p className='text-muted-foreground mt-1 text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
+
+						{directDownloads.length > 0 && (
+							<div className='mt-2 flex flex-wrap items-center gap-1.5'>
+								<span className='text-muted-foreground text-xs'>直接下载：</span>
+								{directDownloads.map((item) => (
+									<a
+										key={item.key}
+										href={item.href}
+										download
+										data-desktop-download=''
+										data-track-label={`appstore_sidebar_installer_${installerTrackSuffixes[item.key]}`}
+										data-template-slug={template.templateName}
+										className='border-border text-foreground hover:border-brand hover:text-brand inline-flex items-center rounded-full border bg-white px-2.5 py-1 text-xs font-medium transition-colors'
+									>
+										{item.label}
+									</a>
+								))}
+							</div>
+						)}
 					</div>
 				)}
 			</div>

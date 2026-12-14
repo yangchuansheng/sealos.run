@@ -3169,6 +3169,134 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		'Circuit-broken template must never render sealos://template/deploy',
 	);
 
+	// Additive regression pins (WP1): SSR direct-installer chips on app-store detail Hero + Sidebar.
+	const difyHeroWithDownloadsHtml = renderToStaticMarkup(
+		React.createElement(AppDetailHero, {
+			template: difyTemplate,
+			isCircuitBroken: false,
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+		}),
+	);
+	assert.ok(
+		difyHeroWithDownloadsHtml.includes('data-desktop-download=""'),
+		'AppDetailHero with downloads must mark direct installer anchors with data-desktop-download',
+	);
+	for (const url of Object.values(sampleDownloads)) {
+		assert.ok(
+			difyHeroWithDownloadsHtml.includes(`href="${url}"`),
+			`AppDetailHero with downloads must SSR-render direct installer link ${url}`,
+		);
+	}
+	for (const trackLabel of [
+		'appstore_hero_installer_mac_arm64',
+		'appstore_hero_installer_mac_x64',
+		'appstore_hero_installer_windows',
+	]) {
+		assert.ok(
+			difyHeroWithDownloadsHtml.includes(`data-track-label="${trackLabel}"`),
+			`AppDetailHero installer chips must expose ${trackLabel}`,
+		);
+	}
+	for (const trackLabel of [
+		'appstore_hero_installer_mac_arm64',
+		'appstore_hero_installer_mac_x64',
+		'appstore_hero_installer_windows',
+	]) {
+		const chipAnchor = difyHeroWithDownloadsHtml.match(new RegExp(`<a[^>]*data-track-label="${trackLabel}"[^>]*>`));
+		assert.ok(
+			chipAnchor?.[0].includes('data-template-slug="dify"'),
+			`AppDetailHero installer chip ${trackLabel} must attribute data-template-slug for acquisition attribution`,
+		);
+	}
+	assert.ok(
+		difyHeroWithDownloadsHtml.includes('href="sealos://template/deploy?name=dify"') &&
+			difyHeroWithDownloadsHtml.includes('lg:inline-flex'),
+		'AppDetailHero with downloads must keep the desktop-only sealos:// template deeplink',
+	);
+	assert.ok(
+		difyHeroWithDownloadsHtml.includes('from=%2Fproducts%2Fapp-store%2Fdify') &&
+			difyHeroWithDownloadsHtml.includes('template=dify'),
+		'AppDetailHero with downloads must keep the primary /downloads CTA with template context',
+	);
+	assert.equal(
+		legacyCopyPattern.test(difyHeroWithDownloadsHtml),
+		false,
+		'AppDetailHero installer chips must contain zero legacy Desktop/体验金 copy',
+	);
+
+	const difySidebarWithDownloadsHtml = renderToStaticMarkup(
+		React.createElement(AppDetailSidebar, {
+			template: difyTemplate,
+			isCircuitBroken: false,
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+		}),
+	);
+	assert.ok(
+		difySidebarWithDownloadsHtml.includes('data-desktop-download=""'),
+		'AppDetailSidebar with downloads must mark direct installer anchors with data-desktop-download',
+	);
+	for (const url of Object.values(sampleDownloads)) {
+		assert.ok(
+			difySidebarWithDownloadsHtml.includes(`href="${url}"`),
+			`AppDetailSidebar with downloads must SSR-render direct installer link ${url}`,
+		);
+	}
+	for (const trackLabel of [
+		'appstore_sidebar_installer_mac_arm64',
+		'appstore_sidebar_installer_mac_x64',
+		'appstore_sidebar_installer_windows',
+	]) {
+		assert.ok(
+			difySidebarWithDownloadsHtml.includes(`data-track-label="${trackLabel}"`),
+			`AppDetailSidebar installer chips must expose ${trackLabel}`,
+		);
+	}
+	for (const trackLabel of [
+		'appstore_sidebar_installer_mac_arm64',
+		'appstore_sidebar_installer_mac_x64',
+		'appstore_sidebar_installer_windows',
+	]) {
+		const chipAnchor = difySidebarWithDownloadsHtml.match(
+			new RegExp(`<a[^>]*data-track-label="${trackLabel}"[^>]*>`),
+		);
+		assert.ok(
+			chipAnchor?.[0].includes('data-template-slug="dify"'),
+			`AppDetailSidebar installer chip ${trackLabel} must attribute data-template-slug for acquisition attribution`,
+		);
+	}
+	assert.equal(
+		legacyCopyPattern.test(difySidebarWithDownloadsHtml),
+		false,
+		'AppDetailSidebar installer chips must contain zero legacy Desktop/体验金 copy',
+	);
+
+	const maibotHeroWithDownloadsHtml = renderToStaticMarkup(
+		React.createElement(AppDetailHero, {
+			template: maibotTemplate,
+			isCircuitBroken: true,
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+		}),
+	);
+	const maibotSidebarWithDownloadsHtml = renderToStaticMarkup(
+		React.createElement(AppDetailSidebar, {
+			template: maibotTemplate,
+			isCircuitBroken: true,
+			downloads: sampleDownloads,
+			downloadsEnabled: true,
+		}),
+	);
+	for (const html of [maibotHeroWithDownloadsHtml, maibotSidebarWithDownloadsHtml]) {
+		assert.equal(
+			html.includes('data-desktop-download'),
+			false,
+			'Circuit-broken template must never render direct installer chips',
+		);
+		assert.equal(html.includes('sealos://'), false, 'Circuit-broken template must never render sealos:// links');
+	}
+
 	// 3. Blog detail sticky sidebar visibility (lg+), mobile sticky bar (zero dead sealos://), and verified template deeplinks
 	assert.equal(
 		blogPageSource.includes('hidden pr-4 2xl:block'),

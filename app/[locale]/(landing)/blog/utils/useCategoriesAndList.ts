@@ -4,26 +4,28 @@ import { debounce } from 'radash';
 import React from 'react';
 import { getBlogTotalPages, sliceBlogPostsForPage } from '@/libs/blog/pagination';
 import type { BlogCategory, PublicBlogPost } from '@/libs/blog/types';
-import { isRoutingLocale } from '@/libs/i18n/routing';
 
 interface UseCategoriesAndListProps {
 	initialCategories: BlogCategory[];
 	initialPosts: PublicBlogPost[];
+	initialTotalPages: number;
 	initialCategory?: string | null;
 	initialPage?: number;
 	locale: string;
 }
 
 /**
- * Hook for managing blog post categories and search functionality.
- * Handles category filtering, search with debouncing, and search result management.
+ * Hook for managing blog post search functionality.
+ * The category filter and default pagination are computed server-side; this hook
+ * only handles debounced search queries and search result paging.
  *
- * @param props - Configuration object with initial categories, posts, and locale
- * @returns Object with state and handlers for categories and search
+ * @param props - Configuration object with initial posts, page count, and locale
+ * @returns Object with state and handlers for search
  */
 export function useCategoriesAndList({
 	initialCategories: _initialCategories,
 	initialPosts,
+	initialTotalPages,
 	initialCategory = null,
 	initialPage = 1,
 	locale,
@@ -35,80 +37,72 @@ export function useCategoriesAndList({
 	const [clientPage, setClientPage] = React.useState(1);
 	const [isPending, startTransition] = React.useTransition();
 
-	const filteredPosts = React.useMemo(() => {
-		if (!selectedCategory) return initialPosts;
-		return initialPosts.filter((post) => post.categorySlug === selectedCategory);
-	}, [selectedCategory, initialPosts]);
-
 	const isSearching = searchQuery.trim().length > 0;
-	const displayPosts = isSearching ? searchResults : filteredPosts;
+	const displayPosts = isSearching ? searchResults : initialPosts;
 	const isServerPaginated = !isSearching;
-	const totalPages = getBlogTotalPages(displayPosts.length);
-	const activePage = Math.min(isServerPaginated ? initialPage : clientPage, totalPages);
+	const totalPages = isSearching ? getBlogTotalPages(searchResults.length) : initialTotalPages;
+	const activePage = Math.min(isSearching ? clientPage : initialPage, totalPages);
 	const paginatedPosts = React.useMemo(
-		() => sliceBlogPostsForPage(displayPosts, activePage),
-		[displayPosts, activePage],
+		() => (isSearching ? sliceBlogPostsForPage(displayPosts, activePage) : displayPosts),
+		[isSearching, displayPosts, activePage],
 	);
 
-	const stripLocalePrefix = React.useCallback((url: string): string => {
-		const segments = url.split('/');
-		const maybeLocale = segments[1];
+	const localeRef = React.useRef(locale);
+	React.useEffect(() => {
+		localeRef.current = locale;
+	}, [locale]);
 
-		if (isRoutingLocale(maybeLocale)) {
-			return `/${segments.slice(2).join('/')}`;
-		}
+	const searchSeqRef = React.useRef(0);
+	const abortControllerRef = React.useRef<AbortController | null>(null);
 
-		return url;
+	const cancelInFlightSearch = React.useCallback(() => {
+		searchSeqRef.current += 1;
+		abortControllerRef.current?.abort();
+		abortControllerRef.current = null;
 	}, []);
 
-	const searchParamsRef = React.useRef({
-		locale,
-		stripLocalePrefix,
-		initialPosts,
-	});
-	React.useEffect(() => {
-		searchParamsRef.current = { locale, stripLocalePrefix, initialPosts };
-	}, [locale, stripLocalePrefix, initialPosts]);
-
 	const performSearchRef = React.useRef(async (query: string, category: string | null) => {
+		const seq = ++searchSeqRef.current;
+		abortControllerRef.current?.abort();
+		abortControllerRef.current = null;
+
 		if (!query.trim()) {
 			setSearchResults([]);
 			return;
 		}
 
-		const {
-			locale: currentLocale,
-			stripLocalePrefix: currentStrip,
-			initialPosts: currentPosts,
-		} = searchParamsRef.current;
+		const controller = new AbortController();
+		abortControllerRef.current = controller;
 
 		startTransition(async () => {
 			try {
-				let searchUrl = `/api/search/blog?q=${encodeURIComponent(query)}&locale=${currentLocale}`;
+				let searchUrl = `/api/search/blog?q=${encodeURIComponent(query)}&locale=${localeRef.current}`;
 				if (category) {
 					searchUrl += `&category=${encodeURIComponent(category)}`;
 				}
 
-				const response = await fetch(searchUrl);
-				const data = (await response.json()) as {
-					result: Array<{ id: string; url: string }>;
-				};
+				const response = await fetch(searchUrl, { signal: controller.signal });
+				const data = (await response.json()) as { result: PublicBlogPost[] };
 
-				if (data.result) {
-					const foundPosts = data.result
-						.map((item) => {
-							const normalized = currentStrip(item.url);
-							return currentPosts.find((post) => post.url === normalized);
-						})
-						.filter((post): post is PublicBlogPost => post !== undefined);
+				if (seq !== searchSeqRef.current) {
+					return;
+				}
 
-					setSearchResults(foundPosts);
+				if (response.ok && Array.isArray(data.result)) {
+					setSearchResults(data.result);
 				} else {
 					setSearchResults([]);
 				}
 			} catch (error) {
+				if (controller.signal.aborted || seq !== searchSeqRef.current) {
+					return;
+				}
 				console.error('Search error:', error);
 				setSearchResults([]);
+			} finally {
+				if (abortControllerRef.current === controller) {
+					abortControllerRef.current = null;
+				}
 			}
 		});
 	});
@@ -137,8 +131,9 @@ export function useCategoriesAndList({
 
 		return () => {
 			debouncedSearchRef.current?.cancel();
+			cancelInFlightSearch();
 		};
-	}, [createDebouncedSearch]);
+	}, [createDebouncedSearch, cancelInFlightSearch]);
 
 	const prevSelectedCategoryRef = React.useRef(selectedCategory);
 	const searchQueryRef = React.useRef(searchQuery);
@@ -160,13 +155,14 @@ export function useCategoriesAndList({
 			if (!query.trim()) {
 				debouncedSearchRef.current?.cancel();
 				debouncedSearchRef.current = createDebouncedSearch();
+				cancelInFlightSearch();
 				setSearchResults([]);
 				return;
 			}
 
 			debouncedSearchRef.current?.(query.trim(), selectedCategoryRef.current);
 		},
-		[createDebouncedSearch],
+		[createDebouncedSearch, cancelInFlightSearch],
 	);
 
 	React.useEffect(() => {
@@ -190,11 +186,12 @@ export function useCategoriesAndList({
 	const handleCloseSearch = React.useCallback(() => {
 		debouncedSearchRef.current?.cancel();
 		debouncedSearchRef.current = createDebouncedSearch();
+		cancelInFlightSearch();
 		setIsSearchOpen(false);
 		setSearchQuery('');
 		setSearchResults([]);
 		setClientPage(1);
-	}, [createDebouncedSearch]);
+	}, [createDebouncedSearch, cancelInFlightSearch]);
 
 	return {
 		selectedCategory,

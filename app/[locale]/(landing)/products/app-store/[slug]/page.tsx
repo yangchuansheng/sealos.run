@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { FlatArrowRightIcon } from '@/assets/icons';
 import { getRelatedBlogPostsForTemplate } from '@/libs/appstore/blog-links';
 import { buildAppDetailFaqs } from '@/libs/appstore/faq';
@@ -22,6 +23,7 @@ import {
 import { HUB_PATH, isDafeiyuTemplateSlug } from '@/libs/seo/deepseek-harness';
 import { serializeJsonLd } from '@/libs/seo/site';
 import { isCircuitBrokenTemplateSlug } from '@/libs/utils/console-links';
+import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 import { getMDXComponents } from '@/mdx-components';
 import { AppDetailFaqSection } from './components/AppDetailFaqSection';
@@ -69,7 +71,10 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 	}
 
 	const { template, body: MDX } = detail;
-	const allTemplates = getAppStoreTemplates(locale);
+	const [allTemplates, downloads] = await Promise.all([
+		Promise.resolve(getAppStoreTemplates(locale)),
+		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
+	]);
 	const liveBlogPosts = await getAllPosts(locale);
 	const isCircuitBroken =
 		isCircuitBrokenTemplateSlug(template.slug) || isCircuitBrokenTemplateSlug(template.templateName);
@@ -96,6 +101,8 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 
 			<AppDetailHero
 				template={template}
+				downloads={downloads}
+				downloadsEnabled={appDownloadsEnabled}
 				isCircuitBroken={isCircuitBroken}
 			/>
 
@@ -225,6 +232,8 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 					<div className='self-start lg:sticky lg:top-24'>
 						<AppDetailSidebar
 							template={template}
+							downloads={downloads}
+							downloadsEnabled={appDownloadsEnabled}
 							isCircuitBroken={isCircuitBroken}
 						/>
 					</div>

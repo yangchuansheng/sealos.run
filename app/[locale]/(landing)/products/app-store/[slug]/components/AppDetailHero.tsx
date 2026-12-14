@@ -5,8 +5,15 @@ import { Badge } from '@/libs/components/ui/badge';
 import { Button } from '@/libs/components/ui/button';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
+import { type DesktopDownloads, getDirectDesktopDownloadItems } from '@/libs/utils/desktop-downloads';
 import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 import { AppStoreIcon } from '../../components/AppStoreIcon';
+
+const installerTrackSuffixes = {
+	macArm64: 'mac_arm64',
+	macX64: 'mac_x64',
+	windows: 'windows',
+} as const;
 
 function formatUpdatedDate(isoDate?: string): string | undefined {
 	if (!isoDate) {
@@ -21,13 +28,18 @@ function formatUpdatedDate(isoDate?: string): string | undefined {
 
 export function AppDetailHero({
 	template,
+	downloads = {},
+	downloadsEnabled = true,
 	isCircuitBroken = false,
 }: {
 	template: AppStoreTemplate;
+	downloads?: DesktopDownloads;
+	downloadsEnabled?: boolean;
 	isCircuitBroken?: boolean;
 }) {
 	const categoryLabel = APPSTORE_CATEGORY_LABELS[template.category];
 	const updatedDate = formatUpdatedDate(template.updatedAt);
+	const directDownloads = getDirectDesktopDownloadItems(downloads, downloadsEnabled);
 	const templateDeeplink = isCircuitBroken ? null : buildSealosTemplateDeeplink(template.templateName);
 	const downloadsHref = buildDownloadsHrefForIntercept(
 		`/products/app-store/${template.slug}`,
@@ -189,6 +201,25 @@ export function AppDetailHero({
 						</div>
 
 						<p className='text-muted-foreground text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
+
+						{!isCircuitBroken && directDownloads.length > 0 && (
+							<div className='flex flex-wrap items-center gap-2'>
+								<span className='text-muted-foreground text-xs'>直接下载：</span>
+								{directDownloads.map((item) => (
+									<a
+										key={item.key}
+										href={item.href}
+										download
+										data-desktop-download=''
+										data-track-label={`appstore_hero_installer_${installerTrackSuffixes[item.key]}`}
+										data-template-slug={template.templateName}
+										className='border-border text-foreground hover:border-brand hover:text-brand inline-flex items-center rounded-full border bg-zinc-50 px-3 py-1.5 text-xs font-medium transition-colors'
+									>
+										{item.label}
+									</a>
+								))}
+							</div>
+						)}
 					</div>
 				</div>
 			</div>

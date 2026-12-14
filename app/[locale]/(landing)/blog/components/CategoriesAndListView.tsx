@@ -15,6 +15,7 @@ import { useCategoriesAndList } from '../utils/useCategoriesAndList';
 interface CategoriesAndListViewProps {
 	initialCategories: BlogCategory[];
 	initialPosts: PublicBlogPost[];
+	initialTotalPages: number;
 	initialCategory?: string | null;
 	initialPage?: number;
 	locale: string;
@@ -398,6 +399,7 @@ function PaginationNav({
 export default function CategoriesAndListView({
 	initialCategories,
 	initialPosts,
+	initialTotalPages,
 	initialCategory = null,
 	initialPage = 1,
 	locale,
@@ -416,7 +418,14 @@ export default function CategoriesAndListView({
 		setClientPage,
 		handleSearchInput,
 		handleCloseSearch,
-	} = useCategoriesAndList({ initialCategories, initialPosts, initialCategory, initialPage, locale });
+	} = useCategoriesAndList({
+		initialCategories,
+		initialPosts,
+		initialTotalPages,
+		initialCategory,
+		initialPage,
+		locale,
+	});
 	const t = useTranslations('pages.blog.sections.categoriesAndList');
 
 	return (
