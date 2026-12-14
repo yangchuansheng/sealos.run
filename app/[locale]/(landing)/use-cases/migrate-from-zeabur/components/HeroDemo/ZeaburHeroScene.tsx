@@ -40,6 +40,9 @@ import { lucide, Rail, ServiceNode } from '@/app/[locale]/(landing)/downloads/co
 import '@/app/[locale]/(landing)/downloads/components/HeroDemo/hero-demo.css';
 import SealosLogo from '@/assets/sealos.svg';
 import { Icon } from '@/libs/components/ui/icon';
+import type { HeroCameraFocus } from '@/libs/hero-camera/camera';
+import { HeroCameraFocusReporter } from '@/libs/hero-camera/HeroCameraFocusReporter';
+import { getHeroCameraFocusXFraction, getHeroCameraTarget } from '@/libs/hero-camera/story';
 import type { Act } from '@/libs/stageshow/kit/act';
 import { Field } from '@/libs/stageshow/kit/controls/Field';
 import type { Layout } from '@/libs/stageshow/kit/looks';
@@ -52,6 +55,8 @@ import { Spinner } from '@/libs/stageshow/kit/parts/Spinner';
 import { Stage } from '@/libs/stageshow/kit/stage';
 import { Window } from '@/libs/stageshow/kit/window';
 import './zeabur-hero-demo.css';
+
+type ZeaburHeroSceneProps = { hostId: string; onCameraFocus?: (focus: HeroCameraFocus) => void };
 
 const PROJECT = 'shop-prod';
 const PROMPT = '把 Zeabur 的 shop-prod 迁到 Sealos';
@@ -125,11 +130,24 @@ const poster: S = {
 const REST = { wide: { x: 880, y: 620 }, compact: { x: 286, y: 288 } };
 
 function composerOnScreen(hostId: string) {
-	const host = document.querySelector(`[data-zbr-host="${CSS.escape(hostId)}"]`);
-	const send = host?.querySelector('[data-target="send"]');
-	if (!send) return false;
-	const box = send.getBoundingClientRect();
-	return box.top >= 0 && box.bottom <= window.innerHeight;
+	const host = document.querySelector(`[data-hero-host="${CSS.escape(hostId)}"]`);
+	const draft = host?.querySelector('[data-target="draft"]');
+	if (!draft || !host) return false;
+	const box = draft.getBoundingClientRect();
+	const hostBox = host.getBoundingClientRect();
+	const mobile = window.matchMedia('(width < 640px)').matches;
+	const x = box.left + box.width * (mobile ? 0.2 : 0.42);
+	const y = box.top + box.height * 0.5;
+	return (
+		x >= hostBox.left &&
+		x <= hostBox.right &&
+		x >= 0 &&
+		x <= window.innerWidth &&
+		y >= hostBox.top &&
+		y <= hostBox.bottom &&
+		y >= 0 &&
+		y <= window.innerHeight
+	);
 }
 
 function createScript(hostId: string) {
@@ -139,7 +157,8 @@ function createScript(hostId: string) {
 		while (!composerOnScreen(hostId)) await a.wait(240);
 
 		a.mark('type');
-		await a.click({ at: 'draft', x: 0.42, y: 0.5 });
+		const draftClickX = window.matchMedia('(width < 640px)').matches ? 0.2 : 0.42;
+		await a.click({ at: 'draft', x: draftClickX, y: 0.5 });
 		await a.set({ focus: true });
 		await a.wait(260);
 		await a.type('draft', PROMPT, { interval: 72 });
@@ -372,7 +391,10 @@ function Working({ s, compact }: { s: S; compact: boolean }) {
 
 function Thread({ s }: { s: S }) {
 	return (
-		<div className='shd-chat'>
+		<div
+			className='shd-chat'
+			data-target='conversation'
+		>
 			<div className='shd-pane-head'>
 				<span className='shd-chat__title'>迁移 {PROJECT}</span>
 				<ChevronDown
@@ -489,6 +511,7 @@ function Canvas({ s, compact }: { s: S; compact: boolean }) {
 			<div className='shd-canvas'>
 				<ServiceNode
 					className='shd-node--app'
+					target='app'
 					name='shop-web'
 					source='私有镜像 · linux/amd64'
 					logo={<Icon src={dockerLogo} />}
@@ -500,6 +523,7 @@ function Canvas({ s, compact }: { s: S; compact: boolean }) {
 				/>
 				<ServiceNode
 					className='shd-node--pg'
+					target='pg'
 					name={compact ? 'shop-pg' : 'shop-postgres'}
 					source='PostgreSQL 16 · 每日备份'
 					logo={<Icon src={postgresLogo} />}
@@ -511,6 +535,7 @@ function Canvas({ s, compact }: { s: S; compact: boolean }) {
 				/>
 				<ServiceNode
 					className='shd-node--redis'
+					target='redis'
 					name={compact ? 'redis' : 'shop-redis'}
 					source='Redis 7 · 内网直连 ¥0'
 					logo={<Icon src={redisLogo} />}
@@ -558,10 +583,26 @@ function SentLine({ rect, go }: { rect: (name: string) => Rect; go: boolean }) {
 	);
 }
 
-function Scene({ s, rect, layout }: { s: S; rect: (name: string) => Rect; layout: Layout }) {
+function Scene({
+	s,
+	rect,
+	layout,
+	onCameraFocus,
+}: {
+	s: S;
+	rect: (name: string) => Rect;
+	layout: Layout;
+	onCameraFocus?: ZeaburHeroSceneProps['onCameraFocus'];
+}) {
 	const compact = layout === 'compact';
 	return (
 		<>
+			<HeroCameraFocusReporter
+				target={getHeroCameraTarget(s)}
+				xFraction={getHeroCameraFocusXFraction(getHeroCameraTarget(s))}
+				measure={rect}
+				onCameraFocus={onCameraFocus}
+			/>
 			<Window
 				className='shd-window'
 				lead={
@@ -611,7 +652,7 @@ function Scene({ s, rect, layout }: { s: S; rect: (name: string) => Rect; layout
 	);
 }
 
-export function ZeaburHeroScene({ hostId }: { hostId: string }) {
+export function ZeaburHeroScene({ hostId, onCameraFocus }: ZeaburHeroSceneProps) {
 	const runScript = React.useMemo(() => createScript(hostId), [hostId]);
 
 	return (
@@ -634,6 +675,7 @@ export function ZeaburHeroScene({ hostId }: { hostId: string }) {
 					s={s}
 					rect={rect}
 					layout={layout}
+					onCameraFocus={onCameraFocus}
 				/>
 			)}
 		</Stage>

@@ -32,9 +32,11 @@ import {
 	X,
 } from 'lucide-react';
 import Image from 'next/image';
-import React from 'react';
+import type React from 'react';
 import SealosLogo from '@/assets/sealos.svg';
 import { Icon } from '@/libs/components/ui/icon';
+import type { HeroCameraFocus } from '@/libs/hero-camera/camera';
+import { HeroCameraFocusReporter } from '@/libs/hero-camera/HeroCameraFocusReporter';
 import type { Act } from '@/libs/stageshow/kit/act';
 import { Field } from '@/libs/stageshow/kit/controls/Field';
 import type { Layout } from '@/libs/stageshow/kit/looks';
@@ -56,9 +58,8 @@ import {
 	redisLogo,
 } from '../../assets/hero';
 import './hero-demo.css';
-import { getHeroCameraFocusPoint, getHeroCameraTarget, type HeroCameraTarget } from './hero-camera';
+import { getHeroCameraFocusXFraction, getHeroCameraTarget } from './hero-camera';
 
-export type HeroCameraFocus = { target: HeroCameraTarget; x: number; y: number };
 type HeroSceneProps = { onCameraFocus?: (focus: HeroCameraFocus) => void };
 
 // The Sealos desktop app deploying a local project from one sentence. One loop:
@@ -158,7 +159,7 @@ function composerOnScreen() {
 	if (!draft || !host) return false;
 	const box = draft.getBoundingClientRect();
 	const hostBox = host.getBoundingClientRect();
-	const mobile = window.matchMedia('(max-width: 639px)').matches;
+	const mobile = window.matchMedia('(width < 640px)').matches;
 	const x = box.left + box.width * (mobile ? 0.2 : 0.42);
 	const y = box.top + box.height * 0.5;
 	return (
@@ -180,7 +181,7 @@ async function script(a: Act<S>) {
 
 	// 1. The request, typed where a task starts
 	a.mark('type');
-	const draftClickX = window.matchMedia('(max-width: 639px)').matches ? 0.2 : 0.42;
+	const draftClickX = window.matchMedia('(width < 640px)').matches ? 0.2 : 0.42;
 	await a.click({ at: 'draft', x: draftClickX, y: 0.5 });
 	await a.set({ focus: true });
 	await a.wait(260);
@@ -702,25 +703,6 @@ function SentLine({ rect, go }: { rect: (name: string) => Rect; go: boolean }) {
 	);
 }
 
-function CameraFocus({
-	s,
-	measure,
-	onCameraFocus,
-}: {
-	s: S;
-	measure: (name: string) => Rect;
-	onCameraFocus?: HeroSceneProps['onCameraFocus'];
-}) {
-	React.useLayoutEffect(() => {
-		if (!onCameraFocus) return;
-		const target = getHeroCameraTarget(s);
-		const rect = measure(target);
-		if (!rect.width || !rect.height) return;
-		onCameraFocus({ target, ...getHeroCameraFocusPoint(rect, target) });
-	});
-	return null;
-}
-
 function Scene({
 	s,
 	rect,
@@ -730,8 +712,9 @@ function Scene({
 	const compact = layout === 'compact';
 	return (
 		<>
-			<CameraFocus
-				s={s}
+			<HeroCameraFocusReporter
+				target={getHeroCameraTarget(s)}
+				xFraction={getHeroCameraFocusXFraction(getHeroCameraTarget(s))}
 				measure={rect}
 				onCameraFocus={onCameraFocus}
 			/>

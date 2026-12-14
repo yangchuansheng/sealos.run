@@ -28,7 +28,7 @@ import {
 	X,
 } from 'lucide-react';
 import Image from 'next/image';
-import type React from 'react';
+import React from 'react';
 import {
 	dockerLogo,
 	methodDatabase,
@@ -39,6 +39,8 @@ import {
 import { lucide, Rail, ServiceNode } from '@/app/[locale]/(landing)/downloads/components/HeroDemo/HeroScene';
 import SealosLogo from '@/assets/sealos.svg';
 import { Icon } from '@/libs/components/ui/icon';
+import type { HeroCameraFocus } from '@/libs/hero-camera/camera';
+import { HeroCameraFocusReporter } from '@/libs/hero-camera/HeroCameraFocusReporter';
 import type { Act } from '@/libs/stageshow/kit/act';
 import { Button } from '@/libs/stageshow/kit/controls/Button';
 import { Field } from '@/libs/stageshow/kit/controls/Field';
@@ -52,7 +54,10 @@ import { Spinner } from '@/libs/stageshow/kit/parts/Spinner';
 import { Stage } from '@/libs/stageshow/kit/stage';
 import { Window } from '@/libs/stageshow/kit/window';
 import { deepseekHarnessLogo, hermesAgentLogo, openclawLogo } from '../../assets';
+import { getDafeiyuCameraFocusXFraction, getDafeiyuCameraTarget } from './dafeiyu-camera';
 import './dafeiyu-hero-demo.css';
+
+type DafeiyuHeroSceneProps = { hostId: string; onCameraFocus?: (focus: HeroCameraFocus) => void };
 
 // The Sealos desktop app giving a 大肥鱼 its home as an Agent sandbox. One loop:
 // on the New task page the pointer opens 智能体沙箱; its card rises in with the
@@ -205,85 +210,100 @@ const poster: S = {
 // Where the pointer rests between loops, in stage pixels: empty page under the entries, right of center.
 const REST = { wide: { x: 880, y: 620 }, compact: { x: 286, y: 288 } };
 
-/** True once the 智能体沙箱 entry is inside the viewport, so the first beat is never played below the fold. */
-function entryOnScreen() {
-	const entry = document.querySelector('.dfy-host [data-target="sandbox"]');
-	if (!entry) return true;
+/** True once the sandbox entry's scripted click point is inside the visible demo viewport. */
+function entryOnScreen(hostId: string) {
+	const host = document.querySelector(`[data-hero-host="${CSS.escape(hostId)}"]`);
+	const entry = host?.querySelector('[data-target="sandbox"]');
+	if (!entry || !host) return false;
 	const box = entry.getBoundingClientRect();
-	return box.top >= 0 && box.bottom <= window.innerHeight;
+	const hostBox = host.getBoundingClientRect();
+	const x = box.left + box.width * 0.86;
+	const y = box.top + box.height * 0.64;
+	return (
+		x >= hostBox.left &&
+		x <= hostBox.right &&
+		x >= 0 &&
+		x <= window.innerWidth &&
+		y >= hostBox.top &&
+		y <= hostBox.bottom &&
+		y >= 0 &&
+		y <= window.innerHeight
+	);
 }
 
-async function script(a: Act<S>) {
-	const compact = a.layout === 'compact';
-	await a.wait(600);
-	while (!entryOnScreen()) await a.wait(240);
+function createScript(hostId: string) {
+	return async function script(a: Act<S>) {
+		const compact = a.layout === 'compact';
+		await a.wait(600);
+		while (!entryOnScreen(hostId)) await a.wait(240);
 
-	// 1. Where a sandbox starts: its entry on the New task page opens the card
-	a.mark('open');
-	await a.click({ at: 'sandbox', x: 0.86, y: 0.64 });
-	await a.set({ form: true });
-	await a.wait(compact ? 560 : 660);
+		// 1. Where a sandbox starts: its entry on the New task page opens the card
+		a.mark('open');
+		await a.click({ at: 'sandbox', x: 0.86, y: 0.64 });
+		await a.set({ form: true });
+		await a.wait(compact ? 560 : 660);
 
-	// 2. The preset; the default name follows it, and the model key sets itself up (no pick)
-	a.mark('preset');
-	await a.click({ at: 'preset', x: 0.74, y: 0.68 });
-	await a.set({ preset: 'dsh' });
-	await a.wait(compact ? 420 : 760);
+		// 2. The preset; the default name follows it, and the model key sets itself up (no pick)
+		a.mark('preset');
+		await a.click({ at: 'preset', x: 0.74, y: 0.68 });
+		await a.set({ preset: 'dsh' });
+		await a.wait(compact ? 420 : 760);
 
-	// 3. Create: the card leaves as the request and lands as the message while
-	// the page becomes the session; the sandbox is on the canvas from the first frame
-	a.mark('create');
-	await a.click({ at: 'create', x: compact ? 0.76 : 0.62, y: 0.66 });
-	await a.set({ view: 'session', tab: 'session', sent: true, fly: !compact, box: 1 });
-	void a.move({ at: 'park', x: 0.5, y: 0.5 });
-	await a.wait(compact ? 420 : 700);
-	await a.set({ asked: true, fly: false });
-	await a.snap({ form: false, preset: 'openclaw' }, 'new');
+		// 3. Create: the card leaves as the request and lands as the message while
+		// the page becomes the session; the sandbox is on the canvas from the first frame
+		a.mark('create');
+		await a.click({ at: 'create', x: compact ? 0.76 : 0.62, y: 0.66 });
+		await a.set({ view: 'session', tab: 'session', sent: true, fly: !compact, box: 1 });
+		void a.move({ at: 'park', x: 0.5, y: 0.5 });
+		await a.wait(compact ? 420 : 700);
+		await a.set({ asked: true, fly: false });
+		await a.snap({ form: false, preset: 'openclaw' }, 'new');
 
-	// 4. The Agent works; the key made for the sandbox lands on the canvas and is wired to it
-	a.mark('work');
-	await a.set({ steps: 1 });
-	await a.wait(640);
-	await a.set({ steps: 2, gateway: true });
-	await a.wait(620);
-	await a.set({ wired: true });
-	await a.wait(560);
-	await a.set({ steps: 3 });
-	await a.wait(720);
-	await a.set({ steps: 4 });
-	await a.wait(500);
+		// 4. The Agent works; the key made for the sandbox lands on the canvas and is wired to it
+		a.mark('work');
+		await a.set({ steps: 1 });
+		await a.wait(640);
+		await a.set({ steps: 2, gateway: true });
+		await a.wait(620);
+		await a.set({ wired: true });
+		await a.wait(560);
+		await a.set({ steps: 3 });
+		await a.wait(720);
+		await a.set({ steps: 4 });
+		await a.wait(500);
 
-	// 5. Live: the sandbox is Running on its address and the Agent says so
-	a.mark('live');
-	await a.set({ box: 2 });
-	await a.wait(320);
-	await a.set({ done: true, said: 1 });
-	for (let i = 2; i <= SAID; i++) {
-		a.put({ said: i });
-		await a.wait(42);
-	}
-	await a.wait(240);
+		// 5. Live: the sandbox is Running on its address and the Agent says so
+		a.mark('live');
+		await a.set({ box: 2 });
+		await a.wait(320);
+		await a.set({ done: true, said: 1 });
+		for (let i = 2; i <= SAID; i++) {
+			a.put({ said: i });
+			await a.wait(42);
+		}
+		await a.wait(240);
 
-	// 6. Payoff: the link opens in the side pane's browser, the workbench loads
-	// at once and holds (the phone has no conversation: its link is the card's address)
-	a.mark('open-web');
-	await a.click(compact ? { at: 'address', x: 0.62, y: 0.5 } : { at: 'link', x: 0.7, y: 0.5 });
-	await a.set({ web: 1 });
-	// The phone's page covers where the address was: the pointer steps aside, under the composer.
-	if (compact) void a.move({ x: 300, y: 330 });
-	await a.wait(400);
-	await a.set({ web: 2 });
-	await a.wait(4000);
+		// 6. Payoff: the link opens in the side pane's browser, the workbench loads
+		// at once and holds (the phone has no conversation: its link is the card's address)
+		a.mark('open-web');
+		await a.click(compact ? { at: 'address', x: 0.62, y: 0.5 } : { at: 'link', x: 0.7, y: 0.5 });
+		await a.set({ web: 1 });
+		// The phone's page covers where the address was: the pointer steps aside, under the composer.
+		if (compact) void a.move({ x: 300, y: 330 });
+		await a.wait(400);
+		await a.set({ web: 2 });
+		await a.wait(4000);
 
-	// 7. Closing the tab: it goes, and a fresh New task tab opens in its place
-	a.mark('reset');
-	await a.click({ at: 'close', x: 0.5, y: 0.5 });
-	await a.set({ tabOut: true, view: 'new' });
-	await a.wait(320);
-	await a.snap({ ...initial, tabOut: true });
-	await a.set({ tabOut: false });
-	await a.move(REST);
-	await a.wait(300);
+		// 7. Closing the tab: it goes, and a fresh New task tab opens in its place
+		a.mark('reset');
+		await a.click({ at: 'close', x: 0.5, y: 0.5 });
+		await a.set({ tabOut: true, view: 'new' });
+		await a.wait(320);
+		await a.snap({ ...initial, tabOut: true });
+		await a.set({ tabOut: false });
+		await a.move(REST);
+		await a.wait(300);
+	};
 }
 
 function TitleBar({ s, compact }: { s: S; compact: boolean }) {
@@ -545,7 +565,10 @@ function Working({ s, compact }: { s: S; compact: boolean }) {
 
 function Thread({ s }: { s: S }) {
 	return (
-		<div className='shd-chat'>
+		<div
+			className='shd-chat'
+			data-target='conversation'
+		>
 			<div className='shd-pane-head'>
 				<span className='shd-chat__title'>{TITLE}</span>
 				<ChevronDown
@@ -684,6 +707,7 @@ function Canvas({ s, compact }: { s: S; compact: boolean }) {
 			<div className='shd-canvas'>
 				<ServiceNode
 					className='dfy-node--sandbox'
+					target='box'
 					name={NAME}
 					source='deepseek-harness:latest'
 					logo={<Icon src={deepseekHarnessLogo} />}
@@ -695,6 +719,7 @@ function Canvas({ s, compact }: { s: S; compact: boolean }) {
 				/>
 				<ServiceNode
 					className='dfy-node--gateway'
+					target='gateway'
 					name={KEY}
 					source='sk-4Kp9dQ…7f3a'
 					logo={
@@ -741,6 +766,7 @@ function Browser({ s, compact }: { s: S; compact: boolean }) {
 	return (
 		<div
 			className='dfy-web'
+			data-target='web'
 			data-on={s.web > 0 || undefined}
 			data-loaded={s.web === 2 || undefined}
 		>
@@ -856,10 +882,26 @@ function SentRequest({ rect, go }: { rect: (name: string) => Rect; go: boolean }
 	);
 }
 
-function Scene({ s, rect, layout }: { s: S; rect: (name: string) => Rect; layout: Layout }) {
+function Scene({
+	s,
+	rect,
+	layout,
+	onCameraFocus,
+}: {
+	s: S;
+	rect: (name: string) => Rect;
+	layout: Layout;
+	onCameraFocus?: DafeiyuHeroSceneProps['onCameraFocus'];
+}) {
 	const compact = layout === 'compact';
 	return (
 		<>
+			<HeroCameraFocusReporter
+				target={getDafeiyuCameraTarget(s)}
+				xFraction={getDafeiyuCameraFocusXFraction(getDafeiyuCameraTarget(s))}
+				measure={rect}
+				onCameraFocus={onCameraFocus}
+			/>
 			<Window
 				className='shd-window'
 				lead={
@@ -912,7 +954,9 @@ function Scene({ s, rect, layout }: { s: S; rect: (name: string) => Rect; layout
 	);
 }
 
-export function DafeiyuHeroScene() {
+export function DafeiyuHeroScene({ hostId, onCameraFocus }: DafeiyuHeroSceneProps) {
+	const runScript = React.useMemo(() => createScript(hostId), [hostId]);
+
 	return (
 		<Stage
 			className='shd dfy'
@@ -925,7 +969,7 @@ export function DafeiyuHeroScene() {
 			accent='#0a84ff'
 			initial={initial}
 			poster={poster}
-			script={script}
+			script={runScript}
 			cursor={{ at: REST }}
 		>
 			{(s, rect, layout) => (
@@ -933,6 +977,7 @@ export function DafeiyuHeroScene() {
 					s={s}
 					rect={rect}
 					layout={layout}
+					onCameraFocus={onCameraFocus}
 				/>
 			)}
 		</Stage>
