@@ -152,6 +152,13 @@ test('migrated write-sync PR body scripts contain zero NUL bytes', async () => {
 	}
 });
 
+test('ezBookkeeping registration troubleshooting uses the upstream user-section environment variable', async () => {
+	const content = await fs.readFile(path.join(repoRoot, 'content/appstore/templates/ezbookkeeping.md'), 'utf8');
+	assert.match(content, /EBK_USER_ENABLE_REGISTER=true/);
+	assert.doesNotMatch(content, /EBK_AUTH_ENABLE_REGISTER/);
+	assert.match(content, /`\[user\]` 分节的 `enable_register`/);
+});
+
 test('.gitignore and tsconfig.json keep content/ tracked while excluding .local, public/appstore, reference, .astro, and dist', async () => {
 	const { stdout: ignoredPaths } = await execFileAsync(
 		'git',

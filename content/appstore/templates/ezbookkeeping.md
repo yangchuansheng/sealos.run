@@ -122,7 +122,7 @@ ezBookkeeping 支持 MySQL 和 PostgreSQL，适合更大规模部署；本模板
 
 ### 找不到注册页面
 
-模板保留上游 `enable_register = true` 默认值。如果自定义配置关闭了注册，设置 `EBK_AUTH_ENABLE_REGISTER=true` 并重启 Pod。已有账号在关闭注册时仍可登录。
+模板保留上游 `enable_register = true` 默认值。如果自定义配置关闭了注册，设置 `EBK_USER_ENABLE_REGISTER=true` 并重启 Pod；该变量对应上游 `[user]` 分节的 `enable_register` 选项。已有账号在关闭注册时仍可登录。
 
 ### 交易表单没有可选分类
 
