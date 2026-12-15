@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
+import { Link } from '@/libs/i18n/navigation';
 import { getPrimaryLocale, isRoutingLocale } from '@/libs/i18n/routing';
 import { serializeJsonLd } from '@/libs/seo/site';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
@@ -69,6 +70,23 @@ export default async function ZeaburAlternativePage({ params }: { params: Promis
 				config={config.pricing}
 				surface='muted'
 			/>
+
+			<section className='container mx-auto px-6 pb-16'>
+				<div className='rounded-2xl border border-zinc-200/85 bg-white px-5 py-5 sm:px-6'>
+					<h2 className='text-lg font-semibold text-[#171717]'>替代入口与选型裁决的分工</h2>
+					<p className='mt-2 text-sm leading-relaxed text-zinc-600'>
+						本页回答「Zeabur 停服后有哪些替代方向」；如果你要逐项比较 Sealos 与 Zeabur OSS
+						的停服状态、Agent、数据库与真实账单，
+						<Link
+							href='/compare/zeabur'
+							className='text-brand mx-1 font-medium underline-offset-4 hover:underline'
+						>
+							查看 Sealos vs Zeabur 选型裁决
+						</Link>
+						。确定方向后，再进入迁移实操页完成镜像重建、迁库与切流。
+					</p>
+				</div>
+			</section>
 
 			<TopicFaqSection
 				config={config.faq}

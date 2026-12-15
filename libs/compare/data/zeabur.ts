@@ -1,7 +1,7 @@
 import { formatCny } from '../../pricing/payg-prices.ts';
 import { ZEABUR_SHUTDOWN_ANNOUNCEMENT_URL } from '../../seo/ad-use-cases.ts';
 import { SITE_URL } from '../../seo/site.ts';
-import { COMPARE_VERIFIED_DATE, COMPARE_VERIFIED_DATE_ZH, COMPARE_WELCOME_CREDIT_CNY } from '../constants.ts';
+import { COMPARE_VERIFIED_DATE_ZH, COMPARE_WELCOME_CREDIT_CNY } from '../constants.ts';
 import { calculateCompareSealosMonthlyCost } from '../pricing.ts';
 import type { ComparePageEntry } from '../types.ts';
 
@@ -21,10 +21,18 @@ const fullstackBja = calculateCompareSealosMonthlyCost({
 	ports: 1,
 });
 
+const teamBja = calculateCompareSealosMonthlyCost({
+	regionId: 'bja',
+	cpuCores: 2,
+	memoryGiB: 4,
+	storageGiB: 20,
+	ports: 1,
+});
+
 export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 	slug: 'zeabur',
 	kind: 'vs',
-	group: 'sealos-vs',
+	group: 'overseas-paas',
 	brands: ['sealos', 'zeabur'],
 	columnLabels: {
 		left: 'Sealos',
@@ -34,7 +42,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 	seo: {
 		title: 'Sealos vs Zeabur：停服前的 Agent 迁移与托管对比 | Sealos',
 		description: `Zeabur 云服务将于 2026 年 12 月 31 日永久停服。本文从内置 Agent 自动部署与迁移、全托管运维、国内节点、托管数据库及按量月账单（北京区轻量含端口 ${liteBja.formattedMonthly}）逐项对比 Sealos 与 Zeabur OSS。`,
-		keywords: ['Sealos vs Zeabur', 'Zeabur 替代', 'Zeabur 停服迁移', 'Sealos Agent', '全栈云部署平台'],
+		keywords: ['Sealos vs Zeabur', 'Zeabur 停服迁移', 'Zeabur 迁移 Sealos', 'Sealos Agent', '全栈云部署平台'],
 	},
 	card: {
 		title: 'Sealos vs Zeabur',
@@ -44,15 +52,21 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			label: 'Sealos 7 : 2',
 			tone: 'positive',
 		},
+		priceHook: {
+			label: '北京轻量常驻参考',
+			value: liteBja.formattedMonthly,
+			detail: '0.2C / 512Mi / 1Gi，含 1 个公网访问端口；低负载可暂停停止算力计费。',
+			href: '/pricing/payg',
+		},
 	},
 	hero: {
 		eyebrow: '平台对比 · 停服迁移',
 		h1: 'Sealos vs Zeabur：云端停服前，Agent 迁移与全托管怎么选',
 		lead: 'Zeabur 官方已公告 2026 年 12 月 31 日停止全部云端集群运行，并开源 Zeabur OSS 供自建。Sealos 内置 Agent 可自动盘点旧项目、重建镜像、迁移数据库并继续协助运维；本文对照停服迁移、Agent 自动化、数据库灾备、国内访问与真实月账单，帮你判断该迁入 Sealos 还是自行接管服务器。',
 	},
-	verifiedDate: COMPARE_VERIFIED_DATE,
-	verifiedDateZh: COMPARE_VERIFIED_DATE_ZH,
-	lastModified: '2026-12-11T15:40:23Z',
+	verifiedDate: '2026-12-15',
+	verifiedDateZh: '2026 年 12 月 15 日',
+	lastModified: '2026-12-15T04:30:00Z',
 	disclaimer:
 		'本页为独立第三方云平台选型对比，与 Zeabur Inc. 无隶属关系；Zeabur 停服时间表、退款说明、现行自有服务器订阅页与 Zeabur OSS 信息均引自 2026-12-10 官方公告与文档。',
 	conclusions: {
@@ -77,9 +91,9 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			summary:
 				'Zeabur OSS 不是云端停服后的托管替代品，只适合已有闲置海外服务器且具备独立 Linux 运维能力的开发者。',
 			points: [
-				'团队已有稳定的自有 VPS 采购与运维流程，希望沿用熟悉的 Zeabur 面板交互与原有模板习惯',
-				'愿意自行负责宿主机安全补丁、数据库异地备份、磁盘扩容、监控告警与故障恢复',
-				'项目对高可用 SLA 要求不高，更看重把控制面与业务一起装进单台自有主机、按整机固定费用控制支出',
+				'Zeabur OSS 开源免费、软件无许可费，适合已有稳定自有 VPS 采购与 Linux 运维流程的团队，并能沿用熟悉的面板交互与模板习惯',
+				'希望自控宿主机与数据，愿意自行负责安全补丁、数据库异地备份、磁盘扩容、监控告警与故障恢复',
+				'项目对高可用 SLA 要求不高，更看重面板源码与数据完全自控，把控制面与业务一起装进单台自有服务器、按整机固定费用控制支出，并接受自行承担安全与备份责任',
 			],
 		},
 	},
@@ -184,6 +198,16 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 				winner: 'left',
 				winnerLabel: '更优',
 			},
+			{
+				scenario: '3 人团队生产 SaaS',
+				spec: '应用 + 内网库合计 2 核 · 4Gi 内存 · 20Gi 卷 · 1 公网端口',
+				leftCost: `北京 ${teamBja.formattedMonthly}`,
+				leftDetail: `${teamBja.formattedBreakdown}（应用与内网库合计资源估算，不按成员人头收取席位费）`,
+				rightCost: '约 ¥90–160/月（OSS + 自购 VPS）',
+				rightDetail: '自建建议从 4C8G 主机评估，并单独核算备份、监控与运维时间；软件本身免费。',
+				winner: 'left',
+				winnerLabel: '团队更省心',
+			},
 		],
 	},
 	deepDives: {
@@ -247,6 +271,45 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 		ctaLabel: '查看一句 Prompt 迁移实操',
 		href: '/use-cases/migrate-from-zeabur',
 	},
+	migration: {
+		heading: '怎么从 Zeabur 平滑迁过来',
+		subtitle: '先并行验收再切流，原环境在可运行期间保留为回滚路径，避免停服日前仓促切换。',
+		steps: [
+			{
+				title: '盘点服务、镜像与数据',
+				detail: '导出源码与 Dockerfile 版本，记录启动命令、端口、环境变量、定时任务、持久卷和数据库版本；旧私有镜像地址不要直接复用。',
+			},
+			{
+				title: '重建镜像并替换密钥',
+				detail: '在 Sealos 从源码重打镜像，重新生成数据库与第三方 API 密钥；把旧内网地址替换为新工作空间内部域名，不把生产密钥写进镜像。',
+			},
+			{
+				title: '迁移数据库并做一致性校验',
+				detail: '先导出结构与备份，再导入 PostgreSQL、MySQL 或 Redis，逐表核对行数、序列、字符集与关键业务读写。',
+			},
+			{
+				title: '临时域名验收与最终同步',
+				detail: '用临时 HTTPS 跑通登录、上传、支付回调和后台任务；正式切换前再做一次增量同步或停写窗口内的最终导出。',
+			},
+			{
+				title: '切流、观察与回滚',
+				detail: '先降低 DNS TTL，再切换 CNAME，观察错误率、延迟和账单；出现异常时切回旧环境，数据回写要有明确方案。',
+			},
+		],
+		resourceLinks: [
+			{
+				label: '一句 Prompt 迁移实操',
+				href: '/use-cases/migrate-from-zeabur',
+				note: '按现有服务拓扑盘点、重建与迁库。',
+			},
+			{
+				label: 'PostgreSQL 迁移指南',
+				href: '/blog/migrate-postgresql-from-zeabur-to-sealos',
+				note: '结构、数据、序列与连接串校验。',
+			},
+		],
+	},
+	templateSlugs: ['astrbot', 'full-stack-fastapi', 'affine'],
 	faqs: [
 		{
 			question: 'Zeabur 2026 年 12 月 31 日停服后，原有服务还能继续运行吗？数据何时删除？',
@@ -324,5 +387,5 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 			note: '停服后去哪：全托管容器平台与自建开源版选型对照',
 		},
 	],
-	relatedSlugs: ['vercel', 'vercel-vs-railway'],
+	relatedSlugs: ['vercel', 'railway', 'vercel-vs-railway', 'self-hosted-paas'],
 };

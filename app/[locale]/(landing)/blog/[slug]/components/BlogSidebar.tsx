@@ -1,4 +1,5 @@
 import type { BlogPost } from '@/libs/blog/types';
+import { getCompareBlogLinks } from '@/libs/compare/blog-links';
 import { getTranslations } from '@/libs/i18n/server';
 import type { BlogConversionTarget } from '@/libs/utils/console-links';
 import { RelatedPostsSection } from '../sections/RelatedPostsSection';
@@ -45,6 +46,12 @@ export async function BlogSidebar({ currentPost, locale, conversionTarget }: Blo
 			),
 		},
 	];
+	const compareResources = getCompareBlogLinks({
+		slug: currentPost.slug,
+		title: currentPost.title,
+		categorySlug: currentPost.categorySlug,
+		tags: currentPost.tags,
+	});
 
 	return (
 		<aside className='sticky top-20 shrink-0 space-y-10'>
@@ -61,7 +68,7 @@ export async function BlogSidebar({ currentPost, locale, conversionTarget }: Blo
 			<RelatedResourcesSection
 				title={t('sidebar.resources.title')}
 				description={t('sidebar.resources.description')}
-				resources={defaultResources}
+				resources={[...defaultResources, ...compareResources]}
 			/>
 		</aside>
 	);

@@ -1,11 +1,6 @@
 import { formatCny } from '../../pricing/payg-prices.ts';
 import { SITE_URL } from '../../seo/site.ts';
-import {
-	COMPARE_LAST_MODIFIED_ISO,
-	COMPARE_VERIFIED_DATE,
-	COMPARE_VERIFIED_DATE_ZH,
-	COMPARE_WELCOME_CREDIT_CNY,
-} from '../constants.ts';
+import { COMPARE_VERIFIED_DATE_ZH, COMPARE_WELCOME_CREDIT_CNY } from '../constants.ts';
 import { calculateCompareSealosMonthlyCost, calculateRailwaySustainedMonthlyUsd } from '../pricing.ts';
 import type { ComparePageEntry } from '../types.ts';
 
@@ -56,7 +51,7 @@ const railwayTeam = calculateRailwaySustainedMonthlyUsd({
 export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 	slug: 'vercel-vs-railway',
 	kind: 'versus',
-	group: 'roundup-and-versus',
+	group: 'third-party-roundup',
 	brands: ['vercel', 'railway'],
 	columnLabels: {
 		left: 'Vercel',
@@ -84,17 +79,23 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 			label: 'Vercel 3 : 3 Railway',
 			tone: 'neutral',
 		},
+		priceHook: {
+			label: '1C2G 常驻账单参考',
+			value: `Railway ${railwayFullstack.formattedMonthly}`,
+			detail: '按官方满载单价推导；实际按秒计费，Sealos 北京同规格约 ¥33.57/月且含公网端口。',
+			href: '/compare/railway',
+		},
 	},
 	hero: {
 		eyebrow: '热门平台对决 · 客观评测',
 		h1: 'Vercel vs Railway：无服务器与容器 PaaS 怎么选',
 		lead: 'Vercel 和 Railway 是当下海外开发者呼声最高的两大部署平台，但二者的底层假设截然不同：前者围绕全球边缘前端与无服务器函数构建，后者围绕任意 Docker 常驻容器与一体化数据库画布构建。本文按业务场景逐维对照各自边界，并梳理两者共同的落地盲区。',
 	},
-	verifiedDate: COMPARE_VERIFIED_DATE,
-	verifiedDateZh: COMPARE_VERIFIED_DATE_ZH,
-	lastModified: COMPARE_LAST_MODIFIED_ISO,
+	verifiedDate: '2026-12-15',
+	verifiedDateZh: '2026 年 12 月 15 日',
+	lastModified: '2026-12-15T03:30:00Z',
 	disclaimer:
-		'本页为独立第三方选型对比，与 Vercel Inc.、Railway Corp. 均无隶属关系；双方套餐配额、费率、数据库边界与计算区域均引自 2026-12-10 官方文档。',
+		'本页为独立第三方选型对比，与 Vercel Inc.、Railway Corp. 均无隶属关系；双方套餐配额、费率、数据库边界与计算区域均于 2026-12-15 核对官方文档。',
 	conclusions: {
 		heading: '先说结论',
 		subtitle:
@@ -104,7 +105,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 			title: '更适合选 Vercel',
 			summary: '以 Next.js / Astro / Nuxt 为主、访客遍布全球、强调极致首屏速度与 PR 预览协作的项目。',
 			points: [
-				'静态页面、营销官网、内容站或轻 BFF 架构，需要 126 个全球边缘 PoP 自动加速与 Edge Middleware',
+				'静态页面、营销官网、内容站或轻 BFF 架构，需要 126 个全球边缘 PoP 自动加速与 Edge Middleware；从 GitHub 推送后可自动构建并生成全球边缘 Preview URL',
 				'团队强依赖每个 Git Pull Request 自动生成独立预览链接与页面可视化批注协作流',
 				'单人轻量前端项目月用量在 100 GB Fast Data Transfer 与 4h Active CPU 内，可直接用 $0/月 Hobby 计划长期免休眠托管',
 			],
@@ -114,9 +115,9 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 			title: '更适合选 Railway',
 			summary: '包含任意后端语言、Dockerfile、后台队列、常驻长连接与同项目托管数据库的完整应用。',
 			points: [
-				'后端使用 Python、Go、Rust、Java 或自定义 Dockerfile，需要 7×24 常驻进程、Cron 或持久化 Volume 存储',
-				'希望在同一可视化画布中一键部署官方维护的 PostgreSQL / MySQL / Redis / MongoDB 模板（Pro/Enterprise 新库默认开定时备份），并用私有内网免出网费直连',
-				'希望以 Hobby $5/月保底（含 $5 用量额度）起步跑 always-on 常驻容器，或团队升级 Pro $20/月保底直接获无限工作空间席位',
+				'后端使用 Python、Go、Rust、Java 或自定义 Dockerfile，需要 7×24 常驻进程、Cron 或持久化 Volume 存储；从 GitHub 推送后可自动探测框架并完成首次部署',
+				'希望在同一可视化画布中一键部署官方维护的 PostgreSQL / MySQL / Redis / MongoDB 模板（Pro/Enterprise 新库默认开定时备份），并用私有内网免出网费直连；数据库服务器由 Railway 托管，团队无需自管补丁与备份基础设施',
+				'希望以 Hobby $5/月保底（含 $5 用量额度）起步跑 always-on 常驻容器，或团队升级 Pro $20/月保底直接获无限工作空间席位；GitHub 推送后还可自动识别框架、完成构建与首次部署',
 			],
 		},
 		thirdOption: {
@@ -140,14 +141,16 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 		},
 	},
 	matrix: {
-		heading: '核心能力 6 维直面对比',
-		subtitle: '不偏袒任何一方：Vercel 在全球边缘与前端体验拿 3 分，Railway 在常驻容器后端与团队席位拿 3 分。',
+		heading: '核心能力 7 维直面对比',
+		subtitle:
+			'不偏袒任何一方：Vercel 与 Railway 在各自优势上各拿 3 分，第三选择 Sealos 另列国内直连与人民币按量维度。',
 		rows: [
 			{
 				dimension: '全球边缘 CDN 与前端生态',
 				leftValue:
 					'51 国 126 个边缘 PoP 与 19 个计算区域，Next.js 原生深度整合，自动图片优化、ISR 与 Edge Middleware 开箱即用',
 				rightValue: '4 个源站计算区域（美西、美东、阿姆斯特丹、新加坡），聚焦容器托管，不内置全球边缘 CDN',
+				thirdValue: '聚焦区域化容器托管，如需全球静态边缘加速需自行前置 CDN',
 				winner: 'left',
 				winnerLabel: 'Vercel 更优',
 			},
@@ -155,6 +158,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 				dimension: 'PR 预览环境与前端协作',
 				leftValue: '每个 PR 自动生成独立预览链接，内置页面级视觉评论标注与团队审核体验',
 				rightValue: '支持 PR 隔离环境用于全栈联调，但不提供前端页面叠加批注工具',
+				thirdValue: '支持 Git 部署与临时 HTTPS 验收，但不内置 PR 页面视觉批注层',
 				winner: 'left',
 				winnerLabel: 'Vercel 更优',
 			},
@@ -164,6 +168,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 					'Hobby $0/月（单人）：含 100 GB Fast Data Transfer、4h Active CPU 与 100 万次调用，静态站与短请求不休眠（超限不可加购）',
 				rightValue:
 					'新账号含 30 天一次性 $5 Trial；永久 Free 计划 $0/月含 $5/月额度（1 项目 3 服务、每服务上限 1 vCPU / 0.5 GB 内存 / 0.5 GB 卷），但 5–10 分钟无出站流量即休眠且自定义域名仅 Trial 可用',
+				thirdValue: '无永久 $0 套餐；首次下载登录并完成实名赠 ¥10 余额，之后按实际资源用量付费',
 				winner: 'left',
 				winnerLabel: 'Vercel 更优',
 			},
@@ -173,6 +178,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 					'Functions 最长 300s（Hobby）/ 800s（Pro GA，1800s Beta）；虽支持 WebSocket 与 Container Runtime（Beta），但 WebSocket 达 maxDuration 关闭、容器生产环境 5 分钟闲置缩容，无持久本地盘',
 				rightValue:
 					'原生支持任意 Dockerfile 与 7×24 always-on 常驻容器（Hobby 起不休眠），卷存储 Hobby ≤5 GB / Pro ≤1 TB',
+				thirdValue: '支持任意 Dockerfile / OCI 镜像、7×24 常驻进程、持久卷与不断线长连接',
 				winner: 'right',
 				winnerLabel: 'Railway 更优',
 			},
@@ -182,6 +188,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 					'自有存储为 Vercel Blob 与 Global Config；关系型/缓存/向量数据库须经 Marketplace 接入 Neon、Supabase、Upstash 等第三方单独计费',
 				rightValue:
 					'同画布一键部署官方维护的 PostgreSQL / MySQL / Redis / MongoDB 及 HA 变体（Pro/Ent 新库默认定时备份，私有内网免出网费；注：官方当前无公开 uptime SLA）',
+				thirdValue: 'PostgreSQL / MySQL / Redis / MongoDB 同工作空间内网托管，可配置定时备份',
 				winner: 'right',
 				winnerLabel: 'Railway 更优',
 			},
@@ -191,8 +198,17 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 					'超限加购或多人部署须升 Pro（$20/月平台费含 1 个部署席位 + $20 额度），额外部署成员 $20/席·月线性叠加',
 				rightValue:
 					'Hobby $5/月保底（含 $5 用量额度）即可 always-on 常驻；Pro $20/月保底（含 $20 额度）直接提供无限工作空间席位',
+				thirdValue: '不按团队成员收取固定席位费，应用、数据库与存储按实际小时用量结算',
 				winner: 'right',
 				winnerLabel: 'Railway 更优',
+			},
+			{
+				dimension: '中国大陆直连与人民币按量',
+				leftValue: '19 个计算区域与 126 个 CDN PoP 均不含中国大陆，美元结算且无法提供国内增值税发票',
+				rightValue: '仅美西、美东、阿姆斯特丹与新加坡 4 个部署区域，无中国大陆节点，以美元结算',
+				thirdValue: '提供北京、广东、杭州国内可用区与新加坡免备案可用区，人民币按量结算并支持国内开票',
+				winner: 'third',
+				winnerLabel: 'Sealos 更贴合国内团队',
 			},
 		],
 	},
@@ -370,6 +386,51 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 			note: '核对 Sealos 北京与新加坡可用区按量单价、公网端口计费规则与内网免流量费说明',
 		},
 	],
+	contextualLink: {
+		label: '需要 Sealos 承接常驻后端与数据库？',
+		description: '用 Docker 镜像与同工作空间托管数据库合并两套控制台，再按实际小时核算人民币账单。',
+		ctaLabel: '查看 Sealos vs Railway',
+		href: '/compare/railway',
+	},
+	migration: {
+		heading: '怎么把 Vercel + Railway 组合迁到 Sealos',
+		subtitle: '保留现有前后端边界，先合并运维控制面与内网数据库，不要求一次性重写业务。',
+		steps: [
+			{
+				title: '盘点两个平台的运行边界',
+				detail: '分别列出 Vercel 前端函数、Railway 常驻服务、数据库、卷、定时任务和自定义域名，确认跨平台调用与出网流量。',
+			},
+			{
+				title: '重建镜像与环境变量',
+				detail: 'Next.js 输出 standalone 镜像，Railway Dockerfile 服务可直接重建；替换两套平台的密钥、数据库连接串和预览域名。',
+			},
+			{
+				title: '合并数据库与持久卷',
+				detail: '选择同一工作空间内的 PostgreSQL、MySQL 或 Redis，导出数据后逻辑导入并校验；上传文件迁移至对象存储或持久卷。',
+			},
+			{
+				title: '先内部联调再切前端域名',
+				detail: '先用临时 HTTPS 与内部服务域名跑通登录、回调和队列消费，再将 Vercel 前端主域名切换至 Sealos，Railway 作为回滚后端。',
+			},
+			{
+				title: '收敛账单与监控',
+				detail: '观察至少一个计费周期，核对应用、数据库、存储、公网端口与出网流量；关闭不再使用的旧平台服务并清理密钥。',
+			},
+		],
+		resourceLinks: [
+			{
+				label: 'Next.js 容器化部署',
+				href: '/blog/nextjs-standalone-sealos-https-deploy',
+				note: '前端镜像、HTTPS 与缓存验收。',
+			},
+			{
+				label: '应用与数据库月账单拆解',
+				href: '/blog/multi-module-stack-payg-cost-breakdown-region',
+				note: '按可用区核算应用与内网库合计资源。',
+			},
+		],
+	},
+	templateSlugs: ['full-stack-fastapi', 'new-api', 'astrbot'],
 	relatedReads: [
 		{
 			label: 'GitHub 项目部署账单实测（含 Railway 定价快照）',
@@ -387,5 +448,5 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 			note: '不用写 YAML 也能上线，公网 HTTPS、端口与按量计费逐项算清楚',
 		},
 	],
-	relatedSlugs: ['vercel', 'zeabur'],
+	relatedSlugs: ['vercel', 'railway', 'zeabur', 'cloudbase'],
 };

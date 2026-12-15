@@ -13,6 +13,7 @@ import {
 	Number05Icon,
 	PricetagIcon,
 	ToolIcon,
+	TrendIcon,
 	TrendingDownIcon,
 } from '@/assets/icons';
 import { getAppStoreTemplates } from '@/libs/appstore/utils';
@@ -310,6 +311,40 @@ export async function DownloadContent() {
 				</div>
 				<div className={styles['costCards']}>
 					<DownloadCostComparisonCard />
+					<article className={styles['valueCard']}>
+						<div className={styles['valueCardHeader']}>
+							<Icon
+								src={TrendIcon}
+								className='size-8'
+								aria-hidden
+							/>
+							<span className={styles['valueBadge']}>
+								<span
+									className={styles['hexDot']}
+									aria-hidden='true'
+								/>
+								选型对比中心
+							</span>
+						</div>
+						<div className={styles['valueCardCopy']}>
+							<h3>先选平台，再算成本</h3>
+							<p>
+								按真实月账单、国内访问、托管数据库与运维边界，对照轻量服务器、CloudBase、海外 PaaS
+								与自建面板。
+							</p>
+						</div>
+						<Link
+							href='/compare'
+							className='text-brand inline-flex text-sm font-medium underline-offset-4 hover:underline'
+						>
+							打开平台对比中心 →
+						</Link>
+						<Icon
+							src={valueCardPattern}
+							className={styles['valueCardPattern']}
+							aria-hidden
+						/>
+					</article>
 					<article className={styles['valueCard']}>
 						<div className={styles['valueCardHeader']}>
 							<Icon

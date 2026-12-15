@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
+import { Link } from '@/libs/i18n/navigation';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import {
@@ -106,6 +107,22 @@ export default async function MigrateFromZeaburPage({ params }: { params: Promis
 			<CostEstimatorClient />
 
 			<ComparisonSection />
+
+			<section className='mx-auto w-full max-w-[1100px] px-6 pb-16'>
+				<div className='rounded-2xl border border-zinc-200/85 bg-white px-5 py-5 sm:px-6'>
+					<h2 className='text-lg font-semibold text-[#171717]'>迁移实操与平台裁决的分工</h2>
+					<p className='mt-2 text-sm leading-relaxed text-zinc-600'>
+						本页专注「已经决定迁出后怎么操作」。如果你还在比较全托管 Sealos 与自建 Zeabur OSS，先
+						<Link
+							href='/compare/zeabur'
+							className='text-brand mx-1 font-medium underline-offset-4 hover:underline'
+						>
+							查看 Sealos vs Zeabur 的逐项裁决与真实账单
+						</Link>
+						，再回到本页按拓扑执行迁移。
+					</p>
+				</div>
+			</section>
 
 			<FaqAndCtaSection
 				downloads={downloads}

@@ -147,6 +147,15 @@ export default async function UseCasesPage({ params }: { params: Promise<{ local
 								</LandingOutlineButton>
 							</div>
 							<p className='text-muted-foreground text-sm'>首次下载登录并完成实名，赠 ¥10 余额</p>
+							<p className='text-muted-foreground text-sm'>
+								不确定选哪个平台？
+								<Link
+									href='/compare'
+									className='text-brand ml-1 font-medium underline-offset-4 hover:underline'
+								>
+									先看对比中心
+								</Link>
+							</p>
 						</div>
 					</div>
 				</div>

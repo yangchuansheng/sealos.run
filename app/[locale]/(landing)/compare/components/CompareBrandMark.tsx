@@ -1,5 +1,6 @@
 import React from 'react';
 import { siRailway, siVercel } from 'simple-icons';
+import { COMPARE_BRAND_VISUALS } from '@/libs/compare/constants';
 import type { CompareBrandId } from '@/libs/compare/types';
 
 export function CompareBrandMark({ brandId, size = 20 }: { brandId: CompareBrandId; size?: number }) {
@@ -142,5 +143,38 @@ export function CompareBrandMark({ brandId, size = 20 }: { brandId: CompareBrand
 					/>
 				</svg>
 			);
+		default: {
+			const visual = COMPARE_BRAND_VISUALS[brandId];
+			return (
+				<svg
+					aria-hidden='true'
+					viewBox='0 0 32 32'
+					width={size}
+					height={size}
+				>
+					<rect
+						x='1'
+						y='1'
+						width='30'
+						height='30'
+						rx='9'
+						fill={visual.gradientFrom}
+						stroke={visual.accentHex}
+						strokeOpacity='0.35'
+					/>
+					<text
+						x='16'
+						y='21'
+						textAnchor='middle'
+						fontFamily='sans-serif'
+						fontSize='12'
+						fontWeight='700'
+						fill={visual.accentHex}
+					>
+						{visual.shortName.slice(0, 2)}
+					</text>
+				</svg>
+			);
+		}
 	}
 }
