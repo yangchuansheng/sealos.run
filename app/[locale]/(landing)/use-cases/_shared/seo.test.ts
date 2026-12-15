@@ -21,6 +21,44 @@ import { registerTsxTestHooks } from '../../../../../scripts/register-tsx-hooks.
 
 const repoRoot = path.resolve(import.meta.dirname, '../../../../..');
 
+test('DesktopDownloadLinks server-renders tracked installers only on desktop', async (t) => {
+	const tsxHooks = registerTsxTestHooks({ stubNavigation: true });
+	t.after(() => tsxHooks.deregister());
+	const { DesktopDownloadLinks } = await import('./DesktopDownloadLinks.tsx');
+	const sampleDownloads = {
+		macArm64: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.15/Sealos-0.10.15-mac-arm64.dmg',
+		macX64: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.15/Sealos-0.10.15-mac-x64.dmg',
+		windows: 'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/0.10.15/Sealos-0.10.15-win-x64.exe',
+	};
+	const html = renderToStaticMarkup(
+		React.createElement(DesktopDownloadLinks, {
+			downloads: sampleDownloads,
+			templateSlug: 'rustdesk',
+			trackLabelPrefix: 'remote_self_hosted_hero_download',
+		}),
+	);
+
+	assert.ok(html.includes('hidden flex-wrap items-center gap-2 lg:flex'));
+	assert.equal((html.match(/data-desktop-download=""/g) ?? []).length, 3);
+	for (const href of Object.values(sampleDownloads)) {
+		assert.ok(html.includes(`href="${href}"`));
+		assert.ok(html.includes('download=""'));
+	}
+	for (const suffix of ['mac_arm64', 'mac_x64', 'windows']) {
+		const anchor = html.match(
+			new RegExp(`<a[^>]*data-track-label="remote_self_hosted_hero_download_${suffix}"[^>]*>`),
+		)?.[0];
+		assert.ok(anchor?.includes('data-template-slug="rustdesk"'));
+	}
+
+	for (const props of [
+		{ downloads: sampleDownloads, downloadsEnabled: false, trackLabelPrefix: 'hidden' },
+		{ downloads: {}, trackLabelPrefix: 'empty' },
+	]) {
+		assert.equal(renderToStaticMarkup(React.createElement(DesktopDownloadLinks, props)), '');
+	}
+});
+
 test('use-case estimator summaries keep the full first-download reward eligibility copy', async () => {
 	const [deepseekEstimator, zeaburEstimator, zeaburAlternativeConfig] = await Promise.all([
 		fs.readFile(

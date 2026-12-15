@@ -3,10 +3,18 @@ import { ChevronDownIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { ZEABUR_CREDIT_CNY } from '@/libs/pricing/migrate-from-zeabur';
+import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
+import { DesktopDownloadLinks } from '../../_shared/DesktopDownloadLinks';
 import { INDEPENDENT_DISCLAIMER, MIGRATION_FAQS, ZEABUR_MIGRATION_DOWNLOADS_HREF } from '../utils/migration.config';
 
-export function FaqAndCtaSection() {
+export function FaqAndCtaSection({
+	downloads = {},
+	downloadsEnabled = true,
+}: {
+	downloads?: DesktopDownloads;
+	downloadsEnabled?: boolean;
+}) {
 	return (
 		<>
 			<section
@@ -104,6 +112,13 @@ export function FaqAndCtaSection() {
 								</Link>
 							</div>
 						</div>
+
+						<DesktopDownloadLinks
+							downloads={downloads}
+							downloadsEnabled={downloadsEnabled}
+							trackLabelPrefix='zeabur_bottom_download'
+							className='mt-6 border-t border-zinc-200/80 pt-5'
+						/>
 					</div>
 				</div>
 			</section>

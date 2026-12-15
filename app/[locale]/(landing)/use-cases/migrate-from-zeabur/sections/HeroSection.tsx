@@ -3,15 +3,19 @@ import { ChevronRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { USE_CASES_PATH } from '@/libs/seo/migrate-from-zeabur';
+import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { DesktopDownloadLinks } from '../../_shared/DesktopDownloadLinks';
 import { HeroActionClient } from '../components/HeroActionClient';
 import { ZeaburHeroDemo } from '../components/HeroDemo/ZeaburHeroDemo';
 import { MIGRATION_META, REWARD_BADGE_TEXT } from '../utils/migration.config';
 
 export interface HeroSectionProps {
 	inviteHandoffHref: string | null;
+	downloads?: DesktopDownloads;
+	downloadsEnabled?: boolean;
 }
 
-export function HeroSection({ inviteHandoffHref }: HeroSectionProps) {
+export function HeroSection({ inviteHandoffHref, downloads = {}, downloadsEnabled = true }: HeroSectionProps) {
 	return (
 		<>
 			<HeroStageClient>
@@ -82,6 +86,13 @@ export function HeroSection({ inviteHandoffHref }: HeroSectionProps) {
 				<HeroActionClient
 					inviteHandoffHref={inviteHandoffHref}
 					rewardLine={REWARD_BADGE_TEXT}
+				/>
+
+				<DesktopDownloadLinks
+					downloads={downloads}
+					downloadsEnabled={downloadsEnabled}
+					trackLabelPrefix='zeabur_hero_download'
+					className='mt-4'
 				/>
 			</HeroStageClient>
 

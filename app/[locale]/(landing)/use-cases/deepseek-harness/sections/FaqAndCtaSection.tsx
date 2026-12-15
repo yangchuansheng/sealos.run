@@ -2,7 +2,9 @@ import { ChevronDownIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { USE_CASES_PATH } from '@/libs/seo/deepseek-harness';
+import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { cn } from '@/libs/utils/styling';
+import { DesktopDownloadLinks } from '../../_shared/DesktopDownloadLinks';
 import {
 	DEEPSEEK_HARNESS_DOWNLOADS_HREF,
 	DEEPSEEK_HARNESS_FAQS,
@@ -10,7 +12,13 @@ import {
 } from '../utils/cluster.config';
 import faqStyles from './FaqAccordion.module.css';
 
-export function FaqAndCtaSection() {
+export function FaqAndCtaSection({
+	downloads = {},
+	downloadsEnabled = true,
+}: {
+	downloads?: DesktopDownloads;
+	downloadsEnabled?: boolean;
+}) {
 	return (
 		<>
 			<section
@@ -107,6 +115,14 @@ export function FaqAndCtaSection() {
 								</Link>
 							</div>
 						</div>
+
+						<DesktopDownloadLinks
+							downloads={downloads}
+							downloadsEnabled={downloadsEnabled}
+							templateSlug='deepseek-harness'
+							trackLabelPrefix='dafeiyu_bottom_download'
+							className='mt-6 border-t border-zinc-200/80 pt-5'
+						/>
 					</div>
 				</div>
 			</section>

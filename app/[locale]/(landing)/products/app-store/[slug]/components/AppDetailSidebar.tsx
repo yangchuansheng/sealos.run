@@ -89,7 +89,7 @@ export function AppDetailSidebar({
 						<p className='text-muted-foreground mt-1 text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
 
 						{directDownloads.length > 0 && (
-							<div className='mt-2 flex flex-wrap items-center gap-1.5'>
+							<div className='mt-2 hidden flex-wrap items-center gap-1.5 lg:flex'>
 								<span className='text-muted-foreground text-xs'>直接下载：</span>
 								{directDownloads.map((item) => (
 									<a

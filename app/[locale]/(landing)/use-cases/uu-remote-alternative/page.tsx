@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { getPrimaryLocale, isRoutingLocale } from '@/libs/i18n/routing';
 import { serializeJsonLd } from '@/libs/seo/site';
+import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { TopicBottomCtaSection } from '../_shared/TopicBottomCtaSection';
 import { TopicChecklistClient } from '../_shared/TopicChecklistClient';
 import { TopicComparisonSection } from '../_shared/TopicComparisonSection';
@@ -24,7 +26,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function UuRemoteAlternativePage({ params }: { params: Promise<{ locale: string }> }) {
-	const { locale } = await params;
+	const [{ locale }, downloads] = await Promise.all([
+		params,
+		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
+	]);
 	const isZh = isRoutingLocale(locale) && getPrimaryLocale(locale) === 'zh';
 	const jsonLd = buildUuRemoteAlternativeJsonLd();
 	const config = UU_REMOTE_ALTERNATIVE_PAGE_CONFIG;
@@ -39,7 +44,12 @@ export default async function UuRemoteAlternativePage({ params }: { params: Prom
 				/>
 			)}
 
-			<TopicHeroSection config={config.hero} />
+			<TopicHeroSection
+				config={config.hero}
+				downloads={downloads}
+				downloadsEnabled={appDownloadsEnabled}
+				templateSlug='rustdesk'
+			/>
 
 			<TopicHighlightsSection config={config.highlights} />
 
@@ -66,7 +76,11 @@ export default async function UuRemoteAlternativePage({ params }: { params: Prom
 				surface='white'
 			/>
 
-			<TopicBottomCtaSection config={config.bottomCta} />
+			<TopicBottomCtaSection
+				config={config.bottomCta}
+				downloads={downloads}
+				downloadsEnabled={appDownloadsEnabled}
+			/>
 		</div>
 	);
 }

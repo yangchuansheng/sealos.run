@@ -203,7 +203,7 @@ export function AppDetailHero({
 						<p className='text-muted-foreground text-xs'>首次下载登录并完成实名，赠 ¥10 余额</p>
 
 						{!isCircuitBroken && directDownloads.length > 0 && (
-							<div className='flex flex-wrap items-center gap-2'>
+							<div className='hidden flex-wrap items-center gap-2 lg:flex'>
 								<span className='text-muted-foreground text-xs'>直接下载：</span>
 								{directDownloads.map((item) => (
 									<a

@@ -2202,69 +2202,128 @@ test('P0-3 (#111) exposes SSR .dmg/.exe direct links sitewide and desktop CTAs o
 	const { ZEABUR_ALTERNATIVE_PAGE_CONFIG } = await import(
 		'../../app/[locale]/(landing)/use-cases/zeabur-alternative/utils/config.ts'
 	);
+	const { REMOTE_SELF_HOSTED_PAGE_CONFIG } = await import(
+		'../../app/[locale]/(landing)/use-cases/remote-self-hosted/utils/config.ts'
+	);
+	const { UU_REMOTE_ALTERNATIVE_PAGE_CONFIG } = await import(
+		'../../app/[locale]/(landing)/use-cases/uu-remote-alternative/utils/config.ts'
+	);
 	const topicHeroHtml = renderToStaticMarkup(
 		React.createElement(TopicHeroSection, {
 			config: ZEABUR_ALTERNATIVE_PAGE_CONFIG.hero,
+			downloads: sampleDownloads,
 		}),
 	);
 	const topicBottomHtml = renderToStaticMarkup(
 		React.createElement(TopicBottomCtaSection, {
 			config: ZEABUR_ALTERNATIVE_PAGE_CONFIG.bottomCta,
+			downloads: sampleDownloads,
 		}),
 	);
-	for (const html of [topicHeroHtml, topicBottomHtml]) {
+	for (const [index, html] of [topicHeroHtml, topicBottomHtml].entries()) {
 		assert.ok(
 			html.includes('href="/downloads?from=/use-cases/zeabur-alternative"') && html.includes('下载 Sealos'),
 			'shared use-cases section SSR must link cleanly to /downloads?from=/use-cases/zeabur-alternative',
 		);
-		assert.equal(
-			html.includes('data-desktop-download'),
-			false,
-			'shared use-cases section must not render inline installers',
+		assert.ok(
+			html.includes('data-desktop-download=""'),
+			'shared use-cases section must SSR-render direct installer links',
 		);
+		for (const url of Object.values(sampleDownloads)) {
+			assert.ok(html.includes(`href="${url}"`), `shared use-cases section must SSR-render ${url}`);
+		}
+		const trackLabelPrefix = index === 0 ? 'topic_hero_download' : 'topic_bottom_download';
+		for (const suffix of ['mac_arm64', 'mac_x64', 'windows']) {
+			assert.ok(
+				html.includes(`data-track-label="${trackLabelPrefix}_${suffix}"`),
+				`shared use-cases section must label ${trackLabelPrefix}_${suffix} for download_click`,
+			);
+		}
 	}
 
-	const { HeroActionClient: ZeaburHeroAction } = await import(
-		'../../app/[locale]/(landing)/use-cases/migrate-from-zeabur/components/HeroActionClient.tsx'
-	);
 	const { FaqAndCtaSection: ZeaburFaqCta } = await import(
 		'../../app/[locale]/(landing)/use-cases/migrate-from-zeabur/sections/FaqAndCtaSection.tsx'
-	);
-	const { HeroActionClient: DshHeroAction } = await import(
-		'../../app/[locale]/(landing)/use-cases/deepseek-harness/components/HeroActionClient.tsx'
 	);
 	const { FaqAndCtaSection: DshFaqCta } = await import(
 		'../../app/[locale]/(landing)/use-cases/deepseek-harness/sections/FaqAndCtaSection.tsx'
 	);
 
-	const zeaburHeroHtml = renderToStaticMarkup(
-		React.createElement(ZeaburHeroAction, {
-			inviteHandoffHref: null,
-			rewardLine: '首次下载登录并完成实名，赠 ¥10 余额',
-		}),
-	);
-	const dshHeroHtml = renderToStaticMarkup(
-		React.createElement(DshHeroAction, {
-			inviteHandoffHref: null,
-			shareCopyPayload: 'https://sealos.cn/use-cases/deepseek-harness',
-			rewardLine: '首次下载登录并完成实名，赠 ¥10 余额',
-		}),
-	);
 	const useCaseSsrOutputs = [
-		zeaburHeroHtml,
-		renderToStaticMarkup(React.createElement(ZeaburFaqCta)),
-		dshHeroHtml,
-		renderToStaticMarkup(React.createElement(DshFaqCta)),
+		...(
+			[
+				['/use-cases/zeabur-alternative', ZEABUR_ALTERNATIVE_PAGE_CONFIG],
+				['/use-cases/remote-self-hosted', REMOTE_SELF_HOSTED_PAGE_CONFIG],
+				['/use-cases/uu-remote-alternative', UU_REMOTE_ALTERNATIVE_PAGE_CONFIG],
+			] as const
+		).flatMap(([pathname, topicConfig]) => [
+			{
+				pathname,
+				html: renderToStaticMarkup(
+					React.createElement(TopicHeroSection, { config: topicConfig.hero, downloads: sampleDownloads }),
+				),
+			},
+			{
+				pathname,
+				html: renderToStaticMarkup(
+					React.createElement(TopicBottomCtaSection, {
+						config: topicConfig.bottomCta,
+						downloads: sampleDownloads,
+					}),
+				),
+			},
+		]),
+		{
+			pathname: '/use-cases/migrate-from-zeabur',
+			html: renderToStaticMarkup(React.createElement(ZeaburFaqCta, { downloads: sampleDownloads })),
+		},
+		{
+			pathname: '/use-cases/deepseek-harness',
+			html: renderToStaticMarkup(React.createElement(DshFaqCta, { downloads: sampleDownloads })),
+		},
 	];
-	for (const html of useCaseSsrOutputs) {
+	for (const { pathname, html } of useCaseSsrOutputs) {
 		assert.ok(
-			html.includes('href="/downloads?from=/use-cases/') && html.includes('下载 Sealos'),
-			'use-case SSR HTML must expose clean /downloads?from=... primary CTA',
+			html.includes(`from=${pathname}`) && html.includes('下载 Sealos'),
+			`${pathname} SSR must expose clean /downloads?from=... primary CTA`,
 		);
 		assert.equal(
-			html.includes('data-desktop-download') || html.includes('cloud.sealos.run'),
-			false,
-			'use-case SSR HTML must not render inline installers or cloud console links',
+			(html.match(/data-desktop-download=""/g) ?? []).length,
+			3,
+			`${pathname} SSR must expose three direct installer links`,
+		);
+		for (const url of Object.values(sampleDownloads)) {
+			assert.ok(html.includes(`href="${url}"`), `${pathname} SSR must expose ${url}`);
+		}
+		assert.ok(
+			html.includes('hidden flex-wrap items-center gap-2 lg:flex'),
+			`${pathname} installer links must be desktop-only`,
+		);
+		assert.equal(html.includes('cloud.sealos.run'), false, `${pathname} must not render competing console links`);
+	}
+
+	const customHeroSections: Array<[string, string, string]> = [
+		[
+			'/use-cases/migrate-from-zeabur',
+			'app/[locale]/(landing)/use-cases/migrate-from-zeabur/sections/HeroSection.tsx',
+			'zeabur_hero_download',
+		],
+		[
+			'/use-cases/deepseek-harness',
+			'app/[locale]/(landing)/use-cases/deepseek-harness/sections/HeroSection.tsx',
+			'dafeiyu_hero_download',
+		],
+	];
+	for (const [pathname, file, trackLabelPrefix] of customHeroSections) {
+		const source = await fs.readFile(path.join(repoRoot, file), 'utf8');
+		assert.ok(source.includes('<DesktopDownloadLinks'), `${pathname} hero must render shared installer links`);
+		assert.ok(source.includes('downloads={downloads}'), `${pathname} hero must pass resolved downloads`);
+		assert.ok(
+			source.includes('downloadsEnabled={downloadsEnabled}'),
+			`${pathname} hero must honor the feature flag`,
+		);
+		assert.ok(
+			source.includes(`trackLabelPrefix='${trackLabelPrefix}'`),
+			`${pathname} hero must label installer clicks`,
 		);
 	}
 
@@ -2335,8 +2394,11 @@ test('P0-3 (#111) exposes SSR .dmg/.exe direct links sitewide and desktop CTAs o
 	];
 	for (const [label, source] of useCasePages) {
 		assert.ok(source.includes('export const revalidate = 300;'), `${label} must declare 300s ISR revalidation`);
-		assert.equal(source.includes('getDesktopDownloads'), false, `${label} must not fetch inline desktop downloads`);
-		assert.equal(source.includes('downloads={downloads}'), false, `${label} must not pass inline downloads prop`);
+		assert.ok(source.includes('getDesktopDownloads()'), `${label} must resolve current desktop installer links`);
+		assert.ok(
+			source.includes('downloadsEnabled={appDownloadsEnabled}'),
+			`${label} must honor downloads feature flag`,
+		);
 	}
 });
 
@@ -3182,6 +3244,10 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		difyHeroWithDownloadsHtml.includes('data-desktop-download=""'),
 		'AppDetailHero with downloads must mark direct installer anchors with data-desktop-download',
 	);
+	assert.ok(
+		difyHeroWithDownloadsHtml.includes('hidden flex-wrap items-center gap-2 lg:flex'),
+		'AppDetailHero installer links must remain SSR-visible but hidden below the desktop breakpoint',
+	);
 	for (const url of Object.values(sampleDownloads)) {
 		assert.ok(
 			difyHeroWithDownloadsHtml.includes(`href="${url}"`),
@@ -3236,6 +3302,10 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 	assert.ok(
 		difySidebarWithDownloadsHtml.includes('data-desktop-download=""'),
 		'AppDetailSidebar with downloads must mark direct installer anchors with data-desktop-download',
+	);
+	assert.ok(
+		difySidebarWithDownloadsHtml.includes('hidden flex-wrap items-center gap-1.5 lg:flex'),
+		'AppDetailSidebar installer links must remain SSR-visible but hidden below the desktop breakpoint',
 	);
 	for (const url of Object.values(sampleDownloads)) {
 		assert.ok(

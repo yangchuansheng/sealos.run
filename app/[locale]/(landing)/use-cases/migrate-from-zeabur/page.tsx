@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import {
@@ -8,6 +9,7 @@ import {
 	ZEABUR_MIGRATION_PATH,
 } from '@/libs/seo/migrate-from-zeabur';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, serializeJsonLd } from '@/libs/seo/site';
+import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { CostEstimatorClient } from './components/CostEstimatorClient';
 import { PromptGuideSection } from './components/PromptGuideSection';
 import { ComparisonSection } from './sections/ComparisonSection';
@@ -71,7 +73,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function MigrateFromZeaburPage({ params }: { params: Promise<{ locale: string }> }) {
-	const { locale } = await params;
+	const [{ locale }, downloads] = await Promise.all([
+		params,
+		appDownloadsEnabled ? getDesktopDownloads() : Promise.resolve({}),
+	]);
 	const isZh = getPrimaryLocale(locale) === 'zh';
 	const jsonLd = buildZeaburMigrationJsonLd();
 
@@ -85,7 +90,11 @@ export default async function MigrateFromZeaburPage({ params }: { params: Promis
 				/>
 			)}
 
-			<HeroSection inviteHandoffHref={null} />
+			<HeroSection
+				inviteHandoffHref={null}
+				downloads={downloads}
+				downloadsEnabled={appDownloadsEnabled}
+			/>
 
 			<PromptGuideSection
 				topologies={MIGRATION_TOPOLOGIES}
@@ -98,7 +107,10 @@ export default async function MigrateFromZeaburPage({ params }: { params: Promis
 
 			<ComparisonSection />
 
-			<FaqAndCtaSection />
+			<FaqAndCtaSection
+				downloads={downloads}
+				downloadsEnabled={appDownloadsEnabled}
+			/>
 		</div>
 	);
 }

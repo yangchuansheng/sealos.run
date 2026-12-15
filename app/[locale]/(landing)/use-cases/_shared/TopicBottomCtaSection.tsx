@@ -1,6 +1,8 @@
 import { ArrowUpRightIcon, FlatArrowRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
+import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { DesktopDownloadLinks } from './DesktopDownloadLinks';
 import type { TopicActionLink, TopicBottomCtaConfig } from './types';
 
 function BottomCtaButton({ action, variant }: { action: TopicActionLink; variant: 'primary' | 'secondary' }) {
@@ -72,9 +74,17 @@ function BottomCtaButton({ action, variant }: { action: TopicActionLink; variant
 
 export interface TopicBottomCtaSectionProps {
 	config: TopicBottomCtaConfig;
+	downloads?: DesktopDownloads;
+	downloadsEnabled?: boolean;
+	templateSlug?: string;
 }
 
-export function TopicBottomCtaSection({ config }: TopicBottomCtaSectionProps) {
+export function TopicBottomCtaSection({
+	config,
+	downloads = {},
+	downloadsEnabled = true,
+	templateSlug,
+}: TopicBottomCtaSectionProps) {
 	return (
 		<section className='border-t border-zinc-200/70 bg-[#fafafa] py-16 lg:py-20'>
 			<div className='mx-auto max-w-[1140px] px-6'>
@@ -110,6 +120,14 @@ export function TopicBottomCtaSection({ config }: TopicBottomCtaSectionProps) {
 							/>
 						</div>
 					</div>
+
+					<DesktopDownloadLinks
+						downloads={downloads}
+						downloadsEnabled={downloadsEnabled}
+						templateSlug={templateSlug}
+						trackLabelPrefix='topic_bottom_download'
+						className='mt-6 border-t border-zinc-200/80 pt-5'
+					/>
 				</div>
 			</div>
 		</section>

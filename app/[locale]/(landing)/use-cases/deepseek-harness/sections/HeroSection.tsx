@@ -2,6 +2,8 @@ import { ChevronRightIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { USE_CASES_PATH } from '@/libs/seo/deepseek-harness';
+import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { DesktopDownloadLinks } from '../../_shared/DesktopDownloadLinks';
 import { HeroActionClient } from '../components/HeroActionClient';
 import { HeroStageClient } from '../components/HeroStageClient';
 import { HERO_LEAD, HUB_META, INVITE_ACTIVE_TEXT, REWARD_BADGE_TEXT } from '../utils/cluster.config';
@@ -11,9 +13,16 @@ const H1_BREAK_BEFORE = '24 小时';
 export interface HeroSectionProps {
 	inviteHandoffHref: string | null;
 	shareCopyPayload: string;
+	downloads?: DesktopDownloads;
+	downloadsEnabled?: boolean;
 }
 
-export function HeroSection({ inviteHandoffHref, shareCopyPayload }: HeroSectionProps) {
+export function HeroSection({
+	inviteHandoffHref,
+	shareCopyPayload,
+	downloads = {},
+	downloadsEnabled = true,
+}: HeroSectionProps) {
 	const [h1Lead, h1Tail] = HUB_META.h1.split(H1_BREAK_BEFORE);
 
 	return (
@@ -69,6 +78,14 @@ export function HeroSection({ inviteHandoffHref, shareCopyPayload }: HeroSection
 				shareCopyPayload={shareCopyPayload}
 				rewardLine={inviteHandoffHref ? INVITE_ACTIVE_TEXT : REWARD_BADGE_TEXT}
 				inviteRewardLine={INVITE_ACTIVE_TEXT}
+			/>
+
+			<DesktopDownloadLinks
+				downloads={downloads}
+				downloadsEnabled={downloadsEnabled}
+				templateSlug='deepseek-harness'
+				trackLabelPrefix='dafeiyu_hero_download'
+				className='mt-4'
 			/>
 		</HeroStageClient>
 	);
