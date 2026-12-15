@@ -1446,6 +1446,22 @@ test('captures and sanitizes utm_term, utm_content, and msclkid while preserving
 	assert.equal(api.readAcquisitionContext(isoDateTag.runtime).source.content, '2026-12-07');
 });
 
+test('acquisition content and term accept the 128-character console contract boundary', () => {
+	const { runtime } = browser();
+	granted(runtime);
+	runtime.href = `https://sealos.cn/blog/guide?utm_source=zhihu&utm_content=${'a'.repeat(128)}&utm_term=${'b'.repeat(128)}`;
+	const accepted = api.readAcquisitionContext(runtime).source;
+	assert.equal(accepted.content, 'a'.repeat(128));
+	assert.equal(accepted.term, 'b'.repeat(128));
+
+	const oversized = browser();
+	granted(oversized.runtime);
+	oversized.runtime.href = `https://sealos.cn/blog/guide?utm_source=zhihu&utm_content=${'a'.repeat(129)}&utm_term=${'b'.repeat(129)}`;
+	const rejected = api.readAcquisitionContext(oversized.runtime).source;
+	assert.equal(rejected.content, undefined);
+	assert.equal(rejected.term, undefined);
+});
+
 test('acquisition-handoff client source avoids regex lookbehinds for Safari < 16.4 compatibility', async () => {
 	const handoffSource = await readFile('libs/utils/acquisition-handoff.ts', 'utf8');
 	assert.equal(/\(\?<[=!]/.test(handoffSource), false, 'acquisition-handoff.ts must not use regex lookbehinds');
@@ -1677,6 +1693,140 @@ test('buildAcquisitionHandoffUrl and resolveAcquisitionHandoff round-trip consol
 
 	const otherHost = api.resolveAcquisitionHandoff(handoff, 'sealos.cn');
 	assert.deepEqual(otherHost, { status: 302, location: consoleUrl });
+});
+
+test('official console handoff preserves full first-touch attribution without widening the shared Cookie', () => {
+	const { runtime } = browser();
+	granted(runtime);
+	runtime.href =
+		'https://sealos.cn/blog/openclaw-guide?utm_source=zhihu&utm_medium=social&utm_campaign=agents&utm_term=openclaw&utm_content=openclaw-guide';
+	const context = api.readAcquisitionContext(runtime);
+	const consoleUrl = 'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Dopenclaw';
+	const handoff = api.buildAcquisitionHandoffUrl(context, consoleUrl);
+	assert.ok(handoff);
+	const handoffParams = new URL(handoff).searchParams;
+	assert.equal(handoffParams.get('term'), null);
+	assert.equal(handoffParams.get('content'), null);
+	assert.equal(handoffParams.get('landing_page'), null);
+	const target = new URL(handoffParams.get('to'));
+	assert.equal(target.searchParams.get('openapp'), 'system-template?templateName=openclaw');
+	assert.equal(target.searchParams.get('utm_source'), 'zhihu');
+	assert.equal(target.searchParams.get('utm_medium'), 'social');
+	assert.equal(target.searchParams.get('utm_campaign'), 'agents');
+	assert.equal(target.searchParams.get('utm_term'), 'openclaw');
+	assert.equal(target.searchParams.get('utm_content'), 'openclaw-guide');
+	assert.equal(target.searchParams.get('landing_page'), '/blog/openclaw-guide');
+
+	const resolved = api.resolveAcquisitionHandoff(handoff, 'sealos.run');
+	assert.equal(resolved.status, 302);
+	const location = new URL(resolved.location);
+	assert.equal(location.searchParams.get('utm_content'), 'openclaw-guide');
+	assert.equal(location.searchParams.get('utm_term'), 'openclaw');
+	assert.equal(location.searchParams.get('landing_page'), '/blog/openclaw-guide');
+	const saved = decodeSetCookie(resolved.setCookie);
+	assert.deepEqual(saved.source, { source: 'zhihu', medium: 'social', campaign: 'agents' });
+	assert.equal('term' in saved.source, false);
+	assert.equal('content' in saved.source, false);
+	assert.equal('landing_path' in saved, false);
+	assert.equal('landing_page' in saved.source, false);
+});
+
+test('console handoff sanitizes existing attribution and never adds it to installer targets', () => {
+	const context = {
+		version: 1,
+		realm: 'china',
+		visitor_id: HANDOFF_VISITOR,
+		source: { source: 'zhihu', term: 'safe-term', content: 'safe-content' },
+		landing_path: '/blog/safe-guide',
+		consent: HANDOFF_CONSENT,
+	};
+	const unsafeConsole =
+		'https://cloud.sealos.run/?openapp=system-template&utm_content=bad%0Aline&utm_term=138-1234-5678&landing_page=%2Fblog%2F%25250Asecret';
+	const handoff = api.buildAcquisitionHandoffUrl(context, unsafeConsole);
+	assert.ok(handoff);
+	const target = new URL(new URL(handoff).searchParams.get('to'));
+	assert.equal(target.searchParams.get('utm_content'), 'safe-content');
+	assert.equal(target.searchParams.get('utm_term'), 'safe-term');
+	assert.equal(target.searchParams.get('landing_page'), '/blog/safe-guide');
+	const resolved = api.resolveAcquisitionHandoff(handoff, 'sealos.run');
+	assert.equal(resolved.status, 302);
+	assert.equal(new URL(resolved.location).searchParams.get('landing_page'), '/blog/safe-guide');
+
+	const installerHandoff = api.buildAcquisitionHandoffUrl(context, INSTALLER);
+	assert.ok(installerHandoff);
+	assert.equal(new URL(installerHandoff).searchParams.get('to'), INSTALLER);
+	const installer = api.resolveAcquisitionHandoff(installerHandoff, 'sealos.run');
+	assert.equal(installer.status, 302);
+	assert.equal(installer.location, INSTALLER);
+	assert.ok(installer.setCookie);
+	assert.equal(new URL(installer.location).search, '');
+});
+
+test('console handoff rejects encoded control characters at every landing-path decoding depth', () => {
+	for (const landingPage of [
+		'/blog/%0Asecret',
+		'/blog/%00secret',
+		'/blog/%C2%85secret',
+		'/blog/%25250Asecret',
+		'/blog/%252525250Asecret',
+		'/blog/line\nbreak',
+	]) {
+		const context = {
+			version: 1,
+			realm: 'china',
+			visitor_id: HANDOFF_VISITOR,
+			source: { source: 'zhihu' },
+			landing_path: '/blog/safe-guide',
+			consent: HANDOFF_CONSENT,
+		};
+		const handoff = api.buildAcquisitionHandoffUrl(
+			context,
+			`https://cloud.sealos.run/?landing_page=${encodeURIComponent(landingPage)}`,
+		);
+		assert.ok(handoff);
+		const target = new URL(new URL(handoff).searchParams.get('to'));
+		assert.equal(target.searchParams.get('landing_page'), '/blog/safe-guide', landingPage);
+	}
+	for (const landingPage of ['/blog/%0Asecret', '/blog/%25250Asecret', '/blog/%C2%85secret']) {
+		assert.equal(api.sanitizeLandingPath(landingPage), undefined, landingPage);
+	}
+});
+
+test('console handoff keeps legacy URLs and consent boundaries while rejecting attributed non-console targets', () => {
+	const context = {
+		version: 1,
+		realm: 'china',
+		visitor_id: HANDOFF_VISITOR,
+		source: { source: 'zhihu', term: 'safe-term', content: 'safe-content' },
+		landing_path: '/blog/guide',
+		consent: HANDOFF_CONSENT,
+	};
+	const legacy = api.resolveAcquisitionHandoff(
+		handoffUrl({ vid: HANDOFF_VISITOR, source: 'google', to: 'https://cloud.sealos.run/' }),
+		'sealos.run',
+	);
+	assert.equal(legacy.status, 302);
+	assert.equal(legacy.location, 'https://cloud.sealos.run/');
+	assert.deepEqual(decodeSetCookie(legacy.setCookie).source, { source: 'google' });
+
+	const denied = api.buildAcquisitionHandoffUrl(
+		{ ...context, visitor_id: undefined, consent: { ...HANDOFF_CONSENT, analytics_storage: 'denied' } },
+		'https://cloud.sealos.run/',
+	);
+	assert.ok(denied);
+	const deniedParams = new URL(denied).searchParams;
+	assert.equal(deniedParams.get('clear'), '1');
+	assert.equal(deniedParams.get('to'), 'https://cloud.sealos.run/');
+
+	for (const to of [
+		`${INSTALLER}?utm_source=zhihu`,
+		'https://example.com/?utm_source=zhihu&landing_page=%2Fblog%2Fguide',
+		'https://tenant.sealos.run/?utm_content=guide',
+	]) {
+		assert.deepEqual(api.resolveAcquisitionHandoff(handoffUrl({ vid: HANDOFF_VISITOR, to }), 'sealos.run'), {
+			status: 400,
+		});
+	}
 });
 
 test('handoff rejects spoofed console subdomains, credentials, ports, and non-HTTPS targets with 400', () => {

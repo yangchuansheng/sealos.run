@@ -272,7 +272,8 @@ function clearIdentity(runtime: AcquisitionRuntime, eraseCookie = true): void {
 function bounded(value: string | null, max = 100): string | undefined {
 	return value &&
 		value.length <= max &&
-		!Array.from(value).some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
+		!Array.from(value).some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) &&
+		!/\p{Cc}/u.test(value)
 		? value
 		: undefined;
 }
@@ -310,7 +311,7 @@ function label(value: string | null): string | undefined {
 	return safe && /^[\p{L}\p{N} _.-]+$/u.test(safe) && !/\d{7,}/.test(safe) ? safe : undefined;
 }
 function adParam(value: string | null): string | undefined {
-	const safe = bounded(value, 100);
+	const safe = bounded(value, 128);
 	return safe &&
 		/^[\p{L}\p{N} _.:/+,-]+$/u.test(safe) &&
 		!safe.includes('://') &&
@@ -319,7 +320,7 @@ function adParam(value: string | null): string | undefined {
 		? safe
 		: undefined;
 }
-function clickId(value: string | null): string | undefined {
+function sanitizeClickId(value: string | null): string | undefined {
 	return value && /^[A-Za-z0-9_-]{8,128}$/.test(value) ? value : undefined;
 }
 function withOptionalAdFields(
@@ -394,7 +395,7 @@ export function decorateConsoleUrl(targetUrl: string, source?: AcquisitionSource
 		setIfMissing('utm_campaign', label(source.campaign ?? null));
 		setIfMissing('utm_term', adParam(source.term ?? null));
 		setIfMissing('utm_content', adParam(source.content ?? null));
-		setIfMissing('msclkid', clickId(source.msclkid ?? null));
+		setIfMissing('msclkid', sanitizeClickId(source.msclkid ?? null));
 	}
 	setIfMissing('landing_page', safeLandingPath);
 	return changed ? url.toString() : targetUrl;
@@ -451,15 +452,22 @@ export function sanitizeLandingPath(value: unknown): string | undefined {
 	if (typeof value !== 'string') return undefined;
 	const safe = bounded(value, 160);
 	if (!safe || !safe.startsWith('/')) return undefined;
-	let decoded: string;
-	try {
-		decoded = decodeURIComponent(safe);
-	} catch {
-		return undefined;
+	const candidates = [safe];
+	let current = safe;
+	for (let depth = 0; depth < 3; depth += 1) {
+		try {
+			const decoded = decodeURIComponent(current);
+			if (decoded === current) break;
+			candidates.push(decoded);
+			current = decoded;
+		} catch {
+			return undefined;
+		}
 	}
-	for (const candidate of [safe, decoded]) {
+	for (const candidate of candidates) {
 		if (
 			hasControlChars(candidate) ||
+			/\p{Cc}/u.test(candidate) ||
 			candidate.includes('//') ||
 			candidate.includes('\\') ||
 			candidate.includes('?') ||
@@ -471,6 +479,37 @@ export function sanitizeLandingPath(value: unknown): string | undefined {
 		}
 	}
 	return safe;
+}
+
+function sanitizeConsoleAttribution(targetUrl: string): string {
+	const url = new URL(targetUrl);
+	for (const key of ['utm_source', 'utm_medium', 'utm_campaign']) {
+		const value = url.searchParams.get(key);
+		if (value === null) continue;
+		const safe = label(value);
+		if (safe) url.searchParams.set(key, safe);
+		else url.searchParams.delete(key);
+	}
+	for (const key of ['utm_content', 'utm_term']) {
+		const value = url.searchParams.get(key);
+		if (value === null) continue;
+		const safe = adParam(value);
+		if (safe) url.searchParams.set(key, safe);
+		else url.searchParams.delete(key);
+	}
+	const landingPage = url.searchParams.get('landing_page');
+	if (landingPage !== null) {
+		const safe = sanitizeLandingPath(landingPage);
+		if (safe) url.searchParams.set('landing_page', safe);
+		else url.searchParams.delete('landing_page');
+	}
+	const clickId = url.searchParams.get('msclkid');
+	if (clickId !== null) {
+		const safe = sanitizeClickId(clickId);
+		if (safe) url.searchParams.set('msclkid', safe);
+		else url.searchParams.delete('msclkid');
+	}
+	return url.toString();
 }
 
 function extractLandingPath(href: string): string | undefined {
@@ -500,7 +539,7 @@ export function resolveAcquisitionSource(runtime: Pick<AcquisitionRuntime, 'href
 		},
 		adParam(url.searchParams.get('utm_term')),
 		adParam(url.searchParams.get('utm_content')),
-		clickId(url.searchParams.get('msclkid')),
+		sanitizeClickId(url.searchParams.get('msclkid')),
 	);
 }
 
@@ -535,7 +574,7 @@ function storedSource(value: unknown): AcquisitionSource | undefined {
 		core,
 		typeof record?.['term'] === 'string' ? adParam(record['term']) : undefined,
 		typeof record?.['content'] === 'string' ? adParam(record['content']) : undefined,
-		typeof record?.['msclkid'] === 'string' ? clickId(record['msclkid']) : undefined,
+		typeof record?.['msclkid'] === 'string' ? sanitizeClickId(record['msclkid']) : undefined,
 	);
 }
 function base64url(value: string): string {
@@ -616,20 +655,27 @@ export const ACQUISITION_HANDOFF_URL = 'https://sealos.run/api/acquisition/hando
  */
 export function buildAcquisitionHandoffUrl(context: AcquisitionContext, targetUrl: string): string | undefined {
 	if (!isAllowedHandoffTarget(targetUrl)) return undefined;
+	const destination =
+		isOfficialConsoleUrl(targetUrl) && context.consent.analytics_storage === 'granted'
+			? decorateConsoleUrl(sanitizeConsoleAttribution(targetUrl), context.source, context.landing_path)
+			: targetUrl;
 	const params = new URLSearchParams();
 	if (context.visitor_id) {
 		params.set('vid', context.visitor_id);
 		if (context.source) {
-			if (context.source.source) params.set('source', context.source.source);
-			if (context.source.medium) params.set('medium', context.source.medium);
-			if (context.source.campaign) params.set('campaign', context.source.campaign);
+			const source = label(context.source.source);
+			if (source) params.set('source', source);
+			const medium = label(context.source.medium ?? null);
+			if (medium) params.set('medium', medium);
+			const campaign = label(context.source.campaign ?? null);
+			if (campaign) params.set('campaign', campaign);
 		}
 	} else if (context.consent.analytics_storage === 'denied') {
 		params.set('clear', '1');
 	} else {
 		return undefined;
 	}
-	params.set('to', targetUrl);
+	params.set('to', destination);
 	return `${ACQUISITION_HANDOFF_URL}?${params.toString()}`;
 }
 /**
@@ -649,7 +695,7 @@ export function resolveAcquisitionHandoff(
 	}
 	const to = url.searchParams.get('to') ?? '';
 	if (!isAllowedHandoffTarget(to)) return { status: 400 };
-	const location = new URL(to).toString();
+	const location = isOfficialConsoleUrl(to) ? sanitizeConsoleAttribution(to) : new URL(to).toString();
 	if (host !== 'sealos.run') return { status: 302, location };
 	if (url.searchParams.get('clear') === '1') return { status: 302, location, setCookie: acquisitionCookieHeader('') };
 	const visitor = url.searchParams.get('vid');
