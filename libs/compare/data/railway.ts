@@ -62,7 +62,7 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 	columnLabels: { left: 'Sealos', right: 'Railway' },
 	highlightColumn: 'left',
 	seo: {
-		title: 'Sealos vs Railway 对比（2026）：按分钟计费、容器与月账单 | Sealos',
+		title: 'Sealos vs Railway 对比（2026）：按分钟计费、容器账单 | Sealos',
 		description: `Railway 按分钟计费、Git 自动探测与 Pro 无限席位是真实优势。逐项对照任意 Docker、托管数据库、4 个动态容器区域、28 个静态边缘位置与 Sealos 国内直连人民币按量账单（北京全栈含公网端口 ${fullstackBja.formattedMonthly}）。`,
 		keywords: ['Sealos vs Railway', 'Railway 替代', 'Railway 国内部署', 'Railway 计费对比', '容器 PaaS 对比'],
 	},
