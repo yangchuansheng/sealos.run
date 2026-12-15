@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { buildStaticRouteBaiduDateUpdateMeta } from '@/libs/seo/baidu';
+import { getGlobalProductUrl } from '@/libs/seo/global-links';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_URL } from '@/libs/seo/site';
 import { CapsSection } from './sections/CapsSection';
 import { CTASection } from './sections/CTASection';
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 	const title = 'Sealos 托管云数据库 — 一键部署 MySQL、PG、Redis';
 	const description =
 		'Sealos 云数据库支持一键部署 MySQL、PostgreSQL、Redis、MongoDB、Kafka 和 Milvus，内置自动备份、故障自愈、监控告警与按量计费，适合生产环境快速上线。';
+	const globalUrl = getGlobalProductUrl(PAGE_PATH);
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -25,7 +27,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 		description,
 		alternates: {
 			canonical: PAGE_PATH,
-			languages: { 'zh-CN': PAGE_PATH, zh: PAGE_PATH },
+			languages: {
+				'zh-CN': PAGE_PATH,
+				zh: PAGE_PATH,
+				...(globalUrl ? { en: globalUrl, 'x-default': globalUrl } : {}),
+			},
 		},
 		openGraph: {
 			type: 'website',

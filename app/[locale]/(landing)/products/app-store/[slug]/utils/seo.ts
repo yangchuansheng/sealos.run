@@ -4,6 +4,7 @@ import { type AppDetailFaqItem, buildAppDetailFaqs } from '@/libs/appstore/faq';
 import { buildTemplateDeployUrl } from '@/libs/appstore/helpers';
 import type { AppStoreTemplate } from '@/libs/appstore/types';
 import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
+import { getGlobalAppStoreUrl } from '@/libs/seo/global-links';
 import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { isCircuitBrokenTemplateSlug } from '@/libs/utils/console-links';
 
@@ -68,6 +69,7 @@ export function buildAppDetailMetadata(template: AppStoreTemplate, locale: strin
 	const isIndexableLocale = locale.trim().toLowerCase().startsWith('zh');
 	const ogImageUrl = template.screenshot ? `${SITE_URL}/appstore/og/${template.slug}.jpg` : undefined;
 	const dateUpdateMeta = buildBaiduDateUpdateMeta(template.updatedAt);
+	const globalUrl = getGlobalAppStoreUrl(template.slug);
 
 	return {
 		metadataBase: new URL(SITE_URL),
@@ -75,7 +77,11 @@ export function buildAppDetailMetadata(template: AppStoreTemplate, locale: strin
 		description,
 		alternates: {
 			canonical: canonicalPath,
-			languages: { 'zh-CN': canonicalPath, zh: canonicalPath },
+			languages: {
+				'zh-CN': canonicalPath,
+				zh: canonicalPath,
+				...(globalUrl ? { en: globalUrl, 'x-default': globalUrl } : {}),
+			},
 		},
 		openGraph: {
 			type: 'website',

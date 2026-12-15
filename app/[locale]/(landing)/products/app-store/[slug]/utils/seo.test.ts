@@ -47,6 +47,8 @@ describe('app-store detail seo', () => {
 		assert.deepEqual(meta.alternates?.languages, {
 			'zh-CN': '/products/app-store/dify',
 			zh: '/products/app-store/dify',
+			en: 'https://sealos.io/products/app-store/dify/',
+			'x-default': 'https://sealos.io/products/app-store/dify/',
 		});
 		assert.ok((meta.description ?? '').length <= 160);
 		assert.deepEqual(meta.openGraph?.images, ['https://sealos.cn/appstore/og/dify.jpg']);
@@ -61,6 +63,7 @@ describe('app-store detail seo', () => {
 		});
 		const chromeMeta = buildAppDetailMetadata(chrome, 'zh');
 		assert.equal(chromeMeta.openGraph?.images, undefined);
+		assert.equal(chromeMeta.alternates?.languages?.['en'], 'https://sealos.io/products/app-store/chrome/');
 
 		const maibot = makeTemplate({
 			slug: 'maibot',
@@ -69,6 +72,8 @@ describe('app-store detail seo', () => {
 			category: 'ai',
 		});
 		const maibotMeta = buildAppDetailMetadata(maibot, 'zh');
+		assert.equal(maibotMeta.alternates?.languages?.['en'], 'https://sealos.io/products/app-store/maibot/');
+		assert.equal(maibotMeta.alternates?.languages?.['x-default'], 'https://sealos.io/products/app-store/maibot/');
 		assert.equal(maibotMeta.title, 'MaiBot 使用指南与维护说明 - Sealos 应用商店');
 		assert.equal(
 			String(maibotMeta.title).includes('一键部署'),
@@ -110,6 +115,27 @@ describe('app-store detail seo', () => {
 		);
 		assert.equal(longDesc.length, 115);
 		assert.ok(longDesc.endsWith('…'));
+	});
+
+	test('buildAppDetailMetadata maps audited special App Store routes to global en and x-default alternates', () => {
+		for (const slug of ['astrbot', 'deepseek-harness', 'maibot', 'postgrest']) {
+			const meta = buildAppDetailMetadata(makeTemplate({ slug, templateName: slug }), 'zh');
+			assert.deepEqual(meta.alternates?.languages, {
+				'zh-CN': `/products/app-store/${slug}`,
+				zh: `/products/app-store/${slug}`,
+				en: `https://sealos.io/products/app-store/${slug}/`,
+				'x-default': `https://sealos.io/products/app-store/${slug}/`,
+			});
+		}
+
+		const invalidMeta = buildAppDetailMetadata(
+			makeTemplate({ slug: 'fastgpt-pro', templateName: 'fastgpt-pro' }),
+			'zh',
+		);
+		assert.deepEqual(invalidMeta.alternates?.languages, {
+			'zh-CN': '/products/app-store/fastgpt-pro',
+			zh: '/products/app-store/fastgpt-pro',
+		});
 	});
 
 	test('buildAppDetailJsonLd builds SoftwareApplication + BreadcrumbList + FAQPage with mixed-case installUrl and optional screenshot/sameAs', () => {
