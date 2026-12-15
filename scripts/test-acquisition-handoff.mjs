@@ -972,6 +972,37 @@ test('handoff ignores invalid vid and unsanitary source labels but still redirec
 	assert.deepEqual(decodeSetCookie(partial.setCookie).source, { source: 'google' });
 });
 
+test('handoff rejects separated phone numbers and long IDs in every core source label', () => {
+	for (const field of ['source', 'medium', 'campaign']) {
+		for (const value of [
+			'138-1234-5678',
+			'138 1234 5678',
+			'138.1234.5678',
+			'138_1234_5678',
+			'0086-138-1234-5678',
+			'1234567890',
+		]) {
+			const result = api.resolveAcquisitionHandoff(
+				handoffUrl({ vid: HANDOFF_VISITOR, [field]: value, to: INSTALLER }),
+				'sealos.run',
+			);
+			assert.equal(result.status, 302);
+			assert.equal(decodeSetCookie(result.setCookie).source, undefined, `${field}=${value}`);
+		}
+	}
+});
+
+test('handoff preserves legitimate core source labels and explicit date tags', () => {
+	for (const value of ['google', 'organic', 'zhihu', '2026-12-15', '20261207', 'v1-20261207']) {
+		const result = api.resolveAcquisitionHandoff(
+			handoffUrl({ vid: HANDOFF_VISITOR, source: value, to: INSTALLER }),
+			'sealos.run',
+		);
+		assert.equal(result.status, 302);
+		assert.deepEqual(decodeSetCookie(result.setCookie).source, { source: value });
+	}
+});
+
 test('clear=1 expires the shared Cookie only on the exact sealos.run host', () => {
 	const result = api.resolveAcquisitionHandoff(handoffUrl({ clear: '1', to: INSTALLER }), 'sealos.run');
 	assert.equal(result.status, 302);
@@ -1760,6 +1791,39 @@ test('console handoff sanitizes existing attribution and never adds it to instal
 	assert.equal(installer.location, INSTALLER);
 	assert.ok(installer.setCookie);
 	assert.equal(new URL(installer.location).search, '');
+});
+
+test('console handoff removes separated PII from existing core attribution query parameters', () => {
+	for (const [field, safeFallback] of [
+		['utm_source', 'google'],
+		['utm_medium', 'organic'],
+		['utm_campaign', 'agents'],
+	]) {
+		const handoff = api.buildAcquisitionHandoffUrl(
+			{
+				version: 1,
+				realm: 'china',
+				visitor_id: HANDOFF_VISITOR,
+				source: { source: 'google', medium: 'organic', campaign: 'agents' },
+				consent: HANDOFF_CONSENT,
+			},
+			`https://cloud.sealos.run/?${field}=138-1234-5678`,
+		);
+		assert.ok(handoff);
+		const target = new URL(new URL(handoff).searchParams.get('to'));
+		assert.equal(target.searchParams.get(field), safeFallback, field);
+		assert.equal(target.searchParams.get('utm_source'), 'google');
+
+		const resolved = api.resolveAcquisitionHandoff(
+			handoffUrl({
+				vid: HANDOFF_VISITOR,
+				to: `https://cloud.sealos.run/?${field}=138-1234-5678`,
+			}),
+			'sealos.run',
+		);
+		assert.equal(resolved.status, 302);
+		assert.equal(new URL(resolved.location).searchParams.has(field), false, field);
+	}
 });
 
 test('console handoff rejects encoded control characters at every landing-path decoding depth', () => {

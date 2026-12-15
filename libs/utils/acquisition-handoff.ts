@@ -308,7 +308,7 @@ function hasPhoneOrLongDigits(value: string): boolean {
 
 function label(value: string | null): string | undefined {
 	const safe = bounded(value);
-	return safe && /^[\p{L}\p{N} _.-]+$/u.test(safe) && !/\d{7,}/.test(safe) ? safe : undefined;
+	return safe && /^[\p{L}\p{N} _.-]+$/u.test(safe) && !hasPhoneOrLongDigits(safe) ? safe : undefined;
 }
 function adParam(value: string | null): string | undefined {
 	const safe = bounded(value, 128);
