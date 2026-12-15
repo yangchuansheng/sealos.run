@@ -262,7 +262,10 @@ test('#123 unifies open-source and commercial cluster scale copy across private-
 	]);
 
 	assert.ok(privateCloudDoc.includes('适合 5 台以下测试集群使用'));
-	assert.ok(privateCloudDoc.includes('商业版集群规模不限'));
+	assert.ok(privateCloudDoc.includes('这是推荐测试规模，不是技术节点上限'));
+	assert.ok(privateCloudDoc.includes('商业版不限制集群数量'));
+	assert.ok(privateCloudDoc.includes('单集群节点规模需根据业务负载、可用区容量与 SLA 进行评估'));
+	assert.equal(privateCloudDoc.includes('集群规模不限'), false);
 	assert.equal(privateCloudDoc.includes('128台物理机'), false);
 	assert.equal(
 		privateCloudDoc.includes('oss-install.sh'),
@@ -284,10 +287,11 @@ test('#123 unifies open-source and commercial cluster scale copy across private-
 
 	assert.match(
 		featureListDoc,
-		/module:\s*'适合集群'[\s\S]{0,120}openSource:\s*'5 台以下'[\s\S]{0,120}privateCloud:\s*'不限'/u,
+		/module:\s*'适合集群'[\s\S]{0,120}openSource:\s*'5 台以下'[\s\S]{0,120}privateCloud:\s*'集群数量不限；单集群按需规划'/u,
 	);
 	assert.match(
 		comparisonSection,
-		/component:\s*'适合集群'[\s\S]{0,160}openSource:\s*'适合 5 台以下测试集群使用'[\s\S]{0,100}privateCloud:\s*'商业版集群规模不限'/u,
+		/component:\s*'适合集群'[\s\S]{0,220}openSource:\s*'推荐 5 台以下测试集群'[\s\S]{0,100}privateCloud:\s*'集群数量不限；单集群按需规划'/u,
 	);
+	assert.equal(comparisonSection.includes('集群规模不限'), false);
 });

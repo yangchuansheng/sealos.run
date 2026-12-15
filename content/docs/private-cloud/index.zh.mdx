@@ -19,7 +19,7 @@ keywords:
 
 ## 开源版部署
 
-支持一条命令安装 Sealos，仅包含基础底座及 Kite 应用，适合 5 台以下测试集群使用（需在 Linux 服务器上以 `root` 用户执行）：
+支持一条命令安装 Sealos，仅包含基础底座及 Kite 应用，适合 5 台以下测试集群使用。这是推荐测试规模，不是技术节点上限（需在 Linux 服务器上以 `root` 用户执行）：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/labring/sealos/main/scripts/cloud/install-v5.1.sh -o /tmp/install-v5.1.sh && bash /tmp/install-v5.1.sh
@@ -32,7 +32,7 @@ curl -fsSL https://raw.githubusercontent.com/labring/sealos/main/scripts/cloud/i
 
 ## 商业版
 
-商业版集群规模不限，更适合下面这些典型企业场景：
+商业版不限制集群数量，单集群节点规模需根据业务负载、可用区容量与 SLA 进行评估，不以固定物理机数量作为统一上限，更适合下面这些典型企业场景：
 
 - 内网、专有云或监管环境的私有化部署
 - 需要统一纳管多个团队、多个空间、多个集群

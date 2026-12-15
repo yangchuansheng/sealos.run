@@ -157,9 +157,9 @@ const comparisonData: ComparisonRow[] = [
 	{
 		type: '底层',
 		component: '适合集群',
-		description: '支持的集群规模和部署场景。',
-		openSource: '适合 5 台以下测试集群使用',
-		privateCloud: '商业版集群规模不限',
+		description: '开源版推荐用于 5 台以下测试集群；商业版集群数量不限，单集群节点规模按需评估。',
+		openSource: '推荐 5 台以下测试集群',
+		privateCloud: '集群数量不限；单集群按需规划',
 	},
 	{
 		type: '底层',
