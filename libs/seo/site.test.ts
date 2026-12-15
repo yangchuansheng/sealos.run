@@ -3029,6 +3029,11 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 	}
 	assert.ok(heroCtaHtml.includes('data-desktop-download=""'), 'Homepage Hero must mark direct downloads');
 	assert.equal(legacyCopyPattern.test(heroCtaHtml), false, 'Homepage Hero must contain zero legacy copy');
+	assert.ok(
+		heroCtaHtml.includes('在电脑上下载 Sealos') && heroCtaHtml.includes('href="/downloads?from=%2F"'),
+		'Homepage Hero must render a mobile-only computer download guide with source attribution',
+	);
+	assert.ok(heroCtaHtml.includes('lg:hidden'), 'Mobile download guide must be hidden from desktop viewports');
 
 	const downloadsHeroCtaHtml = renderToStaticMarkup(
 		React.createElement(DownloadButtons, {
@@ -3091,6 +3096,12 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/zh.json'), 'utf8'),
 		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/en.json'), 'utf8'),
 	]);
+	assert.ok(
+		downloadButtonsSource.includes("cn(styles['downloadButtons'], 'hidden lg:flex')") &&
+			downloadButtonsSource.includes("className='hidden lg:block'") &&
+			downloadButtonsSource.includes('<div className={controlsClassName}>'),
+		'Both enabled and unavailable direct-download branches must remain desktop-only while keeping SSR links',
+	);
 
 	for (const [label, source] of [
 		['(home)/page.tsx', homePageSource],

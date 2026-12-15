@@ -18,6 +18,7 @@ const NAVIGATION_STUB_SOURCE = [
 	'export function Link({ href, children, ...props }) {',
 	"	return React.createElement('a', { href: String(href), ...props }, children);",
 	'}',
+	"export function usePathname() { return '/'; }",
 ].join('\n');
 
 const NEXT_NAVIGATION_STUB_SOURCE = [

@@ -4,7 +4,9 @@ import { Tooltip } from 'radix-ui';
 import React from 'react';
 import { ChevronDownIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
+import { Link, usePathname } from '@/libs/i18n/navigation';
 import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { cn } from '@/libs/utils/styling';
 import styles from '../sections/DownloadContent.module.css';
 
 function DownloadPlatformIcon({ platform }: { platform: 'Mac' | 'Windows' }) {
@@ -234,42 +236,46 @@ export function DownloadButtons({
 	if (!enabled) {
 		return (
 			<div className={controlsClassName}>
-				<Tooltip.Provider delayDuration={200}>
-					<div className={styles['downloadButtons']}>
-						{(['Mac', 'Windows'] as const).map((platform) => (
-							<Tooltip.Root key={platform}>
-								<Tooltip.Trigger asChild>
-									<span className={styles['disabledDownload']}>
-										<button
-											type='button'
-											aria-label={`${platform} 版下载暂不可用`}
-											disabled
+				<MobileDownloadLink />
+				<div className='hidden lg:block'>
+					<Tooltip.Provider delayDuration={200}>
+						<div className={styles['downloadButtons']}>
+							{(['Mac', 'Windows'] as const).map((platform) => (
+								<Tooltip.Root key={platform}>
+									<Tooltip.Trigger asChild>
+										<span className={styles['disabledDownload']}>
+											<button
+												type='button'
+												aria-label={`${platform} 版下载暂不可用`}
+												disabled
+											>
+												<DownloadPlatformIcon platform={platform} />
+												{platform} 版下载
+											</button>
+										</span>
+									</Tooltip.Trigger>
+									<Tooltip.Portal>
+										<Tooltip.Content
+											side='top'
+											sideOffset={10}
+											className={styles['downloadTooltip']}
 										>
-											<DownloadPlatformIcon platform={platform} />
-											{platform} 版下载
-										</button>
-									</span>
-								</Tooltip.Trigger>
-								<Tooltip.Portal>
-									<Tooltip.Content
-										side='top'
-										sideOffset={10}
-										className={styles['downloadTooltip']}
-									>
-										当前安装包信息更新中，请稍后手动刷新页面
-									</Tooltip.Content>
-								</Tooltip.Portal>
-							</Tooltip.Root>
-						))}
-					</div>
-				</Tooltip.Provider>
+											当前安装包信息更新中，请稍后手动刷新页面
+										</Tooltip.Content>
+									</Tooltip.Portal>
+								</Tooltip.Root>
+							))}
+						</div>
+					</Tooltip.Provider>
+				</div>
 			</div>
 		);
 	}
 
 	return (
 		<div className={controlsClassName}>
-			<div className={styles['downloadButtons']}>
+			<MobileDownloadLink />
+			<div className={cn(styles['downloadButtons'], 'hidden lg:flex')}>
 				{macUrl ? (
 					<div
 						ref={wrapperRef}
@@ -402,5 +408,21 @@ export function DownloadButtons({
 				<output className={styles['downloadUnavailable']}>当前安装包信息更新中，请稍后手动刷新页面</output>
 			)}
 		</div>
+	);
+}
+
+function MobileDownloadLink() {
+	const pathname = usePathname();
+	const from = pathname && pathname !== '/downloads' ? `?from=${encodeURIComponent(pathname)}` : '';
+
+	return (
+		<Link
+			href={`/downloads${from}`}
+			data-track='cta_click'
+			data-track-label='mobile_downloads_guide'
+			className='bg-[#171717] hover:bg-black active:bg-black inline-flex min-h-11 items-center justify-center rounded-full px-6 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] lg:hidden'
+		>
+			在电脑上下载 Sealos
+		</Link>
 	);
 }

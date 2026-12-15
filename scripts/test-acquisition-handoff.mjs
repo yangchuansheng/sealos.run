@@ -681,7 +681,12 @@ test('download pages remain ordinary installer anchors when acquisition UI and h
 	const stub = new Proxy(
 		{},
 		{
-			get: (_target, key) => (key === 'useTranslations' ? () => (key) => key : String(key)),
+			get: (_target, key) => {
+				if (key === 'cn') return (...values) => values.filter(Boolean).join(' ');
+				if (key === 'usePathname') return () => '/downloads';
+				if (key === 'Link') return (props) => jsx('a', props);
+				return key === 'useTranslations' ? () => (key) => key : String(key);
+			},
 		},
 	);
 	vm.runInNewContext(
@@ -697,14 +702,23 @@ test('download pages remain ordinary installer anchors when acquisition UI and h
 		},
 	);
 	const anchors = [];
+	const texts = [];
 	const walk = (node) => {
+		if (typeof node === 'string') texts.push(node);
 		if (!node || typeof node !== 'object') return;
 		if (node.type === 'a') anchors.push(node.props);
 		for (const child of [node.props?.children].flat(Infinity)) walk(child);
 	};
-	walk(exports.DownloadButtons({ downloads, enabled: true, trackLabelPrefix: 'download_btn' }));
+	const expand = (node) => {
+		if (!node || typeof node !== 'object') return node;
+		if (typeof node.type === 'function') return expand(node.type(node.props || {}));
+		return { ...node, props: { ...node.props, children: [node.props?.children].flat(Infinity).map(expand) } };
+	};
+	walk(expand(exports.DownloadButtons({ downloads, enabled: true, trackLabelPrefix: 'download_btn' })));
+	assert.ok(texts.includes('在电脑上下载 Sealos'), 'mobile visitors must receive the computer download guide');
 	assert.ok(anchors.length >= 2, file);
-	for (const anchor of anchors) {
+	const installers = anchors.filter((anchor) => Object.values(downloads).includes(anchor.href));
+	for (const anchor of installers) {
 		assert.ok(Object.values(downloads).includes(anchor.href));
 		assert.equal(anchor.download, true);
 		assert.equal(anchor.onClick, undefined);
@@ -712,9 +726,14 @@ test('download pages remain ordinary installer anchors when acquisition UI and h
 		assert.equal(typeof anchor['data-track-label'], 'string', file);
 	}
 	assert.deepEqual(
-		anchors.map((anchor) => anchor['data-track-label']),
+		installers.map((anchor) => anchor['data-track-label']),
 		['download_btn_mac_arm64', 'download_btn_mac_x64', 'download_btn_windows'],
 	);
+	const mobileGuide = anchors.find(
+		(anchor) => anchor.href === '/downloads' && anchor['data-track-label'] === 'mobile_downloads_guide',
+	);
+	assert.equal(mobileGuide?.['data-track'], 'cta_click');
+	assert.equal(mobileGuide?.['data-track-label'], 'mobile_downloads_guide');
 });
 
 test('legacy first-touch URL and timestamp fields are discarded in both Cookie and localStorage', () => {
@@ -3024,7 +3043,16 @@ test('PR-B behavioral: DownloadButtons Mac menu supports hover -> first click st
 		useId: () => 'mac-menu-behavioral-id',
 	};
 	const jsx = (type, props) => ({ type, props });
-	const stub = new Proxy({}, { get: (_target, key) => String(key) });
+	const stub = new Proxy(
+		{},
+		{
+			get: (_target, key) => {
+				if (key === 'cn') return (...values) => values.filter(Boolean).join(' ');
+				if (key === 'usePathname') return () => '/products';
+				return String(key);
+			},
+		},
+	);
 	const exports = {};
 	const source = await readFile('app/[locale]/(landing)/downloads/components/DownloadButtons.tsx', 'utf8');
 	vm.runInNewContext(
