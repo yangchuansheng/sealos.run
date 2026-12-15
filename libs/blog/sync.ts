@@ -60,6 +60,7 @@ function revalidateBlogPaths(publishedSlugs: ReadonlyArray<string>, hasOffline: 
 export async function drainBlogSync(opts: {
 	scheduled: boolean;
 	force?: boolean;
+	refreshPublished?: boolean;
 	revalidate?: boolean;
 	onPublished?: (slugs: string[]) => void;
 }): Promise<BlogSyncOutcome> {
@@ -128,7 +129,7 @@ export async function drainBlogSync(opts: {
 						recordAlertKey: (key) => recordBlogAlert(conn, key),
 						notify: chatId ? (message) => feishu.sendGroupAlert(chatId, message) : undefined,
 					},
-					{ force: Boolean(opts.force) },
+					{ force: Boolean(opts.force), refreshPublished: Boolean(opts.refreshPublished) },
 				),
 		});
 	} catch (error) {

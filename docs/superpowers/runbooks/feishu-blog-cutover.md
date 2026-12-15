@@ -87,6 +87,20 @@ curl -fsS -X POST "https://sealos.cn/api/blog/sync" \
 curl -fsS "${BLOG_S3_PUBLIC_BASE_URL}/blog/catalog.json" | jq '.posts | length, [.posts[].slug]'
 ```
 
+### 已发布文章的显式刷新
+
+普通 `POST /api/blog/sync` 与定时巡检仅处理 `待发布`、已下线/已删行，以及尚未进入 catalog 的 `已发布` 记录，不会刷新已上线快照。
+
+- 单篇修改：将记录切回 `待发布`，由发布自动化重新编译并回切 `已发布`。
+- 不改状态批量刷新：在所有副本已保存飞书修改后，显式调用 `?refresh=1`：
+
+```bash
+curl -fsS -X POST "https://sealos.cn/api/blog/sync?refresh=1" \
+  -H "Authorization: Bearer ${BLOG_SYNC_SECRET}"
+```
+
+该参数会重新读取并编译全部 `已发布` 记录，刷新正文快照、catalog、页面缓存及搜索引擎推送；可能产生全量对象存储写入，请按需低频使用。`?force=1` 仍仅用于绕过下线熔断，不能代替刷新参数。
+
 ---
 
 ## 5. 多副本部署与验收清单（`replicas >= 2`）

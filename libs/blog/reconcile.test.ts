@@ -146,6 +146,82 @@ test('reconcileBlog intercepts bad post & slug change while preserving prior liv
 	assert.equal(alerts.length, 1);
 });
 
+test('reconcileBlog refreshes an already-published post only when explicitly requested', async () => {
+	const existingCatalog: BlogCatalog = {
+		version: 1,
+		generatedAt: '2026-12-03T00:00:00.000Z',
+		posts: [
+			{
+				recordId: 'rec_live',
+				slug: 'live-post',
+				title: '已发布文章',
+				description: '旧摘要',
+				date: '2026-12-01',
+				author: 'Sealos 工程团队',
+				category: 'AI 实战',
+				categorySlug: 'ai-agent',
+				tags: [],
+				readingTime: 1,
+				views: 5,
+				featured: false,
+				url: '/blog/live-post',
+			},
+		],
+	};
+	const publishedSnapshots: BlogPostSnapshot[] = [];
+	const publishedCatalogs: BlogCatalog[] = [];
+	const updatedRecords: Array<{ record_id: string; fields: Record<string, unknown> }> = [];
+	const makeDeps = () => ({
+		readRecords: async () => [makeRecord({ id: 'rec_live', slug: 'live-post', status: '已发布' })],
+		readExistingCatalog: async () => existingCatalog,
+		readExistingPostSnapshot: async () => null,
+		resolveDocId: async (token: string) => `doc_${token}`,
+		getDocRevision: async () => 9,
+		listDocxBlocks: async () => [
+			{ block_id: 'root', block_type: 1, children: ['p1'] },
+			{ block_id: 'p1', block_type: 2, text: { elements: [{ text_run: { content: '更新后的正文' } }] } },
+		],
+		downloadMedia: async () => {
+			throw new Error('unexpected media download');
+		},
+		uploadImage: async () => {
+			throw new Error('unexpected image upload');
+		},
+		publishPostSnapshot: async (snapshot: BlogPostSnapshot) => {
+			publishedSnapshots.push(snapshot);
+		},
+		publishCatalog: async (catalog: BlogCatalog) => {
+			publishedCatalogs.push(catalog);
+		},
+		batchUpdateRecords: async (updates: Array<{ record_id: string; fields: Record<string, unknown> }>) => {
+			updatedRecords.push(...updates);
+		},
+		readAlertKey: async () => 'ok',
+		recordAlertKey: async () => {},
+	});
+
+	const normal = await reconcileBlog(makeDeps(), { force: false });
+	assert.equal(normal.status, 'ok');
+	if (normal.status === 'ok') assert.equal(normal.idle, true);
+	assert.equal(publishedSnapshots.length, 0);
+	assert.equal(publishedCatalogs.length, 0);
+	assert.equal(updatedRecords.length, 0);
+
+	const refreshed = await reconcileBlog(makeDeps(), { force: false, refreshPublished: true });
+	assert.equal(refreshed.status, 'ok');
+	if (refreshed.status === 'ok') {
+		assert.equal(refreshed.idle, undefined);
+		assert.deepEqual(refreshed.publishedSlugs, ['live-post']);
+	}
+	assert.equal(publishedSnapshots.length, 1);
+	assert.equal(publishedSnapshots[0]?.docRevisionId, 9);
+	assert.deepEqual(publishedSnapshots[0]?.blocks, [{ type: 'paragraph', spans: [{ text: '更新后的正文' }] }]);
+	assert.equal(publishedCatalogs.length, 1);
+	assert.equal(publishedCatalogs[0]?.posts[0]?.recordId, 'rec_live');
+	assert.equal(updatedRecords[0]?.fields['发布状态'], '已发布');
+	assert.match(String(updatedRecords[0]?.fields['同步状态说明'] ?? ''), /rev=9/);
+});
+
 test('reconcileBlog blocks mass takedown >= 50% when >= 5 existing posts unless force=true', async () => {
 	const existingCatalog: BlogCatalog = {
 		version: 1,

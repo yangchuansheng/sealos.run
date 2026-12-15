@@ -228,7 +228,10 @@ async function deliverAlert(deps: ReconcileDeps, key: string, message: string): 
 	}
 }
 
-export async function reconcileBlog(deps: ReconcileDeps, opts: { force: boolean }): Promise<ReconcileResult> {
+export async function reconcileBlog(
+	deps: ReconcileDeps,
+	opts: { force: boolean; refreshPublished?: boolean },
+): Promise<ReconcileResult> {
 	const now = deps.now ?? (() => new Date());
 	let records: RawBitableRecord[];
 	let existingCatalog: BlogCatalog | null;
@@ -284,7 +287,7 @@ export async function reconcileBlog(deps: ReconcileDeps, opts: { force: boolean 
 	const needsSyncRecords = records.filter((rec) => {
 		const status = extractBitableText(rec.fields['发布状态']);
 		if (status === '待发布') return true;
-		if (status === '已发布' && !existingByRecordId.has(rec.record_id)) return true;
+		if (status === '已发布' && (opts.refreshPublished || !existingByRecordId.has(rec.record_id))) return true;
 		return false;
 	});
 
