@@ -74,7 +74,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 	card: {
 		title: 'Vercel vs Railway',
 		summary:
-			'全球边缘无服务器 vs 全栈容器按秒计费：从运行时边界、托管数据库、月账单增长到亚洲网络，客观拆解各自适合什么项目。',
+			'全球边缘无服务器 vs 全栈容器按分钟计费：从运行时边界、托管数据库、月账单增长到亚洲网络，客观拆解各自适合什么项目。',
 		verdict: {
 			label: 'Vercel 3 : 3 Railway',
 			tone: 'neutral',
@@ -82,7 +82,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 		priceHook: {
 			label: '1C2G 常驻账单参考',
 			value: `Railway ${railwayFullstack.formattedMonthly}`,
-			detail: '按官方满载单价推导；实际按秒计费，Sealos 北京同规格约 ¥33.57/月且含公网端口。',
+			detail: '按官方满载单价推导；实际按分钟计费，Sealos 北京同规格约 ¥33.57/月且含公网端口。',
 			href: '/compare/railway',
 		},
 	},
@@ -149,7 +149,8 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 				dimension: '全球边缘 CDN 与前端生态',
 				leftValue:
 					'51 国 126 个边缘 PoP 与 19 个计算区域，Next.js 原生深度整合，自动图片优化、ISR 与 Edge Middleware 开箱即用',
-				rightValue: '4 个源站计算区域（美西、美东、阿姆斯特丹、新加坡），聚焦容器托管，不内置全球边缘 CDN',
+				rightValue:
+					'动态容器部署在 4 个源站区域（美西、美东、阿姆斯特丹、新加坡）；静态 Websites 另由 28 个全球边缘位置提供，零容器、不限静态带宽与请求',
 				thirdValue: '聚焦区域化容器托管，如需全球静态边缘加速需自行前置 CDN',
 				winner: 'left',
 				winnerLabel: 'Vercel 更优',
@@ -214,8 +215,8 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 	},
 	billing: {
 		heading: '典型场景月账单对照（含 Sealos 人民币参考）',
-		subtitle: `透明拆解 Vercel 平台费与席位、Railway 秒级算力单价与 Sealos 北京/新加坡按量账单的真实差异（核价日期 ${COMPARE_VERIFIED_DATE_ZH}）。`,
-		regionNote: `Railway 满载基准按官方单价 $20/vCPU·月 + $10/GB·月 + $0.15/GB 卷推导（实际按秒计费，低负载会低于满载值，构建本身免费）；Sealos 账单含 1 个公网访问端口（北京 ¥5.04/月、新加坡 ¥10.01/月；HTTPS/TLS 证书本身不额外收费），不含出网流量（${formatCny(liteBja.networkPerGiB)}/GiB），内网互访免流量费。`,
+		subtitle: `透明拆解 Vercel 平台费与席位、Railway 分钟级算力单价与 Sealos 北京/新加坡按量账单的真实差异（核价日期 ${COMPARE_VERIFIED_DATE_ZH}）。`,
+		regionNote: `Railway 满载基准按官方单价 $20/vCPU·月 + $10/GB·月 + $0.15/GB 卷推导（实际按分钟计费，低负载会低于满载值，构建本身免费）；Sealos 账单含 1 个公网访问端口（北京 ¥5.04/月、新加坡 ¥10.01/月；HTTPS/TLS 证书本身不额外收费），不含出网流量（${formatCny(liteBja.networkPerGiB)}/GiB），内网互访免流量费。`,
 		footnote:
 			'注：Vercel 与 Railway 均以美元结算且无中国大陆直连节点；Sealos 列按应用与内网数据库合计规格提供人民币按量参考（托管数据库按实际所选实例规格同价计费、无额外软件授权费），最终账单均以各平台实际消耗为准。',
 		sealosRegionIds: ['bja', 'sgp'],
@@ -238,7 +239,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 				leftCost: '$20/月起 + 外部库',
 				leftDetail: '升 Pro 获 800s 时长与超额加购（$20/月含 1 席位与 $20 额度），外部 Neon / Supabase 另计',
 				rightCost: `满载约 ${railwayFullstack.formattedMonthly}`,
-				rightDetail: '按秒计实际占用（满载 vCPU $20 + RAM $20 + 卷 $1.50），低负载可显著下降，构建免费',
+				rightDetail: '按分钟计实际占用（满载 vCPU $20 + RAM $20 + 卷 $1.50），低负载可显著下降，构建免费',
 				thirdCost: `北京 ${fullstackBja.formattedMonthly}`,
 				thirdDetail: `新加坡 ${fullstackSgp.formattedMonthly}（按应用与内网库合计资源估算，均含 1 端口，内网库免出网费）`,
 				winner: 'third',
@@ -298,12 +299,12 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 					'Hobby 硬上限不可加购；升级 Pro（$20/月平台费含 1 个部署席位 + $20 额度）后，每新增一位触发部署的 Owner/Member 成员就要叠加 $20/月席位费（Viewer 免费）；遭遇大文件分发或异常刷流量时，需提前用支出提醒控制 Fast Data Transfer 超额。',
 				rightTitle: 'Railway 账单敏感点',
 				rightBody:
-					'Railway 构建免费且 Pro 提供无限工作空间席位，但运行时按秒计费（$20/vCPU·月 + $10/GB·月 + $0.15/GB 卷 + $0.05/GB 出网），如果常驻进程存在内存泄漏或微服务堆叠过多，月账单会很快突破 $5 Hobby / $20 Pro 保底额度。',
+					'Railway 构建免费且 Pro 提供无限工作空间席位，但运行时按分钟计费（$20/vCPU·月 + $10/GB·月 + $0.15/GB 卷 + $0.05/GB 出网），如果常驻进程存在内存泄漏或微服务堆叠过多，月账单会很快突破 $5 Hobby / $20 Pro 保底额度。',
 			},
 			{
 				id: 'china-and-asia-access',
 				dimension: '04 · 亚洲与中国大陆体验',
-				headline: '两者最近的区域都在香港/新加坡，均无中国大陆节点',
+				headline: 'Vercel 最近为香港/新加坡，Railway 最近为新加坡，均无中国大陆节点',
 				summary: '对面向中国大陆用户或国内企业采购的团队，网络链路与财务结算往往比框架特性更关键。',
 				leftTitle: 'Vercel 区域边界',
 				leftBody:
@@ -327,7 +328,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 		},
 		{
 			question: 'Railway 的 $5 Hobby 套餐是不是固定只花 $5？',
-			answer: '不是封顶价，而是「每月最低消费 $5」。这 $5 会抵扣当月的 CPU、内存、存储卷与出网流量用量（未用完不结转下月）；实际消耗低于 $5 仍付 $5，超出部分按秒按量加收（例如当月用量 $7，账单即为 $5 订阅 + $2 超额 = $7）。',
+			answer: '不是封顶价，而是「每月最低消费 $5」。这 $5 会抵扣当月的 CPU、内存、存储卷与出网流量用量（未用完不结转下月）；实际消耗低于 $5 仍付 $5，超出部分按分钟按量加收（例如当月用量 $7，账单即为 $5 订阅 + $2 超额 = $7）。',
 		},
 		{
 			question: 'Railway 的 Free 免费版和 Vercel Hobby 免费版哪个更实用？',
@@ -365,7 +366,7 @@ export const COMPARE_VERCEL_VS_RAILWAY_ENTRY: ComparePageEntry = {
 			label: 'Railway Pricing Plans & Resource Unit Rates',
 			publisher: 'Railway 官方文档',
 			url: 'https://docs.railway.com/reference/pricing/plans',
-			note: '核对 30 天 Trial、永久 Free ($5/月额度与休眠)、Hobby ($5 保底)、Pro ($20 保底无限席位) 及资源单价/免费构建',
+			note: '核对 30 天 Trial、永久 Free ($5/月额度与休眠)、Hobby ($5 保底)、Pro ($20 保底无限席位)、按分钟资源单价、免费构建与静态 Websites 28 个边缘位置',
 		},
 		{
 			label: 'Railway Deployment Regions',

@@ -272,7 +272,7 @@ export const COMPARE_VERCEL_ENTRY: ComparePageEntry = {
 		},
 		{
 			question: 'Vercel Hobby 免费版有哪些核心限制？什么情况下需要升级到 Pro？',
-			answer: '截至 2026 年 12 月 10 日核查，Vercel Hobby（$0/月）面向单人账户，每月含 100 GB Fast Data Transfer、10 GB Fast Origin Transfer、100 万次函数调用与 4 小时 Active CPU，受 Fair Use Guidelines 约束（禁止代理/VPN、外链热链媒体托管、爬虫、挖矿与未授权压测）。核心限制在于 Hobby 不可加购超额用量——触顶后需等周期重置（通常 30 天），需要超额按量、800s 函数时长或多人部署协作时须升级 Pro（$20/月平台费含 1 个部署席位 + $20 额度，额外部署成员 $20/席·月）。',
+			answer: '截至 2026 年 12 月 15 日核查，Vercel Hobby（$0/月）面向单人账户，每月含 100 GB Fast Data Transfer、10 GB Fast Origin Transfer、100 万次函数调用与 4 小时 Active CPU，受 Fair Use Guidelines 约束（禁止代理/VPN、外链热链媒体托管、爬虫、挖矿与未授权压测）。核心限制在于 Hobby 不可加购超额用量——触顶后需等周期重置（通常 30 天），需要超额按量、800s 函数时长或多人部署协作时须升级 Pro（$20/月平台费含 1 个部署席位 + $20 额度，额外部署成员 $20/席·月）。',
 		},
 		{
 			question: '如果我既想享受 Vercel 全球前端加速，又需要后端常驻与数据库，可以混用吗？',

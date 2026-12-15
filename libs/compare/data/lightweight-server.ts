@@ -36,7 +36,7 @@ export const COMPARE_LIGHTWEIGHT_SERVER_ENTRY: ComparePageEntry = {
 	highlightColumn: 'left',
 	seo: {
 		title: '轻量服务器 vs 按量付费：个人项目怎么选（2026） | Sealos',
-		description: `阿里云、腾讯云、华为云轻量应用服务器适合整机自管，包年包月不等于停机停费。对照按秒按量、暂停停算力、公网端口费与运维边界，北京 0.5C/1Gi/20Gi/1 端口约 ${liteBja.formattedMonthly}。`,
+		description: `阿里云、腾讯云、华为云轻量应用服务器适合整机自管，包年包月不等于停机停费。对照按小时按量、暂停停算力、公网端口费与运维边界，北京 0.5C/1Gi/20Gi/1 端口约 ${liteBja.formattedMonthly}。`,
 		keywords: [
 			'轻量服务器替代',
 			'轻量服务器 vs 按量付费',
@@ -347,10 +347,10 @@ export const COMPARE_LIGHTWEIGHT_SERVER_ENTRY: ComparePageEntry = {
 			note: '用于核对套餐购买、地域、镜像与续费入口；具体价格以账号购买页为准。',
 		},
 		{
-			label: '华为云轻量应用服务器',
+			label: '华为云 Flexus 云服务器',
 			publisher: '华为云官方',
-			url: 'https://www.huaweicloud.com/product/lvs.html',
-			note: '用于核对产品规格与购买入口；官网访问受安全验证影响，未在本文锁定单一促销价。',
+			url: 'https://www.huaweicloud.com/product/flexus.html',
+			note: '用于核对 Flexus 轻量机型的官方产品边界；具体配置与价格以账号购买页为准。',
 		},
 		{
 			label: 'Sealos 公有云可用区计价标准',

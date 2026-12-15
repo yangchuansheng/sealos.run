@@ -62,8 +62,8 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 	columnLabels: { left: 'Sealos', right: 'Railway' },
 	highlightColumn: 'left',
 	seo: {
-		title: 'Sealos vs Railway 对比（2026）：按秒计费、容器与月账单 | Sealos',
-		description: `Railway 按秒计费、Git 自动探测与 Pro 无限席位是真实优势。逐项对照任意 Docker、托管数据库、4 个海外区域与 Sealos 国内直连人民币按量账单（北京全栈含公网端口 ${fullstackBja.formattedMonthly}）。`,
+		title: 'Sealos vs Railway 对比（2026）：按分钟计费、容器与月账单 | Sealos',
+		description: `Railway 按分钟计费、Git 自动探测与 Pro 无限席位是真实优势。逐项对照任意 Docker、托管数据库、4 个动态容器区域、28 个静态边缘位置与 Sealos 国内直连人民币按量账单（北京全栈含公网端口 ${fullstackBja.formattedMonthly}）。`,
 		keywords: ['Sealos vs Railway', 'Railway 替代', 'Railway 国内部署', 'Railway 计费对比', '容器 PaaS 对比'],
 	},
 	card: {
@@ -81,7 +81,7 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 	hero: {
 		eyebrow: '平台对比 · 容器 PaaS',
 		h1: 'Sealos vs Railway：任意 Docker 容器，国内团队怎么选',
-		lead: 'Railway 是优秀的容器 PaaS：GitHub 推送后可自动识别项目，运行时按秒计费，Pro 提供无限工作空间席位。真正需要比较的是区域覆盖、支付开票、数据库拓扑与低负载月账单，而不是把「按量」误写成某一方的专属能力。',
+		lead: 'Railway 是优秀的容器 PaaS：GitHub 推送后可自动识别项目，运行时按分钟计费，Pro 提供无限工作空间席位。真正需要比较的是区域覆盖、支付开票、数据库拓扑与低负载月账单，而不是把「按量」误写成某一方的专属能力。',
 	},
 	verifiedDate: '2026-12-15',
 	verifiedDateZh: '2026 年 12 月 15 日',
@@ -118,7 +118,7 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 	},
 	matrix: {
 		heading: '9 个维度对比 Sealos 与 Railway',
-		subtitle: '承认 Railway 的开发体验优势，也把按秒计费、休眠、区域与支付边界讲清楚。',
+		subtitle: '承认 Railway 的开发体验优势，也把按分钟计费、休眠、区域与支付边界讲清楚。',
 		rows: [
 			{
 				dimension: 'GitHub 自动探测与首次部署',
@@ -138,7 +138,7 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 			{
 				dimension: '运行时计费方式',
 				leftValue: 'CPU、内存、存储与公网端口按实际小时用量人民币计费；实例暂停后算力停止计费',
-				rightValue: '运行时按秒计费：$20/vCPU·月、$10/GB·月、$0.15/GB 卷；Hobby $5、Pro $20 均为保底而非封顶',
+				rightValue: '运行时按分钟计费：$20/vCPU·月、$10/GB·月、$0.15/GB 卷；Hobby $5、Pro $20 均为保底而非封顶',
 				winner: 'tie',
 				winnerLabel: '模型不同',
 			},
@@ -170,7 +170,7 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 				dimension: '部署区域与中国大陆访问',
 				leftValue: '北京、广东、杭州国内直连可用区 + 新加坡免备案可用区',
 				rightValue:
-					'仅 us-west2、us-east4-eqdc4a、europe-west4-drams3a、asia-southeast1-eqsg3a 4 区，无中国大陆节点',
+					'动态容器仅 us-west2、us-east4-eqdc4a、europe-west4-drams3a、asia-southeast1-eqsg3a 4 区；静态 Websites 另由 28 个全球边缘位置提供，均无中国大陆节点',
 				winner: 'left',
 				winnerLabel: 'Sealos 更贴近国内',
 			},
@@ -192,7 +192,7 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 	},
 	billing: {
 		heading: '典型场景月账单对照',
-		subtitle: `按 2026-12-15 官方单价对照；Railway 列同时给出满载参考，实际运行时按秒扣费。`,
+		subtitle: `按 2026-12-15 官方单价对照；Railway 列同时给出满载参考，实际运行时按分钟扣费。`,
 		regionNote: `Sealos 账单均含 1 个公网访问端口（北京/广东 ¥0.007/个·小时 ≈ ¥5.04/月，新加坡 ¥0.0139/个·小时 ≈ ¥10.01/月），公网端口费不是 HTTPS 证书费；不含出网流量（${formatCny(liteBja.networkPerGiB)}/GiB），内网互访免流量费。`,
 		footnote:
 			'Railway Hobby $5 与 Pro $20 是每月最低消费，额度可抵 CPU、内存、卷与出网用量，超额另计；本表未把汇率折算当成实时价格。Sealos 数据库按应用与内网库合计资源估算，暂停后算力停止计费。',
@@ -214,7 +214,7 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 				leftCost: `北京 ${fullstackBja.formattedMonthly}`,
 				leftDetail: `新加坡 ${fullstackSgp.formattedMonthly}；均含 1 个公网访问端口`,
 				rightCost: `满载约 ${railwayFullstack.formattedMonthly}`,
-				rightDetail: '按秒计费（$20 CPU + $20 内存 + $1.50 卷），不含公网出网流量',
+				rightDetail: '按分钟计费（$20 CPU + $20 内存 + $1.50 卷），不含公网出网流量',
 				winner: 'left',
 				winnerLabel: '国内按量参考',
 			},
@@ -232,7 +232,7 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 	},
 	deepDives: {
 		heading: '关键维度深入拆解',
-		subtitle: '把自动部署、按秒计费、数据库与网络四类常见误区拆开。',
+		subtitle: '把自动部署、按分钟计费、数据库与网络四类常见误区拆开。',
 		items: [
 			{
 				id: 'github-automation',
@@ -248,15 +248,15 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 			},
 			{
 				id: 'usage-billing',
-				dimension: '02 · 按秒与保底',
+				dimension: '02 · 按分钟与保底',
 				headline: 'Railway 不是固定月租，Sealos 也不是唯一按量平台',
 				summary: '两者都按资源用量计费，差别在最低消费、暂停策略与结算货币。',
 				leftTitle: 'Sealos 低负载策略',
 				leftBody:
 					'CPU、内存、存储与端口按小时用量累计，实例暂停后算力停止计费；适合访问间歇、开发测试与可 Scheduled 的服务。',
-				rightTitle: 'Railway 保底与秒级计费',
+				rightTitle: 'Railway 保底与分钟级计费',
 				rightBody:
-					'Railway 构建免费，运行时按秒计费，但 Hobby 每月最低 $5、Pro 最低 $20。额度可抵用量，未用完不结转；持续低负载也会触及保底。',
+					'Railway 构建免费，运行时按分钟计费，但 Hobby 每月最低 $5、Pro 最低 $20。额度可抵用量，未用完不结转；持续低负载也会触及保底。',
 			},
 			{
 				id: 'database-operations',
@@ -280,7 +280,7 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 					'国内业务可选北京、广东、杭州，未备案或出海项目可选新加坡；人民币结算与国内开票减少采购摩擦。',
 				rightTitle: 'Railway 四区与美元体系',
 				rightBody:
-					'Railway 只有美西、美东、阿姆斯特丹与新加坡四个部署区域，无中国大陆节点；美元信用卡结算不适合需要人民币对公与增值税发票的团队。',
+					'Railway 动态容器只有美西、美东、阿姆斯特丹与新加坡四个部署区域，静态 Websites 另由 28 个全球边缘位置提供，均无中国大陆节点；美元信用卡结算不适合需要人民币对公与增值税发票的团队。',
 			},
 		],
 	},
@@ -331,8 +331,8 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 	templateSlugs: ['full-stack-fastapi', 'new-api', 'astrbot'],
 	faqs: [
 		{
-			question: 'Railway 不是已经按秒计费了吗，为什么还要比较 Sealos？',
-			answer: 'Railway 确实按秒计费，不应把它描述成固定包月。差异在于 Hobby $5 / Pro $20 是最低消费、四个海外区域、美元结算，以及 Free 计划休眠规则；Sealos 提供国内可用区、人民币按量与暂停停止算力计费，适合不同用户位置和采购流程。',
+			question: 'Railway 不是已经按分钟计费了吗，为什么还要比较 Sealos？',
+			answer: 'Railway 确实按分钟计费，不应把它描述成固定包月。差异在于 Hobby $5 / Pro $20 是最低消费、四个海外区域、美元结算，以及 Free 计划休眠规则；Sealos 提供国内可用区、人民币按量与暂停停止算力计费，适合不同用户位置和采购流程。',
 		},
 		{
 			question: 'Railway Hobby 的 $5 是封顶价吗？',
@@ -362,7 +362,7 @@ export const COMPARE_RAILWAY_ENTRY: ComparePageEntry = {
 			label: 'Railway Resource Usage Pricing',
 			publisher: 'Railway 官方文档',
 			url: 'https://docs.railway.com/pricing/plans#resource-usage-pricing',
-			note: '核对 CPU、内存、卷与出网按秒单价。',
+			note: '核对 CPU、内存、卷与出网按分钟单价及静态 Websites 28 个边缘位置。',
 		},
 		{
 			label: 'Railway Deployment Regions',

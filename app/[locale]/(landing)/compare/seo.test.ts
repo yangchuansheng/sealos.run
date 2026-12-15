@@ -433,6 +433,41 @@ test('verdict score labels stay aligned with matrix results only when a score is
 	}
 });
 
+test('Railway facts follow the current official minute billing and regional model', () => {
+	const railway = getComparePageBySlug('railway');
+	const versus = getComparePageBySlug('vercel-vs-railway');
+	assert.ok(railway);
+	assert.ok(versus);
+	const railwayCopy = JSON.stringify(railway);
+	const versusCopy = JSON.stringify(versus);
+	assert.equal(/按秒|秒级/u.test(railwayCopy), false);
+	assert.equal(/按秒|秒级/u.test(versusCopy), false);
+	assert.ok(railwayCopy.includes('按分钟计费'));
+	assert.ok(versusCopy.includes('按分钟计费'));
+	assert.ok(railwayCopy.includes('28 个全球边缘位置'));
+	assert.ok(versusCopy.includes('28 个全球边缘位置'));
+	assert.ok(versusCopy.includes('Vercel 最近为香港/新加坡，Railway 最近为新加坡'));
+	assert.ok(
+		railway.sources.some((source) => source.url.includes('docs.railway.com/pricing/plans')),
+		'Railway facts must cite the current official pricing page',
+	);
+});
+
+test('comparison copy does not contradict its explicit verification date', () => {
+	for (const entry of COMPARE_PAGES) {
+		assert.equal(
+			JSON.stringify(entry).includes('2026-12-10'),
+			false,
+			`${entry.slug} retains a stale verification date`,
+		);
+		assert.equal(
+			JSON.stringify(entry).includes('2026 年 12 月 10 日'),
+			false,
+			`${entry.slug} retains a stale localized verification date`,
+		);
+	}
+});
+
 test('Zeabur comparison leads with shutdown and Agent without promoting Singapore', () => {
 	const zeabur = getComparePageBySlug('zeabur');
 	assert.ok(zeabur);

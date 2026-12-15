@@ -52,10 +52,10 @@ export function calculateCompareSealosMonthlyCost(input: CompareSealosCostInput)
 }
 
 /**
- * Official Railway published unit rates (verified 2026-12-10):
- * - vCPU: $20 / vCPU-month (docs.railway.com/platform/compare-to-vps)
- * - Memory: $10 / GB-month (docs.railway.com/platform/compare-to-vps)
- * - Volume: $0.15 / GB-month (docs.railway.com/reference/pricing/usage)
+ * Official Railway published unit rates (verified 2026-12-15):
+ * - vCPU: $20 / vCPU-month (docs.railway.com/pricing/plans)
+ * - Memory: $10 / GB-month (docs.railway.com/pricing/plans)
+ * - Volume: $0.15 / GB-month (docs.railway.com/pricing/plans)
  */
 export const RAILWAY_OFFICIAL_UNIT_RATES_USD = {
 	vcpuPerMonth: 20,

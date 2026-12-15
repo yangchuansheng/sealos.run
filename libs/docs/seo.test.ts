@@ -30,6 +30,8 @@ test('buildDocsMetadata sets formatted title, canonical, openGraph images, twitt
 		languages: {
 			'zh-CN': '/docs/guides/devbox',
 			zh: '/docs/guides/devbox',
+			en: 'https://sealos.io/docs/guides/devbox/',
+			'x-default': 'https://sealos.io/docs/guides/devbox/',
 		},
 	});
 	assert.equal('verification' in meta, false);
@@ -42,6 +44,14 @@ test('buildDocsMetadata sets formatted title, canonical, openGraph images, twitt
 	assert.equal(twitter['title'], 'Devbox 指南 - Sealos 文档');
 	assert.deepEqual(twitter['images'], [DEFAULT_OG_IMAGE_URL]);
 	assert.deepEqual(meta.robots, { index: true, follow: true });
+
+	const unmappedMeta = buildDocsMetadata({
+		url: '/docs/guides/devbox/develop',
+		title: 'Develop',
+		locale: 'zh',
+	});
+	assert.equal('en' in (unmappedMeta.alternates?.languages ?? {}), false);
+	assert.equal('x-default' in (unmappedMeta.alternates?.languages ?? {}), false);
 
 	const noDesc = buildDocsMetadata({
 		url: '/docs/advanced/system-design/devbox-architecture',

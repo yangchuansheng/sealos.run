@@ -68,7 +68,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 	verifiedDateZh: '2026 年 12 月 15 日',
 	lastModified: '2026-12-15T04:30:00Z',
 	disclaimer:
-		'本页为独立第三方云平台选型对比，与 Zeabur Inc. 无隶属关系；Zeabur 停服时间表、退款说明、现行自有服务器订阅页与 Zeabur OSS 信息均引自 2026-12-10 官方公告与文档。',
+		'本页为独立第三方云平台选型对比，与 Zeabur Inc. 无隶属关系；Zeabur 停服时间表、退款说明、现行自有服务器订阅页与 Zeabur OSS 信息均于 2026-12-15 核对官方公告与文档。',
 	conclusions: {
 		heading: '先说结论',
 		subtitle: 'Zeabur 云端已进入停服倒计时。先看内置 Agent 与全托管能力，再判断是否值得为自建重新组建运维。',
@@ -325,7 +325,7 @@ export const COMPARE_ZEABUR_ENTRY: ComparePageEntry = {
 		},
 		{
 			question: 'Sealos 的月账单为什么和某些纯算力估算不太一样？',
-			answer: '本页对比表严格对齐 Sealos 官方计价标准（2026 年 12 月 10 日核价）：HTTPS/TLS 证书本身不额外收费，计费项是对外开启的公网访问端口（北京/广东 ¥0.007/端口·小时 ≈ ¥5.04/月，杭州 ¥0.0139/端口·小时 ≈ ¥10.01/月）。同工作空间内网托管数据库不暴露公网端口，既无端口费也不产生外网流量费；暂停实例后算力立即停计。',
+			answer: '本页对比表严格对齐 Sealos 官方计价标准（2026 年 12 月 15 日核价）：HTTPS/TLS 证书本身不额外收费，计费项是对外开启的公网访问端口（北京/广东 ¥0.007/端口·小时 ≈ ¥5.04/月，杭州 ¥0.0139/端口·小时 ≈ ¥10.01/月）。同工作空间内网托管数据库不暴露公网端口，既无端口费也不产生外网流量费；暂停实例后算力立即停计。',
 		},
 		{
 			question: '迁移过程中，Zeabur 的私有镜像和 .zeabur.internal 地址怎么处理？',
