@@ -1,11 +1,7 @@
 import type { Metadata } from 'next';
-import {
-	COMPARE_HUB_META,
-	COMPARE_HUB_PATH,
-	COMPARE_LAST_MODIFIED_ISO,
-	COMPARE_VERIFIED_DATE,
-} from '../compare/constants.ts';
-import { getComparePagePath } from '../compare/registry.ts';
+import { COMPARE_HUB_META, COMPARE_HUB_PATH, COMPARE_VERIFIED_DATE } from '../compare/constants.ts';
+import { getCompareHubLastModified } from '../compare/hub.ts';
+import { COMPARE_PAGES, getComparePagePath } from '../compare/registry.ts';
 import type { ComparePageEntry } from '../compare/types.ts';
 import { buildBaiduDateUpdateMeta } from './baidu.ts';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from './site.ts';
@@ -17,7 +13,7 @@ export function buildCompareCanonicalUrl(slug: string): string {
 }
 
 export function buildCompareHubMetadata(isIndexableLocale: boolean): Metadata {
-	const dateUpdateMeta = buildBaiduDateUpdateMeta(COMPARE_LAST_MODIFIED_ISO);
+	const dateUpdateMeta = buildBaiduDateUpdateMeta(getCompareHubLastModified(COMPARE_PAGES));
 	return {
 		metadataBase: new URL(SITE_URL),
 		title: COMPARE_HUB_META.title,
@@ -122,7 +118,7 @@ export function buildCompareHubJsonLd(entries: readonly ComparePageEntry[]) {
 				description: COMPARE_HUB_META.description,
 				inLanguage: 'zh-CN',
 				datePublished: COMPARE_VERIFIED_DATE,
-				dateModified: COMPARE_LAST_MODIFIED_ISO,
+				dateModified: getCompareHubLastModified(entries),
 				isPartOf: { '@id': `${SITE_URL}/#website` },
 				mainEntity: { '@id': itemListId },
 			},

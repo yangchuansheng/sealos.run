@@ -1,10 +1,22 @@
 import type { RegionId } from '../pricing/payg-prices.ts';
+import type { VerifiedBlogTemplateName } from '../utils/console-links.ts';
 
 export type CompareKind = 'vs' | 'versus' | 'roundup';
 
-export type CompareSectionGroup = 'sealos-vs' | 'roundup-and-versus';
+export type CompareSectionGroup =
+	| 'overseas-paas'
+	| 'china-cloud-and-cloudbase'
+	| 'self-hosted-and-open-paas'
+	| 'third-party-roundup';
 
-export type CompareBrandId = 'sealos' | 'zeabur' | 'vercel' | 'railway';
+export type CompareBrandId =
+	| 'sealos'
+	| 'zeabur'
+	| 'vercel'
+	| 'railway'
+	| 'lightweight-server'
+	| 'cloudbase'
+	| 'self-hosted-paas';
 
 export type CompareWinner = 'left' | 'right' | 'tie' | 'third';
 
@@ -50,7 +62,8 @@ export interface CompareMatrixRow {
 	dimension: string;
 	leftValue: string;
 	rightValue: string;
-	winner: 'left' | 'right' | 'tie';
+	thirdValue?: string;
+	winner: CompareWinner;
 	winnerLabel?: string;
 }
 
@@ -77,6 +90,32 @@ export interface CompareDeepDiveItem {
 	rightTitle: string;
 	rightBody: string;
 	sealosNote?: string;
+	roundupNotes?: readonly {
+		name: string;
+		summary: string;
+		href: string;
+	}[];
+}
+
+export interface CompareMigrationStep {
+	title: string;
+	detail: string;
+}
+
+export interface ComparePriceHook {
+	label: string;
+	value: string;
+	detail: string;
+	href: string;
+}
+
+export interface CompareRoundupTool {
+	id: string;
+	name: string;
+	positioning: string;
+	strength: string;
+	constraint: string;
+	href: string;
 }
 
 export interface CompareFaqItem {
@@ -108,7 +147,7 @@ export interface ComparePageEntry {
 	slug: string;
 	kind: CompareKind;
 	group: CompareSectionGroup;
-	brands: readonly [CompareBrandId, CompareBrandId];
+	brands: readonly CompareBrandId[];
 	columnLabels: {
 		left: string;
 		right: string;
@@ -124,6 +163,7 @@ export interface ComparePageEntry {
 		title: string;
 		summary: string;
 		verdict: CompareVerdictBadge;
+		priceHook?: ComparePriceHook;
 	};
 	hero: {
 		eyebrow: string;
@@ -160,6 +200,14 @@ export interface ComparePageEntry {
 		items: readonly CompareDeepDiveItem[];
 	};
 	contextualLink?: CompareContextualLink;
+	migration: {
+		heading: string;
+		subtitle: string;
+		steps: readonly CompareMigrationStep[];
+		resourceLinks: readonly CompareRelatedRead[];
+	};
+	templateSlugs: readonly VerifiedBlogTemplateName[];
+	roundupTools?: readonly CompareRoundupTool[];
 	faqs: readonly CompareFaqItem[];
 	sources: readonly CompareSourceItem[];
 	relatedReads?: readonly CompareRelatedRead[];

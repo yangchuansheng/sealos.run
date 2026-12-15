@@ -1,11 +1,6 @@
 import { formatCny } from '../../pricing/payg-prices.ts';
 import { SITE_URL } from '../../seo/site.ts';
-import {
-	COMPARE_LAST_MODIFIED_ISO,
-	COMPARE_VERIFIED_DATE,
-	COMPARE_VERIFIED_DATE_ZH,
-	COMPARE_WELCOME_CREDIT_CNY,
-} from '../constants.ts';
+import { COMPARE_VERIFIED_DATE_ZH, COMPARE_WELCOME_CREDIT_CNY } from '../constants.ts';
 import { calculateCompareSealosMonthlyCost } from '../pricing.ts';
 import type { ComparePageEntry } from '../types.ts';
 
@@ -36,7 +31,7 @@ const teamBja = calculateCompareSealosMonthlyCost({
 export const COMPARE_VERCEL_ENTRY: ComparePageEntry = {
 	slug: 'vercel',
 	kind: 'vs',
-	group: 'sealos-vs',
+	group: 'overseas-paas',
 	brands: ['sealos', 'vercel'],
 	columnLabels: {
 		left: 'Sealos',
@@ -62,17 +57,23 @@ export const COMPARE_VERCEL_ENTRY: ComparePageEntry = {
 			label: 'Sealos 5 : 3',
 			tone: 'positive',
 		},
+		priceHook: {
+			label: '北京全栈常驻参考',
+			value: fullstackBja.formattedMonthly,
+			detail: '应用与内网库合计 1C / 2Gi / 10Gi，含 1 个公网访问端口。',
+			href: '/pricing/payg',
+		},
 	},
 	hero: {
 		eyebrow: '平台对比 · 1v1',
 		h1: 'Sealos vs Vercel：边缘前端与全栈容器怎么选',
 		lead: 'Vercel 在全球边缘 CDN、Next.js 整合与 PR 预览流上体验出众；当项目需要多人协作部署、大陆低延迟直连、7×24 常驻后端与同内网托管库时，两者的架构边界与账单差异会迅速拉开。',
 	},
-	verifiedDate: COMPARE_VERIFIED_DATE,
-	verifiedDateZh: COMPARE_VERIFIED_DATE_ZH,
-	lastModified: COMPARE_LAST_MODIFIED_ISO,
+	verifiedDate: '2026-12-15',
+	verifiedDateZh: '2026 年 12 月 15 日',
+	lastModified: '2026-12-15T03:00:00Z',
 	disclaimer:
-		'本页为独立第三方云平台选型对比，与 Vercel Inc. 无隶属关系；Vercel 套餐配额、Fair Use Guidelines、Fluid compute / Container Runtime（Beta）限制与区域列表均引自 2026-12-10 官方文档。',
+		'本页为独立第三方云平台选型对比，与 Vercel Inc. 无隶属关系；Vercel 套餐配额、Fair Use Guidelines、Fluid compute / Container Runtime（Beta）限制与区域列表均于 2026-12-15 核对官方文档。',
 	conclusions: {
 		heading: '先说结论',
 		subtitle: '前端静态边缘与全栈常驻容器并非互斥替代，先看你的流量分布、团队协作方式与后端常驻需求。',
@@ -95,8 +96,8 @@ export const COMPARE_VERCEL_ENTRY: ComparePageEntry = {
 			summary: '面向全球访客的纯前端站点、文档站、Next.js / Astro 应用与轻量低流量单人项目。',
 			points: [
 				'访问者遍布欧美及全球多地，极度看重 126 个边缘 PoP 带来的静态资源与边缘渲染首屏速度',
-				'单人维护且月用量在 100 GB Fast Data Transfer、4 小时 Active CPU 与 100 万次函数调用以内，可直接用 $0/月 Hobby 计划起步',
-				'前端团队重度依赖每个 Git Pull Request 自动生成独立 Preview URL、页面可视化评论批注与 Edge Middleware',
+				'单人维护且月用量在 100 GB Fast Data Transfer、4 小时 Active CPU 与 100 万次函数调用以内，可直接用永久免费的 $0/月 Hobby 计划起步',
+				'前端团队重度依赖每个 Git Pull Request 自动生成独立 Preview URL、页面可视化评论批注与 Edge Middleware，全球边缘前端原生工作流开箱即用',
 			],
 		},
 	},
@@ -271,7 +272,7 @@ export const COMPARE_VERCEL_ENTRY: ComparePageEntry = {
 		},
 		{
 			question: 'Vercel Hobby 免费版有哪些核心限制？什么情况下需要升级到 Pro？',
-			answer: '截至 2026 年 12 月 10 日核查，Vercel Hobby（$0/月）面向单人账户，每月含 100 GB Fast Data Transfer、10 GB Fast Origin Transfer、100 万次函数调用与 4 小时 Active CPU，受 Fair Use Guidelines 约束（禁止代理/VPN、外链热链媒体托管、爬虫、挖矿与未授权压测）。核心限制在于 Hobby 不可加购超额用量——触顶后需等周期重置（通常 30 天），需要超额按量、800s 函数时长或多人部署协作时须升级 Pro（$20/月平台费含 1 个部署席位 + $20 额度，额外部署成员 $20/席·月）。',
+			answer: '截至 2026 年 12 月 15 日核查，Vercel Hobby（$0/月）面向单人账户，每月含 100 GB Fast Data Transfer、10 GB Fast Origin Transfer、100 万次函数调用与 4 小时 Active CPU，受 Fair Use Guidelines 约束（禁止代理/VPN、外链热链媒体托管、爬虫、挖矿与未授权压测）。核心限制在于 Hobby 不可加购超额用量——触顶后需等周期重置（通常 30 天），需要超额按量、800s 函数时长或多人部署协作时须升级 Pro（$20/月平台费含 1 个部署席位 + $20 额度，额外部署成员 $20/席·月）。',
 		},
 		{
 			question: '如果我既想享受 Vercel 全球前端加速，又需要后端常驻与数据库，可以混用吗？',
@@ -342,6 +343,51 @@ export const COMPARE_VERCEL_ENTRY: ComparePageEntry = {
 			note: '核对 Sealos 4 个可用区 CPU、内存、存储卷、公网端口与外网流量按量单价',
 		},
 	],
+	contextualLink: {
+		label: '已经决定从 Vercel 迁出？',
+		description: '先把 Next.js standalone 与常驻后端分开评估，再用临时域名完成 SSR、缓存和登录回调验收。',
+		ctaLabel: '查看 Next.js 容器部署实操',
+		href: '/blog/nextjs-standalone-sealos-https-deploy',
+	},
+	migration: {
+		heading: '怎么从 Vercel 平滑迁过来',
+		subtitle: '不是把函数原样搬走：先分清边缘页面、常驻服务与外部数据库，再逐层替换平台依赖。',
+		steps: [
+			{
+				title: '拆分边缘页面与常驻服务',
+				detail: '列出 Next.js 页面、API、定时任务与后台 Worker，确认哪些需要 7×24 进程；边缘中间件和图片优化按目标容器架构重新实现。',
+			},
+			{
+				title: '生成容器镜像并迁移环境变量',
+				detail: '使用 standalone 输出构建 linux/amd64 镜像，配置监听端口与健康检查；重建 Vercel Blob、Marketplace 数据库和第三方密钥，不复制失效的预览环境变量。',
+			},
+			{
+				title: '迁移数据与持久文件',
+				detail: '导出外部 PostgreSQL 后导入同工作空间内网实例，核对行数、序列与扩展；Blob 文件同步到对象存储或持久卷，并验证上传与下载权限。',
+			},
+			{
+				title: '用临时域名验收关键链路',
+				detail: '验证 SSR、ISR 替代缓存、登录、支付回调、图片访问和后台任务；同时记录首屏、P95 延迟与真实小时账单。',
+			},
+			{
+				title: '灰度切流并保留回滚',
+				detail: '先切部分流量或子域名，确认错误率与缓存命中后切换主域名；旧平台继续保留到回滚窗口结束，避免数据库双写失控。',
+			},
+		],
+		resourceLinks: [
+			{
+				label: 'Next.js standalone 部署与 HTTPS 验收',
+				href: '/blog/nextjs-standalone-sealos-https-deploy',
+				note: '从镜像构建到自定义域名验收。',
+			},
+			{
+				label: 'Node.js / Python 常驻后端上线',
+				href: '/blog/node-python-backend-https-deployment',
+				note: '端口、进程守护、日志与公网访问。',
+			},
+		],
+	},
+	templateSlugs: ['full-stack-fastapi', 'affine', 'new-api'],
 	relatedReads: [
 		{
 			label: 'Next.js 容器化部署与 HTTPS 验收',
@@ -359,5 +405,5 @@ export const COMPARE_VERCEL_ENTRY: ComparePageEntry = {
 			note: '按 Sealos 四可用区单价与在线时长算清云服务器与按量托管成本',
 		},
 	],
-	relatedSlugs: ['vercel-vs-railway', 'zeabur'],
+	relatedSlugs: ['vercel-vs-railway', 'railway', 'zeabur', 'lightweight-server'],
 };

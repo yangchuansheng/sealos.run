@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { buildBaiduDateUpdateMeta } from '../seo/baidu.ts';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '../seo/site.ts';
+import { getGlobalDocsUrl } from './global-links.ts';
 
 export interface DocsBreadcrumbItem {
 	name: string;
@@ -34,6 +35,7 @@ export function buildDocsMetadata(input: {
 	lastModified?: Date | string;
 }): Metadata {
 	const canonicalPath = input.url.startsWith('/') ? input.url : `/${input.url}`;
+	const globalDocsUrl = getGlobalDocsUrl(canonicalPath);
 	const description = input.description?.trim();
 	const isIndexableLocale = input.locale.trim().toLowerCase().startsWith('zh');
 	const formattedTitle = formatDocsTitle(input.title);
@@ -48,6 +50,7 @@ export function buildDocsMetadata(input: {
 			languages: {
 				'zh-CN': canonicalPath,
 				zh: canonicalPath,
+				...(globalDocsUrl ? { en: globalDocsUrl, 'x-default': globalDocsUrl } : {}),
 			},
 		},
 		openGraph: {

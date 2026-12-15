@@ -1,17 +1,27 @@
 import type { Metadata } from 'next';
 import { Geist } from 'next/font/google';
 import { notFound } from 'next/navigation';
-import faqStyles from '@/app/[locale]/(landing)/use-cases/deepseek-harness/sections/FaqAccordion.module.css';
 import { ChevronDownIcon } from '@/assets/icons';
-import { buildCompareDownloadHref, COMPARE_HUB_PATH, COMPARE_WELCOME_CREDIT_CNY } from '@/libs/compare/constants';
+import {
+	buildCompareDownloadHref,
+	COMPARE_HUB_PATH,
+	COMPARE_TEMPLATE_LABELS,
+	COMPARE_WELCOME_CREDIT_CNY,
+} from '@/libs/compare/constants';
 import { COMPARE_PAGES, getComparePageBySlug, getRelatedComparePages } from '@/libs/compare/registry';
-import type { CompareDecisionColumn, ComparePageEntry } from '@/libs/compare/types';
+import type {
+	CompareBillingRow,
+	CompareDecisionColumn,
+	CompareMatrixRow,
+	ComparePageEntry,
+} from '@/libs/compare/types';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { getPrimaryLocale, isRoutingLocale } from '@/libs/i18n/routing';
 import { buildCompareDetailJsonLd, buildCompareDetailMetadata } from '@/libs/seo/compare';
 import { SITE_URL, serializeJsonLd } from '@/libs/seo/site';
 import { cn } from '@/libs/utils/styling';
+import faqStyles from '../CompareFaq.module.css';
 import { CompareBottomCta } from '../components/CompareBottomCta';
 import { CompareBrandMark } from '../components/CompareBrandMark';
 import { CompareCard } from '../components/CompareCard';
@@ -115,12 +125,227 @@ function WinnerBadge({ label, tone, className }: { label: string; tone: 'brand' 
 	);
 }
 
+function getMatrixCells(entry: ComparePageEntry, row: CompareMatrixRow) {
+	return [
+		{ id: 'left' as const, label: entry.columnLabels.left, value: row.leftValue },
+		{ id: 'right' as const, label: entry.columnLabels.right, value: row.rightValue },
+		...(entry.columnLabels.third && row.thirdValue
+			? [{ id: 'third' as const, label: entry.columnLabels.third, value: row.thirdValue }]
+			: []),
+	];
+}
+
+function getBillingCells(entry: ComparePageEntry, row: CompareBillingRow) {
+	return [
+		{ id: 'left' as const, label: entry.columnLabels.left, cost: row.leftCost, detail: row.leftDetail },
+		{ id: 'right' as const, label: entry.columnLabels.right, cost: row.rightCost, detail: row.rightDetail },
+		...(entry.columnLabels.third && row.thirdCost
+			? [
+					{
+						id: 'third' as const,
+						label: entry.columnLabels.third,
+						cost: row.thirdCost,
+						detail: row.thirdDetail ?? '',
+					},
+				]
+			: []),
+	];
+}
+
+function CompareToc({ isRoundup }: { isRoundup: boolean }) {
+	const items = [
+		['conclusions', '先说结论'],
+		['matrix', '能力对比'],
+		...(isRoundup ? ([['roundup-tools', '工具定位']] as const) : []),
+		['migration', '迁移清单'],
+		['billing', '月账单'],
+		['deep-dive', '深入拆解'],
+		['faq', '常见问题'],
+		['sources', '官方来源'],
+	] as const;
+	return (
+		<nav
+			aria-label='本页目录'
+			className='overflow-x-auto py-3'
+		>
+			<ol className='flex min-w-max items-center gap-1.5 text-xs font-medium text-zinc-600 sm:gap-2 sm:text-[13px]'>
+				{items.map(([href, label]) => (
+					<li key={href}>
+						<a
+							href={`#${href}`}
+							className='inline-flex rounded-full px-3 py-1.5 transition-colors hover:bg-white hover:text-[#005bff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
+						>
+							{label}
+						</a>
+					</li>
+				))}
+			</ol>
+		</nav>
+	);
+}
+
+function CompareMigrationSection({ entry }: { entry: ComparePageEntry }) {
+	return (
+		<section
+			id='migration'
+			aria-labelledby='compare-migration-heading'
+			className='scroll-mt-20 border-t border-zinc-200/75 bg-[#f5f8ff]/35 py-12 sm:py-14'
+		>
+			<div className='mx-auto w-full max-w-[1000px] px-5 sm:px-6'>
+				<div className='max-w-2xl'>
+					<h2
+						id='compare-migration-heading'
+						className='text-2xl leading-tight font-semibold tracking-tight text-[#171717] sm:text-[28px]'
+					>
+						{entry.migration.heading}
+					</h2>
+					<p className='mt-2.5 text-sm leading-relaxed text-zinc-600 sm:text-[15px]'>
+						{entry.migration.subtitle}
+					</p>
+				</div>
+				<ol className='mt-7 grid grid-cols-1 gap-4 md:grid-cols-2'>
+					{entry.migration.steps.map((step, index) => (
+						<li
+							key={step.title}
+							className='rounded-2xl border border-zinc-200/85 bg-white p-5'
+						>
+							<span className='font-mono text-xs font-medium text-[#005bff]'>
+								{String(index + 1).padStart(2, '0')}
+							</span>
+							<h3 className='mt-2 text-[16px] leading-snug font-semibold text-[#171717]'>{step.title}</h3>
+							<p className='mt-2 text-sm leading-[1.7] text-zinc-600'>{step.detail}</p>
+						</li>
+					))}
+				</ol>
+				<div className='mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm'>
+					{entry.migration.resourceLinks.map((resource) => (
+						<Link
+							key={resource.href}
+							href={resource.href}
+							className='font-medium text-[#005bff] underline-offset-4 hover:underline'
+						>
+							{resource.label} →
+						</Link>
+					))}
+				</div>
+			</div>
+		</section>
+	);
+}
+
+function CompareConversionLinks({ entry }: { entry: ComparePageEntry }) {
+	return (
+		<section
+			aria-labelledby='compare-conversion-heading'
+			className='border-t border-zinc-200/75 bg-white py-10'
+		>
+			<div className='mx-auto w-full max-w-[1000px] px-5 sm:px-6'>
+				<h2
+					id='compare-conversion-heading'
+					className='text-xl font-semibold tracking-tight text-[#171717]'
+				>
+					选型之后，直接落到可运行资源
+				</h2>
+				<p className='mt-2 text-sm leading-relaxed text-zinc-600'>
+					先核对数据库与按量单价，再用高可用模板验证部署流程；模板页会说明规格、端口与所需配置。
+				</p>
+				<div className='mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+					<Link
+						href='/products/database'
+						className='rounded-xl border border-zinc-200/80 bg-[#fafafa] p-4 transition-colors hover:border-[#005bff]/40 hover:bg-white'
+					>
+						<span className='block text-sm font-semibold text-[#171717]'>托管数据库</span>
+						<span className='mt-1 block text-xs leading-relaxed text-zinc-500'>
+							PostgreSQL、MySQL、Redis 与同工作空间内网连接。
+						</span>
+					</Link>
+					<Link
+						href='/pricing/payg'
+						className='rounded-xl border border-zinc-200/80 bg-[#fafafa] p-4 transition-colors hover:border-[#005bff]/40 hover:bg-white'
+					>
+						<span className='block text-sm font-semibold text-[#171717]'>按量计费估算器</span>
+						<span className='mt-1 block text-xs leading-relaxed text-zinc-500'>
+							按可用区核对算力、存储和公网访问端口费用。
+						</span>
+					</Link>
+					{entry.templateSlugs.map((slug) => (
+						<Link
+							key={slug}
+							href={`/products/app-store/${slug}`}
+							className='rounded-xl border border-zinc-200/80 bg-[#fafafa] p-4 transition-colors hover:border-[#005bff]/40 hover:bg-white'
+						>
+							<span className='block text-sm font-semibold text-[#171717]'>
+								{COMPARE_TEMPLATE_LABELS[slug]} 模板
+							</span>
+							<span className='mt-1 block text-xs leading-relaxed text-zinc-500'>
+								查看部署要求、默认规格与上线步骤。
+							</span>
+						</Link>
+					))}
+				</div>
+			</div>
+		</section>
+	);
+}
+
+function CompareRoundupTools({ entry }: { entry: ComparePageEntry }) {
+	if (!entry.roundupTools?.length) return null;
+	return (
+		<section
+			id='roundup-tools'
+			aria-labelledby='compare-roundup-tools-heading'
+			className='scroll-mt-20 border-t border-zinc-200/75 bg-white py-12 sm:py-14'
+		>
+			<div className='mx-auto w-full max-w-[1000px] px-5 sm:px-6'>
+				<h2
+					id='compare-roundup-tools-heading'
+					className='text-2xl leading-tight font-semibold tracking-tight text-[#171717] sm:text-[28px]'
+				>
+					七种自建方案，各自适合什么团队
+				</h2>
+				<p className='mt-2.5 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-[15px]'>
+					这不是一张「谁替代谁」的榜单：先确认你要的是服务器面板、单机应用编排、Kubernetes
+					管理，还是托管容器平台。
+				</p>
+				<div className='mt-6 grid grid-cols-1 gap-4 md:grid-cols-2'>
+					{entry.roundupTools.map((tool) => (
+						<article
+							key={tool.name}
+							className='rounded-2xl border border-zinc-200/85 bg-[#fafafa] p-5'
+						>
+							<div className='flex flex-wrap items-baseline justify-between gap-2'>
+								<h3 className='text-lg font-semibold text-[#171717]'>{tool.name}</h3>
+								<a
+									href={tool.href}
+									target='_blank'
+									rel='noopener noreferrer'
+									className='text-xs font-medium text-[#005bff] underline-offset-4 hover:underline'
+								>
+									官方文档 ↗
+								</a>
+							</div>
+							<p className='mt-2 text-sm leading-relaxed text-zinc-600'>{tool.positioning}</p>
+							<p className='mt-3 text-sm leading-relaxed text-zinc-700'>
+								<strong className='font-medium text-emerald-700'>真实优势：</strong>
+								{tool.strength}
+							</p>
+							<p className='mt-2 text-sm leading-relaxed text-zinc-700'>
+								<strong className='font-medium text-amber-700'>需要接受：</strong>
+								{tool.constraint}
+							</p>
+						</article>
+					))}
+				</div>
+			</div>
+		</section>
+	);
+}
+
 function isInternalSiteUrl(url: string): boolean {
 	return url.startsWith(SITE_URL);
 }
 
 function renderBillingSection(entry: ComparePageEntry) {
-	const hasThirdColumn = Boolean(entry.columnLabels.third);
 	const highlightLeft = entry.highlightColumn === 'left';
 
 	return (
@@ -158,119 +383,70 @@ function renderBillingSection(entry: ComparePageEntry) {
 						>
 							<h3 className='text-[15px] leading-snug font-semibold text-[#171717]'>{row.scenario}</h3>
 							<p className='mt-1 text-xs leading-relaxed text-zinc-500'>{row.spec}</p>
-
 							<div className='mt-3.5 space-y-2.5'>
-								<div
-									className={cn(
-										'rounded-xl border p-3.5',
-										highlightLeft
-											? 'border-[#005bff]/20 bg-[#f5f8ff]/55'
-											: 'border-zinc-200/75 bg-[#fafafa]',
-									)}
-								>
-									<div className='flex items-center justify-between gap-2'>
-										<span
-											className={cn(
-												'text-xs font-semibold',
-												highlightLeft ? 'text-[#005bff]' : 'text-zinc-600',
-											)}
-										>
-											{entry.columnLabels.left}
-										</span>
-										{row.winner === 'left' && (
-											<WinnerBadge
-												label={row.winnerLabel ?? '更优'}
-												tone={highlightLeft ? 'brand' : 'neutral'}
-											/>
+								{getBillingCells(entry, row).map((cell) => (
+									<div
+										key={cell.id}
+										className={cn(
+											'rounded-xl border p-3.5',
+											cell.id === 'left' && highlightLeft
+												? 'border-[#005bff]/20 bg-[#f5f8ff]/55'
+												: 'border-zinc-200/75 bg-[#fafafa]',
 										)}
-									</div>
-									<div className='mt-1.5 text-[15px] font-semibold text-[#171717] tabular-nums'>
-										{row.leftCost}
-									</div>
-									<p className='mt-1 text-xs leading-relaxed text-zinc-600'>{row.leftDetail}</p>
-								</div>
-
-								<div className='rounded-xl border border-zinc-200/75 bg-[#fafafa] p-3.5'>
-									<div className='flex items-center justify-between gap-2'>
-										<span className='text-xs font-semibold text-zinc-600'>
-											{entry.columnLabels.right}
-										</span>
-										{row.winner === 'right' && (
-											<WinnerBadge
-												label={row.winnerLabel ?? '更优'}
-												tone='neutral'
-											/>
-										)}
-									</div>
-									<div className='mt-1.5 text-[15px] font-semibold text-[#171717] tabular-nums'>
-										{row.rightCost}
-									</div>
-									<p className='mt-1 text-xs leading-relaxed text-zinc-600'>{row.rightDetail}</p>
-								</div>
-
-								{hasThirdColumn && row.thirdCost && (
-									<div className='rounded-xl border border-[#005bff]/20 bg-[#f5f8ff]/55 p-3.5'>
+									>
 										<div className='flex items-center justify-between gap-2'>
-											<span className='text-xs font-semibold text-[#005bff]'>
-												{entry.columnLabels.third}
+											<span
+												className={cn(
+													'text-xs font-semibold',
+													cell.id === 'left' && highlightLeft
+														? 'text-[#005bff]'
+														: 'text-zinc-600',
+												)}
+											>
+												{cell.label}
 											</span>
-											{row.winner === 'third' && (
+											{row.winner === cell.id && (
 												<WinnerBadge
 													label={row.winnerLabel ?? '更优'}
-													tone='brand'
+													tone={cell.id === 'left' && highlightLeft ? 'brand' : 'neutral'}
 												/>
 											)}
 										</div>
 										<div className='mt-1.5 text-[15px] font-semibold text-[#171717] tabular-nums'>
-											{row.thirdCost}
+											{cell.cost}
 										</div>
-										<p className='mt-1 text-xs leading-relaxed text-zinc-600'>{row.thirdDetail}</p>
+										<p className='mt-1 text-xs leading-relaxed text-zinc-600'>{cell.detail}</p>
 									</div>
-								)}
+								))}
 							</div>
 						</article>
 					))}
 				</div>
 
 				<div className='mt-5 hidden overflow-x-auto rounded-2xl border border-zinc-200/85 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)] md:block'>
-					<table
-						className={cn(
-							'w-full border-collapse text-left',
-							hasThirdColumn ? 'min-w-[760px]' : 'min-w-[640px]',
-						)}
-					>
+					<table className='w-full min-w-[720px] border-collapse text-left'>
 						<thead>
 							<tr className='border-b border-zinc-200/80 bg-[#fafafa] text-xs font-medium tracking-wide text-zinc-500'>
 								<th
 									scope='col'
-									className={cn('px-5 py-3.5', hasThirdColumn ? 'w-[25%]' : 'w-[30%]')}
+									className='w-[28%] px-5 py-3.5'
 								>
 									典型场景与配置
 								</th>
-								<th
-									scope='col'
-									className={cn(
-										'px-5 py-3.5',
-										hasThirdColumn ? 'w-[25%]' : 'w-[35%]',
-										highlightLeft && 'bg-[#f5f8ff]/80 text-[#005bff]',
-									)}
-								>
-									{entry.columnLabels.left}
-								</th>
-								<th
-									scope='col'
-									className={cn('px-5 py-3.5', hasThirdColumn ? 'w-[25%]' : 'w-[35%]')}
-								>
-									{entry.columnLabels.right}
-								</th>
-								{hasThirdColumn && (
-									<th
-										scope='col'
-										className='w-[25%] bg-[#f5f8ff]/80 px-5 py-3.5 text-[#005bff]'
-									>
-										{entry.columnLabels.third}
-									</th>
-								)}
+								{[entry.columnLabels.left, entry.columnLabels.right, entry.columnLabels.third]
+									.filter((label): label is string => Boolean(label))
+									.map((label, index) => (
+										<th
+											key={label}
+											scope='col'
+											className={cn(
+												'w-[24%] px-5 py-3.5',
+												index === 0 && highlightLeft && 'bg-[#f5f8ff]/80 text-[#005bff]',
+											)}
+										>
+											{label}
+										</th>
+									))}
 							</tr>
 						</thead>
 						<tbody className='divide-y divide-zinc-200/75 text-sm'>
@@ -283,57 +459,28 @@ function renderBillingSection(entry: ComparePageEntry) {
 										<div className='font-medium text-[#171717]'>{row.scenario}</div>
 										<div className='mt-1 text-xs leading-relaxed text-zinc-500'>{row.spec}</div>
 									</th>
-									<td
-										className={cn(
-											'px-5 py-4 align-top',
-											highlightLeft ? 'bg-[#f5f8ff]/65' : 'bg-white',
-										)}
-									>
-										{row.winner === 'left' && (
-											<div className='mb-1.5'>
-												<WinnerBadge
-													label={row.winnerLabel ?? '更优'}
-													tone={highlightLeft ? 'brand' : 'neutral'}
-												/>
-											</div>
-										)}
-										<div className='font-semibold whitespace-nowrap text-[#171717] tabular-nums'>
-											{row.leftCost}
-										</div>
-										<p className='mt-1 text-xs leading-relaxed text-zinc-600'>{row.leftDetail}</p>
-									</td>
-									<td className='bg-white px-5 py-4 align-top'>
-										{row.winner === 'right' && (
-											<div className='mb-1.5'>
-												<WinnerBadge
-													label={row.winnerLabel ?? '更优'}
-													tone='neutral'
-												/>
-											</div>
-										)}
-										<div className='font-semibold whitespace-nowrap text-[#171717] tabular-nums'>
-											{row.rightCost}
-										</div>
-										<p className='mt-1 text-xs leading-relaxed text-zinc-600'>{row.rightDetail}</p>
-									</td>
-									{hasThirdColumn && (
-										<td className='bg-[#f5f8ff]/65 px-5 py-4 align-top'>
-											{row.winner === 'third' && (
+									{getBillingCells(entry, row).map((cell) => (
+										<td
+											key={cell.id}
+											className={cn(
+												'bg-white px-5 py-4 align-top',
+												cell.id === 'left' && highlightLeft && 'bg-[#f5f8ff]/65',
+											)}
+										>
+											{row.winner === cell.id && (
 												<div className='mb-1.5'>
 													<WinnerBadge
 														label={row.winnerLabel ?? '更优'}
-														tone='brand'
+														tone={cell.id === 'left' && highlightLeft ? 'brand' : 'neutral'}
 													/>
 												</div>
 											)}
 											<div className='font-semibold whitespace-nowrap text-[#171717] tabular-nums'>
-												{row.thirdCost}
+												{cell.cost}
 											</div>
-											<p className='mt-1 text-xs leading-relaxed text-zinc-600'>
-												{row.thirdDetail}
-											</p>
+											<p className='mt-1 text-xs leading-relaxed text-zinc-600'>{cell.detail}</p>
 										</td>
-									)}
+									))}
 								</tr>
 							))}
 						</tbody>
@@ -367,15 +514,19 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
 	const { locale, slug } = await params;
 	const entry = getComparePageBySlug(slug);
 	if (!entry) {
+		console.warn(`[compare] Unknown comparison slug: ${slug}`);
 		notFound();
 	}
 
 	const isZh = isRoutingLocale(locale) && getPrimaryLocale(locale) === 'zh';
 	const jsonLd = buildCompareDetailJsonLd(entry);
 	const relatedPages = getRelatedComparePages(entry.slug);
-	const [leftBrandId, rightBrandId] = entry.brands;
 	const highlightLeft = entry.highlightColumn === 'left';
 	const isPositiveVerdict = entry.card.verdict.tone === 'positive';
+	const primaryCtaClassName =
+		'inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-4.5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:px-5';
+	const secondaryCtaClassName =
+		'inline-flex h-10 items-center justify-center rounded-full border border-zinc-300 bg-white px-4.5 text-sm font-medium whitespace-nowrap text-zinc-700 transition-colors hover:border-zinc-400 hover:text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:px-5';
 
 	return (
 		<div className={cn(geist.className, 'flex w-full flex-col overflow-x-clip bg-[#fafafa]')}>
@@ -401,20 +552,25 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
 
 				<div className='mt-5 flex flex-wrap items-center gap-2.5'>
 					<span className='inline-flex items-center gap-2 rounded-full border border-zinc-200/85 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.03)]'>
-						<CompareBrandMark
-							brandId={leftBrandId}
-							size={15}
-						/>
-						<span
-							aria-hidden='true'
-							className='text-zinc-300'
-						>
-							/
-						</span>
-						<CompareBrandMark
-							brandId={rightBrandId}
-							size={15}
-						/>
+						{entry.brands.map((brandId, index) => (
+							<span
+								key={brandId}
+								className='inline-flex items-center gap-2'
+							>
+								{index > 0 && (
+									<span
+										aria-hidden='true'
+										className='text-zinc-300'
+									>
+										/
+									</span>
+								)}
+								<CompareBrandMark
+									brandId={brandId}
+									size={15}
+								/>
+							</span>
+						))}
 						<span className='pl-0.5 text-zinc-600'>{entry.hero.eyebrow}</span>
 					</span>
 
@@ -464,53 +620,38 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
 				</div>
 
 				<div className='mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3'>
-					{entry.kind === 'versus' ? (
-						<>
-							<a
-								href='#matrix'
-								className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-4.5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:px-5'
-							>
-								查看 {entry.matrix.rows.length} 维对比 ↓
-							</a>
-							<a
-								href='#billing'
-								className='inline-flex h-10 items-center justify-center rounded-full border border-zinc-300 bg-white px-4.5 text-sm font-medium whitespace-nowrap text-zinc-700 transition-colors hover:border-zinc-400 hover:text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:px-5'
-							>
-								对比月账单 ↓
-							</a>
-							<Link
-								href={buildCompareDownloadHref(entry.slug)}
-								data-track='cta_click'
-								data-track-label={`compare_${entry.slug}_hero_download`}
-								className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-4.5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:px-5'
-							>
-								下载 Sealos
-							</Link>
-						</>
-					) : (
-						<>
-							<Link
-								href={buildCompareDownloadHref(entry.slug)}
-								data-track='cta_click'
-								data-track-label={`compare_${entry.slug}_hero_download`}
-								className='inline-flex h-10 items-center justify-center rounded-full bg-[#171717] px-4.5 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:px-5'
-							>
-								下载 Sealos
-							</Link>
-							<a
-								href='#matrix'
-								className='inline-flex h-10 items-center justify-center rounded-full border border-zinc-300 bg-white px-4.5 text-sm font-medium whitespace-nowrap text-zinc-700 transition-colors hover:border-zinc-400 hover:text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] sm:px-5'
-							>
-								查看 {entry.matrix.rows.length} 维对比 ↓
-							</a>
-						</>
-					)}
+					<a
+						href='#matrix'
+						className={primaryCtaClassName}
+					>
+						查看 {entry.matrix.rows.length} 维对比 ↓
+					</a>
+					<a
+						href={entry.kind === 'roundup' ? '#roundup-tools' : '#billing'}
+						className={secondaryCtaClassName}
+					>
+						{entry.kind === 'roundup' ? '查看工具定位与取舍 ↓' : '对比月账单 ↓'}
+					</a>
+					<Link
+						href={buildCompareDownloadHref(entry.slug)}
+						data-track='cta_click'
+						data-track-label={`compare_${entry.slug}_hero_download`}
+						className={primaryCtaClassName}
+					>
+						下载 Sealos
+					</Link>
 				</div>
 				<p className='mt-3 text-xs font-medium text-[#404040]'>
 					首次下载登录并完成实名，赠{' '}
 					<span className='font-semibold text-[#005bff]'>¥{COMPARE_WELCOME_CREDIT_CNY}</span> 余额
 				</p>
 			</section>
+
+			<div className='sticky top-16 z-20 border-y border-zinc-200/75 bg-[#fafafa]/95 backdrop-blur-sm'>
+				<div className='mx-auto w-full max-w-[1000px] px-5 sm:px-6'>
+					<CompareToc isRoundup={entry.kind === 'roundup'} />
+				</div>
+			</div>
 
 			<section
 				id='conclusions'
@@ -618,60 +759,47 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
 								<h3 className='text-[15px] leading-snug font-semibold text-[#171717]'>
 									{row.dimension}
 								</h3>
-
 								<div className='mt-3 space-y-2.5'>
-									<div
-										className={cn(
-											'rounded-xl border p-3.5',
-											highlightLeft
-												? 'border-[#005bff]/20 bg-[#f5f8ff]/55'
-												: 'border-zinc-200/75 bg-[#fafafa]',
-										)}
-									>
-										<div className='flex items-center justify-between gap-2'>
-											<span
-												className={cn(
-													'text-xs font-semibold',
-													highlightLeft ? 'text-[#005bff]' : 'text-zinc-600',
+									{getMatrixCells(entry, row).map((cell) => (
+										<div
+											key={cell.id}
+											className={cn(
+												'rounded-xl border p-3.5',
+												cell.id === 'left' && highlightLeft
+													? 'border-[#005bff]/20 bg-[#f5f8ff]/55'
+													: 'border-zinc-200/75 bg-[#fafafa]',
+											)}
+										>
+											<div className='flex items-center justify-between gap-2'>
+												<span
+													className={cn(
+														'text-xs font-semibold',
+														cell.id === 'left' && highlightLeft
+															? 'text-[#005bff]'
+															: 'text-zinc-600',
+													)}
+												>
+													{cell.label}
+												</span>
+												{row.winner === cell.id && (
+													<WinnerBadge
+														label={row.winnerLabel ?? '更优'}
+														tone={cell.id === 'left' && highlightLeft ? 'brand' : 'neutral'}
+													/>
 												)}
-											>
-												{entry.columnLabels.left}
-											</span>
-											{row.winner === 'left' && (
-												<WinnerBadge
-													label={row.winnerLabel ?? '更优'}
-													tone={highlightLeft ? 'brand' : 'neutral'}
-												/>
-											)}
+											</div>
+											<p className='mt-1.5 text-[13.5px] leading-[1.65] text-zinc-700'>
+												{cell.value}
+											</p>
 										</div>
-										<p className='mt-1.5 text-[13.5px] leading-[1.65] text-zinc-700'>
-											{row.leftValue}
-										</p>
-									</div>
-
-									<div className='rounded-xl border border-zinc-200/75 bg-[#fafafa] p-3.5'>
-										<div className='flex items-center justify-between gap-2'>
-											<span className='text-xs font-semibold text-zinc-600'>
-												{entry.columnLabels.right}
-											</span>
-											{row.winner === 'right' && (
-												<WinnerBadge
-													label={row.winnerLabel ?? '更优'}
-													tone='neutral'
-												/>
-											)}
-										</div>
-										<p className='mt-1.5 text-[13.5px] leading-[1.65] text-zinc-700'>
-											{row.rightValue}
-										</p>
-									</div>
+									))}
 								</div>
 							</article>
 						))}
 					</div>
 
 					<div className='mt-6 hidden overflow-x-auto rounded-2xl border border-zinc-200/85 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)] md:block'>
-						<table className='w-full min-w-[640px] border-collapse text-left'>
+						<table className='w-full min-w-[720px] border-collapse text-left'>
 							<thead>
 								<tr className='border-b border-zinc-200/80 bg-[#fafafa] text-xs font-medium tracking-wide text-zinc-500'>
 									<th
@@ -680,21 +808,20 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
 									>
 										对比维度
 									</th>
-									<th
-										scope='col'
-										className={cn(
-											'w-[39%] px-5 py-3.5',
-											highlightLeft && 'bg-[#f5f8ff]/80 text-[#005bff]',
-										)}
-									>
-										{entry.columnLabels.left}
-									</th>
-									<th
-										scope='col'
-										className='w-[39%] px-5 py-3.5'
-									>
-										{entry.columnLabels.right}
-									</th>
+									{[entry.columnLabels.left, entry.columnLabels.right, entry.columnLabels.third]
+										.filter((label): label is string => Boolean(label))
+										.map((label, index) => (
+											<th
+												key={label}
+												scope='col'
+												className={cn(
+													'w-[26%] px-5 py-3.5',
+													index === 0 && highlightLeft && 'bg-[#f5f8ff]/80 text-[#005bff]',
+												)}
+											>
+												{label}
+											</th>
+										))}
 								</tr>
 							</thead>
 							<tbody className='divide-y divide-zinc-200/75 text-sm'>
@@ -706,33 +833,29 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
 										>
 											{row.dimension}
 										</th>
-										<td
-											className={cn(
-												'px-5 py-4 align-top leading-[1.68] text-zinc-700',
-												highlightLeft ? 'bg-[#f5f8ff]/65' : 'bg-white',
-											)}
-										>
-											{row.winner === 'left' && (
-												<div className='mb-1.5'>
-													<WinnerBadge
-														label={row.winnerLabel ?? '更优'}
-														tone={highlightLeft ? 'brand' : 'neutral'}
-													/>
-												</div>
-											)}
-											<p className='m-0'>{row.leftValue}</p>
-										</td>
-										<td className='bg-white px-5 py-4 align-top leading-[1.68] text-zinc-700'>
-											{row.winner === 'right' && (
-												<div className='mb-1.5'>
-													<WinnerBadge
-														label={row.winnerLabel ?? '更优'}
-														tone='neutral'
-													/>
-												</div>
-											)}
-											<p className='m-0'>{row.rightValue}</p>
-										</td>
+										{getMatrixCells(entry, row).map((cell) => (
+											<td
+												key={cell.id}
+												className={cn(
+													'bg-white px-5 py-4 align-top leading-[1.68] text-zinc-700',
+													cell.id === 'left' && highlightLeft && 'bg-[#f5f8ff]/65',
+												)}
+											>
+												{row.winner === cell.id && (
+													<div className='mb-1.5'>
+														<WinnerBadge
+															label={row.winnerLabel ?? '更优'}
+															tone={
+																cell.id === 'left' && highlightLeft
+																	? 'brand'
+																	: 'neutral'
+															}
+														/>
+													</div>
+												)}
+												<p className='m-0'>{cell.value}</p>
+											</td>
+										))}
 									</tr>
 								))}
 							</tbody>
@@ -741,7 +864,13 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
 				</div>
 			</section>
 
+			{entry.kind === 'roundup' && <CompareRoundupTools entry={entry} />}
+
+			<CompareMigrationSection entry={entry} />
+
 			{renderBillingSection(entry)}
+
+			<CompareConversionLinks entry={entry} />
 
 			<section
 				id='deep-dive'
@@ -791,6 +920,27 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
 										<p className='mt-2 text-sm leading-[1.7] text-zinc-600'>{item.rightBody}</p>
 									</div>
 								</div>
+
+								{item.roundupNotes && item.roundupNotes.length > 0 && (
+									<div className='mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2'>
+										{item.roundupNotes.map((note) => (
+											<a
+												key={note.name}
+												href={note.href}
+												target='_blank'
+												rel='noopener noreferrer'
+												className='rounded-xl border border-zinc-200/75 bg-[#fafafa] p-4 transition-colors hover:border-[#005bff]/40'
+											>
+												<span className='text-sm font-semibold text-[#171717]'>
+													{note.name} ↗
+												</span>
+												<span className='mt-1.5 block text-xs leading-relaxed text-zinc-600'>
+													{note.summary}
+												</span>
+											</a>
+										))}
+									</div>
+								)}
 
 								{item.sealosNote && (
 									<p className='mt-4 rounded-xl border border-[#005bff]/15 bg-[#f5f8ff]/50 px-4 py-3 text-xs leading-relaxed text-zinc-700 sm:text-[13px]'>

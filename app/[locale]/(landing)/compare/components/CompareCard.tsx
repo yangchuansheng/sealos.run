@@ -12,7 +12,11 @@ export function CompareCard({
 	entry: ComparePageEntry;
 	variant?: 'default' | 'wide' | 'horizontal';
 }) {
-	const [leftBrandId, rightBrandId] = entry.brands;
+	const leftBrandId = entry.brands[0];
+	const rightBrandId = entry.brands[1];
+	if (!leftBrandId || !rightBrandId) {
+		throw new Error(`Compare card ${entry.slug} must define at least two brands`);
+	}
 	const leftBrand = COMPARE_BRAND_VISUALS[leftBrandId];
 	const rightBrand = COMPARE_BRAND_VISUALS[rightBrandId];
 	const href = getComparePagePath(entry.slug);
@@ -50,28 +54,28 @@ export function CompareCard({
 				/>
 
 				<div className='relative inline-flex items-center gap-3 rounded-full border border-white/95 bg-white/90 px-3.5 py-2 shadow-[0_2px_10px_rgba(0,0,0,0.045)] backdrop-blur-xs transition-transform duration-200 group-hover:scale-[1.02]'>
-					<span
-						aria-hidden='true'
-						className='inline-flex size-9 items-center justify-center rounded-full border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
-					>
-						<CompareBrandMark
-							brandId={leftBrandId}
-							size={19}
-						/>
-					</span>
-					<span
-						aria-hidden='true'
-						className='h-4 w-px bg-zinc-200/90'
-					/>
-					<span
-						aria-hidden='true'
-						className='inline-flex size-9 items-center justify-center rounded-full border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
-					>
-						<CompareBrandMark
-							brandId={rightBrandId}
-							size={19}
-						/>
-					</span>
+					{entry.brands.map((brandId, index) => (
+						<span
+							key={brandId}
+							className='inline-flex items-center gap-3'
+						>
+							{index > 0 && (
+								<span
+									aria-hidden='true'
+									className='h-4 w-px bg-zinc-200/90'
+								/>
+							)}
+							<span
+								aria-hidden='true'
+								className='inline-flex size-9 items-center justify-center rounded-full border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
+							>
+								<CompareBrandMark
+									brandId={brandId}
+									size={19}
+								/>
+							</span>
+						</span>
+					))}
 				</div>
 			</div>
 
@@ -89,6 +93,18 @@ export function CompareCard({
 				</div>
 
 				<p className='mt-2.5 flex-1 text-sm leading-[1.68] text-zinc-600'>{entry.card.summary}</p>
+
+				{entry.card.priceHook && (
+					<div className='mt-4 rounded-xl border border-zinc-200/75 bg-[#fafafa] px-3.5 py-3'>
+						<div className='flex flex-wrap items-baseline justify-between gap-2'>
+							<span className='text-xs font-medium text-zinc-500'>{entry.card.priceHook.label}</span>
+							<span className='text-sm font-semibold text-[#171717] tabular-nums'>
+								{entry.card.priceHook.value}
+							</span>
+						</div>
+						<p className='mt-1 text-xs leading-relaxed text-zinc-500'>{entry.card.priceHook.detail}</p>
+					</div>
+				)}
 
 				<div className='mt-5 flex items-center justify-between gap-3 border-t border-zinc-100 pt-4'>
 					<span

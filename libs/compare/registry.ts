@@ -1,3 +1,7 @@
+import { COMPARE_CLOUDBASE_ENTRY } from './data/cloudbase.ts';
+import { COMPARE_LIGHTWEIGHT_SERVER_ENTRY } from './data/lightweight-server.ts';
+import { COMPARE_RAILWAY_ENTRY } from './data/railway.ts';
+import { COMPARE_SELF_HOSTED_PAAS_ENTRY } from './data/self-hosted-paas.ts';
 import { COMPARE_VERCEL_ENTRY } from './data/vercel.ts';
 import { COMPARE_VERCEL_VS_RAILWAY_ENTRY } from './data/vercel-vs-railway.ts';
 import { COMPARE_ZEABUR_ENTRY } from './data/zeabur.ts';
@@ -11,6 +15,10 @@ import type { ComparePageEntry, CompareSectionGroup } from './types.ts';
 export const COMPARE_PAGES: readonly ComparePageEntry[] = [
 	COMPARE_ZEABUR_ENTRY,
 	COMPARE_VERCEL_ENTRY,
+	COMPARE_RAILWAY_ENTRY,
+	COMPARE_LIGHTWEIGHT_SERVER_ENTRY,
+	COMPARE_CLOUDBASE_ENTRY,
+	COMPARE_SELF_HOSTED_PAAS_ENTRY,
 	COMPARE_VERCEL_VS_RAILWAY_ENTRY,
 ] as const;
 

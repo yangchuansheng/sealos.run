@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Link } from '@/libs/i18n/navigation';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
 import { buildStaticRouteBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
@@ -116,6 +117,28 @@ export default async function PaygPricingPage({ params }: { params: Promise<{ lo
 
 			<section className='container mx-auto px-6 pt-16'>
 				<RegionPricingTableSection />
+			</section>
+
+			<section className='container mx-auto px-6 pt-10'>
+				<div className='rounded-2xl border border-zinc-200/85 bg-white px-5 py-4 sm:px-6'>
+					<p className='text-sm leading-relaxed text-zinc-600'>
+						不确定按量托管是否适合你的项目？
+						<Link
+							href='/compare/lightweight-server'
+							className='text-brand ml-1 font-medium underline-offset-4 hover:underline'
+						>
+							对照轻量服务器与按量付费的在线时长、整机控制权与总成本
+						</Link>
+						，或
+						<Link
+							href='/compare'
+							className='text-brand ml-1 font-medium underline-offset-4 hover:underline'
+						>
+							进入完整平台对比中心
+						</Link>
+						。
+					</p>
+				</div>
 			</section>
 
 			<section className='container mx-auto px-6 py-16'>

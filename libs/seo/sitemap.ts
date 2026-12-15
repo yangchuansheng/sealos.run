@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { MetadataRoute } from 'next';
-import { COMPARE_HUB_PATH, COMPARE_LAST_MODIFIED_ISO } from '../compare/constants.ts';
+import { COMPARE_HUB_PATH } from '../compare/constants.ts';
+import { getCompareHubLastModified } from '../compare/hub.ts';
 import { COMPARE_PAGES, getComparePagePath } from '../compare/registry.ts';
 
 const COMPARE_SITEMAP_ROUTES: ReadonlyArray<{
@@ -11,7 +12,7 @@ const COMPARE_SITEMAP_ROUTES: ReadonlyArray<{
 }> = [
 	{
 		path: COMPARE_HUB_PATH,
-		lastModified: COMPARE_LAST_MODIFIED_ISO,
+		lastModified: getCompareHubLastModified(COMPARE_PAGES),
 		changeFrequency: 'weekly',
 		priority: 0.9,
 	},
