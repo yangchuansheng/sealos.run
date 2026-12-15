@@ -481,7 +481,10 @@ export function compileMarkdownToDocx(markdown: string): CompiledDocxPayload {
 					throw new Error(`正文图片必须使用 image:<key> 占位符上传，不支持外链图片：${target}`);
 				}
 				const imageKey = target.slice('image:'.length);
-				const blockId = addBlock({ block_type: 27, image: {} });
+				const blockId = addBlock({
+					block_type: 27,
+					image: { caption: { content: (imageMatch[1] ?? '').trim() } },
+				});
 				imagePlaceholders.push({ blockId, imageKey });
 				topIds.push(blockId);
 				i += 1;

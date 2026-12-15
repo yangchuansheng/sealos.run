@@ -46,6 +46,9 @@ test('compiles headings, paragraphs, links, nested lists, quotes, dividers, code
 	assert.ok(types.includes(14)); // code
 	assert.ok(types.includes(31)); // table
 	assert.ok(types.includes(27)); // image
+	assert.deepEqual(out.descendants.find((block) => block['block_type'] === 27)?.['image'], {
+		caption: { content: '架构图' },
+	});
 	const serialized = JSON.stringify(out.descendants);
 	assert.ok(!serialized.includes('merge_info'));
 	assert.ok(serialized.includes(encodeURIComponent('https://sealos.cn/blog/a')));

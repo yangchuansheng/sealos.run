@@ -69,6 +69,30 @@ test('downgrades Heading1 to h2, deduplicates Chinese heading IDs, groups nested
 	assert.ok(plainText.includes('警告文本'));
 });
 
+test('preserves Feishu image captions as accessible alt text', () => {
+	const alt = 'Envoy 返回 503 时的四步排查流程：检查上游服务、路由、网络策略与日志。';
+	const { nodes } = parseDocxBlocksToNodes(
+		[
+			{ block_id: 'root', block_type: 1, children: ['image'] },
+			{ block_id: 'image', block_type: 27, image: { token: 'image-token', caption: { content: alt } } },
+		],
+		new Map([['image-token', { url: 'https://oss.example/diagram.png', width: 1600, height: 900 }]]),
+	);
+	assert.deepEqual(nodes, [{ type: 'image', url: 'https://oss.example/diagram.png', width: 1600, height: 900, alt }]);
+});
+
+test('keeps decorative or uncaptioned images as empty alt text', () => {
+	const { nodes } = parseDocxBlocksToNodes(
+		[
+			{ block_id: 'root', block_type: 1, children: ['image'] },
+			{ block_id: 'image', block_type: 27, image: { token: 'image-token', caption: { content: '  ' } } },
+		],
+		new Map([['image-token', { url: 'https://oss.example/decorative.png', width: 800, height: 400 }]]),
+	);
+	assert.equal(nodes[0]?.type, 'image');
+	assert.equal(nodes[0]?.type === 'image' ? nodes[0].alt : null, '');
+});
+
 test('strictly rejects whiteboard (43), merged table cells, mention_user, feishu.cn mention_doc, and javascript: links', () => {
 	assert.throws(
 		() =>

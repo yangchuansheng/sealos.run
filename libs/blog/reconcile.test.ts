@@ -707,7 +707,11 @@ test('reconcileBlog reuses cached body image metadata from existingSnapshot with
 			getDocRevision: async () => 5,
 			listDocxBlocks: async () => [
 				{ block_id: 'root', block_type: 1, children: ['i1', 'i2'] },
-				{ block_id: 'i1', block_type: 27, image: { token: 'tok_cached' } },
+				{
+					block_id: 'i1',
+					block_type: 27,
+					image: { token: 'tok_cached', caption: { content: '缓存图片的新说明' } },
+				},
 				{ block_id: 'i2', block_type: 27, image: { token: 'tok_new' } },
 			],
 			downloadMedia: async (token) => {
@@ -739,7 +743,7 @@ test('reconcileBlog reuses cached body image metadata from existingSnapshot with
 		url: 'https://cdn.example.com/blog/images/cached.png',
 		width: 800,
 		height: 600,
-		alt: '',
+		alt: '缓存图片的新说明',
 	});
 });
 

@@ -298,12 +298,13 @@ export function parseDocxBlocksToNodes(
 				if (!stored) {
 					throw new Error(`正文第 ${currentIndex} 块图片（token=${token}）未完成对象存储转存`);
 				}
+				const caption = asRecord(imgObj['caption'])['content'];
 				out.push({
 					type: 'image',
 					url: stored.url,
 					width: stored.width,
 					height: stored.height,
-					alt: '',
+					alt: typeof caption === 'string' ? caption.trim() : '',
 				});
 				i += 1;
 				continue;
