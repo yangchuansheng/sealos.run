@@ -7,7 +7,6 @@ import { buildSkillsAgentJsonLd, buildSkillsAgentMetadata } from '../utils/skill
 import { SkillsAgentPageView } from './components/SkillsAgentPageView';
 
 export const revalidate = 300;
-export const dynamicParams = false;
 
 export function generateStaticParams() {
 	return SKILLS_AGENT_ENTRIES.map((entry) => ({ agent: entry.slug }));

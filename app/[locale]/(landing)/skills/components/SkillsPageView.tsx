@@ -100,7 +100,7 @@ export function SkillsPageView() {
 							data-track='cta_click'
 							data-track-label='skills_download'
 						>
-							下载 Sealos 客户端
+							下载 Sealos
 							<Icon
 								src={ArrowUpRightIcon}
 								className='size-4'
@@ -334,7 +334,7 @@ export function SkillsPageView() {
 							data-track='cta_click'
 							data-track-label='skills_setup_download'
 						>
-							下载 Sealos 客户端
+							下载 Sealos
 							<Icon
 								src={ArrowUpRightIcon}
 								className='size-4'
@@ -389,7 +389,7 @@ export function SkillsPageView() {
 								data-track='cta_click'
 								data-track-label='skills_bottom_download'
 							>
-								免费下载 Sealos 客户端
+								下载 Sealos
 								<Icon
 									src={ArrowUpRightIcon}
 									className='size-4'

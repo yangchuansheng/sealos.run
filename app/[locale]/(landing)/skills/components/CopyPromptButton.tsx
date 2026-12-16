@@ -5,21 +5,7 @@ import { CheckIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 
 async function writeClipboard(text: string) {
-	try {
-		await navigator.clipboard.writeText(text);
-		return;
-	} catch {
-		const textarea = document.createElement('textarea');
-		textarea.value = text;
-		textarea.readOnly = true;
-		textarea.style.opacity = '0';
-		textarea.style.position = 'fixed';
-		document.body.append(textarea);
-		textarea.select();
-		const copied = document.execCommand('copy');
-		textarea.remove();
-		if (!copied) throw new Error('Clipboard is unavailable');
-	}
+	await navigator.clipboard.writeText(text);
 }
 
 export function CopyPromptButton({ prompt }: { prompt: string }) {

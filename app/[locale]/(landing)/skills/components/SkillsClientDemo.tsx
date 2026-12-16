@@ -144,21 +144,7 @@ const SCENARIOS = [
 ] as const;
 
 async function copyTextToClipboard(text: string) {
-	try {
-		await navigator.clipboard.writeText(text);
-		return;
-	} catch {
-		const textarea = document.createElement('textarea');
-		textarea.value = text;
-		textarea.readOnly = true;
-		textarea.style.opacity = '0';
-		textarea.style.position = 'fixed';
-		document.body.append(textarea);
-		textarea.select();
-		const copied = document.execCommand('copy');
-		textarea.remove();
-		if (!copied) throw new Error('Clipboard is unavailable');
-	}
+	await navigator.clipboard.writeText(text);
 }
 
 function ShowcaseAgentIcon({ id }: { id: AgentShowcaseId }) {
@@ -220,6 +206,7 @@ export function SkillsClientDemo() {
 	const [activeAgentId, setActiveAgentId] = React.useState<AgentShowcaseId>('qoder');
 	const [activeScenarioId, setActiveScenarioId] = React.useState<ScenarioId>('deploy');
 	const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
+	const [copyErrorKey, setCopyErrorKey] = React.useState<string | null>(null);
 	const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
 	React.useEffect(() => () => clearTimeout(timeoutRef.current), []);
@@ -229,12 +216,18 @@ export function SkillsClientDemo() {
 
 	const handleCopy = async (key: string, text: string) => {
 		clearTimeout(timeoutRef.current);
+		setCopyErrorKey(null);
 		try {
 			await copyTextToClipboard(text);
 			setCopiedKey(key);
-			timeoutRef.current = setTimeout(() => setCopiedKey(null), 2000);
+			timeoutRef.current = setTimeout(() => {
+				setCopiedKey(null);
+				setCopyErrorKey(null);
+			}, 2000);
 		} catch {
 			setCopiedKey(null);
+			setCopyErrorKey(key);
+			timeoutRef.current = setTimeout(() => setCopyErrorKey(null), 2400);
 		}
 	};
 
@@ -244,8 +237,7 @@ export function SkillsClientDemo() {
 			className='mx-auto max-w-[1100px]'
 		>
 			<div className='mb-5 flex justify-center'>
-				<div
-					role='tablist'
+				<fieldset
 					aria-label='切换 Agent 示例'
 					className='inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-zinc-200/90 bg-zinc-50 p-1 shadow-[0_1px_2px_rgba(0,0,0,0.03)]'
 				>
@@ -253,9 +245,11 @@ export function SkillsClientDemo() {
 						<button
 							key={item.id}
 							type='button'
-							role='tab'
-							aria-selected={activeAgentId === item.id}
-							onClick={() => setActiveAgentId(item.id)}
+							aria-pressed={activeAgentId === item.id}
+							onClick={() => {
+								setActiveAgentId(item.id);
+								setActiveScenarioId(item.defaultScenario);
+							}}
 							className={cn(
 								'inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all',
 								activeAgentId === item.id
@@ -267,13 +261,12 @@ export function SkillsClientDemo() {
 							<span>{item.name}</span>
 						</button>
 					))}
-				</div>
+				</fieldset>
 			</div>
 
 			<div className='rounded-3xl border border-zinc-200/80 bg-[#f6f6f7] p-3 shadow-[0_18px_50px_rgba(0,0,0,0.05)] sm:p-5'>
 				<div className='grid gap-4 lg:grid-cols-[290px_minmax(0,1fr)]'>
-					<div
-						role='tablist'
+					<fieldset
 						aria-label='切换使用场景'
 						className='flex flex-col gap-2'
 					>
@@ -283,8 +276,7 @@ export function SkillsClientDemo() {
 								<button
 									key={scenario.id}
 									type='button'
-									role='tab'
-									aria-selected={isSelected}
+									aria-pressed={isSelected}
 									onClick={() => setActiveScenarioId(scenario.id)}
 									className={cn(
 										'flex cursor-pointer items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-all',
@@ -314,7 +306,7 @@ export function SkillsClientDemo() {
 								</button>
 							);
 						})}
-					</div>
+					</fieldset>
 
 					<div className='flex flex-col overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-xs lg:min-h-[468px]'>
 						<div className='flex items-center justify-between border-b border-zinc-200/80 bg-zinc-50/80 px-5 py-3.5'>
@@ -340,6 +332,7 @@ export function SkillsClientDemo() {
 								{activeScenario.prompts.map((item) => {
 									const itemKey = `${activeScenario.id}-${item.label}`;
 									const isCopied = copiedKey === itemKey;
+									const isError = copyErrorKey === itemKey;
 									return (
 										<button
 											key={itemKey}
@@ -366,7 +359,13 @@ export function SkillsClientDemo() {
 															aria-hidden
 														/>
 													)}
-													<span aria-live='polite'>{isCopied ? '已复制' : '复制提示词'}</span>
+													<span aria-live='polite'>
+														{isError
+															? '复制失败，请手动选择'
+															: isCopied
+																? '已复制'
+																: '复制提示词'}
+													</span>
 												</span>
 											</div>
 											<p className='text-sm leading-relaxed text-zinc-700'>{item.text}</p>
@@ -390,6 +389,7 @@ export function SkillsClientDemo() {
 export function AgentScenarioPromptsCard({ agentName }: { agentName: string }) {
 	const [activeScenarioId, setActiveScenarioId] = React.useState<ScenarioId>('deploy');
 	const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
+	const [copyErrorKey, setCopyErrorKey] = React.useState<string | null>(null);
 	const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
 	React.useEffect(() => () => clearTimeout(timeoutRef.current), []);
@@ -398,12 +398,18 @@ export function AgentScenarioPromptsCard({ agentName }: { agentName: string }) {
 
 	const handleCopy = async (key: string, text: string) => {
 		clearTimeout(timeoutRef.current);
+		setCopyErrorKey(null);
 		try {
 			await copyTextToClipboard(text);
 			setCopiedKey(key);
-			timeoutRef.current = setTimeout(() => setCopiedKey(null), 2000);
+			timeoutRef.current = setTimeout(() => {
+				setCopiedKey(null);
+				setCopyErrorKey(null);
+			}, 2000);
 		} catch {
 			setCopiedKey(null);
+			setCopyErrorKey(key);
+			timeoutRef.current = setTimeout(() => setCopyErrorKey(null), 2400);
 		}
 	};
 
@@ -414,8 +420,7 @@ export function AgentScenarioPromptsCard({ agentName }: { agentName: string }) {
 				<span className='text-xs text-zinc-500'>点击任意提示词即可复制</span>
 			</div>
 			<div className='border-b border-hairline bg-zinc-50/50 px-4 py-2.5'>
-				<div
-					role='tablist'
+				<fieldset
 					aria-label={`${agentName} 场景提示词`}
 					className='flex flex-wrap gap-1.5'
 				>
@@ -425,8 +430,7 @@ export function AgentScenarioPromptsCard({ agentName }: { agentName: string }) {
 							<button
 								key={scenario.id}
 								type='button'
-								role='tab'
-								aria-selected={isSelected}
+								aria-pressed={isSelected}
 								onClick={() => setActiveScenarioId(scenario.id)}
 								className={cn(
 									'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
@@ -444,13 +448,14 @@ export function AgentScenarioPromptsCard({ agentName }: { agentName: string }) {
 							</button>
 						);
 					})}
-				</div>
+				</fieldset>
 			</div>
 			<div className='flex min-h-[410px] flex-col justify-between gap-3 p-5'>
 				<div className='space-y-3'>
 					{activeScenario.prompts.map((item) => {
 						const itemKey = `${activeScenario.id}-${item.label}`;
 						const isCopied = copiedKey === itemKey;
+						const isError = copyErrorKey === itemKey;
 						return (
 							<button
 								key={itemKey}
@@ -475,7 +480,9 @@ export function AgentScenarioPromptsCard({ agentName }: { agentName: string }) {
 												aria-hidden
 											/>
 										)}
-										<span aria-live='polite'>{isCopied ? '已复制' : '复制提示词'}</span>
+										<span aria-live='polite'>
+											{isError ? '复制失败，请手动选择' : isCopied ? '已复制' : '复制提示词'}
+										</span>
 									</span>
 								</div>
 								<p className='text-sm leading-relaxed text-zinc-700'>{item.text}</p>

@@ -22,11 +22,6 @@ export type SkillsAgentPromptExample = {
 	outcome: string;
 };
 
-export type SkillsAgentWorkflowStep = {
-	command: string;
-	output: string;
-};
-
 export type SkillsAgentFaq = {
 	question: string;
 	answer: string;
@@ -35,12 +30,10 @@ export type SkillsAgentFaq = {
 export type SkillsAgentEntry = {
 	slug: string;
 	name: string;
-	mark: string;
 	iconKey: SkillsAgentIconKey;
 	color: string;
 	shortDescription: string;
 	category: string;
-	integrationMode: 'auto' | 'generic-skills';
 	integrationBadge: string;
 	lastModified: string;
 	seo: {
@@ -62,13 +55,6 @@ export type SkillsAgentEntry = {
 		}>;
 		verifyTip: string;
 	};
-	workflow: {
-		request: string;
-		steps: ReadonlyArray<SkillsAgentWorkflowStep>;
-		resultLabel: string;
-		result: string;
-		resultDetail: string;
-	};
 	prompts: ReadonlyArray<SkillsAgentPromptExample>;
 	faqs: ReadonlyArray<SkillsAgentFaq>;
 };
@@ -88,12 +74,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'qoder',
 		name: 'Qoder',
-		mark: 'QD',
 		iconKey: 'qoder',
 		color: '#16a085',
 		shortDescription: '智能编码平台',
 		category: '智能编码平台',
-		integrationMode: 'auto',
 		integrationBadge: 'Sealos 客户端自动识别配置',
 		lastModified: '2026-12-15T00:00:00Z',
 		seo: {
@@ -138,20 +122,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			],
 			verifyTip: '在 Qoder 中让它检查当前项目的 Sealos 部署准备情况，即可确认已正确识别 Skill',
 		},
-		workflow: {
-			request: '把当前应用部署到 Sealos，并给它创建一个私有对象存储桶',
-			steps: [
-				{ command: 'sealos-cli project inspect --json', output: 'Web application · build config detected' },
-				{ command: 'sealos-cli skills guide first-deploy', output: 'Storage & runtime preflight passed' },
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'App & private bucket deployed · credentials injected',
-				},
-			],
-			resultLabel: '应用与存储已就绪',
-			result: 'https://my-app.sealos.run',
-			resultDetail: '公网地址、私有对象存储桶与运行状态已全部验证通过',
-		},
 		prompts: [
 			{
 				title: '完成编码后直接上线',
@@ -187,12 +157,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'trae',
 		name: 'Trae',
-		mark: 'TR',
 		iconKey: 'trae',
 		color: '#00c48c',
 		shortDescription: '字节跳动 AI 原生 IDE',
 		category: 'AI 原生 IDE',
-		integrationMode: 'auto',
 		integrationBadge: 'Sealos 客户端自动识别配置',
 		lastModified: '2026-12-15T00:00:00Z',
 		seo: {
@@ -233,20 +201,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			],
 			verifyTip: '在 Trae 对话中输入「检查这个项目部署到 Sealos 的配置」，即可确认 Skill 已正确加载',
 		},
-		workflow: {
-			request: '把这个前后端项目部署到 Sealos，给我线上预览地址并检查服务健康',
-			steps: [
-				{ command: 'sealos-cli project inspect --json', output: 'Monorepo · web & api services detected' },
-				{ command: 'sealos-cli skills guide first-deploy', output: 'Build & port exposure preflight ready' },
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'Rollout complete · HTTPS endpoint active',
-				},
-			],
-			resultLabel: '线上服务已就绪',
-			result: 'https://my-app.sealos.run',
-			resultDetail: '公网地址与实时运行状态已直接返回 Trae 会话',
-		},
 		prompts: [
 			{
 				title: '编辑器内直接部署上线',
@@ -282,12 +236,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'workbuddy',
 		name: 'WorkBuddy',
-		mark: 'WB',
 		iconKey: 'workbuddy',
 		color: '#171717',
 		shortDescription: '腾讯职场与协作 AI Agent',
 		category: '办公与协作 AI Agent',
-		integrationMode: 'auto',
 		integrationBadge: 'Sealos 客户端自动识别配置',
 		lastModified: '2026-12-15T00:00:00Z',
 		seo: {
@@ -328,23 +280,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			],
 			verifyTip: '在 WorkBuddy 中直接说「帮我把这个页面部署到 Sealos 并给我分享链接」即可验证生效',
 		},
-		workflow: {
-			request: '把刚才生成的团队周报工具部署到 Sealos，给我一个可以直接发群里的公网地址',
-			steps: [
-				{ command: 'sealos-cli project inspect --json', output: 'Web app · static & API routes detected' },
-				{
-					command: 'sealos-cli skills guide first-deploy',
-					output: 'Workspace ready · HTTPS endpoint prepared',
-				},
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'Rollout complete · HTTPS link live',
-				},
-			],
-			resultLabel: '线上链接已生成',
-			result: 'https://my-app.sealos.run',
-			resultDetail: '自动配好 HTTPS 公网访问地址，可直接分享给同事使用',
-		},
 		prompts: [
 			{
 				title: '把生成的工具发布成公网链接',
@@ -380,12 +315,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'codebuddy',
 		name: 'CodeBuddy',
-		mark: 'CB',
 		iconKey: 'codebuddy',
 		color: '#10b981',
 		shortDescription: '腾讯云 AI 编程 IDE 与 CLI',
 		category: 'AI 编程 IDE 与 CLI',
-		integrationMode: 'auto',
 		integrationBadge: 'Sealos 客户端自动识别配置',
 		lastModified: '2026-12-16T00:00:00Z',
 		seo: {
@@ -426,23 +359,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			],
 			verifyTip: '在 CodeBuddy 对话中询问当前项目是否具备 Sealos 部署条件，即可确认已正确识别 Skill',
 		},
-		workflow: {
-			request: '把当前后端服务部署到 Sealos，顺便配一个 Redis 缓存并给我公网地址',
-			steps: [
-				{
-					command: 'sealos-cli project inspect --json',
-					output: 'Go API service · port 8080 · Dockerfile ready',
-				},
-				{ command: 'sealos-cli skills guide first-deploy', output: 'Workspace preflight & cache plan ready' },
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'API & Redis deployed · health check passed',
-				},
-			],
-			resultLabel: '服务与缓存已上线',
-			result: 'https://api-service.sealos.run',
-			resultDetail: '公网地址、托管 Redis 连接与健康检查状态已返回当前会话',
-		},
 		prompts: [
 			{
 				title: '代码直接上线',
@@ -478,12 +394,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'qwen-code',
 		name: 'Qwen Code',
-		mark: 'QW',
 		iconKey: 'qwen',
 		color: '#615ced',
 		shortDescription: '通义千问编码 Agent',
 		category: '终端编码 Agent',
-		integrationMode: 'auto',
 		integrationBadge: 'Sealos 客户端自动识别配置',
 		lastModified: '2026-12-15T00:00:00Z',
 		seo: {
@@ -523,23 +437,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			],
 			verifyTip: '在 Qwen Code 中输入「检测这个项目并告诉我如何部署到 Sealos」，即可确认 Skill 已生效',
 		},
-		workflow: {
-			request: '把这个项目部署到 Sealos，给我访问地址并确认接口正常',
-			steps: [
-				{
-					command: 'sealos-cli project inspect --json',
-					output: 'Python FastAPI · port 8000 · dependencies detected',
-				},
-				{ command: 'sealos-cli skills guide first-deploy', output: 'Runtime & workspace preflight passed' },
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'Rollout complete · health check passed',
-				},
-			],
-			resultLabel: '部署完成',
-			result: 'https://my-app.sealos.run',
-			resultDetail: '公网地址与实时健康状态已直接返回 Qwen Code 终端',
-		},
 		prompts: [
 			{
 				title: '中文一句部署上线',
@@ -575,12 +472,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'zcode',
 		name: 'ZCode',
-		mark: 'ZC',
 		iconKey: 'zcode',
 		color: '#171717',
 		shortDescription: '智谱 AI 编程工作台 · 通用 Skills 接入',
 		category: '国产 AI 编程工作台',
-		integrationMode: 'generic-skills',
 		integrationBadge: '通过通用 Skills 目录接入',
 		lastModified: '2026-12-16T00:00:00Z',
 		seo: {
@@ -621,26 +516,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			],
 			verifyTip: '在 ZCode 对话中让它检查当前项目的 Sealos 部署准备情况，即可确认已正确加载 Skill',
 		},
-		workflow: {
-			request: '把这个前后端项目部署到 Sealos，并把 CPU 和内存调到 2C 4G',
-			steps: [
-				{
-					command: 'sealos-cli project inspect --json',
-					output: 'Fullstack app · port 3000 · build config ready',
-				},
-				{
-					command: 'sealos-cli skills guide first-deploy',
-					output: 'Resource quota & workspace preflight passed',
-				},
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'Rollout complete · 2 vCPU / 4 GiB healthy',
-				},
-			],
-			resultLabel: '部署与升配已完成',
-			result: 'https://my-app.sealos.run',
-			resultDetail: '应用已按 2C 4G 规格上线，公网地址与健康状态已返回会话',
-		},
 		prompts: [
 			{
 				title: '全栈项目一键上线',
@@ -676,12 +551,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'kimi-code',
 		name: 'Kimi Code',
-		mark: 'KM',
 		iconKey: 'kimi',
 		color: '#171717',
 		shortDescription: 'Kimi 终端编程助手 · 通用 Skills 接入',
 		category: '国产终端编程 Agent',
-		integrationMode: 'generic-skills',
 		integrationBadge: '通过通用 Skills 目录接入',
 		lastModified: '2026-12-16T00:00:00Z',
 		seo: {
@@ -722,26 +595,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			],
 			verifyTip: '在 Kimi Code 会话中让它列出当前可用 Skills 并检查项目的 Sealos 部署条件即可确认连通',
 		},
-		workflow: {
-			request: '把这个 Python 接口服务部署到 Sealos，并查看启动日志确认健康检查通过',
-			steps: [
-				{
-					command: 'sealos-cli project inspect --json',
-					output: 'FastAPI service · port 8000 · requirements detected',
-				},
-				{
-					command: 'sealos-cli skills guide first-deploy',
-					output: 'Workspace preflight & runtime checks passed',
-				},
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'Service healthy · https://api-py.sealos.run',
-				},
-			],
-			resultLabel: '部署与日志核验完成',
-			result: 'https://api-py.sealos.run',
-			resultDetail: '服务已通过健康检查，启动日志与公网地址已回传终端会话',
-		},
 		prompts: [
 			{
 				title: '终端一键部署上线',
@@ -777,12 +630,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'codex',
 		name: 'Codex',
-		mark: 'CX',
 		iconKey: 'codex',
 		color: '#10a37f',
 		shortDescription: 'Codex CLI 与 Codex App',
 		category: '终端与桌面编码 Agent',
-		integrationMode: 'auto',
 		integrationBadge: 'Sealos 客户端自动识别配置',
 		lastModified: '2026-12-15T00:00:00Z',
 		seo: {
@@ -824,23 +675,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			],
 			verifyTip: '可在 Codex 中直接询问「你现在可以使用 Sealos Skill 吗」，或让它执行一次项目检测来确认生效',
 		},
-		workflow: {
-			request: '把这个 Next.js 项目部署到 Sealos，顺便配好健康检查并给我公网地址',
-			steps: [
-				{ command: 'sealos-cli project inspect --json', output: 'Next.js · port 3000 · dependencies detected' },
-				{
-					command: 'sealos-cli skills guide first-deploy',
-					output: 'Runtime, image and workspace preflight ready',
-				},
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'Rollout complete · health check passed',
-				},
-			],
-			resultLabel: '部署完成',
-			result: 'https://my-app.sealos.run',
-			resultDetail: '公网访问地址、工作负载状态与运行信息已直接返回到 Codex 会话',
-		},
 		prompts: [
 			{
 				title: '本地项目首次上线',
@@ -876,12 +710,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'claude-code',
 		name: 'Claude Code',
-		mark: 'CC',
 		iconKey: 'claude',
 		color: '#d77655',
 		shortDescription: '终端里的编码 Agent',
 		category: '终端编码 Agent',
-		integrationMode: 'auto',
 		integrationBadge: 'Sealos 客户端自动识别配置',
 		lastModified: '2026-12-15T00:00:00Z',
 		seo: {
@@ -923,20 +755,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			],
 			verifyTip: '启动新会话后，让 Claude Code 检测当前项目是否具备 Sealos 部署条件即可确认 Skill 已加载',
 		},
-		workflow: {
-			request: '给这个后端服务加一个 PostgreSQL 和 Redis，部署到 Sealos 并验证接口健康',
-			steps: [
-				{ command: 'sealos-cli skills guide database', output: 'PostgreSQL · Redis · workspace quota checked' },
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'Database and application deployed · env injected',
-				},
-				{ command: 'sealos-cli app status my-app --json', output: 'Running · readiness probe healthy' },
-			],
-			resultLabel: '依赖与服务已就绪',
-			result: 'PostgreSQL · Redis · Running',
-			resultDetail: '连接信息已自动注入应用配置，健康检查通过',
-		},
 		prompts: [
 			{
 				title: '全栈项目一键部署',
@@ -972,12 +790,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'cursor',
 		name: 'Cursor',
-		mark: 'CU',
 		iconKey: 'cursor',
 		color: '#171717',
 		shortDescription: 'AI 代码编辑器',
 		category: 'AI 代码编辑器',
-		integrationMode: 'auto',
 		integrationBadge: 'Sealos 客户端自动识别配置',
 		lastModified: '2026-12-15T00:00:00Z',
 		seo: {
@@ -1019,26 +835,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			verifyTip:
 				'在 Cursor Agent 中输入「帮我检查这个项目部署到 Sealos 需要哪些配置」，即可确认已识别 Sealos Skill',
 		},
-		workflow: {
-			request: '把这个前端加 API 项目部署到 Sealos，并返回可预览的线上地址',
-			steps: [
-				{
-					command: 'sealos-cli project inspect --json',
-					output: 'Full-stack workspace · build & start commands ready',
-				},
-				{
-					command: 'sealos-cli skills guide first-deploy',
-					output: 'Workspace quota & port exposure validated',
-				},
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'Rollout complete · HTTPS endpoint active',
-				},
-			],
-			resultLabel: '线上预览已就绪',
-			result: 'https://my-app.sealos.run',
-			resultDetail: '无需切出 Cursor，部署地址与运行状态已同步返回',
-		},
 		prompts: [
 			{
 				title: '编辑器内一键上线',
@@ -1074,12 +870,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'antigravity',
 		name: 'Antigravity',
-		mark: 'AG',
 		iconKey: 'antigravity',
 		color: '#4285f4',
 		shortDescription: 'Google 反重力 Agent IDE',
 		category: 'Agent 原生 IDE',
-		integrationMode: 'auto',
 		integrationBadge: 'Sealos 客户端自动识别配置',
 		lastModified: '2026-12-15T00:00:00Z',
 		seo: {
@@ -1132,23 +926,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			verifyTip:
 				'在 Antigravity 中输入「检测当前项目的 Sealos 部署条件」，看到它调用 sealos-cli project inspect 即已生效',
 		},
-		workflow: {
-			request: '把这个应用部署到 Sealos，顺便配好 PostgreSQL 并给我可访问的公网地址',
-			steps: [
-				{
-					command: 'sealos-cli project inspect --json',
-					output: 'Full-stack app · port 3000 · dependencies ready',
-				},
-				{ command: 'sealos-cli skills guide first-deploy', output: 'Preflight & workspace quota verified' },
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'Rollout complete · health check passed',
-				},
-			],
-			resultLabel: '部署完成',
-			result: 'https://my-app.sealos.run',
-			resultDetail: '公网地址、数据库状态与健康检查结果已返回 Antigravity 会话',
-		},
 		prompts: [
 			{
 				title: '一键部署当前项目',
@@ -1184,12 +961,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'opencode',
 		name: 'OpenCode',
-		mark: 'OP',
 		iconKey: 'opencode',
 		color: '#211e1e',
 		shortDescription: '开源终端编码 Agent',
 		category: '开源终端 Agent',
-		integrationMode: 'auto',
 		integrationBadge: 'Sealos 客户端自动识别配置',
 		lastModified: '2026-12-15T00:00:00Z',
 		seo: {
@@ -1234,26 +1009,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			],
 			verifyTip: '在 OpenCode 中让它运行项目部署预检，看到调用 sealos-cli 即表示接入成功',
 		},
-		workflow: {
-			request: '把这个 Go 服务部署到 Sealos，配上健康检查并把公网地址发给我',
-			steps: [
-				{
-					command: 'sealos-cli project inspect --json',
-					output: 'Go service · port 8080 · Dockerfile detected',
-				},
-				{
-					command: 'sealos-cli skills guide first-deploy',
-					output: 'Preflight checks & workspace limits passed',
-				},
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'Rollout complete · health check passed',
-				},
-			],
-			resultLabel: '部署完成',
-			result: 'https://my-app.sealos.run',
-			resultDetail: '公网地址与实时工作负载状态已返回 OpenCode 终端',
-		},
 		prompts: [
 			{
 				title: '终端直接部署项目',
@@ -1289,12 +1044,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'windsurf',
 		name: 'Windsurf',
-		mark: 'WI',
 		iconKey: 'windsurf',
 		color: '#0fb8a0',
 		shortDescription: 'Agentic IDE',
 		category: 'Agentic IDE',
-		integrationMode: 'auto',
 		integrationBadge: 'Sealos 客户端自动识别配置',
 		lastModified: '2026-12-15T00:00:00Z',
 		seo: {
@@ -1334,20 +1087,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			],
 			verifyTip: '在 Windsurf 中发起一次项目检查，看到它调用 sealos-cli project inspect 即表示接入成功',
 		},
-		workflow: {
-			request: '帮我把当前项目部署到 Sealos，并挂一个 MySQL 数据库',
-			steps: [
-				{ command: 'sealos-cli skills guide database', output: 'MySQL · workspace quota checked' },
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'MySQL & application deployed · rollout healthy',
-				},
-				{ command: 'sealos-cli app status my-app --json', output: 'Running · database connection verified' },
-			],
-			resultLabel: '应用与数据库已上线',
-			result: 'MySQL · Running',
-			resultDetail: '数据库已就绪并注入应用环境，公网访问验证通过',
-		},
 		prompts: [
 			{
 				title: '代码仓库直接上线',
@@ -1383,12 +1122,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'gemini-cli',
 		name: 'Gemini CLI',
-		mark: 'GE',
 		iconKey: 'gemini',
 		color: '#4285f4',
 		shortDescription: 'Google 终端 Agent',
 		category: '终端编码 Agent',
-		integrationMode: 'auto',
 		integrationBadge: 'Sealos 客户端自动识别配置',
 		lastModified: '2026-12-15T00:00:00Z',
 		seo: {
@@ -1429,26 +1166,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 			],
 			verifyTip: '在 Gemini CLI 中让它检查当前项目的 Sealos 部署配置，即可确认 Skill 与 CLI 均已连通',
 		},
-		workflow: {
-			request: '服务为什么一直在重启？帮我查 Sealos 日志定位原因并修复',
-			steps: [
-				{
-					command: 'sealos-cli app status my-app --json',
-					output: 'CrashLoopBackOff · restart count increased',
-				},
-				{
-					command: 'sealos-cli app logs my-app --json',
-					output: 'Configuration error found in latest container',
-				},
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'Configuration updated · rollout healthy',
-				},
-			],
-			resultLabel: '服务已恢复',
-			result: 'Running · 健康检查通过',
-			resultDetail: '从状态查询、容器日志分析到重新上线均在终端内闭环完成',
-		},
 		prompts: [
 			{
 				title: '终端一句上线',
@@ -1484,12 +1201,10 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 	{
 		slug: 'openclaw',
 		name: 'OpenClaw',
-		mark: 'OC',
 		iconKey: 'openclaw',
 		color: '#e34b4b',
 		shortDescription: '通过通用 Skills 目录接入',
 		category: '开源自主 Agent',
-		integrationMode: 'generic-skills',
 		integrationBadge: '通过通用 Skills 目录接入',
 		lastModified: '2026-12-15T00:00:00Z',
 		seo: {
@@ -1530,23 +1245,6 @@ export const SKILLS_AGENT_ENTRIES: ReadonlyArray<SkillsAgentEntry> = [
 				},
 			],
 			verifyTip: '可在 OpenClaw 会话中让它列出当前已加载的 Skills 并运行 sealos-cli project inspect 验证连通',
-		},
-		workflow: {
-			request: '把这个项目部署到 Sealos，顺便帮我检查健康状态并返回访问地址',
-			steps: [
-				{ command: 'sealos-cli project inspect --json', output: 'Web service · port 3000 · runtime detected' },
-				{
-					command: 'sealos-cli skills guide first-deploy',
-					output: 'Workspace preflight & safety guardrails ready',
-				},
-				{
-					command: "sealos-cli app deploy --input '<json>' --json",
-					output: 'Rollout complete · health check passed',
-				},
-			],
-			resultLabel: '部署完成',
-			result: 'https://my-app.sealos.run',
-			resultDetail: 'OpenClaw 通过 sealos-cli 完成部署并返回实时验证结果',
 		},
 		prompts: [
 			{

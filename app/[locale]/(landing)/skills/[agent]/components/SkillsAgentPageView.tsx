@@ -82,7 +82,7 @@ export function SkillsAgentPageView({
 							data-track='cta_click'
 							data-track-label={`skills_${entry.slug}_download`}
 						>
-							下载 Sealos 客户端
+							下载 Sealos
 							<Icon
 								src={ArrowUpRightIcon}
 								className='size-4'
@@ -325,7 +325,7 @@ export function SkillsAgentPageView({
 								data-track='cta_click'
 								data-track-label={`skills_${entry.slug}_bottom_download`}
 							>
-								免费下载 Sealos 客户端
+								下载 Sealos
 								<Icon
 									src={ArrowUpRightIcon}
 									className='size-4'

@@ -113,7 +113,7 @@ export function buildLlmsTxt(options?: LlmsTxtOptions): string {
 		`- [Sealos 国内官网](${SITE_URL}): macOS / Windows 客户端与网页端，内置云端部署 Agent，首次下载登录并完成实名赠 ¥10 余额，邀请好友双方各得 ¥5。`,
 		`- [下载 Sealos 官方安装包](${SITE_URL}/downloads): macOS（Apple 芯片 / Intel）与 Windows（64 位）最新正式版直链与 SHA-512 校验，首次下载登录并完成实名赠 ¥10 余额。`,
 		`- [Sealos 更新日志](${SITE_URL}/changelog): Sealos 全部正式版本的历史更新记录，覆盖智能体能力、应用模板、托管数据库、AI 网关与计费体验演进。`,
-		`- [Sealos Skills](${SITE_URL}/skills): 安装并打开 Sealos 客户端，为兼容 Skills 的第三方 Agent 配好 Sealos Skill 与 sealos-cli，用自然语言部署和运维应用，无需配置 MCP`,
+		`- [Sealos Skills](${SITE_URL}/skills): 安装并打开 Sealos 客户端，为兼容 Skills 的第三方 Agent 配好 Sealos Skill 与 sealos-cli，用自然语言部署和运维应用，无需配置 MCP。`,
 		`- [Sealos 产品总览](${SITE_URL}/products): 极低运维门槛的应用上线平台，覆盖应用商店、托管数据库、DevBox 云开发、对象存储与 AI Proxy，按量付费、免配置、免运维。`,
 		`- [按量付费计费与估算器](${SITE_URL}/pricing/payg): 支持北京（bja）、广东（gzg）、杭州（hzh）等可用区，按小时按量计费，扣减跨 Region 共享 Balance，暂停不计费。`,
 		`- [应用商店（App Store）](${SITE_URL}/products/app-store): ${appStoreCountText}，含 AstrBot（v4.29.4）、DeepSeek Harness、OpenClaw 等一键持久化部署模板。`,

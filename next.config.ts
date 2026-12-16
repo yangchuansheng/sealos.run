@@ -69,12 +69,6 @@ const config: NextConfig = {
 		globalNotFound: true,
 		memoryBasedWorkersCount: true,
 		turbopackMemoryLimit: 1024 * 1024 * 1024,
-		...(process.env.NODE_ENV === 'production'
-			? {
-					turbopackSourceMaps: false,
-					turbopackInputSourceMaps: false,
-				}
-			: {}),
 	},
 	async headers() {
 		return [

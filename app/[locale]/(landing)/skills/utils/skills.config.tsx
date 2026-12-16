@@ -18,71 +18,7 @@ export const SKILLS_META = {
 		'安装并打开 Sealos 客户端，即可为兼容 Skills 的第三方 Agent 配好 Sealos Skill 与 sealos-cli，无需配置 MCP，用自然语言完成应用部署、数据库创建、日志查询与持续运维',
 } as const;
 
-export const SKILLS_HERO_STATS = [
-	{ value: '默认开启', label: '安装后自动配置' },
-	{ value: '24 个', label: '常见 Agent 工具入口' },
-	{ value: '0 个', label: '需要手动配置的 MCP' },
-	{ value: '1 条', label: '统一的 CLI 操作通道' },
-] as const;
-
 export const SKILLS_AGENTS = SKILLS_AGENT_ENTRIES;
-
-export const SKILLS_WORKFLOWS = [
-	{
-		id: 'deploy',
-		label: '部署项目',
-		prompt: '把这个项目部署到 Sealos，并给我访问地址',
-		requestLabel: '你的 Agent',
-		request: '把这个项目部署到 Sealos，并给我访问地址',
-		steps: [
-			{ command: 'sealos-cli project inspect --json', output: 'Next.js · port 3000 · dependencies detected' },
-			{ command: 'sealos-cli skills guide first-deploy', output: 'Runtime, image and workspace preflight ready' },
-			{
-				command: "sealos-cli app deploy --input '<json>' --json",
-				output: 'Rollout complete · health check passed',
-			},
-		],
-		resultLabel: '部署完成',
-		result: 'https://my-app.sealos.run',
-		resultDetail: '公网地址、工作负载状态与运行信息已返回给你的 Agent',
-	},
-	{
-		id: 'database',
-		label: '添加数据库',
-		prompt: '给这个应用加一个 PostgreSQL 数据库，并配置好连接',
-		requestLabel: '你的 Agent',
-		request: '给这个应用加一个 PostgreSQL 数据库，并配置好连接',
-		steps: [
-			{ command: 'sealos-cli skills guide database', output: 'PostgreSQL · workspace quota checked' },
-			{
-				command: "sealos-cli app deploy --input '<json>' --json",
-				output: 'PostgreSQL deployed · connection verified',
-			},
-			{ command: 'sealos-cli app status my-app --json', output: 'Application connected · health check passed' },
-		],
-		resultLabel: '依赖已就绪',
-		result: 'PostgreSQL · 已连接',
-		resultDetail: '连接信息自动注入应用配置，无需在对话中反复传播',
-	},
-	{
-		id: 'diagnose',
-		label: '排查故障',
-		prompt: '服务为什么一直在重启？帮我查日志并修复',
-		requestLabel: '你的 Agent',
-		request: '服务为什么一直在重启？帮我查日志并修复',
-		steps: [
-			{ command: 'sealos-cli app status my-app --json', output: 'CrashLoopBackOff · restart count increased' },
-			{ command: 'sealos-cli app logs my-app --json', output: 'Configuration error found in latest container' },
-			{
-				command: "sealos-cli app deploy --input '<json>' --json",
-				output: 'Configuration updated · rollout healthy',
-			},
-		],
-		resultLabel: '服务已恢复',
-		result: 'Running · 健康检查通过',
-		resultDetail: '从现象、日志到变更与验证，都由同一个 Agent 完成',
-	},
-] as const;
 
 export const SKILLS_CAPABILITIES = [
 	{
