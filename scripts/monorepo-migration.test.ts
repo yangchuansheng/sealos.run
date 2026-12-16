@@ -204,7 +204,7 @@ test('build.yml is removed from this repository because production images build 
 	);
 });
 
-test('sync-templates.yml and sync-github-metadata.yml run on schedule + workflow_dispatch, check out v1, format content/config, deduplicate open PRs, and target --base v1', async () => {
+test('sync-templates.yml and sync-github-metadata.yml run on schedule + workflow_dispatch, check out v1, format content/config, validate changes, and push directly to v1', async () => {
 	const expected = [
 		{ file: '.github/workflows/sync-templates.yml', command: 'pnpm sync:templates', cron: '0 2 * * *' },
 		{
@@ -235,12 +235,19 @@ test('sync-templates.yml and sync-github-metadata.yml run on schedule + workflow
 		assert.ok(
 			steps.some(
 				(step) =>
-					step.run?.includes('gh pr list --base v1 --head "$BRANCH_NAME" --state open') &&
-					step.run.includes('gh pr edit "$existing_pr"') &&
-					step.run.includes('gh pr create') &&
-					step.run.includes('--base v1'),
+					step.run?.includes('pnpm test:appstore') &&
+					step.run.includes('pnpm typecheck') &&
+					step.run.includes('pnpm lint:check') &&
+					step.run.includes('pnpm build'),
 			),
-			`${file} must reuse open PR or create one targeting --base v1`,
+			`${file} must validate generated changes before pushing to v1`,
+		);
+		assert.ok(
+			steps.some(
+				(step) =>
+					step.run?.includes('git pull --rebase origin v1') && step.run.includes('git push origin HEAD:v1'),
+			),
+			`${file} must rebase onto origin/v1 and push directly to v1`,
 		);
 	}
 });

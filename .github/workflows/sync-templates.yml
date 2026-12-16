@@ -15,11 +15,10 @@ concurrency:
 
 jobs:
   sync:
-    name: Sync templates and open PR
+    name: Sync templates and push to v1
     runs-on: namespace-profile-sealos-apps-amd64
     permissions:
       contents: write
-      pull-requests: write
 
     steps:
       - name: Checkout repository
@@ -49,56 +48,35 @@ jobs:
       - name: Format generated files
         run: pnpm exec biome format --write content config
 
-      - name: Decide whether to open a PR
+      - name: Decide whether to push changes
         id: changes
         run: pnpm exec tsx scripts/should-open-sync-templates-pr.ts
 
-      - name: Create or update pull request branch
+      - name: Commit synced templates
         if: steps.changes.outputs.should_open_pr == 'true'
-        id: branch
         env:
-          BRANCH_NAME: chore/sync-templates
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
-          git checkout -B "$BRANCH_NAME"
           git add content config
           git commit -m "chore: sync templates"
-          if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
-            git fetch origin "$BRANCH_NAME"
-            if git merge-base --is-ancestor HEAD~1 FETCH_HEAD && git diff --quiet FETCH_HEAD HEAD -- ':!config/templates.lock.json'; then
-              echo "pushed=false" >> "$GITHUB_OUTPUT"
-              echo "Remote branch $BRANCH_NAME already matches latest v1 and synced templates."
-              exit 0
-            fi
-          fi
-          git push --force --set-upstream origin "$BRANCH_NAME"
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Open or update pull request
+      - name: Validate generated changes
+        if: steps.changes.outputs.should_open_pr == 'true'
+        run: |
+          pnpm test:appstore
+          pnpm typecheck
+          pnpm lint:check
+          pnpm build
+
+      - name: Push synced templates to v1
         if: steps.changes.outputs.should_open_pr == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BRANCH_NAME: chore/sync-templates
-          MATCHED_APPSTORE_COUNT: ${{ steps.changes.outputs.matched_appstore_count }}
-          MATCHED_APPSTORE_FILES: ${{ steps.changes.outputs.matched_appstore_files }}
-          OTHER_CHANGED_COUNT: ${{ steps.changes.outputs.other_changed_count }}
-          OTHER_CHANGED_FILES: ${{ steps.changes.outputs.other_changed_files }}
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
-          pnpm exec tsx scripts/write-sync-templates-pr-body.ts pr-body.md
-          existing_pr=$(gh pr list --base v1 --head "$BRANCH_NAME" --state open --json number --jq '.[0].number // empty')
-          if [ -n "$existing_pr" ]; then
-            if [ "${{ steps.branch.outputs.pushed }}" = "true" ]; then
-              gh pr edit "$existing_pr" --body-file pr-body.md
-            else
-              echo "Open PR #$existing_pr is already up to date."
-            fi
-          else
-            gh pr create \
-              --title "chore: sync templates" \
-              --body-file pr-body.md \
-              --base v1 \
-              --head "$BRANCH_NAME"
-          fi
+          git restore --worktree -- .
+          git pull --rebase origin v1
+          git push origin HEAD:v1
