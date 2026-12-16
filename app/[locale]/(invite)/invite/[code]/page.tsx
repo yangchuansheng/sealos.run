@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import React from 'react';
 import { getTranslations } from '@/libs/i18n/server';
+import { InviteCookieSync } from './components/InviteCookieSync';
 import { DownloadSection } from './sections/DownloadSection';
 import { HeroSection } from './sections/HeroSection';
 import { RulesSection } from './sections/RulesSection';
@@ -34,10 +35,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function InvitePage({ params }: PageProps) {
 	const { code } = await params;
-	const preview = await resolveInvitePreview(code);
+	const cleanCode = code.trim();
+	const preview = await resolveInvitePreview(cleanCode);
+	const canPersistInvite =
+		isPlausibleInviteCode(cleanCode) &&
+		preview.status !== 'not_found' &&
+		preview.status !== 'disabled' &&
+		preview.status !== 'unavailable';
 
 	return (
 		<div className='flex w-full flex-col'>
+			{canPersistInvite && <InviteCookieSync code={cleanCode} />}
 			<HeroSection preview={preview} />
 			<DownloadSection />
 			{preview.status === 'valid' && <RulesSection />}

@@ -37,7 +37,11 @@ const SOURCE_KEY = 'sealos_acquisition_source_v1';
 const CONSENT_KEY = 'sealos_acquisition_consent_v1';
 const CONSENT_FIELDS = ['analytics_storage', 'ad_storage', 'ad_user_data', 'ad_personalization'] as const;
 export const ACQUISITION_COOKIE = 'sealos_acquisition_v1';
+export const INVITE_COOKIE = 'sealos_invite';
+const INVITE_CODE_PATTERN = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/;
+const INVITE_COOKIE_MAX_AGE = 30 * 24 * 60 * 60;
 const COOKIE_DOMAIN = 'sealos.run';
+const CN_COOKIE_DOMAIN = 'sealos.cn';
 const OFFICIAL_DOMAINS = ['sealos.run', 'www.sealos.run', 'sealos.cn', 'www.sealos.cn'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -638,6 +642,69 @@ export function encodeAcquisitionCookie(context: AcquisitionContext): string {
 export function acquisitionCookieHeader(value: string): string {
 	return `${ACQUISITION_COOKIE}=${value}; Domain=${COOKIE_DOMAIN}; Path=/; Secure; SameSite=Lax; Max-Age=${value ? 2592000 : 0}`;
 }
+export function sanitizeInviteCode(value: unknown): string | undefined {
+	if (typeof value !== 'string') return undefined;
+	const trimmed = value.trim();
+	return INVITE_CODE_PATTERN.test(trimmed) ? trimmed : undefined;
+}
+export function readInviteCookie(cookieHeader: string | null | undefined): string | undefined {
+	if (!cookieHeader) return undefined;
+	for (const part of cookieHeader.split(';')) {
+		const trimmed = part.trim();
+		if (!trimmed.startsWith(`${INVITE_COOKIE}=`)) continue;
+		const raw = trimmed.slice(INVITE_COOKIE.length + 1);
+		try {
+			const valid = sanitizeInviteCode(decodeURIComponent(raw));
+			if (valid) return valid;
+		} catch {
+			const valid = sanitizeInviteCode(raw);
+			if (valid) return valid;
+		}
+	}
+	return undefined;
+}
+export function inviteCookieHeader(
+	code: string,
+	options: { domain?: string; httpOnly?: boolean; secure?: boolean } = {},
+): string {
+	const parts = [`${INVITE_COOKIE}=${encodeURIComponent(code)}`];
+	if (options.domain) parts.push(`Domain=${options.domain}`);
+	parts.push('Path=/');
+	if (options.httpOnly) parts.push('HttpOnly');
+	if (options.secure) parts.push('Secure');
+	parts.push('SameSite=Lax', `Max-Age=${INVITE_COOKIE_MAX_AGE}`);
+	return parts.join('; ');
+}
+export function persistBrowserInviteCookie(
+	runtime: Pick<AcquisitionRuntime, 'href' | 'cookie' | 'writeCookie'>,
+	rawCode: string,
+): string | undefined {
+	const code = sanitizeInviteCode(rawCode);
+	if (!code) return undefined;
+	const existing = readInviteCookie(runtime.cookie);
+	if (existing) return existing;
+	let domain: string | undefined;
+	let secure = false;
+	try {
+		const url = new URL(runtime.href);
+		secure = url.protocol === 'https:';
+		if (secure && !url.port) {
+			if (url.hostname === COOKIE_DOMAIN || url.hostname === `www.${COOKIE_DOMAIN}`) {
+				domain = COOKIE_DOMAIN;
+			} else if (url.hostname === CN_COOKIE_DOMAIN || url.hostname === `www.${CN_COOKIE_DOMAIN}`) {
+				domain = CN_COOKIE_DOMAIN;
+			}
+		}
+	} catch {
+		return undefined;
+	}
+	try {
+		runtime.writeCookie(inviteCookieHeader(code, { domain, secure }));
+	} catch {
+		/* Cookie blocking cannot interrupt navigation. */
+	}
+	return code;
+}
 function writeSharedCookie(runtime: AcquisitionRuntime, context?: AcquisitionContext): void {
 	// A sealos.cn page cannot set a Domain=sealos.run cookie; the console contract stays on the legacy domain.
 	if (!officialDomain(runtime.href, [COOKIE_DOMAIN, `www.${COOKIE_DOMAIN}`])) return;
@@ -653,15 +720,22 @@ export const ACQUISITION_HANDOFF_URL = 'https://sealos.run/api/acquisition/hando
  * so the response can write the shared acquisition Cookie before redirecting.
  * Returns undefined when the click should keep the ordinary direct link.
  */
-export function buildAcquisitionHandoffUrl(context: AcquisitionContext, targetUrl: string): string | undefined {
+export function buildAcquisitionHandoffUrl(
+	context: AcquisitionContext,
+	targetUrl: string,
+	inviteCode?: string,
+): string | undefined {
 	if (!isAllowedHandoffTarget(targetUrl)) return undefined;
+	const safeInvite = sanitizeInviteCode(inviteCode);
 	const destination =
 		isOfficialConsoleUrl(targetUrl) && context.consent.analytics_storage === 'granted'
 			? decorateConsoleUrl(sanitizeConsoleAttribution(targetUrl), context.source, context.landing_path)
 			: targetUrl;
 	const params = new URLSearchParams();
+	let hasPayload = false;
 	if (context.visitor_id) {
 		params.set('vid', context.visitor_id);
+		hasPayload = true;
 		if (context.source) {
 			const source = label(context.source.source);
 			if (source) params.set('source', source);
@@ -672,7 +746,13 @@ export function buildAcquisitionHandoffUrl(context: AcquisitionContext, targetUr
 		}
 	} else if (context.consent.analytics_storage === 'denied') {
 		params.set('clear', '1');
-	} else {
+		hasPayload = true;
+	}
+	if (safeInvite) {
+		params.set('invite', safeInvite);
+		hasPayload = true;
+	}
+	if (!hasPayload) {
 		return undefined;
 	}
 	params.set('to', destination);
@@ -686,7 +766,8 @@ export function buildAcquisitionHandoffUrl(context: AcquisitionContext, targetUr
 export function resolveAcquisitionHandoff(
 	requestUrl: string,
 	host: string | null,
-): { status: 302; location: string; setCookie?: string } | { status: 400 } {
+	requestCookie?: string | null,
+): { status: 302; location: string; setCookie?: string; inviteSetCookie?: string } | { status: 400 } {
 	let url: URL;
 	try {
 		url = new URL(requestUrl);
@@ -696,8 +777,34 @@ export function resolveAcquisitionHandoff(
 	const to = url.searchParams.get('to') ?? '';
 	if (!isAllowedHandoffTarget(to)) return { status: 400 };
 	const location = isOfficialConsoleUrl(to) ? sanitizeConsoleAttribution(to) : new URL(to).toString();
-	if (host !== 'sealos.run') return { status: 302, location };
-	if (url.searchParams.get('clear') === '1') return { status: 302, location, setCookie: acquisitionCookieHeader('') };
+	const invite = sanitizeInviteCode(url.searchParams.get('invite'));
+	const hasExistingInvite = Boolean(readInviteCookie(requestCookie));
+	let inviteSetCookie: string | undefined;
+	if (invite && !hasExistingInvite) {
+		if (host === COOKIE_DOMAIN) {
+			inviteSetCookie = inviteCookieHeader(invite, {
+				domain: COOKIE_DOMAIN,
+				httpOnly: true,
+				secure: true,
+			});
+		} else if (host === CN_COOKIE_DOMAIN) {
+			inviteSetCookie = inviteCookieHeader(invite, {
+				domain: CN_COOKIE_DOMAIN,
+				secure: true,
+			});
+		}
+	}
+	if (host !== 'sealos.run') {
+		return inviteSetCookie ? { status: 302, location, inviteSetCookie } : { status: 302, location };
+	}
+	if (url.searchParams.get('clear') === '1') {
+		return {
+			status: 302,
+			location,
+			setCookie: acquisitionCookieHeader(''),
+			...(inviteSetCookie ? { inviteSetCookie } : {}),
+		};
+	}
 	const visitor = url.searchParams.get('vid');
 	if (visitor && UUID.test(visitor)) {
 		const context: AcquisitionContext = {
@@ -725,9 +832,10 @@ export function resolveAcquisitionHandoff(
 			status: 302,
 			location,
 			setCookie: acquisitionCookieHeader(encodeAcquisitionCookie(context)),
+			...(inviteSetCookie ? { inviteSetCookie } : {}),
 		};
 	}
-	return { status: 302, location };
+	return inviteSetCookie ? { status: 302, location, inviteSetCookie } : { status: 302, location };
 }
 function sameCoreSource(
 	a: Pick<AcquisitionSource, 'source' | 'medium' | 'campaign'> | undefined,

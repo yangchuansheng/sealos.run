@@ -3549,3 +3549,127 @@ test('PR-B behavioral: DownloadsPlatformCards renders mobile guide with zero .dm
 		);
 	}
 });
+
+test('invite cookie persists on sealos.cn and sealos.run with first-touch semantics', () => {
+	const cnWrites = [];
+	const cnRuntime = {
+		href: 'https://sealos.cn/invite/JNA5H59Y',
+		cookie: '',
+		writeCookie: (value) => cnWrites.push(value),
+	};
+	assert.equal(api.persistBrowserInviteCookie(cnRuntime, 'JNA5H59Y'), 'JNA5H59Y');
+	assert.equal(
+		cnWrites[0],
+		'sealos_invite=JNA5H59Y; Domain=sealos.cn; Path=/; Secure; SameSite=Lax; Max-Age=2592000',
+	);
+
+	const runWrites = [];
+	const runRuntime = {
+		href: 'https://sealos.run/invite/JNA5H59Y',
+		cookie: '',
+		writeCookie: (value) => runWrites.push(value),
+	};
+	assert.equal(api.persistBrowserInviteCookie(runRuntime, 'JNA5H59Y'), 'JNA5H59Y');
+	assert.equal(
+		runWrites[0],
+		'sealos_invite=JNA5H59Y; Domain=sealos.run; Path=/; Secure; SameSite=Lax; Max-Age=2592000',
+	);
+
+	// First-touch wins: existing valid sealos_invite cookie is never overwritten.
+	const overwriteWrites = [];
+	assert.equal(
+		api.persistBrowserInviteCookie(
+			{
+				href: 'https://sealos.cn/invite/ABCDEFGH',
+				cookie: 'foo=1; sealos_invite=JNA5H59Y',
+				writeCookie: (value) => overwriteWrites.push(value),
+			},
+			'ABCDEFGH',
+		),
+		'JNA5H59Y',
+	);
+	assert.equal(overwriteWrites.length, 0);
+
+	// Malformed codes are ignored.
+	assert.equal(api.persistBrowserInviteCookie(cnRuntime, 'bad-code'), undefined);
+	assert.equal(cnWrites.length, 1);
+});
+
+test('acquisition handoff forwards valid invite code to sealos.run and sealos.cn cookies without overwriting', () => {
+	const unconsentedContext = {
+		version: 1,
+		realm: 'china',
+		consent: {
+			analytics_storage: 'unspecified',
+			ad_storage: 'unspecified',
+			ad_user_data: 'unspecified',
+			ad_personalization: 'unspecified',
+		},
+	};
+	// Even without analytics consent or visitor_id, a valid invite code still uses the handoff hop.
+	const inviteOnly = api.buildAcquisitionHandoffUrl(unconsentedContext, INSTALLER, 'JNA5H59Y');
+	assert.ok(inviteOnly?.startsWith(`${api.ACQUISITION_HANDOFF_URL}?`));
+	const inviteParams = new URL(inviteOnly).searchParams;
+	assert.equal(inviteParams.get('invite'), 'JNA5H59Y');
+	assert.equal(inviteParams.get('vid'), null);
+	assert.equal(inviteParams.get('to'), INSTALLER);
+
+	const resolvedRun = api.resolveAcquisitionHandoff(inviteOnly, 'sealos.run');
+	assert.deepEqual(resolvedRun, {
+		status: 302,
+		location: INSTALLER,
+		inviteSetCookie:
+			'sealos_invite=JNA5H59Y; Domain=sealos.run; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000',
+	});
+
+	// Combined visitor + invite sets both cookies on sealos.run.
+	const combined = api.resolveAcquisitionHandoff(
+		handoffUrl({ vid: HANDOFF_VISITOR, source: 'google', invite: 'JNA5H59Y', to: INSTALLER }),
+		'sealos.run',
+	);
+	assert.equal(combined.status, 302);
+	assert.equal(combined.location, INSTALLER);
+	assert.match(combined.setCookie, /^sealos_acquisition_v1=/);
+	assert.equal(
+		combined.inviteSetCookie,
+		'sealos_invite=JNA5H59Y; Domain=sealos.run; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000',
+	);
+
+	// Existing valid sealos_invite cookie on request is not overwritten.
+	const existing = api.resolveAcquisitionHandoff(
+		handoffUrl({ invite: 'ABCDEFGH', to: INSTALLER }),
+		'sealos.run',
+		'sealos_invite=JNA5H59Y',
+	);
+	assert.deepEqual(existing, { status: 302, location: INSTALLER });
+
+	// Fallback on sealos.cn writes Domain=sealos.cn invite cookie.
+	const resolvedCn = api.resolveAcquisitionHandoff(inviteOnly, 'sealos.cn');
+	assert.deepEqual(resolvedCn, {
+		status: 302,
+		location: INSTALLER,
+		inviteSetCookie: 'sealos_invite=JNA5H59Y; Domain=sealos.cn; Path=/; Secure; SameSite=Lax; Max-Age=2592000',
+	});
+
+	// Invalid invite param is ignored cleanly.
+	assert.deepEqual(api.resolveAcquisitionHandoff(handoffUrl({ invite: 'INVALID0', to: INSTALLER }), 'sealos.run'), {
+		status: 302,
+		location: INSTALLER,
+	});
+});
+
+test('observer carries sealos.cn invite cookie through sealos.run handoff on installer download even without analytics consent', () => {
+	const harness = observerHarness((runtime) => {
+		runtime.href = 'https://sealos.cn/downloads?from=/invite';
+		runtime.cookie = 'sealos_invite=JNA5H59Y';
+	});
+	harness.page('https://sealos.cn/downloads?from=/invite');
+	const event = harness.download(INSTALLER);
+	assert.equal(event.defaultPrevented, true);
+	assert.equal(harness.assigned.length, 1);
+	const assignedUrl = new URL(harness.assigned[0]);
+	assert.equal(`${assignedUrl.origin}${assignedUrl.pathname}`, api.ACQUISITION_HANDOFF_URL);
+	assert.equal(assignedUrl.searchParams.get('invite'), 'JNA5H59Y');
+	assert.equal(assignedUrl.searchParams.get('to'), INSTALLER);
+	harness.cleanup();
+});

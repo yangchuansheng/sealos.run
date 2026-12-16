@@ -10,6 +10,7 @@ import {
 	isOfficialConsoleUrl,
 	readAcquisitionContext,
 	readClarityConsent,
+	readInviteCookie,
 	readSyncedClarityConsent,
 	resolveAcquisitionSource,
 	sanitizeLandingPath,
@@ -386,12 +387,11 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 						!page.port,
 				);
 				// sealos.cn 页面无法写入 Domain=sealos.run 的关联 Cookie，普通左键下载改经 sealos.run 中转以交接访客。
+				const runtime = createBrowserAcquisitionRuntime();
+				const inviteCode = readInviteCookie(runtime.cookie);
 				const handoff =
 					canAttemptHandoff && downloadHref
-						? buildAcquisitionHandoffUrl(
-								readAcquisitionContext(createBrowserAcquisitionRuntime()),
-								downloadHref,
-							)
+						? buildAcquisitionHandoffUrl(readAcquisitionContext(runtime), downloadHref, inviteCode)
 						: undefined;
 				const downloadExtras = buildDownloadContextExtras(
 					page,
@@ -506,12 +506,16 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 			const isRunOrigin = ['sealos.run', 'www.sealos.run'].includes(page.hostname);
 			if (!isCnOrigin && !isRunOrigin) return;
 
-			const context = readAcquisitionContext(createBrowserAcquisitionRuntime());
+			const runtime = createBrowserAcquisitionRuntime();
+			const context = readAcquisitionContext(runtime);
+			const inviteCode = readInviteCookie(runtime.cookie);
 			const decorated =
 				context.consent.analytics_storage === 'granted'
 					? decorateConsoleUrl(origHref, context.source, context.landing_path)
 					: origHref;
-			const finalHref = isCnOrigin ? (buildAcquisitionHandoffUrl(context, decorated) ?? decorated) : decorated;
+			const finalHref = isCnOrigin
+				? (buildAcquisitionHandoffUrl(context, decorated, inviteCode) ?? decorated)
+				: decorated;
 			if (finalHref === origHref) return;
 
 			const opensNewContext =
