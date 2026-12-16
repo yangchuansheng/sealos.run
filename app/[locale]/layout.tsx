@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import type React from 'react';
 import { AcquisitionObserver } from '@/libs/components/AcquisitionObserver';
+import { BilibiliConversionTracker } from '@/libs/components/BilibiliConversionTracker';
 import { ClarityAnalytics } from '@/libs/components/ClarityAnalytics';
 import { RybbitAnalytics } from '@/libs/components/RybbitAnalytics';
 import { WebConsoleInterceptModal } from '@/libs/components/WebConsoleInterceptModal';
@@ -183,6 +184,7 @@ export default async function RootLayout({ children, params }: Props) {
 				<NextIntlClientProvider>
 					<ClarityAnalytics projectId={clarityProjectId} />
 					<AcquisitionObserver clarityEnabled={Boolean(clarityProjectId)} />
+					<BilibiliConversionTracker />
 					<WebConsoleInterceptModal />
 					<RybbitAnalytics />
 					<RootProvider
