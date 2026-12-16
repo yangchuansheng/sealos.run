@@ -171,6 +171,7 @@ test('proxy checks IndexNow and sitemap handlers before next-intl routing', asyn
 				if (name === 'next/server') {
 					return {
 						NextResponse: {
+							next: () => new Response('next', { status: 200 }),
 							redirect: (url: URL | { toString: () => string }, status = 307) => {
 								const absolute = new URL(url.toString());
 								return new Response(null, { status, headers: { location: absolute.toString() } });
@@ -189,6 +190,7 @@ test('proxy checks IndexNow and sitemap handlers before next-intl routing', asyn
 				if (name === '@/libs/seo/legacy-blog-gone') return { createGoneLegacyBlogResponse };
 				if (name === '@/libs/seo/legacy-redirects') return { resolveCaseSensitiveCanonicalRedirect };
 				if (name === '@/libs/seo/sitemap-proxy') return { createSitemapProxyResponse };
+				if (name === '@/libs/vibegame/route-guard') return { createVibegameKillSwitchResponse: () => null };
 				throw new Error(`Unexpected require: ${name}`);
 			},
 			process,
@@ -204,6 +206,11 @@ test('proxy checks IndexNow and sitemap handlers before next-intl routing', asyn
 		assert.equal(sitemapIndex?.status, 200);
 		assert.equal(sitemapIndex?.headers.get('vary'), null);
 		assert.ok((await sitemapIndex?.text())?.includes('<sitemapindex'));
+		assert.deepEqual(intlCalls, []);
+
+		const vibegameApi = await exportsObj.default?.(makeRequest('/api/vibegame/games'));
+		assert.equal(vibegameApi?.status, 200);
+		assert.equal(await vibegameApi?.text(), 'next');
 		assert.deepEqual(intlCalls, []);
 
 		for (const gonePath of [
@@ -345,11 +352,18 @@ test('Baidu site verification HTML exists verbatim at site root and is bypassed 
 		'proxy.ts matcher must bypass /baidu_verify_codeva-VhjEqATFCt.html so next-intl does not rewrite it to 404',
 	);
 
-	const matcherMatch = proxySource.match(/matcher:\s*\[\s*'([^']+)'\s*,?\s*\]/);
-	assert.ok(matcherMatch?.[1], 'proxy.ts must define config.matcher');
-	const matcherRegex = new RegExp(`^${matcherMatch[1]}$`);
-	assert.equal(matcherRegex.test('/baidu_verify_codeva-VhjEqATFCt.html'), false);
-	assert.equal(matcherRegex.test('/blog/what-is-sealos'), true);
+	const matcherBlock = proxySource.match(/matcher:\s*\[([\s\S]*?)\n\s*\],/u)?.[1] ?? '';
+	const matchers = [...matcherBlock.matchAll(/'([^']+)'/gu)].map((match) => match[1] ?? '').filter(Boolean);
+	assert.ok(matchers.includes('/api/vibegame/:path*'), 'proxy.ts must match Vibegame API routes');
+	const matcherRegexes = matchers.map((matcher) => new RegExp(`^${matcher}$`, 'u'));
+	assert.equal(
+		matcherRegexes.some((matcher) => matcher.test('/baidu_verify_codeva-VhjEqATFCt.html')),
+		false,
+	);
+	assert.equal(
+		matcherRegexes.some((matcher) => matcher.test('/blog/what-is-sealos')),
+		true,
+	);
 });
 
 test('layout, landing, blog, and showcase metadata declare openGraph images and showcase detail emits JSON-LD', async () => {
@@ -2406,6 +2420,7 @@ test('Vibe Game navigation, translations, sitemap, and proxy mock cleanup are wi
 	const configSource = await fs.readFile(path.join(repoRoot, 'libs/config.tsx'), 'utf8');
 	assert.ok(configSource.includes("textI18nKey: t('components.navbar.links.vibegame')"));
 	assert.ok(configSource.includes("href: '/vibegame'"));
+	assert.ok(configSource.includes("feature: 'vibegame'"));
 
 	const zhMessages = JSON.parse(await fs.readFile(path.join(repoRoot, 'libs/i18n/messages/zh.json'), 'utf8')) as {
 		components: { navbar: { links: Record<string, string> } };
@@ -2429,6 +2444,8 @@ test('Vibe Game navigation, translations, sitemap, and proxy mock cleanup are wi
 
 	const proxySource = await fs.readFile(path.join(repoRoot, 'proxy.ts'), 'utf8');
 	assert.equal(proxySource.includes('vibegame-mock/'), false);
+	assert.ok(proxySource.includes('createVibegameKillSwitchResponse(request.nextUrl.pathname)'));
+	assert.ok(proxySource.includes("'/api/vibegame/:path*'"));
 });
 
 async function collectDocRoutesCaseSensitive(dir: string, prefix = ''): Promise<Set<string>> {

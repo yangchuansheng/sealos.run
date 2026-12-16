@@ -1,12 +1,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { type BlogCatalogResult, defaultBlogCatalogReader } from '../blog/catalog.ts';
+import { isVibegameEnabled } from '../vibegame/config.ts';
 import { SITE_URL } from './site.ts';
 import {
 	buildBlogSitemapEntries,
 	buildXmlSitemapResponse,
 	computeLatestLastModified,
 	DYNAMIC_SITEMAP_CACHE_CONTROL,
+	removeVibegameSitemapEntry,
 	renderSitemapIndexXml,
 	renderSitemapUrlsetXml,
 	STATIC_SITEMAP_CACHE_CONTROL,
@@ -19,6 +21,7 @@ export type SitemapProxyDeps = {
 	getStaticSitemapXml?: () => Promise<string>;
 	defaultLocale?: string;
 	locales?: ReadonlyArray<string>;
+	vibegameEnabled?: boolean;
 };
 
 const SITEMAP_INDEX_XML = renderSitemapIndexXml(CHILD_SITEMAP_URLS.map((loc) => ({ loc })));
@@ -77,13 +80,15 @@ export async function createSitemapProxyResponse(
 		}
 
 		const getStaticSitemapXml = deps.getStaticSitemapXml ?? readDefaultStaticSitemapXml;
+		const vibegameEnabled = deps.vibegameEnabled ?? isVibegameEnabled();
 		try {
-			const xml = await getStaticSitemapXml();
+			const sourceXml = await getStaticSitemapXml();
+			const xml = vibegameEnabled ? sourceXml : removeVibegameSitemapEntry(sourceXml);
 			const lastModified = computeLatestLastModified(extractLastModifiedDatesFromXml(xml));
 			return buildXmlSitemapResponse({
 				xml,
 				method,
-				cacheControl: STATIC_SITEMAP_CACHE_CONTROL,
+				cacheControl: vibegameEnabled ? STATIC_SITEMAP_CACHE_CONTROL : 'no-store',
 				lastModified,
 				ifNoneMatch: request.headers.get('if-none-match'),
 				ifModifiedSince: request.headers.get('if-modified-since'),

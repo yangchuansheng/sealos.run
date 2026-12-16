@@ -5,10 +5,19 @@ import { createIndexNowResponse } from '@/libs/seo/indexnow';
 import { createGoneLegacyBlogResponse } from '@/libs/seo/legacy-blog-gone';
 import { resolveCaseSensitiveCanonicalRedirect } from '@/libs/seo/legacy-redirects';
 import { createSitemapProxyResponse } from '@/libs/seo/sitemap-proxy';
+import { createVibegameKillSwitchResponse } from '@/libs/vibegame/route-guard';
 
 const handleI18nRouting = createNextIntlMiddleware(routing);
 
 export default async function proxy(request: NextRequest) {
+	const vibegameResponse = createVibegameKillSwitchResponse(request.nextUrl.pathname);
+	if (vibegameResponse) {
+		return vibegameResponse;
+	}
+	if (request.nextUrl.pathname === '/api/vibegame' || request.nextUrl.pathname.startsWith('/api/vibegame/')) {
+		return NextResponse.next();
+	}
+
 	const indexNowResponse = createIndexNowResponse(request.nextUrl.pathname, process.env['INDEXNOW_KEY']);
 	if (indexNowResponse) {
 		return indexNowResponse;
@@ -47,6 +56,7 @@ export default async function proxy(request: NextRequest) {
 
 export const config = {
 	matcher: [
+		'/api/vibegame/:path*',
 		'/((?!api|_next/static|_next/image|appstore/icons/|appstore/screenshots/|appstore/assets/|appstore/og/|images/|icons/|favicon/|favicon.ico|logo.svg|sealos.svg|sealos-full.svg|robots.txt|blog/rss[.]xml|showcase/sitemap[.]xml|llms.txt|rss.xml|baidu_verify_codeva-VhjEqATFCt[.]html).*)',
 	],
 };

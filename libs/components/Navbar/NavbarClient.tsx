@@ -6,11 +6,14 @@ import { createPortal } from 'react-dom';
 import { useTranslations } from '@/libs/i18n/client';
 import { Link, usePathname } from '@/libs/i18n/navigation';
 import { cn } from '@/libs/utils/styling';
+import { filterNavLinks } from './nav-links';
+import { useVibegameNavEnabled } from './use-vibegame-nav-enabled';
 
 interface NavLink {
 	textI18nKey: string;
 	href: string;
 	panel?: React.ReactNode;
+	feature?: 'vibegame';
 }
 
 interface NavbarClientProps {
@@ -26,6 +29,8 @@ export function NavbarClient({ links, className, headerHeight = 64, desktopBreak
 	const desktopVisibility = desktopBreakpoint === 'xl' ? 'xl:block' : 'lg:block';
 	const t = useTranslations();
 	const pathname = usePathname();
+	const vibegameEnabled = useVibegameNavEnabled();
+	const visibleLinks = React.useMemo(() => filterNavLinks(links, vibegameEnabled), [links, vibegameEnabled]);
 	const [openedPanel, setOpenedPanel] = React.useState('');
 	const [mounted, setMounted] = React.useState(false);
 	const prevPathnameRef = React.useRef(pathname);
@@ -34,17 +39,17 @@ export function NavbarClient({ links, className, headerHeight = 64, desktopBreak
 	const panelRef = React.useRef<HTMLDivElement | null>(null);
 	const suppressFocusOpenRef = React.useRef(false);
 
-	const openedItem = links.find((item) => item.href === openedPanel && item.panel);
+	const openedItem = visibleLinks.find((item) => item.href === openedPanel && item.panel);
 	const activeHref = React.useMemo(() => {
 		let matched = '';
-		for (const item of links) {
+		for (const item of visibleLinks) {
 			const isMatch = pathname === item.href || (pathname?.startsWith(`${item.href}/`) ?? false);
 			if (isMatch && item.href.length > matched.length) {
 				matched = item.href;
 			}
 		}
 		return matched;
-	}, [links, pathname]);
+	}, [visibleLinks, pathname]);
 
 	const clearCloseTimer = React.useCallback(() => {
 		if (closeTimerRef.current !== null) {
@@ -108,7 +113,7 @@ export function NavbarClient({ links, className, headerHeight = 64, desktopBreak
 				className={cn('flex items-center', className)}
 			>
 				<ul className='flex items-center gap-0'>
-					{links.map((item) => {
+					{visibleLinks.map((item) => {
 						const isCurrent = activeHref === item.href;
 						if (item.panel) {
 							const isOpen = openedPanel === item.href;

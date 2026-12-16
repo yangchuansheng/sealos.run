@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SITE_URL } from '../seo/site.ts';
 import {
+	isVibegameEnabled,
 	isVibegamePlayEnabled,
 	loadVibegameConfig,
 	loadVibegamePlaytestOrigins,
@@ -118,6 +119,13 @@ test('playtest origins keep the canonical site available without Showcase auth c
 		}),
 		[new URL(SITE_URL).origin],
 	);
+});
+
+test('Vibe Game stays enabled unless VIBEGAME_ENABLED is exactly 0', () => {
+	for (const value of [undefined, '', '1', 'false', 'true', 'yes', ' 0 ']) {
+		assert.equal(isVibegameEnabled({ VIBEGAME_ENABLED: value }), true);
+	}
+	assert.equal(isVibegameEnabled({ VIBEGAME_ENABLED: '0' }), false);
 });
 
 test('game play is disabled unless VIBEGAME_PLAY_ENABLED is exactly 1', () => {

@@ -28,11 +28,14 @@ import { useTranslations } from '@/libs/i18n/client';
 import { Link, usePathname } from '@/libs/i18n/navigation';
 import { cn } from '@/libs/utils/styling';
 import { NavbarMobileContext } from './NavbarContainer';
+import { filterNavLinks } from './nav-links';
+import { useVibegameNavEnabled } from './use-vibegame-nav-enabled';
 
 interface NavLink {
 	textI18nKey: string;
 	href: string;
 	panel?: React.ReactNode;
+	feature?: 'vibegame';
 }
 
 interface NavbarMobileNavProps {
@@ -83,6 +86,8 @@ export function NavbarMobileNav({
 }: NavbarMobileNavProps) {
 	const t = useTranslations();
 	const pathname = usePathname();
+	const vibegameEnabled = useVibegameNavEnabled();
+	const visibleLinks = React.useMemo(() => filterNavLinks(links, vibegameEnabled), [links, vibegameEnabled]);
 	const { open, setOpen } = React.useContext(NavbarMobileContext);
 
 	const [productsOpen, setProductsOpen] = React.useState(true);
@@ -157,8 +162,8 @@ export function NavbarMobileNav({
 		closeDrawer(false);
 	}, [pathname, closeDrawer]);
 
-	const menuLinks = links.filter((l) => !l.panel && l.href !== '/products/app-store');
-	const productsLink = links.find((l) => l.panel);
+	const menuLinks = visibleLinks.filter((l) => !l.panel && l.href !== '/products/app-store');
+	const productsLink = visibleLinks.find((l) => l.panel);
 
 	return (
 		<div className='relative flex items-center gap-2'>

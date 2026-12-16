@@ -112,6 +112,19 @@ function normalizeRoutePath(pathname: string, defaultLocale = 'zh'): string {
 	return withSlash;
 }
 
+export function removeVibegameSitemapEntry(xml: string): string {
+	return xml.replace(/<url>[\s\S]*?<\/url>/gu, (block) => {
+		const loc = /<loc>([^<]+)<\/loc>/u.exec(block)?.[1];
+		if (!loc) return block;
+		try {
+			const pathname = new URL(loc).pathname.replace(/^\/zh(?=\/|$)/u, '').replace(/\/+$/u, '') || '/';
+			return pathname === '/vibegame' ? '' : block;
+		} catch {
+			return block;
+		}
+	});
+}
+
 function isExcludedSitemapPath(pathname: string, locales: ReadonlyArray<string>): boolean {
 	let candidate = pathname.startsWith('/') ? pathname : `/${pathname}`;
 	for (const locale of locales) {

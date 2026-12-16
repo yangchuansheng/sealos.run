@@ -27,6 +27,10 @@ export class VibegameConfigError extends Error {
 
 type Env = Record<string, string | undefined>;
 
+export function isVibegameEnabled(env: Env = process.env): boolean {
+	return env['VIBEGAME_ENABLED'] !== '0';
+}
+
 export function isVibegamePlayEnabled(env: Env = process.env): boolean {
 	return env['VIBEGAME_PLAY_ENABLED'] === '1';
 }

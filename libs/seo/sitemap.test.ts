@@ -9,6 +9,7 @@ import {
 	buildXmlSitemapResponse,
 	computeLatestLastModified,
 	parseValidSitemapDate,
+	removeVibegameSitemapEntry,
 	renderSitemapIndexXml,
 	renderSitemapUrlsetXml,
 } from './sitemap.ts';
@@ -108,6 +109,40 @@ test('buildSitemapEntries includes legal routes, deduplicates /docs, strips defa
 		multiUrls.some((u) => u.includes('/invite')),
 		false,
 	);
+});
+
+test('runtime sitemap filtering removes disabled Vibe Game entries and preserves other URLs', async () => {
+	const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+	<url><loc>https://sealos.cn/</loc></url>
+	<url><loc>https://sealos.cn/vibegame</loc><lastmod>2026-12-09T00:00:00Z</lastmod></url>
+	<url><loc>https://sealos.cn/zh/vibegame</loc><lastmod>2026-12-09T00:00:00Z</lastmod></url>
+	<url><loc>https://sealos.cn/downloads</loc></url>
+</urlset>`;
+	const filtered = removeVibegameSitemapEntry(xml);
+	assert.equal(filtered.includes('/vibegame'), false);
+	assert.ok(filtered.includes('<loc>https://sealos.cn/</loc>'));
+	assert.ok(filtered.includes('<loc>https://sealos.cn/downloads</loc>'));
+
+	const enabled = await createSitemapProxyResponse(new Request('https://sealos.cn/sitemap-pages.xml'), {
+		getStaticSitemapXml: async () => xml,
+		vibegameEnabled: true,
+	});
+	assert.ok(enabled);
+	assert.equal(
+		enabled.headers.get('cache-control'),
+		'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+	);
+	assert.ok((await enabled.text()).includes('<loc>https://sealos.cn/vibegame</loc>'));
+
+	const disabled = await createSitemapProxyResponse(new Request('https://sealos.cn/sitemap-pages.xml'), {
+		getStaticSitemapXml: async () => xml,
+		vibegameEnabled: false,
+	});
+	assert.ok(disabled);
+	assert.equal(disabled.status, 200);
+	assert.equal(disabled.headers.get('cache-control'), 'no-store');
+	assert.equal((await disabled.text()).includes('/vibegame'), false);
 });
 
 test('showcase detail pages are noindex and /showcase/sitemap.xml returns 410 Gone', async () => {

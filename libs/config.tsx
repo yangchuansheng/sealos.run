@@ -101,6 +101,7 @@ export const Config = (() => {
 					{
 						textI18nKey: t('components.navbar.links.vibegame'),
 						href: '/vibegame',
+						feature: 'vibegame',
 					},
 					{
 						textI18nKey: t('components.navbar.links.pricing'),
@@ -126,6 +127,7 @@ export const Config = (() => {
 					textI18nKey: string;
 					href: string;
 					panel?: React.ReactNode;
+					feature?: 'vibegame';
 				}>,
 			},
 			footer: {
