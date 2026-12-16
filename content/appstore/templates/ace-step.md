@@ -1,62 +1,22 @@
 ---
 title: ACE-Step 1.5
 templateName: ace-step
-description: 开源音乐生成AI。商业级质量，A100上每首歌不到2秒。支持文本生成音乐、翻唱、重绘、LoRA训练，支持50+语言。
+description: 使用 ACE-Step 1.5 Turbo 在 CPU 上根据描述和歌词生成音乐。支持 Gradio 网页和 REST API，建议先生成短片段。
 category: ai
-github: https://github.com/ace-step/ACE-Step
-website: https://ace-step.github.io/
+github: https://github.com/ACE-Music/ACE-Step-1.5
+website: https://ace-step.github.io/ace-step-v1.5.github.io/
 thumbnail: /appstore/icons/ace-step.svg
 screenshot: /appstore/screenshots/ace-step.webp
 inputs:
-  - key: gpu_count
-    description: Number of GPUs (NVIDIA)
-    type: string
-    default: '1'
-    required: true
-  - key: cpu_limit
-    description: CPU limit (millicores, e.g. 4000 = 4 cores)
-    type: string
-    default: '4000'
-    required: false
-  - key: memory_limit
-    description: Memory limit (MiB)
-    type: string
-    default: '16384'
-    required: false
-  - key: volume_size
-    description: Model storage size in GiB (checkpoints ~20GB)
-    type: string
-    default: '30'
-    required: true
-  - key: output_volume_size
-    description: Output storage size in GiB (generated audio files)
-    type: string
-    default: '10'
-    required: false
   - key: startup_mode
-    description: 'Startup mode: gradio (Web UI on port 7860) or api (REST API server on port 8001)'
+    description: 选择 gradio 启动网页，或选择 api 启动 REST API。
     type: string
     default: gradio
     required: true
-  - key: llm_backend
-    description: 'LLM backend: vllm (recommended for >=24GB VRAM) or pt (PyTorch, lower VRAM)'
-    type: string
-    default: pt
-    required: false
   - key: init_service
-    description: Auto-initialize models on startup (true/false). Set false to defer to UI button.
-    type: string
+    description: 启动时加载模型。关闭后可在网页手动初始化，API 会在首次生成时加载。模型约 10 GB，容器重建后需重新下载。
+    type: boolean
     default: 'true'
-    required: false
-  - key: dit_model
-    description: 'DiT model config: acestep-v15-turbo (fast) or acestep-v15 (quality)'
-    type: string
-    default: acestep-v15-turbo
-    required: false
-  - key: lm_model
-    description: 'LM model: acestep-5Hz-lm-4B (best quality, >=24GB) / acestep-5Hz-lm-1.7B / acestep-5Hz-lm-0.6B (low VRAM)'
-    type: string
-    default: acestep-5Hz-lm-1.7B
     required: false
 ---
 

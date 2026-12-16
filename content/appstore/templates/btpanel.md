@@ -6,7 +6,7 @@ category: dev-ops
 website: https://www.aapanel.com/
 thumbnail: /appstore/icons/btpanel.png
 screenshot: /appstore/screenshots/btpanel.webp
-updatedAt: 2026-12-02T06:01:18Z
+updatedAt: 2026-12-16T11:07:26Z
 ---
 
 ## 应用概览

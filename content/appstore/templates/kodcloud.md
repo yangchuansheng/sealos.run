@@ -6,7 +6,7 @@ category: tool
 website: https://kodcloud.com/
 thumbnail: /appstore/icons/kodcloud.png
 screenshot: /appstore/screenshots/kodcloud.webp
-updatedAt: 2026-12-02T06:01:18Z
+updatedAt: 2026-12-16T11:07:26Z
 inputs:
   - key: file_storage
     description: 用于申请本地文件存储大小空间,单位GB,默认10GB
