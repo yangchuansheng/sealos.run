@@ -90,6 +90,10 @@ export const Config = (() => {
 				webConsoleLink: 'https://cloud.sealos.run/',
 				links: [
 					{
+						textI18nKey: t('components.navbar.links.skills'),
+						href: '/skills',
+					},
+					{
 						textI18nKey: t('components.navbar.links.products'),
 						href: '/products',
 						panel: <ProductsPanel {...productsPanelData} />,
@@ -97,11 +101,6 @@ export const Config = (() => {
 					{
 						textI18nKey: t('components.navbar.links.showcase'),
 						href: '/showcase',
-					},
-					{
-						textI18nKey: t('components.navbar.links.vibegame'),
-						href: '/vibegame',
-						feature: 'vibegame',
 					},
 					{
 						textI18nKey: t('components.navbar.links.pricing'),
@@ -118,10 +117,6 @@ export const Config = (() => {
 					{
 						textI18nKey: t('components.navbar.links.appstore'),
 						href: '/products/app-store',
-					},
-					{
-						textI18nKey: t('components.navbar.links.skills'),
-						href: '/skills',
 					},
 					{
 						textI18nKey: t('components.navbar.links.about-us'),

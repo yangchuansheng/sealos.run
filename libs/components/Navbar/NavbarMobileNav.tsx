@@ -162,9 +162,6 @@ export function NavbarMobileNav({
 		closeDrawer(false);
 	}, [pathname, closeDrawer]);
 
-	const menuLinks = visibleLinks.filter((l) => !l.panel && l.href !== '/products/app-store');
-	const productsLink = visibleLinks.find((l) => l.panel);
-
 	return (
 		<div className='relative flex items-center gap-2'>
 			<button
@@ -208,121 +205,113 @@ export function NavbarMobileNav({
 						>
 							<div className='bg-background h-full w-screen overflow-y-auto pt-3 pb-8'>
 								<div className='container flex w-full flex-col px-4'>
-									{/* Products */}
-									<div className='flex w-full flex-col'>
-										<div className='flex w-full items-center justify-between gap-2'>
-											<Link
-												href={productsLink?.href ?? '/products'}
-												onClick={() => closeDrawer(false)}
-												className={cn(
-													'flex-1 rounded-md px-2 py-3 text-sm',
-													pathname === (productsLink?.href ?? '/products')
-														? 'text-brand font-medium'
-														: 'text-foreground',
-												)}
-											>
-												{productsLink ? t(productsLink.textI18nKey) : '产品'}
-											</Link>
-											<button
-												type='button'
-												aria-label={productsOpen ? '收起产品列表' : '展开产品列表'}
-												aria-expanded={productsOpen}
-												onClick={() => setProductsOpen((v) => !v)}
-												className='text-muted-foreground hover:text-foreground rounded-md p-2 transition-colors'
-											>
-												<Icon
-													src={ChevronUpIcon}
-													className={cn(
-														'size-4 transition-transform',
-														productsOpen ? '' : 'rotate-180',
-													)}
-												/>
-											</button>
-										</div>
-
-										{productsOpen && (
-											<NavigationMenu
-												viewport={false}
-												className='w-full max-w-none flex-none justify-start pb-3 [&>div]:w-full'
-											>
-												<NavigationMenuList className='w-full flex-col items-stretch justify-start gap-2'>
-													{productItems.map((item) => {
-														const isActive =
-															pathname === item.href ||
-															(pathname?.startsWith(`${item.href}/`) ?? false);
-														return (
-															<NavigationMenuItem
-																key={item.id}
-																className='w-full'
-															>
-																<NavigationMenuLink
-																	asChild
-																	className={cn(
-																		'flex h-9 w-full flex-row items-center gap-2 rounded-md px-2 py-2 text-sm',
-																		isActive
-																			? 'bg-accent text-brand font-medium'
-																			: 'text-muted-foreground hover:text-foreground',
-																	)}
-																>
-																	<Link
-																		href={item.href}
-																		onClick={() => closeDrawer(false)}
-																	>
-																		<Icon
-																			src={item.icon}
-																			className={cn(
-																				'size-4',
-																				isActive ? 'text-brand' : '',
-																			)}
-																		/>
-																		{item.label}
-																	</Link>
-																</NavigationMenuLink>
-															</NavigationMenuItem>
-														);
-													})}
-												</NavigationMenuList>
-											</NavigationMenu>
-										)}
-									</div>
-
-									{/* Links */}
-									<NavigationMenu
-										viewport={false}
-										className='w-full max-w-none flex-none justify-start [&>div]:w-full'
-									>
-										<NavigationMenuList className='w-full flex-col items-stretch justify-start gap-0'>
-											{menuLinks.map((item) => {
-												const isActive =
-													pathname === item.href ||
-													(pathname?.startsWith(`${item.href}/`) ?? false);
-												return (
-													<React.Fragment key={item.href}>
-														<div className='border-border/60 my-0.5 h-px w-full border-b' />
-														<NavigationMenuItem className='w-full'>
-															<NavigationMenuLink
-																asChild
+									{visibleLinks.map((item) => {
+										if (item.href === '/products/app-store') return null;
+										if (item.panel) {
+											return (
+												<div
+													key={item.href}
+													className='flex w-full flex-col'
+												>
+													<div className='flex w-full items-center justify-between gap-2'>
+														<Link
+															href={item.href}
+															onClick={() => closeDrawer(false)}
+															className={cn(
+																'flex-1 rounded-md px-2 py-3 text-sm',
+																pathname === item.href
+																	? 'text-brand font-medium'
+																	: 'text-foreground',
+															)}
+														>
+															{t(item.textI18nKey)}
+														</Link>
+														<button
+															type='button'
+															aria-label={productsOpen ? '收起产品列表' : '展开产品列表'}
+															aria-expanded={productsOpen}
+															onClick={() => setProductsOpen((v) => !v)}
+															className='text-muted-foreground hover:text-foreground rounded-md p-2 transition-colors'
+														>
+															<Icon
+																src={ChevronUpIcon}
 																className={cn(
-																	'flex w-full items-start rounded-md px-2 py-3 text-sm',
-																	isActive
-																		? 'text-brand font-medium'
-																		: 'text-foreground',
+																	'size-4 transition-transform',
+																	productsOpen ? '' : 'rotate-180',
 																)}
-															>
-																<Link
-																	href={item.href}
-																	onClick={() => closeDrawer(false)}
-																>
-																	{t(item.textI18nKey)}
-																</Link>
-															</NavigationMenuLink>
-														</NavigationMenuItem>
-													</React.Fragment>
-												);
-											})}
-											<div className='border-border/60 my-0.5 h-px w-full border-b' />
-										</NavigationMenuList>
-									</NavigationMenu>
+															/>
+														</button>
+													</div>
+
+													{productsOpen && (
+														<NavigationMenu
+															viewport={false}
+															className='w-full max-w-none flex-none justify-start pb-3 [&>div]:w-full'
+														>
+															<NavigationMenuList className='w-full flex-col items-stretch justify-start gap-2'>
+																{productItems.map((productItem) => {
+																	const isActive =
+																		pathname === productItem.href ||
+																		(pathname?.startsWith(`${productItem.href}/`) ??
+																			false);
+																	return (
+																		<NavigationMenuItem
+																			key={productItem.id}
+																			className='w-full'
+																		>
+																			<NavigationMenuLink
+																				asChild
+																				className={cn(
+																					'flex h-9 w-full flex-row items-center gap-2 rounded-md px-2 py-2 text-sm',
+																					isActive
+																						? 'bg-accent text-brand font-medium'
+																						: 'text-muted-foreground hover:text-foreground',
+																				)}
+																			>
+																				<Link
+																					href={productItem.href}
+																					onClick={() => closeDrawer(false)}
+																				>
+																					<Icon
+																						src={productItem.icon}
+																						className={cn(
+																							'size-4',
+																							isActive
+																								? 'text-brand'
+																								: '',
+																						)}
+																					/>
+																					{productItem.label}
+																				</Link>
+																			</NavigationMenuLink>
+																		</NavigationMenuItem>
+																	);
+																})}
+															</NavigationMenuList>
+														</NavigationMenu>
+													)}
+												</div>
+											);
+										}
+
+										const isActive =
+											pathname === item.href || (pathname?.startsWith(`${item.href}/`) ?? false);
+										return (
+											<React.Fragment key={item.href}>
+												<div className='border-border/60 my-0.5 h-px w-full border-b' />
+												<Link
+													href={item.href}
+													onClick={() => closeDrawer(false)}
+													className={cn(
+														'flex w-full items-start rounded-md px-2 py-3 text-sm',
+														isActive ? 'text-brand font-medium' : 'text-foreground',
+													)}
+												>
+													{t(item.textI18nKey)}
+												</Link>
+											</React.Fragment>
+										);
+									})}
 
 									{/* Actions */}
 									<NavigationMenu

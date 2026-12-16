@@ -2416,11 +2416,13 @@ test('P0-3 (#111) exposes SSR .dmg/.exe direct links sitewide and desktop CTAs o
 	}
 });
 
-test('Vibe Game navigation, translations, sitemap, and proxy mock cleanup are wired', async () => {
+test('Vibe Game routes stay wired while its navbar entry is hidden and Skills precedes Products', async () => {
 	const configSource = await fs.readFile(path.join(repoRoot, 'libs/config.tsx'), 'utf8');
-	assert.ok(configSource.includes("textI18nKey: t('components.navbar.links.vibegame')"));
-	assert.ok(configSource.includes("href: '/vibegame'"));
-	assert.ok(configSource.includes("feature: 'vibegame'"));
+	assert.equal(configSource.includes("textI18nKey: t('components.navbar.links.vibegame')"), false);
+	assert.equal(configSource.includes("href: '/vibegame'"), false);
+	const skillsIndex = configSource.indexOf("textI18nKey: t('components.navbar.links.skills')");
+	const productsIndex = configSource.indexOf("textI18nKey: t('components.navbar.links.products')");
+	assert.ok(skillsIndex >= 0 && productsIndex > skillsIndex, 'Skills must precede Products in the navbar');
 
 	const zhMessages = JSON.parse(await fs.readFile(path.join(repoRoot, 'libs/i18n/messages/zh.json'), 'utf8')) as {
 		components: { navbar: { links: Record<string, string> } };
@@ -3715,10 +3717,11 @@ test('PR-A shell unification: single bypass in WebConsoleInterceptModal, Navbar/
 		'NavbarContainer must lock body scroll when mobile drawer is open and release on lg viewport crossover',
 	);
 	assert.ok(
-		navbarMobileSource.includes("l.href !== '/products/app-store'") &&
+		navbarMobileSource.includes("item.href === '/products/app-store'") &&
+			navbarMobileSource.includes('visibleLinks.map(') &&
 			navbarMobileSource.includes('关闭导航菜单') &&
 			navbarMobileSource.includes('打开导航菜单'),
-		'NavbarMobileNav must deduplicate app-store and use Chinese aria-labels',
+		'NavbarMobileNav must preserve configured link order, deduplicate app-store, and use Chinese aria-labels',
 	);
 	assert.equal(
 		navbarMobileSource.includes("'/downloads'"),
