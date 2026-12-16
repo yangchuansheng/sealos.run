@@ -62,10 +62,13 @@ const LEGACY_BLOG_REDIRECTS: ReadonlyArray<{ source: string; destination: string
 
 const config: NextConfig = {
 	reactStrictMode: true,
+	skipTrailingSlashRedirect: true,
 	pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
 	experimental: {
 		// app/global-not-found.tsx 需要：站点没有根 layout，未匹配路由只有它能兜住。
 		globalNotFound: true,
+		memoryBasedWorkersCount: true,
+		turbopackMemoryLimit: 1024 * 1024 * 1024,
 	},
 	async headers() {
 		return [
@@ -101,6 +104,26 @@ const config: NextConfig = {
 				source: '/zh/desktop',
 				destination: '/downloads',
 				statusCode: 301,
+			},
+			{
+				source: '/sealos-skills',
+				destination: '/skills',
+				statusCode: 301,
+			},
+			{
+				source: '/zh/sealos-skills',
+				destination: '/skills',
+				statusCode: 301,
+			},
+			{
+				source: '/en/sealos-skills',
+				destination: '/skills',
+				statusCode: 301,
+			},
+			{
+				source: '/:path+/',
+				destination: '/:path+',
+				statusCode: 308,
 			},
 			{
 				source: '/docs/overview/intro',

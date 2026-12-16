@@ -3,6 +3,27 @@ import type { MetadataRoute } from 'next';
 import { COMPARE_HUB_PATH } from '../compare/constants.ts';
 import { getCompareHubLastModified } from '../compare/hub.ts';
 import { COMPARE_PAGES, getComparePagePath } from '../compare/registry.ts';
+import { getSkillsAgentPath, SKILLS_AGENT_ENTRIES, SKILLS_HUB_PATH } from '../skills/agents.ts';
+
+const SKILLS_SITEMAP_ROUTES: ReadonlyArray<{
+	path: string;
+	lastModified: string;
+	changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'];
+	priority: number;
+}> = [
+	{
+		path: SKILLS_HUB_PATH,
+		lastModified: '2026-12-15T00:00:00Z',
+		changeFrequency: 'weekly',
+		priority: 0.9,
+	},
+	...SKILLS_AGENT_ENTRIES.map((entry) => ({
+		path: getSkillsAgentPath(entry.slug),
+		lastModified: entry.lastModified,
+		changeFrequency: 'weekly' as const,
+		priority: 0.8,
+	})),
+];
 
 const COMPARE_SITEMAP_ROUTES: ReadonlyArray<{
 	path: string;
@@ -32,6 +53,7 @@ const STATIC_SITEMAP_ROUTES: ReadonlyArray<{
 }> = [
 	{ path: '/', lastModified: '2026-12-08T11:50:00Z', changeFrequency: 'weekly', priority: 1 },
 	{ path: '/downloads', lastModified: '2026-12-10T00:00:00Z', changeFrequency: 'weekly', priority: 0.9 },
+	...SKILLS_SITEMAP_ROUTES,
 	{ path: '/changelog', lastModified: '2026-12-10T00:00:00Z', changeFrequency: 'weekly', priority: 0.8 },
 	{ path: '/products', lastModified: '2026-12-08T11:18:00Z', changeFrequency: 'weekly', priority: 0.9 },
 	...COMPARE_SITEMAP_ROUTES,
