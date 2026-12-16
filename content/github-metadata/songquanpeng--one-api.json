@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/songquanpeng/one-api/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/songquanpeng/one-api/deployments",
 	"created_at": "2023-04-22T12:39:24Z",
-	"updated_at": "2026-12-07T07:52:25Z",
+	"updated_at": "2026-12-16T14:44:03Z",
 	"pushed_at": "2026-01-09T03:26:43Z",
 	"git_url": "git://github.com/songquanpeng/one-api.git",
 	"ssh_url": "git@github.com:songquanpeng/one-api.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/songquanpeng/one-api",
 	"homepage": "https://oneapi.justsong.cn/",
 	"size": 15963,
-	"stargazers_count": 37535,
-	"watchers_count": 37535,
+	"stargazers_count": 37578,
+	"watchers_count": 37578,
 	"language": "JavaScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 6889,
+	"forks_count": 6880,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 1039,
+	"open_issues_count": 1040,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -114,16 +114,16 @@
 		"proxy"
 	],
 	"visibility": "public",
-	"forks": 6889,
-	"open_issues": 1039,
-	"watchers": 37535,
+	"forks": 6880,
+	"open_issues": 1040,
+	"watchers": 37578,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"template_repository": {
@@ -194,7 +194,7 @@
 		"releases_url": "https://api.github.com/repos/songquanpeng/gin-template/releases{/id}",
 		"deployments_url": "https://api.github.com/repos/songquanpeng/gin-template/deployments",
 		"created_at": "2022-08-20T01:55:05Z",
-		"updated_at": "2026-12-03T15:25:48Z",
+		"updated_at": "2026-12-09T01:00:45Z",
 		"pushed_at": "2024-12-27T13:15:42Z",
 		"git_url": "git://github.com/songquanpeng/gin-template.git",
 		"ssh_url": "git@github.com:songquanpeng/gin-template.git",
@@ -202,8 +202,8 @@
 		"svn_url": "https://github.com/songquanpeng/gin-template",
 		"homepage": "https://gin-template.vercel.app",
 		"size": 608,
-		"stargazers_count": 397,
-		"watchers_count": 397,
+		"stargazers_count": 398,
+		"watchers_count": 398,
 		"language": "JavaScript",
 		"has_issues": true,
 		"has_projects": true,
@@ -232,18 +232,18 @@
 		"visibility": "public",
 		"forks": 85,
 		"open_issues": 4,
-		"watchers": 397,
+		"watchers": 398,
 		"default_branch": "main",
 		"permissions": {
 			"admin": false,
 			"maintain": false,
 			"push": false,
 			"triage": false,
-			"pull": true
+			"pull": false
 		},
 		"temp_clone_token": ""
 	},
-	"network_count": 6889,
+	"network_count": 6880,
 	"subscribers_count": 188,
 	"requested_repo": "songquanpeng/one-api"
 }

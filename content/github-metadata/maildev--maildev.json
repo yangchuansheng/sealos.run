@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/maildev/maildev/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/maildev/maildev/deployments",
 	"created_at": "2013-03-31T19:37:09Z",
-	"updated_at": "2026-12-06T23:33:16Z",
+	"updated_at": "2026-12-16T12:23:43Z",
 	"pushed_at": "2026-09-24T13:59:51Z",
 	"git_url": "git://github.com/maildev/maildev.git",
 	"ssh_url": "git@github.com:maildev/maildev.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/maildev/maildev",
 	"homepage": "https://maildev.github.io/maildev/",
 	"size": 23671,
-	"stargazers_count": 6169,
-	"watchers_count": 6169,
+	"stargazers_count": 6172,
+	"watchers_count": 6172,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": false,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": true,
 	"has_discussions": true,
-	"forks_count": 572,
+	"forks_count": 573,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 52,
+	"open_issues_count": 54,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -113,16 +113,16 @@
 		"testing"
 	],
 	"visibility": "public",
-	"forks": 572,
-	"open_issues": 52,
-	"watchers": 6169,
+	"forks": 573,
+	"open_issues": 54,
+	"watchers": 6172,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"custom_properties": {},
@@ -147,7 +147,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 572,
+	"network_count": 573,
 	"subscribers_count": 51,
 	"requested_repo": "maildev/maildev"
 }

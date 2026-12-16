@@ -66,16 +66,16 @@
 	"releases_url": "https://api.github.com/repos/langfuse/langfuse/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/langfuse/langfuse/deployments",
 	"created_at": "2023-05-18T17:47:09Z",
-	"updated_at": "2026-12-07T11:27:09Z",
-	"pushed_at": "2026-12-07T11:07:45Z",
+	"updated_at": "2026-12-16T16:11:06Z",
+	"pushed_at": "2026-12-16T16:33:50Z",
 	"git_url": "git://github.com/langfuse/langfuse.git",
 	"ssh_url": "git@github.com:langfuse/langfuse.git",
 	"clone_url": "https://github.com/langfuse/langfuse.git",
 	"svn_url": "https://github.com/langfuse/langfuse",
 	"homepage": "https://langfuse.com",
-	"size": 307113,
-	"stargazers_count": 38306,
-	"watchers_count": 38306,
+	"size": 318578,
+	"stargazers_count": 38704,
+	"watchers_count": 38704,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": false,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 4405,
+	"forks_count": 4486,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 1296,
+	"open_issues_count": 1353,
 	"license": {
 		"key": "other",
 		"name": "Other",
@@ -123,16 +123,16 @@
 		"self-hosted"
 	],
 	"visibility": "public",
-	"forks": 4405,
-	"open_issues": 1296,
-	"watchers": 38306,
+	"forks": 4486,
+	"open_issues": 1353,
+	"watchers": 38704,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"custom_properties": {
@@ -160,7 +160,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 4405,
+	"network_count": 4486,
 	"subscribers_count": 114,
 	"requested_repo": "langfuse/langfuse"
 }

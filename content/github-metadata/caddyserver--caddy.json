@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/caddyserver/caddy/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/caddyserver/caddy/deployments",
 	"created_at": "2015-01-13T19:45:03Z",
-	"updated_at": "2026-12-07T11:10:45Z",
+	"updated_at": "2026-12-16T16:28:12Z",
 	"pushed_at": "2026-12-02T16:22:22Z",
 	"git_url": "git://github.com/caddyserver/caddy.git",
 	"ssh_url": "git@github.com:caddyserver/caddy.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/caddyserver/caddy",
 	"homepage": "https://caddyserver.com",
 	"size": 21890,
-	"stargazers_count": 80063,
-	"watchers_count": 80063,
+	"stargazers_count": 80168,
+	"watchers_count": 80168,
 	"language": "Go",
 	"has_issues": true,
 	"has_projects": false,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 5412,
+	"forks_count": 5438,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 362,
+	"open_issues_count": 376,
 	"license": {
 		"key": "apache-2.0",
 		"name": "Apache License 2.0",
@@ -118,16 +118,16 @@
 		"web-server"
 	],
 	"visibility": "public",
-	"forks": 5412,
-	"open_issues": 362,
-	"watchers": 80063,
+	"forks": 5438,
+	"open_issues": 376,
+	"watchers": 80168,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"custom_properties": {},
@@ -152,7 +152,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 5412,
+	"network_count": 5438,
 	"subscribers_count": 885,
 	"requested_repo": "caddyserver/caddy"
 }

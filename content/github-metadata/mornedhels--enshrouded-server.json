@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/mornedhels/enshrouded-server/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/mornedhels/enshrouded-server/deployments",
 	"created_at": "2024-01-20T17:05:25Z",
-	"updated_at": "2026-11-20T23:27:35Z",
+	"updated_at": "2026-12-15T12:57:53Z",
 	"pushed_at": "2026-11-06T22:53:17Z",
 	"git_url": "git://github.com/mornedhels/enshrouded-server.git",
 	"ssh_url": "git@github.com:mornedhels/enshrouded-server.git",
@@ -87,7 +87,7 @@
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 2,
+	"open_issues_count": 3,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -103,7 +103,7 @@
 	"topics": [],
 	"visibility": "public",
 	"forks": 28,
-	"open_issues": 2,
+	"open_issues": 3,
 	"watchers": 292,
 	"default_branch": "main",
 	"permissions": {
@@ -111,7 +111,7 @@
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"custom_properties": {},

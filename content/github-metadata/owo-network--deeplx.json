@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/OwO-Network/DLX/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/OwO-Network/DLX/deployments",
 	"created_at": "2022-10-17T01:34:11Z",
-	"updated_at": "2026-12-06T11:29:54Z",
+	"updated_at": "2026-12-16T09:18:56Z",
 	"pushed_at": "2026-12-06T09:22:57Z",
 	"git_url": "git://github.com/OwO-Network/DLX.git",
 	"ssh_url": "git@github.com:OwO-Network/DLX.git",
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 667,
+	"forks_count": 666,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 1,
+	"open_issues_count": 0,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -102,8 +102,8 @@
 	"pull_request_creation_policy": "all",
 	"topics": ["bobplugin", "deepl"],
 	"visibility": "public",
-	"forks": 667,
-	"open_issues": 1,
+	"forks": 666,
+	"open_issues": 0,
 	"watchers": 8793,
 	"default_branch": "main",
 	"permissions": {
@@ -111,7 +111,7 @@
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"custom_properties": {},
@@ -136,7 +136,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 667,
+	"network_count": 666,
 	"subscribers_count": 48,
 	"requested_repo": "owo-network/deeplx"
 }

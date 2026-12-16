@@ -66,16 +66,16 @@
 	"releases_url": "https://api.github.com/repos/temporalio/temporal/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/temporalio/temporal/deployments",
 	"created_at": "2019-10-16T22:15:35Z",
-	"updated_at": "2026-12-07T11:10:19Z",
-	"pushed_at": "2026-12-07T11:29:36Z",
+	"updated_at": "2026-12-16T14:43:01Z",
+	"pushed_at": "2026-12-16T16:29:27Z",
 	"git_url": "git://github.com/temporalio/temporal.git",
 	"ssh_url": "org-56493103@github.com:temporalio/temporal.git",
 	"clone_url": "https://github.com/temporalio/temporal.git",
 	"svn_url": "https://github.com/temporalio/temporal",
 	"homepage": "https://docs.temporal.io",
-	"size": 182733,
-	"stargazers_count": 24917,
-	"watchers_count": 24917,
+	"size": 187531,
+	"stargazers_count": 25107,
+	"watchers_count": 25107,
 	"language": "Go",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 2196,
+	"forks_count": 2219,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 1060,
+	"open_issues_count": 1096,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -119,16 +119,16 @@
 		"workflows"
 	],
 	"visibility": "public",
-	"forks": 2196,
-	"open_issues": 1060,
-	"watchers": 24917,
+	"forks": 2219,
+	"open_issues": 1096,
+	"watchers": 25107,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"custom_properties": {
@@ -155,7 +155,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 2196,
-	"subscribers_count": 124,
+	"network_count": 2219,
+	"subscribers_count": 126,
 	"requested_repo": "temporalio/temporal"
 }

@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/coze-dev/coze-studio/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/coze-dev/coze-studio/deployments",
 	"created_at": "2025-06-26T02:19:21Z",
-	"updated_at": "2026-12-07T09:27:58Z",
+	"updated_at": "2026-12-16T12:27:45Z",
 	"pushed_at": "2026-07-29T03:18:43Z",
 	"git_url": "git://github.com/coze-dev/coze-studio.git",
 	"ssh_url": "git@github.com:coze-dev/coze-studio.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/coze-dev/coze-studio",
 	"homepage": "",
 	"size": 75492,
-	"stargazers_count": 21843,
-	"watchers_count": 21843,
+	"stargazers_count": 21851,
+	"watchers_count": 21851,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,7 +83,7 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 3145,
+	"forks_count": 3149,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -120,16 +120,16 @@
 		"workflow"
 	],
 	"visibility": "public",
-	"forks": 3145,
+	"forks": 3149,
 	"open_issues": 579,
-	"watchers": 21843,
+	"watchers": 21851,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"custom_properties": {},
@@ -154,7 +154,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 3145,
+	"network_count": 3149,
 	"subscribers_count": 121,
 	"requested_repo": "coze-dev/coze-studio"
 }

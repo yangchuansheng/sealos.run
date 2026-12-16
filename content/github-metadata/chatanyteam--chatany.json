@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/ChatAnyTeam/ChatAny/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/ChatAnyTeam/ChatAny/deployments",
 	"created_at": "2023-06-05T10:35:13Z",
-	"updated_at": "2026-12-04T21:35:13Z",
+	"updated_at": "2026-12-16T00:04:44Z",
 	"pushed_at": "2026-04-02T15:38:00Z",
 	"git_url": "git://github.com/ChatAnyTeam/ChatAny.git",
 	"ssh_url": "git@github.com:ChatAnyTeam/ChatAny.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/ChatAnyTeam/ChatAny",
 	"homepage": "",
 	"size": 13659,
-	"stargazers_count": 6461,
-	"watchers_count": 6461,
+	"stargazers_count": 6456,
+	"watchers_count": 6456,
 	"language": "TypeScript",
 	"has_issues": false,
 	"has_projects": true,
@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 1750,
+	"forks_count": 1744,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -102,16 +102,16 @@
 	"pull_request_creation_policy": "all",
 	"topics": ["chatgpt", "chatgpt-next-web", "chatgpt-web", "midjourney", "openai", "stable-diffusion"],
 	"visibility": "public",
-	"forks": 1750,
+	"forks": 1744,
 	"open_issues": 12,
-	"watchers": 6461,
+	"watchers": 6456,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"custom_properties": {},
@@ -136,7 +136,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 1750,
+	"network_count": 1744,
 	"subscribers_count": 34,
 	"requested_repo": "chatanyteam/chatany"
 }
