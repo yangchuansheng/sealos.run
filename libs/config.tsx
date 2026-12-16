@@ -119,6 +119,10 @@ export const Config = (() => {
 						href: '/products/app-store',
 					},
 					{
+						textI18nKey: t('components.navbar.links.skills'),
+						href: '/skills',
+					},
+					{
 						textI18nKey: t('components.navbar.links.about-us'),
 						href: '/about-us',
 					},
@@ -152,6 +156,10 @@ export const Config = (() => {
 							{
 								textI18nKey: t('components.footer.menuItems.resources.links.docs'),
 								url: '/docs',
+							},
+							{
+								textI18nKey: t('components.footer.menuItems.resources.links.skills'),
+								url: '/skills',
 							},
 							{
 								textI18nKey: t('components.footer.menuItems.resources.links.blog'),

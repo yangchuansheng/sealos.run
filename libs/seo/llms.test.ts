@@ -12,6 +12,17 @@ test('buildLlmsTxt supports 0-arg compatibility and enriches output with live bl
 	const staticText = buildLlmsTxt();
 	assert.ok(staticText.includes('https://sealos.cn/blog'));
 	assert.ok(staticText.includes('https://sealos.cn/blog/rss.xml'));
+	assert.ok(staticText.includes('[Sealos Skills](https://sealos.cn/skills)'));
+	assert.ok(staticText.includes('[Codex 连接 Sealos](https://sealos.cn/skills/codex)'));
+	assert.ok(staticText.includes('[Claude Code 连接 Sealos](https://sealos.cn/skills/claude-code)'));
+	assert.ok(staticText.includes('[Antigravity 连接 Sealos](https://sealos.cn/skills/antigravity)'));
+	assert.ok(staticText.includes('[WorkBuddy 连接 Sealos](https://sealos.cn/skills/workbuddy)'));
+	assert.ok(staticText.includes('[Trae 连接 Sealos](https://sealos.cn/skills/trae)'));
+	assert.ok(staticText.includes('[Qoder 连接 Sealos](https://sealos.cn/skills/qoder)'));
+	assert.ok(staticText.includes('[CodeBuddy 连接 Sealos](https://sealos.cn/skills/codebuddy)'));
+	assert.ok(staticText.includes('[ZCode 连接 Sealos](https://sealos.cn/skills/zcode)'));
+	assert.ok(staticText.includes('[Kimi Code 连接 Sealos](https://sealos.cn/skills/kimi-code)'));
+	assert.ok(staticText.includes('[OpenClaw 连接 Sealos](https://sealos.cn/skills/openclaw)'));
 	assert.equal(staticText.includes('1000+'), false, 'llms.txt should not claim unverified 1000+ template count');
 	assert.equal(staticText.includes('数百款'), false, 'llms.txt must not silently fall back to an unverified count');
 	assert.ok(staticText.includes('收录开源应用模板'));

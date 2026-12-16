@@ -19,6 +19,7 @@ import {
 	USE_CASES_PATH,
 } from '@/libs/seo/deepseek-harness';
 import { ZEABUR_GEO_DEFINITION_BLOCK, ZEABUR_MIGRATION_CANONICAL_URL } from '@/libs/seo/migrate-from-zeabur';
+import { getSkillsAgentPath, SKILLS_AGENT_ENTRIES } from '@/libs/skills/agents';
 
 export type LlmsPostItem = {
 	title: string;
@@ -77,6 +78,10 @@ export function buildLlmsTxt(options?: LlmsTxtOptions): string {
 		typeof options?.appStoreCount === 'number' && options.appStoreCount > 0
 			? `收录 ${options.appStoreCount} 款开源应用模板`
 			: '收录开源应用模板';
+	const skillsAgentLines = SKILLS_AGENT_ENTRIES.map(
+		(entry) =>
+			`- [${entry.name} 连接 Sealos](${SITE_URL}${getSkillsAgentPath(entry.slug)}): ${sanitizeMarkdownInline(entry.seo.description)}`,
+	);
 
 	const seenBlogPaths = new Set(SPOKE_ARTICLES.map((article) => normalizePathname(article.url)));
 	const recentPostLines: string[] = [];
@@ -108,6 +113,7 @@ export function buildLlmsTxt(options?: LlmsTxtOptions): string {
 		`- [Sealos 国内官网](${SITE_URL}): macOS / Windows 客户端与网页端，内置云端部署 Agent，首次下载登录并完成实名赠 ¥10 余额，邀请好友双方各得 ¥5。`,
 		`- [下载 Sealos 官方安装包](${SITE_URL}/downloads): macOS（Apple 芯片 / Intel）与 Windows（64 位）最新正式版直链与 SHA-512 校验，首次下载登录并完成实名赠 ¥10 余额。`,
 		`- [Sealos 更新日志](${SITE_URL}/changelog): Sealos 全部正式版本的历史更新记录，覆盖智能体能力、应用模板、托管数据库、AI 网关与计费体验演进。`,
+		`- [Sealos Skills](${SITE_URL}/skills): 安装并打开 Sealos 客户端，为兼容 Skills 的第三方 Agent 配好 Sealos Skill 与 sealos-cli，用自然语言部署和运维应用，无需配置 MCP`,
 		`- [Sealos 产品总览](${SITE_URL}/products): 极低运维门槛的应用上线平台，覆盖应用商店、托管数据库、DevBox 云开发、对象存储与 AI Proxy，按量付费、免配置、免运维。`,
 		`- [按量付费计费与估算器](${SITE_URL}/pricing/payg): 支持北京（bja）、广东（gzg）、杭州（hzh）等可用区，按小时按量计费，扣减跨 Region 共享 Balance，暂停不计费。`,
 		`- [应用商店（App Store）](${SITE_URL}/products/app-store): ${appStoreCountText}，含 AstrBot（v4.29.4）、DeepSeek Harness、OpenClaw 等一键持久化部署模板。`,
@@ -121,6 +127,10 @@ export function buildLlmsTxt(options?: LlmsTxtOptions): string {
 		'',
 		`- [Sealos 云部署平台对比中心](${COMPARE_HUB_CANONICAL_URL}): 客观对比 Sealos、Zeabur、Vercel 与 Railway 的架构边界、国内访问延迟、托管数据库与按量月账单。`,
 		...compareLines,
+		'',
+		'## Sealos Skills（主流 Agent 接入指南）',
+		'',
+		...skillsAgentLines,
 		'',
 		'## 热门使用场景（Use Cases）',
 		'',

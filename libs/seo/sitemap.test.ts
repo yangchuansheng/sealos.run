@@ -191,7 +191,59 @@ test('sitemap index, static /sitemap-pages.xml, and proxy /blog/sitemap.xml serv
 	assert.ok(urlCount >= 490, `expected >= 490 static sitemap URLs, got ${urlCount}`);
 	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/docs</loc>'));
 	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/products/app-store/dify</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills/codex</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills/claude-code</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills/cursor</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills/antigravity</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills/workbuddy</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills/trae</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills/qoder</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills/codebuddy</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills/zcode</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills/kimi-code</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills/opencode</loc>'));
+	assert.ok(generatedStaticXml.includes('<loc>https://sealos.cn/skills/openclaw</loc>'));
+	assert.equal(
+		generatedStaticXml.includes('/sealos-skills'),
+		false,
+		'static sitemap-pages.xml must exclude legacy skills URLs',
+	);
 	assert.equal(generatedStaticXml.includes('/blog/'), false, 'static sitemap-pages.xml must exclude blog posts');
+
+	const nextConfig = await fs.readFile(path.join(repoRoot, 'next.config.ts'), 'utf8');
+	assert.ok(
+		nextConfig.includes('skipTrailingSlashRedirect: true'),
+		'Next automatic trailing-slash redirects must yield to the skills legacy URL 301',
+	);
+	assert.ok(
+		nextConfig.includes("source: '/:path+/'") && nextConfig.includes("destination: '/:path+'"),
+		'other routes must retain their existing trailing-slash redirect behavior',
+	);
+	const skillsRedirects = [
+		{ source: '/sealos-skills', destination: '/skills' },
+		{ source: '/zh/sealos-skills', destination: '/skills' },
+		{ source: '/en/sealos-skills', destination: '/skills' },
+	] as const;
+	const enCatchAllIndex = nextConfig.indexOf("source: '/en/:path*'");
+	const trailingSlashIndex = nextConfig.indexOf("source: '/:path+/'");
+	const firstLegacyRedirectIndex = nextConfig.indexOf("source: '/docs/overview/intro'");
+	for (const { source, destination } of skillsRedirects) {
+		const sourcePattern = source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		const destinationPattern = destination.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		const rulePattern = new RegExp(
+			`\\{[^}]*source:\\s*'${sourcePattern}',[^}]*destination:\\s*'${destinationPattern}',[^}]*statusCode:\\s*301,[^}]*\\}`,
+			's',
+		);
+		const match = rulePattern.exec(nextConfig);
+		assert.ok(match, `next.config.ts must declare single-hop 301 ${source} -> ${destination}`);
+		assert.ok(enCatchAllIndex >= 0 && match.index < enCatchAllIndex, `${source} redirect must precede /en/:path*`);
+		assert.ok(match.index < trailingSlashIndex, `${source} redirect must precede the restored 308 rule`);
+	}
+	assert.ok(
+		trailingSlashIndex > 0 && trailingSlashIndex < firstLegacyRedirectIndex,
+		'restored 308 rule must run after skills exceptions and before legacy redirects',
+	);
 
 	const robotsTs = await fs.readFile(path.join(repoRoot, 'app/robots.ts'), 'utf8');
 	assert.ok(robotsTs.includes('/sitemap.xml'));
