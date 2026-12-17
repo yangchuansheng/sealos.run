@@ -6,7 +6,7 @@ category: monitor
 website: https://glitchtip.com/
 thumbnail: /appstore/icons/glitchtip.png
 screenshot: /appstore/screenshots/glitchtip.webp
-updatedAt: 2026-12-16T11:07:26Z
+updatedAt: '2026-12-16T11:07:26Z'
 inputs:
   - key: EMAIL_ENABLE
     description: check if you want to enable email

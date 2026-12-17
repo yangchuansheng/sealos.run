@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { load } from 'js-yaml';
 import {
 	buildBlogSitemapEntries,
 	buildSitemapEntries,
@@ -172,9 +173,13 @@ test('showcase detail pages are noindex and /showcase/sitemap.xml returns 410 Go
 	// Non-GitHub appstore templates must declare explicit stable updatedAt frontmatter so main sitemap emits lastmod
 	for (const slug of ['btpanel', 'fireboom', 'glitchtip', 'kodcloud', 'readeck']) {
 		const content = await fs.readFile(path.join(repoRoot, `content/appstore/templates/${slug}.md`), 'utf8');
-		const match = /^updatedAt:\s*(\S+)/m.exec(content);
-		assert.ok(match?.[1], `${slug}.md must declare updatedAt frontmatter`);
-		assert.ok(parseValidSitemapDate(match[1]) instanceof Date, `${slug}.md updatedAt must be a valid sitemap date`);
+		const frontmatterSource = /^---\r?\n([\s\S]*?)\r?\n---/u.exec(content)?.[1];
+		const frontmatter = load(frontmatterSource ?? '') as { updatedAt?: unknown };
+		assert.ok(typeof frontmatter.updatedAt === 'string', `${slug}.md must declare updatedAt frontmatter`);
+		assert.ok(
+			parseValidSitemapDate(frontmatter.updatedAt) instanceof Date,
+			`${slug}.md updatedAt must be a valid sitemap date`,
+		);
 	}
 });
 

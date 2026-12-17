@@ -6,7 +6,7 @@ category: low-code
 website: https://github.com/fireboomio
 thumbnail: /appstore/icons/fireboom.png
 screenshot: /appstore/screenshots/fireboom.webp
-updatedAt: 2026-12-16T11:07:26Z
+updatedAt: '2026-12-16T11:07:26Z'
 ---
 
 ## 应用概览

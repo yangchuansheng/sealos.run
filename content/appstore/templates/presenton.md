@@ -5,6 +5,7 @@ description: 开源 AI 演示文稿生成器和 API，支持自托管模型、�
 category: ai
 github: https://github.com/presenton/presenton
 website: https://presenton.ai/
+thumbnail: /appstore/icons/presenton.png
 screenshot: /appstore/screenshots/presenton.webp
 ---
 

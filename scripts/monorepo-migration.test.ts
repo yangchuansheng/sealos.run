@@ -206,15 +206,21 @@ test('build.yml is removed from this repository because production images build 
 
 test('sync-templates.yml and sync-github-metadata.yml run on schedule + workflow_dispatch, check out v1, format content/config, validate changes, and push directly to v1', async () => {
 	const expected = [
-		{ file: '.github/workflows/sync-templates.yml', command: 'pnpm sync:templates', cron: '0 2 * * *' },
+		{
+			file: '.github/workflows/sync-templates.yml',
+			command: 'pnpm sync:templates',
+			cron: '0 2 * * *',
+			requiresContentTest: true,
+		},
 		{
 			file: '.github/workflows/sync-github-metadata.yml',
 			command: 'pnpm sync:github-metadata',
 			cron: '30 2 * * *',
+			requiresContentTest: false,
 		},
 	];
 
-	for (const { file, command, cron } of expected) {
+	for (const { file, command, cron, requiresContentTest } of expected) {
 		const raw = await fs.readFile(path.join(repoRoot, file), 'utf8');
 		const parsed = loadYaml(raw) as WorkflowDoc;
 		const steps = parsed.jobs?.['sync']?.steps ?? [];
@@ -235,6 +241,7 @@ test('sync-templates.yml and sync-github-metadata.yml run on schedule + workflow
 		assert.ok(
 			steps.some(
 				(step) =>
+					(!requiresContentTest || step.run?.includes('pnpm test:content')) &&
 					step.run?.includes('pnpm test:appstore') &&
 					step.run.includes('pnpm typecheck') &&
 					step.run.includes('pnpm lint:check') &&
