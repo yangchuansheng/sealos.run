@@ -66,14 +66,14 @@
 	"releases_url": "https://api.github.com/repos/woocommerce/woocommerce/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/woocommerce/woocommerce/deployments",
 	"created_at": "2011-08-09T15:12:11Z",
-	"updated_at": "2026-12-16T15:16:14Z",
-	"pushed_at": "2026-12-16T16:17:26Z",
+	"updated_at": "2026-12-17T04:35:19Z",
+	"pushed_at": "2026-12-17T08:44:00Z",
 	"git_url": "git://github.com/woocommerce/woocommerce.git",
 	"ssh_url": "git@github.com:woocommerce/woocommerce.git",
 	"clone_url": "https://github.com/woocommerce/woocommerce.git",
 	"svn_url": "https://github.com/woocommerce/woocommerce",
 	"homepage": "https://woocommerce.com",
-	"size": 1066378,
+	"size": 1066597,
 	"stargazers_count": 10642,
 	"watchers_count": 10642,
 	"language": "PHP",
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": true,
 	"has_discussions": true,
-	"forks_count": 10678,
+	"forks_count": 10676,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 1525,
+	"open_issues_count": 1531,
 	"license": {
 		"key": "gpl-2.0",
 		"name": "GNU General Public License v2.0",
@@ -111,8 +111,8 @@
 		"wordpress"
 	],
 	"visibility": "public",
-	"forks": 10678,
-	"open_issues": 1525,
+	"forks": 10676,
+	"open_issues": 1531,
 	"watchers": 10642,
 	"default_branch": "trunk",
 	"permissions": {
@@ -145,7 +145,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 10678,
+	"network_count": 10676,
 	"subscribers_count": 519,
 	"requested_repo": "woocommerce/woocommerce"
 }

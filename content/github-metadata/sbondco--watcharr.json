@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/sbondCo/Watcharr/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/sbondCo/Watcharr/deployments",
 	"created_at": "2023-03-05T12:45:38Z",
-	"updated_at": "2026-12-15T18:37:14Z",
+	"updated_at": "2026-12-17T00:30:35Z",
 	"pushed_at": "2026-12-09T19:38:54Z",
 	"git_url": "git://github.com/sbondCo/Watcharr.git",
 	"ssh_url": "git@github.com:sbondCo/Watcharr.git",
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": true,
 	"has_discussions": true,
-	"forks_count": 97,
+	"forks_count": 96,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 152,
+	"open_issues_count": 153,
 	"license": {
 		"key": "gpl-3.0",
 		"name": "GNU General Public License v3.0",
@@ -123,8 +123,8 @@
 		"watched"
 	],
 	"visibility": "public",
-	"forks": 97,
-	"open_issues": 152,
+	"forks": 96,
+	"open_issues": 153,
 	"watchers": 1632,
 	"default_branch": "dev",
 	"permissions": {
@@ -157,7 +157,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 97,
+	"network_count": 96,
 	"subscribers_count": 7,
 	"requested_repo": "sbondco/watcharr"
 }

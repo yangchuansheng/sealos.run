@@ -66,14 +66,14 @@
 	"releases_url": "https://api.github.com/repos/SigNoz/signoz/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/SigNoz/signoz/deployments",
 	"created_at": "2021-01-03T12:44:36Z",
-	"updated_at": "2026-12-16T14:24:52Z",
-	"pushed_at": "2026-12-16T16:26:20Z",
+	"updated_at": "2026-12-17T07:34:15Z",
+	"pushed_at": "2026-12-17T08:42:13Z",
 	"git_url": "git://github.com/SigNoz/signoz.git",
 	"ssh_url": "git@github.com:SigNoz/signoz.git",
 	"clone_url": "https://github.com/SigNoz/signoz.git",
 	"svn_url": "https://github.com/SigNoz/signoz",
 	"homepage": "https://signoz.io",
-	"size": 137146,
+	"size": 138128,
 	"stargazers_count": 32856,
 	"watchers_count": 32856,
 	"language": "TypeScript",
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": true,
 	"has_discussions": true,
-	"forks_count": 2658,
+	"forks_count": 2659,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 1708,
+	"open_issues_count": 1717,
 	"license": {
 		"key": "other",
 		"name": "Other",
@@ -123,8 +123,8 @@
 		"typescript"
 	],
 	"visibility": "public",
-	"forks": 2658,
-	"open_issues": 1708,
+	"forks": 2659,
+	"open_issues": 1717,
 	"watchers": 32856,
 	"default_branch": "main",
 	"permissions": {
@@ -159,7 +159,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 2658,
+	"network_count": 2659,
 	"subscribers_count": 137,
 	"requested_repo": "signoz/signoz"
 }

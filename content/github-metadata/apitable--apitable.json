@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/apitable/apitable/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/apitable/apitable/deployments",
 	"created_at": "2022-08-17T07:25:40Z",
-	"updated_at": "2026-12-16T08:49:50Z",
+	"updated_at": "2026-12-17T08:30:44Z",
 	"pushed_at": "2026-09-06T11:26:21Z",
 	"git_url": "git://github.com/apitable/apitable.git",
 	"ssh_url": "git@github.com:apitable/apitable.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/apitable/apitable",
 	"homepage": "https://aitable.ai",
 	"size": 393337,
-	"stargazers_count": 15693,
-	"watchers_count": 15693,
+	"stargazers_count": 15690,
+	"watchers_count": 15690,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 1420,
+	"forks_count": 1419,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -122,9 +122,9 @@
 		"typescript"
 	],
 	"visibility": "public",
-	"forks": 1420,
+	"forks": 1419,
 	"open_issues": 308,
-	"watchers": 15693,
+	"watchers": 15690,
 	"default_branch": "develop",
 	"permissions": {
 		"admin": false,
@@ -156,7 +156,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 1420,
+	"network_count": 1419,
 	"subscribers_count": 95,
 	"requested_repo": "apitable/apitable"
 }

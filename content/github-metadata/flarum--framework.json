@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/flarum/framework/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/flarum/framework/deployments",
 	"created_at": "2014-12-20T05:12:03Z",
-	"updated_at": "2026-12-16T12:23:58Z",
+	"updated_at": "2026-12-17T00:26:44Z",
 	"pushed_at": "2026-12-16T16:08:54Z",
 	"git_url": "git://github.com/flarum/framework.git",
 	"ssh_url": "git@github.com:flarum/framework.git",
@@ -87,7 +87,7 @@
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 91,
+	"open_issues_count": 92,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -103,7 +103,7 @@
 	"topics": ["community", "flarum", "forum", "hacktoberfest", "javascript", "laravel", "php"],
 	"visibility": "public",
 	"forks": 899,
-	"open_issues": 91,
+	"open_issues": 92,
 	"watchers": 6775,
 	"default_branch": "2.x",
 	"permissions": {

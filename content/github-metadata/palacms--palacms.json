@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 568,
+	"forks_count": 567,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -115,7 +115,7 @@
 		"wordpress"
 	],
 	"visibility": "public",
-	"forks": 568,
+	"forks": 567,
 	"open_issues": 56,
 	"watchers": 2388,
 	"default_branch": "main",
@@ -149,7 +149,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 568,
+	"network_count": 567,
 	"subscribers_count": 20,
 	"requested_repo": "palacms/palacms"
 }

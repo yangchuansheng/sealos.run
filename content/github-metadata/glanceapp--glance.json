@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/glanceapp/glance/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/glanceapp/glance/deployments",
 	"created_at": "2024-04-27T18:55:38Z",
-	"updated_at": "2026-12-16T14:32:35Z",
+	"updated_at": "2026-12-17T08:00:35Z",
 	"pushed_at": "2026-12-12T17:04:44Z",
 	"git_url": "git://github.com/glanceapp/glance.git",
 	"ssh_url": "git@github.com:glanceapp/glance.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/glanceapp/glance",
 	"homepage": "",
 	"size": 20582,
-	"stargazers_count": 38680,
-	"watchers_count": 38680,
+	"stargazers_count": 38691,
+	"watchers_count": 38691,
 	"language": "Go",
 	"has_issues": true,
 	"has_projects": false,
@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 1557,
+	"forks_count": 1559,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -117,9 +117,9 @@
 		"youtube"
 	],
 	"visibility": "public",
-	"forks": 1557,
+	"forks": 1559,
 	"open_issues": 329,
-	"watchers": 38680,
+	"watchers": 38691,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
@@ -151,7 +151,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 1557,
+	"network_count": 1559,
 	"subscribers_count": 82,
 	"requested_repo": "glanceapp/glance"
 }

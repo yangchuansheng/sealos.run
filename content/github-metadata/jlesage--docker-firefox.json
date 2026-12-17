@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 448,
+	"forks_count": 449,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 94,
+	"open_issues_count": 91,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -102,8 +102,8 @@
 	"pull_request_creation_policy": "all",
 	"topics": [],
 	"visibility": "public",
-	"forks": 448,
-	"open_issues": 94,
+	"forks": 449,
+	"open_issues": 91,
 	"watchers": 2618,
 	"default_branch": "master",
 	"permissions": {
@@ -114,7 +114,7 @@
 		"pull": false
 	},
 	"temp_clone_token": "",
-	"network_count": 448,
+	"network_count": 449,
 	"subscribers_count": 22,
 	"requested_repo": "jlesage/docker-firefox"
 }

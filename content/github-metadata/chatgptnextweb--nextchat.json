@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/ChatGPTNextWeb/NextChat/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/ChatGPTNextWeb/NextChat/deployments",
 	"created_at": "2023-03-10T18:27:54Z",
-	"updated_at": "2026-12-16T14:28:33Z",
+	"updated_at": "2026-12-17T07:34:15Z",
 	"pushed_at": "2026-10-20T10:19:31Z",
 	"git_url": "git://github.com/ChatGPTNextWeb/NextChat.git",
 	"ssh_url": "git@github.com:ChatGPTNextWeb/NextChat.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/ChatGPTNextWeb/NextChat",
 	"homepage": "https://nextchat.club",
 	"size": 23969,
-	"stargazers_count": 88974,
-	"watchers_count": 88974,
+	"stargazers_count": 88970,
+	"watchers_count": 88970,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 58223,
+	"forks_count": 58213,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -121,9 +121,9 @@
 		"webui"
 	],
 	"visibility": "public",
-	"forks": 58223,
+	"forks": 58213,
 	"open_issues": 891,
-	"watchers": 88974,
+	"watchers": 88970,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
@@ -155,7 +155,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 58223,
+	"network_count": 58213,
 	"subscribers_count": 489,
 	"requested_repo": "chatgptnextweb/nextchat"
 }

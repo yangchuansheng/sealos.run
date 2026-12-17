@@ -87,7 +87,7 @@
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 224,
+	"open_issues_count": 225,
 	"license": {
 		"key": "agpl-3.0",
 		"name": "GNU Affero General Public License v3.0",
@@ -103,7 +103,7 @@
 	"topics": ["acme", "automation", "go", "https", "letsencrypt", "ssl", "ssl-certificates"],
 	"visibility": "public",
 	"forks": 401,
-	"open_issues": 224,
+	"open_issues": 225,
 	"watchers": 3642,
 	"default_branch": "1.1.4",
 	"permissions": {
