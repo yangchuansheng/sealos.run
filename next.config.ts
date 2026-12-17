@@ -67,6 +67,7 @@ const config: NextConfig = {
 	experimental: {
 		// app/global-not-found.tsx 需要：站点没有根 layout，未匹配路由只有它能兜住。
 		globalNotFound: true,
+		cpus: 2,
 		memoryBasedWorkersCount: true,
 		turbopackMemoryLimit: 1024 * 1024 * 1024,
 	},
