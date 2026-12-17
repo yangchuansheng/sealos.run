@@ -70,11 +70,6 @@ gh workflow run build.yml -R labring/sealos-run-content --ref main
 
 ## 失败恢复
 
-自动部署不会回滚。失败 run 的 Step Summary 记录：
+自动部署不会回滚。失败 run 的 Step Summary 只记录请求的 image 与 site SHA，不写 previous generation、resourceVersion 等集群派生数据。
 
--  previous image；
--  previous site SHA；
--  previous generation / resourceVersion；
--  UTC 时间。
-
-恢复时由操作员从本机重新读取当前 Deployment，将镜像改回 previous image，写入新的 `kubectl.kubernetes.io/restartedAt`，再执行 `kubectl replace`。不要把完整 spec 提交到仓库或上传到公开 artifact。
+恢复时由操作员从本机重新读取当前 Deployment，确认当前镜像与 rollout 状态；如需回滚，将镜像改回已知可用的 previous image，写入新的 `kubectl.kubernetes.io/restartedAt`，再执行 `kubectl replace`。不要把完整 spec 提交到仓库或上传到公开 artifact。

@@ -158,6 +158,15 @@ export function formatKubectlError(args, error) {
 	return `kubectl ${args[0]} failed with exit code ${exitCode}`;
 }
 
+export function buildPublicDeploymentSummary({ siteSha, image }) {
+	return [
+		`### Deploy site ${siteSha}`,
+		'',
+		`- Requested image: \`${image}\``,
+		'- Previous Deployment metadata is not written to public logs.',
+	].join('\n');
+}
+
 function runKubectl(args) {
 	try {
 		return execFileSync('kubectl', args, {
@@ -262,21 +271,9 @@ async function main() {
 	}
 
 	const current = getDeployment(args.namespace, args.deployment);
-	const currentContainer = findContainer(current, args.container);
-	const previousSiteSha = current.spec?.template?.metadata?.annotations?.[SITE_SHA_ANNOTATION] ?? 'none';
 	const restartedAt = new Date().toISOString();
 
-	await appendSummary(
-		[
-			`### Deploy site ${args.siteSha}`,
-			'',
-			`- Previous image: \`${currentContainer.image}\``,
-			`- Previous site SHA: \`${previousSiteSha}\``,
-			`- Previous generation: \`${current.metadata.generation}\``,
-			`- Previous resourceVersion: \`${current.metadata.resourceVersion}\``,
-			`- Rollback timestamp: \`${restartedAt}\``,
-		].join('\n'),
-	);
+	await appendSummary(buildPublicDeploymentSummary({ siteSha: args.siteSha, image: args.image }));
 
 	const desired = buildDesiredDeployment(current, {
 		containerName: args.container,
@@ -311,17 +308,14 @@ async function main() {
 		throw new Error(`rollout did not complete within ${args.timeoutSeconds}s`);
 	}
 
+	const http = await verifyProductionEndpoints(args.baseUrl, fetch, { siteSha: args.siteSha });
 	await appendSummary(
 		[
 			'',
-			`- New image: \`${args.image}\``,
-			`- New generation: \`${latest.metadata.generation}\``,
-			`- Rollout ready: \`${latest.status.readyReplicas}/${latest.spec.replicas}\``,
+			'- Rollout: ready',
+			`- HTTP verification: \`${http.templateCount}\` templates, detail \`${http.detailSlug}\` OK`,
 		].join('\n'),
 	);
-
-	const http = await verifyProductionEndpoints(args.baseUrl, fetch, { siteSha: args.siteSha });
-	await appendSummary(`- HTTP verification: \`${http.templateCount}\` templates, detail \`${http.detailSlug}\` OK`);
 	console.log(`Deployed ${args.image} (${args.siteSha}); rollout and HTTP verification passed.`);
 }
 

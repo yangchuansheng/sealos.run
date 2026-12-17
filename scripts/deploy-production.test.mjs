@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import {
 	buildDesiredDeployment,
+	buildPublicDeploymentSummary,
 	formatKubectlError,
 	isDeploymentCurrent,
 	isRolloutComplete,
@@ -54,6 +55,17 @@ test('formatKubectlError never relays stderr that may contain production secret 
 
 	assert.equal(message, 'kubectl replace failed with exit code 1');
 	assert.equal(message.includes('super-secret-value'), false);
+});
+
+test('public deployment summary omits cluster-derived metadata', () => {
+	const summary = buildPublicDeploymentSummary({
+		siteSha: 'abcdef0123456789abcdef0123456789abcdef01',
+		image: 'ghcr.io/labring/sealos.run:site-abcdef0',
+	});
+
+	assert.match(summary, /Deploy site abcdef0123456789abcdef0123456789abcdef01/);
+	assert.match(summary, /Requested image: `ghcr\.io\/labring\/sealos\.run:site-abcdef0`/);
+	assert.doesNotMatch(summary, /previous image|previous site sha|generation|resourceVersion|rollback timestamp/i);
 });
 
 test('buildDesiredDeployment changes only the image and rollout annotations while preserving platform fields', () => {
