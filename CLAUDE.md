@@ -4,9 +4,9 @@
 
 ## 发布与构建（重要）
 
-- **生产镜像只在 content 仓库构建**：`labring/sealos-run-content` 的 `.github/workflows/build.yml`。触发方式：push 其 `main` 分支，或手动 `gh workflow run build.yml -R labring/sealos-run-content --ref main`。该流水线 checkout content 仓库、clone 本仓库的 `v1` 分支，合并 content 内容后构建，推送 `ghcr.io/labring/sealos.run:site-<site短sha>`（公开包，集群可匿名拉取）。
+- **生产镜像只在 content 仓库构建**：`labring/sealos-run-content` 的 `.github/workflows/build.yml`。该流水线 checkout content 仓库、clone 本仓库的 `v1` 分支，构建并推送 `ghcr.io/labring/sealos.run:site-<site短sha>`（公开包，集群可匿名拉取）。触发方式：push content `main`、手动 dispatch，或每 15 分钟轮询本仓库 `v1`。
 - **本仓库不构建镜像**：曾在 `.github/workflows/build.yml` 构建并推送 `ghcr.io/labring/sealos.cn`（私有包，集群无法拉取），已于 2026-12-07 删除。不要在本仓库新增构建镜像的 workflow。
-- **生产部署**：hzh 集群 `-n sealos` 的 `deployment/sealos-run-prod`。RBAC 仅允许 `kubectl replace` 该 deployment（不能 patch/create），replace 前必须备份完整 spec。镜像构建成功后，在 `spec.template.metadata.annotations` 写入 `kubectl.kubernetes.io/restartedAt=<UTC时间>` 再 replace，触发 Pod 滚动重拉镜像。
+- **生产部署自动化**：content 流水线只部署对应 SHA 的最新 `CI` 已通过的 `v1` 提交。部署脚本 `scripts/deploy-production.mjs` 在 replace 前备份完整 spec，只修改镜像、`kubectl.kubernetes.io/restartedAt` 与 `sealos.run/site-sha`，然后对 hzh 集群 `-n sealos` 的 `deployment/sealos-run-prod` 执行 `kubectl replace`，轮询 rollout 并验证线上路由。RBAC 不允许 patch/create/watch；失败即停止，不自动重试、不自动回滚。content 仓库是公开仓库，禁止上传 deployment spec 或集群派生数据。
 - **博客内容更新不需要发版**：博客正文与索引走飞书 CMS，飞书多维表格自动化（状态变为「待发布/已下线」）回调 `/api/blog/publish-hook`，约 30 秒内线上生效。只有网站代码或文档内容（docs MDX）变更才需要 content 仓库构建 + 重新拉镜像。
 
 ## 仓库可见性：按内部仓库管理，不适合开源

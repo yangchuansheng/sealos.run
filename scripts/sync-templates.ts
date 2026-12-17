@@ -11,7 +11,12 @@ import templatesConfig from '../config/templates.json' with { type: 'json' };
 import { syncAppstoreAssets } from './sync-appstore-icons.mjs';
 import {
 	type AppstorePageSchema,
+	applyReadmeReplacements,
+	assertTemplateIconsAvailable,
+	type IconManifest,
+	type IconManifestEntry,
 	isPublishedTemplate,
+	mapWithConcurrency,
 	mergeTemplateInputs,
 	normalizeGitHubUrl,
 	normalizeHttpUrl,
@@ -21,7 +26,10 @@ import {
 	resolveChineseDescription,
 	resolveTemplateCategory,
 	resolveTemplateIdentifiers,
+	resolveTemplateUpdatedAt,
+	serializeIconManifest,
 	type TemplateManifest,
+	type TemplateOverride,
 	type TemplateSpec,
 	type TrendPageSchema,
 } from './sync-templates-lib.ts';
@@ -39,6 +47,7 @@ type TemplatesConfig = {
 	trends_output_dir: string;
 	valid_categories: string[];
 	category_overrides: Record<string, string>;
+	template_overrides: Record<string, TemplateOverride>;
 	trends_items: TrendItem[];
 };
 
@@ -57,19 +66,6 @@ type ParsedTemplate = {
 	body: string;
 };
 
-type IconManifestEntry = {
-	contentType?: string;
-	error?: string;
-	file?: string;
-	localSource?: string;
-	path?: string;
-	sha256?: string;
-	source: string;
-	status: 'copied' | 'downloaded' | 'failed' | 'skipped';
-};
-
-type IconManifest = Record<string, IconManifestEntry>;
-
 const config = templatesConfig satisfies TemplatesConfig;
 const ICONS_ROUTE_BASE_PATH = '/appstore/icons';
 const SCREENSHOTS_ROUTE_BASE_PATH = '/appstore/screenshots';
@@ -78,6 +74,7 @@ const SCREENSHOTS_OUTPUT_DIRNAME = 'screenshots';
 const ASSETS_OUTPUT_DIRNAME = 'assets';
 const MAX_MEDIA_SIZE_BYTES = 10 * 1024 * 1024;
 const MEDIA_DOWNLOAD_TIMEOUT_MS = 15_000;
+const ICON_DOWNLOAD_CONCURRENCY = 8;
 const CONTENT_TYPE_EXTENSION_MAP = new Map([
 	['image/svg+xml', '.svg'],
 	['image/png', '.png'],
@@ -291,7 +288,7 @@ async function downloadIcon(slug: string, source: string, iconsDir: string): Pro
 	}
 }
 
-async function copyLocalTemplateIcon(slug: string, manifestPath: string, source: string, iconsDir: string) {
+async function copyLocalTemplateIcon(slug: string, manifestPath: string, iconsDir: string) {
 	const templateDir = path.dirname(manifestPath);
 	const entries = await readdir(templateDir, { withFileTypes: true });
 	const localIcon = entries
@@ -322,7 +319,7 @@ async function copyLocalTemplateIcon(slug: string, manifestPath: string, source:
 		localSource: path.relative(path.dirname(iconsDir), localSource),
 		path: createIconRoutePath(slug, localIcon.extension),
 		sha256: createHash('sha256').update(bytes).digest('hex'),
-		source,
+		source: `local:${path.basename(templateDir)}/${localIcon.name}`,
 		status: 'copied',
 	} satisfies IconManifestEntry;
 }
@@ -433,26 +430,8 @@ function applyLocalIconPaths(templates: ParsedTemplate[], manifest: IconManifest
 	});
 }
 
-function removeUnavailableIconPaths(templates: ParsedTemplate[], manifest: IconManifest) {
-	return templates.map((template) => {
-		const icon = manifest[template.slug];
-		if (!icon || icon.status === 'downloaded' || icon.status === 'copied') {
-			return template;
-		}
-
-		return {
-			...template,
-			appstore: {
-				...template.appstore,
-				thumbnail: undefined,
-			},
-		};
-	});
-}
-
 async function writeIconManifest(iconsDir: string, manifest: IconManifest) {
-	const sortedManifest = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)));
-	await writeFile(path.join(iconsDir, 'manifest.json'), `${JSON.stringify(sortedManifest, null, '\t')}\n`, {
+	await writeFile(path.join(iconsDir, 'manifest.json'), serializeIconManifest(manifest), {
 		encoding: 'utf8',
 	});
 }
@@ -461,43 +440,43 @@ async function downloadTemplateIcons(iconsDir: string, templates: ParsedTemplate
 	await rm(iconsDir, { force: true, recursive: true });
 	await mkdir(iconsDir, { recursive: true });
 
-	const manifestEntries = await Promise.all(
-		templates
-			.toSorted((a, b) => a.slug.localeCompare(b.slug))
-			.map(async (template) => {
-				const source = template.spec.icon ?? '';
-				if (source) {
-					const icon = await downloadIcon(template.slug, source, iconsDir);
-					if (icon.status === 'downloaded') {
-						return [template.slug, icon] as const;
-					}
-				}
+	const manifestEntries = await mapWithConcurrency(
+		templates.toSorted((a, b) => a.slug.localeCompare(b.slug)),
+		ICON_DOWNLOAD_CONCURRENCY,
+		async (template) => {
+			const source = template.spec.icon ?? '';
+			const localIcon = await copyLocalTemplateIcon(template.slug, template.manifestPath, iconsDir);
+			if (localIcon) {
+				return [template.slug, localIcon] as const;
+			}
 
-				const localIcon = await copyLocalTemplateIcon(template.slug, template.manifestPath, source, iconsDir);
-				if (localIcon) {
-					return [template.slug, localIcon] as const;
+			if (source) {
+				const icon = await downloadIcon(template.slug, source, iconsDir);
+				if (icon.status === 'downloaded') {
+					return [template.slug, icon] as const;
 				}
+			}
 
-				if (!source) {
-					return [
-						template.slug,
-						{
-							source: '',
-							status: 'skipped',
-							error: 'template spec has no icon',
-						} satisfies IconManifestEntry,
-					] as const;
-				}
-
+			if (!source) {
 				return [
 					template.slug,
 					{
-						source,
-						status: 'failed',
-						error: 'failed to download remote icon and no local logo file found',
+						source: '',
+						status: 'skipped',
+						error: 'template spec has no icon',
 					} satisfies IconManifestEntry,
 				] as const;
-			}),
+			}
+
+			return [
+				template.slug,
+				{
+					source,
+					status: 'failed',
+					error: 'failed to download remote icon and no local logo file found',
+				} satisfies IconManifestEntry,
+			] as const;
+		},
 	);
 	const manifest = Object.fromEntries(manifestEntries);
 
@@ -603,6 +582,7 @@ async function parseTemplates({
 	assetsDir,
 	validCategories,
 	categoryOverrides,
+	templateOverrides,
 	repoRootDir,
 	repoBlobBaseUrl,
 }: {
@@ -611,6 +591,7 @@ async function parseTemplates({
 	assetsDir: string;
 	validCategories: readonly string[];
 	categoryOverrides: Record<string, string>;
+	templateOverrides: Record<string, TemplateOverride>;
 	repoRootDir: string;
 	repoBlobBaseUrl?: string;
 }) {
@@ -635,9 +616,14 @@ async function parseTemplates({
 		}
 		seenSlugs.add(slug);
 
-		const spec = manifest.spec;
+		const override = templateOverrides[slug];
+		const spec = { ...manifest.spec, icon: override?.icon ?? manifest.spec.icon };
 		const templateDir = path.dirname(manifestPath);
-		const rawReadme = await readTemplateReadme(templateDir, spec, slug);
+		const rawReadme = applyReadmeReplacements(
+			await readTemplateReadme(templateDir, spec, slug),
+			slug,
+			override?.readme_replacements,
+		);
 		const description = resolveChineseDescription({ spec, readmeZh: rawReadme, slug });
 		const category = resolveTemplateCategory({
 			slug,
@@ -671,6 +657,7 @@ async function parseTemplates({
 				youtube: normalizeHttpUrl(spec.youtube),
 				thumbnail: spec.icon,
 				screenshot,
+				updatedAt: resolveTemplateUpdatedAt(override),
 				inputs,
 			},
 			body,
@@ -689,6 +676,7 @@ async function syncTemplates(templatesConfig: TemplatesConfig) {
 		trends_output_dir: trendsOutputDir,
 		valid_categories: validCategories,
 		category_overrides: categoryOverrides,
+		template_overrides: templateOverrides,
 		trends_items: trendItems,
 	} = templatesConfig;
 	const workspaceRoot = await getWorkspaceRoot();
@@ -712,11 +700,18 @@ async function syncTemplates(templatesConfig: TemplatesConfig) {
 		assetsDir,
 		validCategories,
 		categoryOverrides,
+		templateOverrides,
 		repoRootDir: cloneTargetDir,
 		repoBlobBaseUrl: buildRepoBlobBaseUrl(repo, branch),
 	});
+	const parsedSlugs = new Set(parsedTemplates.map((template) => template.slug));
+	const orphanOverrides = Object.keys(templateOverrides).filter((slug) => !parsedSlugs.has(slug));
+	if (orphanOverrides.length > 0) {
+		throw new Error(`template overrides reference missing or unpublished templates: ${orphanOverrides.join(', ')}`);
+	}
 	const iconManifest = await downloadTemplateIcons(iconsDir, parsedTemplates);
-	const templates = applyLocalIconPaths(removeUnavailableIconPaths(parsedTemplates, iconManifest), iconManifest);
+	assertTemplateIconsAvailable(parsedTemplates, iconManifest);
+	const templates = applyLocalIconPaths(parsedTemplates, iconManifest);
 	await syncAppstoreAssets({
 		contentRoot: path.join(workspaceRoot, 'content'),
 		publicRoot: path.join(workspaceRoot, 'public'),

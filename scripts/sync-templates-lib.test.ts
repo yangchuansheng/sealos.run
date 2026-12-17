@@ -6,7 +6,10 @@ import test from 'node:test';
 import sharp from 'sharp';
 import { syncAppstoreAssets } from './sync-appstore-icons.mjs';
 import {
+	applyReadmeReplacements,
+	assertTemplateIconsAvailable,
 	isPublishedTemplate,
+	mapWithConcurrency,
 	mergeTemplateInputs,
 	normalizeMarkdownAndAssets,
 	normalizeTemplatePositioningCopy,
@@ -15,6 +18,8 @@ import {
 	resolveChineseDescription,
 	resolveTemplateCategory,
 	resolveTemplateIdentifiers,
+	resolveTemplateUpdatedAt,
+	serializeIconManifest,
 } from './sync-templates-lib.ts';
 
 const VALID_CATEGORIES = [
@@ -549,4 +554,96 @@ Sealos 是基于 Kubernetes 的 AI 云操作系统
 	} finally {
 		await fs.rm(tmpDir, { recursive: true, force: true });
 	}
+});
+
+test('applies explicit readme replacements to every match and fails closed when upstream text drifts', () => {
+	const readme = 'Use EBK_AUTH_ENABLE_REGISTER=true, never EBK_AUTH_ENABLE_REGISTER=false.';
+	const corrected = applyReadmeReplacements(readme, 'ezbookkeeping', [
+		{ find: 'EBK_AUTH_ENABLE_REGISTER', replace: 'EBK_USER_ENABLE_REGISTER' },
+	]);
+
+	assert.equal(corrected, 'Use EBK_USER_ENABLE_REGISTER=true, never EBK_USER_ENABLE_REGISTER=false.');
+	assert.throws(
+		() =>
+			applyReadmeReplacements('upstream fixed the variable', 'ezbookkeeping', [
+				{ find: 'EBK_AUTH_ENABLE_REGISTER', replace: 'EBK_USER_ENABLE_REGISTER' },
+			]),
+		/readme replacement target not found for template ezbookkeeping/,
+	);
+});
+
+test('resolves only explicit valid updatedAt overrides without inventing dates for other templates', () => {
+	assert.equal(resolveTemplateUpdatedAt(), undefined);
+	assert.equal(resolveTemplateUpdatedAt({ updatedAt: '2026-12-16T11:07:26Z' }), '2026-12-16T11:07:26Z');
+	assert.throws(() => resolveTemplateUpdatedAt({ updatedAt: '2026-12-16' }), /updatedAt/);
+	assert.throws(() => resolveTemplateUpdatedAt({ updatedAt: '2026-13-45T25:99:99Z' }), /updatedAt/);
+});
+
+test('serializes portable icon manifests without machine-specific paths and preserves copied status', () => {
+	const serialized = serializeIconManifest({
+		zeta: {
+			contentType: 'image/svg+xml',
+			file: 'content/appstore/icons/zeta.svg',
+			localSource: '../../.local/templates/template/zeta/logo.svg',
+			path: '/appstore/icons/zeta.svg',
+			sha256: 'zeta-hash',
+			source: 'local:zeta/logo.svg',
+			status: 'copied',
+		},
+		alpha: {
+			file: 'content/appstore/icons/alpha.png',
+			path: '/appstore/icons/alpha.png',
+			sha256: 'alpha-hash',
+			source: 'https://example.com/alpha.png',
+			status: 'downloaded',
+		},
+		broken: {
+			source: 'https://example.com/broken.svg',
+			status: 'failed',
+			error: 'HTTP 404',
+		},
+	});
+	const parsed = JSON.parse(serialized) as Record<string, { status: string; localSource?: string }>;
+
+	assert.deepEqual(Object.keys(parsed), ['alpha', 'broken', 'zeta']);
+	assert.equal(parsed['zeta']?.status, 'copied');
+	assert.equal('localSource' in (parsed['zeta'] ?? {}), false);
+	assert.equal(parsed['broken']?.status, 'failed');
+});
+
+test('fails closed when a published template has no usable icon instead of silently stripping its thumbnail', () => {
+	const templates = [{ slug: 'ready' }, { slug: 'broken' }, { slug: 'missing' }];
+	const manifest = {
+		ready: {
+			source: 'https://example.com/ready.svg',
+			path: '/appstore/icons/ready.svg',
+			status: 'downloaded' as const,
+		},
+		broken: { source: 'https://example.com/broken.svg', status: 'failed' as const, error: 'HTTP 503' },
+	};
+
+	assert.doesNotThrow(() => assertTemplateIconsAvailable([{ slug: 'ready' }], manifest));
+	assert.throws(() => assertTemplateIconsAvailable(templates, manifest), /broken, missing/);
+});
+
+test('maps with bounded concurrency while preserving input order', async () => {
+	let active = 0;
+	let maxActive = 0;
+	const output = await mapWithConcurrency([0, 1, 2, 3, 4, 5], 2, async (value) => {
+		active += 1;
+		maxActive = Math.max(maxActive, active);
+		await new Promise((resolve) => setTimeout(resolve, 5 * (6 - value)));
+		active -= 1;
+		return value * 2;
+	});
+
+	assert.equal(maxActive, 2);
+	assert.deepEqual(output, [0, 2, 4, 6, 8, 10]);
+});
+
+test('rejects invalid concurrency limits before mapping', async () => {
+	await assert.rejects(
+		() => mapWithConcurrency([1], 0, async (value) => value),
+		/concurrency must be a positive integer/,
+	);
 });

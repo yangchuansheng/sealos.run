@@ -68,13 +68,117 @@ export type AppstorePageSchema = {
 	trendDeltaText?: string;
 	thumbnail?: string;
 	screenshot?: string;
+	updatedAt?: string;
 	inputs?: TemplateNormalizedInput[];
 };
+
+export type TemplateOverride = {
+	updatedAt?: string;
+	icon?: string;
+	readme_replacements?: Array<{ find: string; replace: string }>;
+};
+
+export type IconManifestEntry = {
+	contentType?: string;
+	error?: string;
+	file?: string;
+	localSource?: string;
+	path?: string;
+	sha256?: string;
+	source: string;
+	status: 'copied' | 'downloaded' | 'failed' | 'skipped';
+};
+
+export type IconManifest = Record<string, IconManifestEntry>;
+
+export async function mapWithConcurrency<T, R>(
+	items: readonly T[],
+	concurrency: number,
+	mapper: (item: T, index: number) => Promise<R> | R,
+): Promise<R[]> {
+	if (!Number.isInteger(concurrency) || concurrency < 1) {
+		throw new Error('concurrency must be a positive integer');
+	}
+
+	const results = new Array<R>(items.length);
+	let nextIndex = 0;
+	const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+		while (true) {
+			const index = nextIndex;
+			nextIndex += 1;
+			if (index >= items.length) {
+				return;
+			}
+			results[index] = await mapper(items[index] as T, index);
+		}
+	});
+
+	await Promise.all(workers);
+	return results;
+}
 
 export type TrendPageSchema = AppstorePageSchema & {
 	rank: number;
 	trendDeltaText: string;
 };
+
+export function applyReadmeReplacements(
+	readme: string,
+	slug: string,
+	replacements: TemplateOverride['readme_replacements'],
+): string {
+	let result = readme;
+	for (const { find, replace } of replacements ?? []) {
+		if (!find) {
+			throw new Error(`readme replacement find value is empty for template ${slug}`);
+		}
+		if (!result.includes(find)) {
+			throw new Error(`readme replacement target not found for template ${slug}: ${find}`);
+		}
+		result = result.replaceAll(find, replace);
+	}
+	return result;
+}
+
+export function resolveTemplateUpdatedAt(override?: TemplateOverride): string | undefined {
+	const updatedAt = override?.updatedAt;
+	if (updatedAt === undefined) {
+		return undefined;
+	}
+	const parsed = new Date(updatedAt);
+	if (
+		!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/u.test(updatedAt) ||
+		Number.isNaN(parsed.getTime()) ||
+		parsed.toISOString().replace(/\.\d{3}Z$/u, 'Z') !== updatedAt
+	) {
+		throw new Error(`updatedAt override must be a valid UTC ISO timestamp: ${updatedAt}`);
+	}
+	return updatedAt;
+}
+
+export function serializeIconManifest(manifest: IconManifest): string {
+	const portableManifest = Object.fromEntries(
+		Object.entries(manifest)
+			.sort(([a], [b]) => a.localeCompare(b))
+			.map(([slug, entry]) => {
+				const { localSource: _localSource, ...portableEntry } = entry;
+				return [slug, portableEntry];
+			}),
+	);
+	return `${JSON.stringify(portableManifest, null, '\t')}\n`;
+}
+
+export function assertTemplateIconsAvailable(templates: Array<{ slug: string }>, manifest: IconManifest): void {
+	const unavailable = templates
+		.filter(({ slug }) => {
+			const icon = manifest[slug];
+			return (icon?.status !== 'downloaded' && icon?.status !== 'copied') || !icon.path;
+		})
+		.map(({ slug }) => slug);
+	if (unavailable.length > 0) {
+		throw new Error(`published templates have no usable icon: ${unavailable.join(', ')}`);
+	}
+}
 
 const CJK_RE = /[一-鿿]/u;
 const SEALOS_POSITIONING_PREDICATE_RE =

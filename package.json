@@ -22,7 +22,7 @@
 		"test:blog-migration": "node --test scripts/migrate-blog-mdx-to-feishu.test.ts",
 		"test:showcase": "node --test libs/showcase/*.test.ts",
 		"test:vibegame": "node --test libs/vibegame/*.test.ts",
-		"test:content": "node --test scripts/monorepo-migration.test.ts",
+		"test:content": "node --test scripts/monorepo-migration.test.ts scripts/deploy-production.test.mjs",
 		"test:acquisition": "node --test scripts/test-acquisition-handoff.mjs libs/utils/bilibili-conversion.test.ts app/api/acquisition/bilibili-conversion/route.test.ts",
 		"test:appstore": "node --test libs/hero-camera/camera.test.ts libs/hero-camera/story.test.ts libs/hero-camera/HeroCameraHost.test.ts libs/seo/site.test.ts libs/seo/baidu.test.ts libs/seo/indexnow.test.ts libs/seo/runtime-config.test.ts libs/seo/rss.test.ts libs/seo/llms.test.ts libs/seo/search-push.test.ts libs/seo/sitemap.test.ts libs/pricing/payg-prices.test.ts libs/docs/seo.test.ts libs/components/ClarityAnalytics.test.ts libs/github-metadata/helpers.test.ts libs/aiproxy/projection.test.ts libs/appstore/helpers.test.ts libs/components/prose/Table.test.ts libs/utils/console-links.test.ts libs/utils/sealos-deeplink.test.ts libs/changelog/releases.test.ts scripts/sync-templates-lib.test.ts scripts/test-deepseek-harness-cluster.mjs 'app/**/seo.test.ts' 'app/**/search.test.ts' 'app/**/contact-form.test.ts' 'app/**/StepItem.test.ts' 'app/**/hero-camera.test.ts'",
 		"lint:check": "biome check",

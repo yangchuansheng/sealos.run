@@ -66,6 +66,7 @@ jobs:
       - name: Validate generated changes
         if: steps.changes.outputs.should_open_pr == 'true'
         run: |
+          pnpm test:content
           pnpm test:appstore
           pnpm typecheck
           pnpm lint:check

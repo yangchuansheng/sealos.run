@@ -1,0 +1,247 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import {
+	buildDesiredDeployment,
+	buildPublicDeploymentSummary,
+	formatKubectlError,
+	isDeploymentCurrent,
+	isRolloutComplete,
+	verifyProductionEndpoints,
+} from './deploy-production.mjs';
+
+function createDeployment() {
+	return {
+		apiVersion: 'apps/v1',
+		kind: 'Deployment',
+		metadata: {
+			name: 'sealos-run-prod',
+			namespace: 'sealos',
+			generation: 55,
+			resourceVersion: '12345',
+			managedFields: [{ manager: 'kubectl-client-side-apply' }],
+			annotations: { 'platform.example/note': 'keep-me' },
+		},
+		spec: {
+			replicas: 1,
+			template: {
+				metadata: {
+					annotations: {
+						'deploy.cloud.sealos.io/minReplicas': '1',
+						'kubectl.kubernetes.io/restartedAt': '2026-12-17T07:11:08.946Z',
+					},
+				},
+				spec: {
+					containers: [
+						{
+							name: 'sealos-run-prod',
+							image: 'ghcr.io/labring/sealos.run:site-816ccf0',
+							imagePullPolicy: 'Always',
+							env: [{ name: 'EXAMPLE_SECRET', value: 'do-not-print' }],
+						},
+					],
+				},
+			},
+		},
+		status: { availableReplicas: 1 },
+	};
+}
+
+test('formatKubectlError never relays stderr that may contain production secret values', () => {
+	const message = formatKubectlError(['replace', '-f', 'deployment.json'], {
+		status: 1,
+		stderr: Buffer.from('Invalid value: "super-secret-value"'),
+	});
+
+	assert.equal(message, 'kubectl replace failed with exit code 1');
+	assert.equal(message.includes('super-secret-value'), false);
+});
+
+test('public deployment summary omits cluster-derived metadata', () => {
+	const summary = buildPublicDeploymentSummary({
+		siteSha: 'abcdef0123456789abcdef0123456789abcdef01',
+		image: 'ghcr.io/labring/sealos.run:site-abcdef0',
+	});
+
+	assert.match(summary, /Deploy site abcdef0123456789abcdef0123456789abcdef01/);
+	assert.match(summary, /Requested image: `ghcr\.io\/labring\/sealos\.run:site-abcdef0`/);
+	assert.doesNotMatch(summary, /previous image|previous site sha|generation|resourceVersion|rollback timestamp/i);
+});
+
+test('buildDesiredDeployment changes only the image and rollout annotations while preserving platform fields', () => {
+	const current = createDeployment();
+	const desired = buildDesiredDeployment(current, {
+		containerName: 'sealos-run-prod',
+		image: 'ghcr.io/labring/sealos.run:site-abcdef0',
+		siteSha: 'abcdef0123456789abcdef0123456789abcdef01',
+		restartedAt: '2026-12-17T08:00:00.000Z',
+	});
+
+	assert.equal(desired.metadata.resourceVersion, '12345');
+	assert.equal(desired.metadata.annotations['platform.example/note'], 'keep-me');
+	assert.equal(desired.metadata.managedFields, undefined);
+	assert.equal(desired.status, undefined);
+	assert.equal(desired.spec.template.metadata.annotations['deploy.cloud.sealos.io/minReplicas'], '1');
+	assert.equal(
+		desired.spec.template.metadata.annotations['kubectl.kubernetes.io/restartedAt'],
+		'2026-12-17T08:00:00.000Z',
+	);
+	assert.equal(
+		desired.spec.template.metadata.annotations['sealos.run/site-sha'],
+		'abcdef0123456789abcdef0123456789abcdef01',
+	);
+	assert.equal(desired.spec.template.spec.containers[0].image, 'ghcr.io/labring/sealos.run:site-abcdef0');
+	assert.equal(desired.spec.template.spec.containers[0].imagePullPolicy, 'Always');
+	assert.deepEqual(desired.spec.template.spec.containers[0].env, [{ name: 'EXAMPLE_SECRET', value: 'do-not-print' }]);
+	assert.equal(current.spec.template.spec.containers[0].image, 'ghcr.io/labring/sealos.run:site-816ccf0');
+});
+
+test('buildDesiredDeployment handles deployments without existing pod-template metadata', () => {
+	const current = createDeployment();
+	delete current.spec.template.metadata;
+	const desired = buildDesiredDeployment(current, {
+		containerName: 'sealos-run-prod',
+		image: 'ghcr.io/labring/sealos.run:site-abcdef0',
+		siteSha: 'abcdef0123456789abcdef0123456789abcdef01',
+		restartedAt: '2026-12-17T08:00:00.000Z',
+	});
+
+	assert.equal(
+		desired.spec.template.metadata.annotations['sealos.run/site-sha'],
+		'abcdef0123456789abcdef0123456789abcdef01',
+	);
+});
+
+test('buildDesiredDeployment fails closed when the target container is missing', () => {
+	assert.throws(
+		() =>
+			buildDesiredDeployment(createDeployment(), {
+				containerName: 'missing-container',
+				image: 'ghcr.io/labring/sealos.run:site-abcdef0',
+				siteSha: 'abcdef0123456789abcdef0123456789abcdef01',
+				restartedAt: '2026-12-17T08:00:00.000Z',
+			}),
+		/container missing-container not found/,
+	);
+});
+
+test('isRolloutComplete requires the expected image, observed generation, and all replicas ready', () => {
+	const deployment = createDeployment();
+	const expected = {
+		containerName: 'sealos-run-prod',
+		image: 'ghcr.io/labring/sealos.run:site-816ccf0',
+	};
+	deployment.status = {
+		observedGeneration: 55,
+		updatedReplicas: 1,
+		availableReplicas: 1,
+		readyReplicas: 1,
+	};
+
+	assert.equal(isRolloutComplete(deployment, expected), true);
+	assert.equal(
+		isRolloutComplete(deployment, { ...expected, image: 'ghcr.io/labring/sealos.run:site-abcdef0' }),
+		false,
+	);
+	assert.equal(
+		isRolloutComplete({ ...deployment, status: { ...deployment.status, observedGeneration: 54 } }, expected),
+		false,
+	);
+	assert.equal(
+		isRolloutComplete({ ...deployment, status: { ...deployment.status, readyReplicas: 0 } }, expected),
+		false,
+	);
+});
+
+test('isDeploymentCurrent requires both the full site SHA annotation and a completed rollout', () => {
+	const deployment = createDeployment();
+	const siteSha = 'abcdef0123456789abcdef0123456789abcdef01';
+	deployment.spec.template.metadata.annotations['sealos.run/site-sha'] = siteSha;
+	deployment.status = {
+		observedGeneration: 55,
+		updatedReplicas: 1,
+		availableReplicas: 1,
+		readyReplicas: 1,
+	};
+	const expected = {
+		containerName: 'sealos-run-prod',
+		image: 'ghcr.io/labring/sealos.run:site-816ccf0',
+		siteSha,
+	};
+
+	assert.equal(isDeploymentCurrent(deployment, expected), true);
+	assert.equal(
+		isDeploymentCurrent(
+			{
+				...deployment,
+				spec: { ...deployment.spec, template: { ...deployment.spec.template, metadata: { annotations: {} } } },
+			},
+			expected,
+		),
+		false,
+	);
+	assert.equal(
+		isDeploymentCurrent({ ...deployment, status: { ...deployment.status, readyReplicas: 0 } }, expected),
+		false,
+	);
+});
+
+test('verifyProductionEndpoints checks the homepage, templates API, and a real template detail route', async () => {
+	const requests = [];
+	const fetchImpl = async (url) => {
+		requests.push(url);
+		if (url.endsWith('/api/appstore/templates')) {
+			return new Response(JSON.stringify({ packedTemplates: [['agent-desk', 'Agent Desk']] }), {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			});
+		}
+		return new Response('ok', { status: 200 });
+	};
+
+	const result = await verifyProductionEndpoints('https://sealos.cn', fetchImpl);
+	assert.deepEqual(result, { templateCount: 1, detailSlug: 'agent-desk' });
+	assert.deepEqual(requests, [
+		'https://sealos.cn/',
+		'https://sealos.cn/api/appstore/templates',
+		'https://sealos.cn/products/app-store/agent-desk',
+	]);
+});
+
+test('verifyProductionEndpoints uses a fresh timeout and cache-bypass key for every request', async () => {
+	const requests = [];
+	const signals = [];
+	const siteSha = 'abcdef0123456789abcdef0123456789abcdef01';
+	const fetchImpl = async (url, options) => {
+		requests.push(url);
+		signals.push(options.signal);
+		if (url.includes('/api/appstore/templates')) {
+			return new Response(JSON.stringify({ packedTemplates: [['agent-desk', 'Agent Desk']] }), { status: 200 });
+		}
+		return new Response('ok', { status: 200 });
+	};
+
+	await verifyProductionEndpoints('https://sealos.cn', fetchImpl, { siteSha });
+	assert.equal(new Set(signals).size, 3);
+	assert.deepEqual(requests, [
+		`https://sealos.cn/?site_sha=${siteSha}`,
+		`https://sealos.cn/api/appstore/templates?site_sha=${siteSha}`,
+		`https://sealos.cn/products/app-store/agent-desk?site_sha=${siteSha}`,
+	]);
+});
+
+test('verifyProductionEndpoints fails closed on HTTP errors and empty template catalogs', async () => {
+	await assert.rejects(
+		() => verifyProductionEndpoints('https://sealos.cn', async () => new Response('down', { status: 503 })),
+		/homepage verification failed/,
+	);
+	await assert.rejects(
+		() =>
+			verifyProductionEndpoints('https://sealos.cn', async (url) =>
+				url.endsWith('/api/appstore/templates')
+					? new Response(JSON.stringify({ packedTemplates: [] }), { status: 200 })
+					: new Response('ok', { status: 200 }),
+			),
+		/templates API returned no templates/,
+	);
+});

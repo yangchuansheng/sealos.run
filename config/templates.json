@@ -24,6 +24,34 @@
 		"wechat2rss": "tool",
 		"tailchat": "tool"
 	},
+	"template_overrides": {
+		"btpanel": {
+			"updatedAt": "2026-12-16T11:07:26Z"
+		},
+		"ezbookkeeping": {
+			"readme_replacements": [
+				{
+					"find": "模板保留上游 `enable_register = true` 默认值。如果自定义配置关闭了注册，设置 `EBK_AUTH_ENABLE_REGISTER=true` 并重启 Pod。已有账号在关闭注册时仍可登录。",
+					"replace": "模板保留上游 `enable_register = true` 默认值。如果自定义配置关闭了注册，设置 `EBK_USER_ENABLE_REGISTER=true` 并重启 Pod；该变量对应上游 `[user]` 分节的 `enable_register` 选项。已有账号在关闭注册时仍可登录。"
+				}
+			]
+		},
+		"fireboom": {
+			"updatedAt": "2026-12-16T11:07:26Z"
+		},
+		"glitchtip": {
+			"updatedAt": "2026-12-16T11:07:26Z"
+		},
+		"kodcloud": {
+			"updatedAt": "2026-12-16T11:07:26Z"
+		},
+		"presenton": {
+			"icon": "https://raw.githubusercontent.com/presenton/presenton/259ee3ad22195eb51f95b8ccb72d783457c14a4a/readme_assets/images/logo.png"
+		},
+		"readeck": {
+			"updatedAt": "2026-12-16T11:07:26Z"
+		}
+	},
 	"trends_items": [
 		{
 			"slug": "fastgpt",
