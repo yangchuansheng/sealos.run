@@ -445,16 +445,16 @@ async function downloadTemplateIcons(iconsDir: string, templates: ParsedTemplate
 		ICON_DOWNLOAD_CONCURRENCY,
 		async (template) => {
 			const source = template.spec.icon ?? '';
+			const localIcon = await copyLocalTemplateIcon(template.slug, template.manifestPath, iconsDir);
+			if (localIcon) {
+				return [template.slug, localIcon] as const;
+			}
+
 			if (source) {
 				const icon = await downloadIcon(template.slug, source, iconsDir);
 				if (icon.status === 'downloaded') {
 					return [template.slug, icon] as const;
 				}
-			}
-
-			const localIcon = await copyLocalTemplateIcon(template.slug, template.manifestPath, iconsDir);
-			if (localIcon) {
-				return [template.slug, localIcon] as const;
 			}
 
 			if (!source) {

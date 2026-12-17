@@ -158,6 +158,15 @@ test('copied icon manifest entries use portable local provenance', async () => {
 	}
 });
 
+test('templates with local logos keep deterministic local icon provenance', async () => {
+	const manifest = JSON.parse(
+		await fs.readFile(path.join(repoRoot, 'content/appstore/icons/manifest.json'), 'utf8'),
+	) as Record<string, { source: string; status: string }>;
+
+	assert.equal(manifest['opendeepwiki']?.source, 'local:OpenDeepWiki/logo.png');
+	assert.equal(manifest['opendeepwiki']?.status, 'copied');
+});
+
 test('migrated write-sync PR body scripts contain zero NUL bytes', async () => {
 	for (const file of ['write-sync-templates-pr-body.ts', 'write-sync-github-metadata-pr-body.ts']) {
 		const source = await fs.readFile(path.join(repoRoot, 'scripts', file), 'utf8');
