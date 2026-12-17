@@ -201,8 +201,8 @@ export function syncBilibiliTrackId(runtime: BilibiliSyncRuntime): string | unde
 export function extractClientIpv4(headers: Pick<Headers, 'get'>): string | undefined {
 	const forwarded = headers.get('x-forwarded-for');
 	const candidates = [
-		...(forwarded ? forwarded.split(',').map((entry) => entry.trim()) : []),
 		headers.get('x-real-ip')?.trim() ?? '',
+		...(forwarded ? forwarded.split(',').map((entry) => entry.trim()) : []),
 	];
 	for (const candidate of candidates) {
 		const normalized = candidate.startsWith('::ffff:') ? candidate.slice(7) : candidate;
