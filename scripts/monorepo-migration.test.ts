@@ -145,6 +145,19 @@ test('syncAppstoreIcons fails when .md templates reference /appstore/icons/ with
 	}
 });
 
+test('copied icon manifest entries use portable local provenance', async () => {
+	const manifest = JSON.parse(
+		await fs.readFile(path.join(repoRoot, 'content/appstore/icons/manifest.json'), 'utf8'),
+	) as Record<string, { source: string; status: string; localSource?: string }>;
+	const copiedEntries = Object.entries(manifest).filter(([, entry]) => entry.status === 'copied');
+
+	assert.ok(copiedEntries.length > 0, 'expected at least one copied local icon');
+	for (const [slug, entry] of copiedEntries) {
+		assert.match(entry.source, /^local:/, `${slug} must identify its local icon source`);
+		assert.equal('localSource' in entry, false, `${slug} must not expose machine-specific paths`);
+	}
+});
+
 test('migrated write-sync PR body scripts contain zero NUL bytes', async () => {
 	for (const file of ['write-sync-templates-pr-body.ts', 'write-sync-github-metadata-pr-body.ts']) {
 		const source = await fs.readFile(path.join(repoRoot, 'scripts', file), 'utf8');

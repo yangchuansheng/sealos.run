@@ -576,9 +576,10 @@ test('resolves only explicit valid updatedAt overrides without inventing dates f
 	assert.equal(resolveTemplateUpdatedAt(), undefined);
 	assert.equal(resolveTemplateUpdatedAt({ updatedAt: '2026-12-16T11:07:26Z' }), '2026-12-16T11:07:26Z');
 	assert.throws(() => resolveTemplateUpdatedAt({ updatedAt: '2026-12-16' }), /updatedAt/);
+	assert.throws(() => resolveTemplateUpdatedAt({ updatedAt: '2026-13-45T25:99:99Z' }), /updatedAt/);
 });
 
-test('serializes portable icon manifests without machine-specific paths and normalizes ready icons', () => {
+test('serializes portable icon manifests without machine-specific paths and preserves copied status', () => {
 	const serialized = serializeIconManifest({
 		zeta: {
 			contentType: 'image/svg+xml',
@@ -586,7 +587,7 @@ test('serializes portable icon manifests without machine-specific paths and norm
 			localSource: '../../.local/templates/template/zeta/logo.svg',
 			path: '/appstore/icons/zeta.svg',
 			sha256: 'zeta-hash',
-			source: 'https://example.com/zeta.svg',
+			source: 'local:zeta/logo.svg',
 			status: 'copied',
 		},
 		alpha: {
@@ -605,7 +606,7 @@ test('serializes portable icon manifests without machine-specific paths and norm
 	const parsed = JSON.parse(serialized) as Record<string, { status: string; localSource?: string }>;
 
 	assert.deepEqual(Object.keys(parsed), ['alpha', 'broken', 'zeta']);
-	assert.equal(parsed['zeta']?.status, 'downloaded');
+	assert.equal(parsed['zeta']?.status, 'copied');
 	assert.equal('localSource' in (parsed['zeta'] ?? {}), false);
 	assert.equal(parsed['broken']?.status, 'failed');
 });

@@ -145,8 +145,13 @@ export function resolveTemplateUpdatedAt(override?: TemplateOverride): string | 
 	if (updatedAt === undefined) {
 		return undefined;
 	}
-	if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/u.test(updatedAt)) {
-		throw new Error(`updatedAt override must be a UTC ISO timestamp: ${updatedAt}`);
+	const parsed = new Date(updatedAt);
+	if (
+		!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/u.test(updatedAt) ||
+		Number.isNaN(parsed.getTime()) ||
+		parsed.toISOString().replace(/\.\d{3}Z$/u, 'Z') !== updatedAt
+	) {
+		throw new Error(`updatedAt override must be a valid UTC ISO timestamp: ${updatedAt}`);
 	}
 	return updatedAt;
 }
@@ -157,10 +162,7 @@ export function serializeIconManifest(manifest: IconManifest): string {
 			.sort(([a], [b]) => a.localeCompare(b))
 			.map(([slug, entry]) => {
 				const { localSource: _localSource, ...portableEntry } = entry;
-				return [
-					slug,
-					portableEntry.status === 'copied' ? { ...portableEntry, status: 'downloaded' } : portableEntry,
-				];
+				return [slug, portableEntry];
 			}),
 	);
 	return `${JSON.stringify(portableManifest, null, '\t')}\n`;

@@ -288,7 +288,7 @@ async function downloadIcon(slug: string, source: string, iconsDir: string): Pro
 	}
 }
 
-async function copyLocalTemplateIcon(slug: string, manifestPath: string, source: string, iconsDir: string) {
+async function copyLocalTemplateIcon(slug: string, manifestPath: string, iconsDir: string) {
 	const templateDir = path.dirname(manifestPath);
 	const entries = await readdir(templateDir, { withFileTypes: true });
 	const localIcon = entries
@@ -319,7 +319,7 @@ async function copyLocalTemplateIcon(slug: string, manifestPath: string, source:
 		localSource: path.relative(path.dirname(iconsDir), localSource),
 		path: createIconRoutePath(slug, localIcon.extension),
 		sha256: createHash('sha256').update(bytes).digest('hex'),
-		source,
+		source: `local:${path.basename(templateDir)}/${localIcon.name}`,
 		status: 'copied',
 	} satisfies IconManifestEntry;
 }
@@ -452,7 +452,7 @@ async function downloadTemplateIcons(iconsDir: string, templates: ParsedTemplate
 				}
 			}
 
-			const localIcon = await copyLocalTemplateIcon(template.slug, template.manifestPath, source, iconsDir);
+			const localIcon = await copyLocalTemplateIcon(template.slug, template.manifestPath, iconsDir);
 			if (localIcon) {
 				return [template.slug, localIcon] as const;
 			}

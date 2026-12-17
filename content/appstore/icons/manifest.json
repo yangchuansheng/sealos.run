@@ -2012,8 +2012,8 @@
 		"file": "content/appstore/icons/one-api.svg",
 		"path": "/appstore/icons/one-api.svg",
 		"sha256": "b737460ed285087d52f25ae02b68b8986a56f2a2ae65d595551bd6045d0048ec",
-		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/one-api/logo.png",
-		"status": "downloaded"
+		"source": "local:one-api/logo.svg",
+		"status": "copied"
 	},
 	"onesearch": {
 		"contentType": "image/svg+xml",
@@ -2100,8 +2100,8 @@
 		"file": "content/appstore/icons/opendeepwiki.png",
 		"path": "/appstore/icons/opendeepwiki.png",
 		"sha256": "8eac969156d13712d3a947ae5faff6c939f34b3ef5bd3060b5d8cc2fdee38617",
-		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/OpenDeepWiki/logo.png",
-		"status": "downloaded"
+		"source": "local:OpenDeepWiki/logo.png",
+		"status": "copied"
 	},
 	"opengym": {
 		"contentType": "image/png",
@@ -2468,7 +2468,7 @@
 		"file": "content/appstore/icons/presenton.png",
 		"path": "/appstore/icons/presenton.png",
 		"sha256": "834f615b692aeea0d87a54c0304cc7e3fc6b3cc6a08dc84f5dd0923df77f0403",
-		"source": "https://raw.githubusercontent.com/presenton/presenton/main/readme_assets/images/logo.png",
+		"source": "https://raw.githubusercontent.com/presenton/presenton/259ee3ad22195eb51f95b8ccb72d783457c14a4a/readme_assets/images/logo.png",
 		"status": "downloaded"
 	},
 	"prestashop": {
@@ -3276,8 +3276,8 @@
 		"file": "content/appstore/icons/yourls.svg",
 		"path": "/appstore/icons/yourls.svg",
 		"sha256": "da81854b677df36c965d6d49e6d3a9fcc5016ece5a0f42781b9a2855bb1f8058",
-		"source": "https://raw.githubusercontent.com/labring-actions/templates/kb-0.9/template/yourls/logo.png",
-		"status": "downloaded"
+		"source": "local:yourls/logo.svg",
+		"status": "copied"
 	},
 	"youtarr": {
 		"contentType": "image/png",
