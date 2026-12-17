@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+	BILIBILI_CONVERSION_ROUTE,
+	BILIBILI_DEFAULT_CONV_TYPE,
 	BILIBILI_REPORTED_STORAGE_KEY,
 	BILIBILI_TRACK_ID_STORAGE_KEY,
-	type BilibiliGlobalSdk,
+	type BilibiliConversionPayload,
 	type BilibiliStorageLike,
+	buildBilibiliApi2Url,
 	extractBilibiliTrackId,
-	flushPendingBilibiliConversion,
+	extractClientIpv4,
+	forwardBilibiliConversion,
 	isDownloadsLandingPath,
 	reportBilibiliDownloadConversion,
 	syncBilibiliTrackId,
@@ -31,6 +35,7 @@ test('extractBilibiliTrackId reads non-empty track_id from URL or search string'
 	);
 	assert.equal(extractBilibiliTrackId('?track_id=test123'), 'test123');
 	assert.equal(extractBilibiliTrackId('https://sealos.cn/downloads?track_id='), undefined);
+	assert.equal(extractBilibiliTrackId('https://sealos.cn/downloads?track_id=__TRACKID__'), undefined);
 	assert.equal(extractBilibiliTrackId('https://sealos.cn/downloads'), undefined);
 	assert.equal(extractBilibiliTrackId('https://sealos.cn/downloads?track_id=bad%00id'), undefined);
 	assert.equal(extractBilibiliTrackId(`https://sealos.cn/downloads?track_id=${'a'.repeat(1025)}`), undefined);
@@ -69,126 +74,149 @@ test('syncBilibiliTrackId persists track_id and restores it onto target page URL
 	assert.equal(replacedUrl, '/downloads?from=%2Fskills&track_id=test123#windows');
 });
 
-test('reportBilibiliDownloadConversion only fires when track_id exists and deduplicates per track_id per session', () => {
+test('reportBilibiliDownloadConversion sends APP_FIRST_ACTIVE to server route and deduplicates per track_id', () => {
 	const storage = createMemoryStorage();
 	const reportedMemory = new Set<string>();
-	let calls = 0;
-	const globalObj: BilibiliGlobalSdk = {
-		bilicm: {
-			mbase: {
-				report_data: () => {
-					calls += 1;
-				},
-			},
-		},
+	const sent: Array<{ endpoint: string; payload: BilibiliConversionPayload }> = [];
+	const send = (endpoint: string, payload: BilibiliConversionPayload) => {
+		sent.push({ endpoint, payload });
+		return true;
 	};
 
 	assert.equal(
 		reportBilibiliDownloadConversion({
 			href: 'https://sealos.cn/downloads',
-			globalObj,
 			storage,
 			reportedMemory,
+			send,
+			now: () => 1765900000000,
 		}),
 		false,
 	);
-	assert.equal(calls, 0);
+	assert.equal(sent.length, 0);
 
 	assert.equal(
 		reportBilibiliDownloadConversion({
 			href: 'https://sealos.cn/downloads?track_id=test123',
-			globalObj,
 			storage,
 			reportedMemory,
+			send,
+			now: () => 1765900000000,
 		}),
 		true,
 	);
-	assert.equal(calls, 1);
+	assert.equal(sent.length, 1);
+	assert.deepEqual(sent[0], {
+		endpoint: BILIBILI_CONVERSION_ROUTE,
+		payload: {
+			trackId: 'test123',
+			convType: BILIBILI_DEFAULT_CONV_TYPE,
+			convTime: 1765900000000,
+		},
+	});
 	assert.deepEqual(JSON.parse(storage.data.get(BILIBILI_REPORTED_STORAGE_KEY) ?? '[]'), ['test123']);
 
 	assert.equal(
 		reportBilibiliDownloadConversion({
 			href: 'https://sealos.cn/downloads?track_id=test123',
-			globalObj,
 			storage,
 			reportedMemory,
+			send,
 		}),
 		false,
 	);
-	assert.equal(calls, 1);
+	assert.equal(sent.length, 1);
 
 	assert.equal(
 		reportBilibiliDownloadConversion({
 			href: 'https://sealos.cn/downloads?track_id=test123',
-			globalObj,
 			storage,
 			reportedMemory: new Set<string>(),
+			send,
 		}),
 		false,
 	);
-	assert.equal(calls, 1);
+	assert.equal(sent.length, 1);
 
 	assert.equal(
 		reportBilibiliDownloadConversion({
 			href: 'https://sealos.cn/downloads?track_id=test456',
-			globalObj,
 			storage,
 			reportedMemory,
+			send,
+			now: () => 1765900001000,
 		}),
 		true,
 	);
-	assert.equal(calls, 2);
+	assert.equal(sent.length, 2);
 });
 
-test('reportBilibiliDownloadConversion queues and flushes once when clicked before SDK finishes loading', () => {
+test('reportBilibiliDownloadConversion falls back to stored track_id and does not mark reported on transport failure', () => {
 	const storage = createMemoryStorage();
+	storage.setItem(BILIBILI_TRACK_ID_STORAGE_KEY, 'stored_id');
 	const reportedMemory = new Set<string>();
-	const pendingMemory = new Set<string>();
-	const globalObj: BilibiliGlobalSdk = {};
 
 	assert.equal(
 		reportBilibiliDownloadConversion({
-			href: 'https://sealos.cn/downloads?track_id=early_click',
-			globalObj,
+			href: 'https://sealos.cn/downloads',
 			storage,
 			reportedMemory,
-			pendingMemory,
+			send: () => false,
 		}),
 		false,
 	);
-	assert.equal(pendingMemory.has('early_click'), true);
+	assert.equal(reportedMemory.has('stored_id'), false);
+});
 
-	let calls = 0;
-	globalObj.bilicm = {
-		mbase: {
-			report_data: () => {
-				calls += 1;
-			},
+test('buildBilibiliApi2Url builds compliant API2 callback URL with APP_FIRST_ACTIVE', () => {
+	const callbackUrl = new URL(
+		buildBilibiliApi2Url({
+			trackId: 'pbaes.368zH_abc==_01',
+			convTime: 1765900000000,
+			clientIp: '203.0.113.10',
+			userAgent: 'Mozilla/5.0 TestAgent',
+		}),
+	);
+	assert.equal(callbackUrl.origin + callbackUrl.pathname, 'https://cm.bilibili.com/conv/api/conversion/ad/cb/v1');
+	assert.equal(callbackUrl.searchParams.get('conv_type'), 'APP_FIRST_ACTIVE');
+	assert.equal(callbackUrl.searchParams.get('conv_time'), '1765900000000');
+	assert.equal(callbackUrl.searchParams.get('track_id'), 'pbaes.368zH_abc==_01');
+	assert.equal(callbackUrl.searchParams.get('client_ip'), '203.0.113.10');
+	assert.equal(callbackUrl.searchParams.get('ua'), 'Mozilla/5.0 TestAgent');
+});
+
+test('extractClientIpv4 extracts valid IPv4 from proxy headers', () => {
+	const headers = new Headers({
+		'x-forwarded-for': '::ffff:203.0.113.10, 10.0.0.1',
+	});
+	assert.equal(extractClientIpv4(headers), '203.0.113.10');
+	assert.equal(extractClientIpv4(new Headers({ 'x-real-ip': '2001:db8::1' })), undefined);
+});
+
+test('forwardBilibiliConversion succeeds when Bilibili returns code 0 and fails otherwise', async () => {
+	let capturedUrl = '';
+	const okResult = await forwardBilibiliConversion(
+		{
+			trackId: 'track_ok_1',
+			convTime: 1765900000000,
 		},
-	};
-
-	assert.equal(
-		flushPendingBilibiliConversion({
-			href: 'https://sealos.cn/downloads?track_id=early_click',
-			globalObj,
-			storage,
-			reportedMemory,
-			pendingMemory,
-		}),
-		true,
+		async (input) => {
+			capturedUrl = String(input);
+			return new Response(JSON.stringify({ code: 0, message: 'success', data: '' }), { status: 200 });
+		},
 	);
-	assert.equal(calls, 1);
-	assert.equal(pendingMemory.has('early_click'), false);
+	assert.equal(okResult.ok, true);
+	assert.equal(okResult.bilibiliCode, 0);
+	assert.match(capturedUrl, /conv_type=APP_FIRST_ACTIVE/);
+	assert.match(capturedUrl, /track_id=track_ok_1/);
 
-	assert.equal(
-		flushPendingBilibiliConversion({
-			href: 'https://sealos.cn/downloads?track_id=early_click',
-			globalObj,
-			storage,
-			reportedMemory,
-			pendingMemory,
-		}),
-		false,
+	const errResult = await forwardBilibiliConversion(
+		{
+			trackId: 'track_bad_1',
+			convTime: 1765900000000,
+		},
+		async () => new Response(JSON.stringify({ code: 1003, message: 'track_id 格式异常' }), { status: 200 }),
 	);
-	assert.equal(calls, 1);
+	assert.equal(errResult.ok, false);
+	assert.equal(errResult.bilibiliCode, 1003);
 });

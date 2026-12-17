@@ -1,24 +1,19 @@
 export const BILIBILI_TRACK_ID_PARAM = 'track_id';
-export const BILIBILI_SDK_SRC = 'https://s1.hdslb.com/bfs/cm/cm-sdk/static/js/track-collect.js';
+export const BILIBILI_API2_ENDPOINT = 'https://cm.bilibili.com/conv/api/conversion/ad/cb/v1';
+export const BILIBILI_CONVERSION_ROUTE = '/api/acquisition/bilibili-conversion';
+export const BILIBILI_DEFAULT_CONV_TYPE = 'APP_FIRST_ACTIVE';
 export const BILIBILI_TRACK_ID_STORAGE_KEY = 'sealos_bili_track_id_v1';
 export const BILIBILI_REPORTED_STORAGE_KEY = 'sealos_bili_reported_track_ids_v1';
-export const BILIBILI_SDK_ATTR = 'data-bilibili-track-sdk';
 
+const BILIBILI_UNREPLACED_MACRO = '__TRACKID__';
 const MAX_REPORTED_TRACK_IDS = 50;
 const MAX_TRACK_ID_LENGTH = 1024;
+const MAX_CONV_TIME_MS = 9_999_999_999_999;
+const BILIBILI_UPSTREAM_TIMEOUT_MS = 5000;
+const IPV4_PATTERN = /^(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
 
-export type BilibiliGlobalSdk = {
-	bilicm?: {
-		mbase?: {
-			report_data?: () => unknown;
-		};
-	};
-	BiliCm?: {
-		mBase?: {
-			report_data?: () => unknown;
-		};
-	};
-};
+export const BILIBILI_ALLOWED_CONV_TYPES = ['APP_FIRST_ACTIVE', 'USER_REGISTER', 'FORM_SUBMIT'] as const;
+export type BilibiliConvType = (typeof BILIBILI_ALLOWED_CONV_TYPES)[number];
 
 export type BilibiliStorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -28,16 +23,73 @@ export type BilibiliSyncRuntime = {
 	replaceUrl?: (nextUrl: string) => void;
 };
 
+export type BilibiliConversionPayload = {
+	trackId: string;
+	convType: BilibiliConvType;
+	convTime: number;
+};
+
+export type BilibiliConversionTransport = (endpoint: string, payload: BilibiliConversionPayload) => boolean;
+
 export type BilibiliReportRuntime = {
 	href: string;
-	globalObj: BilibiliGlobalSdk;
 	storage?: BilibiliStorageLike;
 	reportedMemory: Set<string>;
-	pendingMemory?: Set<string>;
+	send: BilibiliConversionTransport;
+	now?: () => number;
+	convType?: BilibiliConvType;
+};
+
+export type BilibiliApi2Params = {
+	trackId: string;
+	convType?: BilibiliConvType;
+	convTime: number;
+	clientIp?: string;
+	userAgent?: string;
+};
+
+export type BilibiliForwardResult = {
+	ok: boolean;
+	status: number;
+	bilibiliCode?: number;
+	bilibiliMessage?: string;
 };
 
 const sessionReportedTrackIds = new Set<string>();
-const pendingReportTrackIds = new Set<string>();
+
+export function normalizeBilibiliTrackId(rawValue: string | null | undefined): string | undefined {
+	if (!rawValue) return undefined;
+	const value = rawValue.trim();
+	if (!value || value.length > MAX_TRACK_ID_LENGTH || value === BILIBILI_UNREPLACED_MACRO) {
+		return undefined;
+	}
+	if (Array.from(value).some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127)) {
+		return undefined;
+	}
+	return value;
+}
+
+export function normalizeBilibiliConvType(rawValue: unknown): BilibiliConvType {
+	if (typeof rawValue === 'string') {
+		const trimmed = rawValue.trim();
+		if ((BILIBILI_ALLOWED_CONV_TYPES as readonly string[]).includes(trimmed)) {
+			return trimmed as BilibiliConvType;
+		}
+	}
+	return BILIBILI_DEFAULT_CONV_TYPE;
+}
+
+export function normalizeBilibiliConvTime(rawValue: unknown, fallbackNow: number = Date.now()): number {
+	if (
+		typeof rawValue === 'number' &&
+		Number.isSafeInteger(rawValue) &&
+		rawValue > 0 &&
+		rawValue <= MAX_CONV_TIME_MS
+	) {
+		return rawValue;
+	}
+	return Math.min(Math.max(Math.trunc(fallbackNow), 1), MAX_CONV_TIME_MS);
+}
 
 export function extractBilibiliTrackId(hrefOrSearch: string): string | undefined {
 	if (!hrefOrSearch) return undefined;
@@ -49,12 +101,7 @@ export function extractBilibiliTrackId(hrefOrSearch: string): string | undefined
 						hrefOrSearch.startsWith('?') ? `https://sealos.cn/${hrefOrSearch}` : hrefOrSearch,
 						'https://sealos.cn',
 					);
-		const value = url.searchParams.get(BILIBILI_TRACK_ID_PARAM)?.trim();
-		if (!value || value.length > MAX_TRACK_ID_LENGTH) return undefined;
-		if (Array.from(value).some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127)) {
-			return undefined;
-		}
-		return value;
+		return normalizeBilibiliTrackId(url.searchParams.get(BILIBILI_TRACK_ID_PARAM));
 	} catch {
 		return undefined;
 	}
@@ -141,7 +188,7 @@ export function syncBilibiliTrackId(runtime: BilibiliSyncRuntime): string | unde
 		return fromUrl;
 	}
 
-	const saved = readStorageItem(runtime.storage, BILIBILI_TRACK_ID_STORAGE_KEY)?.trim();
+	const saved = normalizeBilibiliTrackId(readStorageItem(runtime.storage, BILIBILI_TRACK_ID_STORAGE_KEY));
 	if (!saved) return undefined;
 
 	const nextRelativeUrl = appendBilibiliTrackIdToUrl(runtime.href, saved);
@@ -151,47 +198,102 @@ export function syncBilibiliTrackId(runtime: BilibiliSyncRuntime): string | unde
 	return saved;
 }
 
-function getBilibiliReportFn(globalObj: BilibiliGlobalSdk): (() => unknown) | undefined {
-	const primary = globalObj.bilicm?.mbase?.report_data;
-	if (typeof primary === 'function') {
-		return primary.bind(globalObj.bilicm?.mbase);
-	}
-	const fallback = globalObj.BiliCm?.mBase?.report_data;
-	if (typeof fallback === 'function') {
-		return fallback.bind(globalObj.BiliCm?.mBase);
+export function extractClientIpv4(headers: Pick<Headers, 'get'>): string | undefined {
+	const forwarded = headers.get('x-forwarded-for');
+	const candidates = [
+		...(forwarded ? forwarded.split(',').map((entry) => entry.trim()) : []),
+		headers.get('x-real-ip')?.trim() ?? '',
+	];
+	for (const candidate of candidates) {
+		const normalized = candidate.startsWith('::ffff:') ? candidate.slice(7) : candidate;
+		if (IPV4_PATTERN.test(normalized)) {
+			return normalized;
+		}
 	}
 	return undefined;
 }
 
+export function buildBilibiliApi2Url(params: BilibiliApi2Params): string {
+	const trackId = normalizeBilibiliTrackId(params.trackId);
+	if (!trackId) {
+		throw new Error('invalid track_id');
+	}
+	const url = new URL(BILIBILI_API2_ENDPOINT);
+	url.searchParams.set('conv_type', normalizeBilibiliConvType(params.convType));
+	url.searchParams.set('conv_time', String(normalizeBilibiliConvTime(params.convTime)));
+	url.searchParams.set('track_id', trackId);
+	if (params.clientIp && IPV4_PATTERN.test(params.clientIp)) {
+		url.searchParams.set('client_ip', params.clientIp);
+	}
+	const userAgent = params.userAgent?.trim();
+	if (userAgent) {
+		url.searchParams.set('ua', userAgent);
+	}
+	return url.toString();
+}
+
+export async function forwardBilibiliConversion(
+	params: BilibiliApi2Params,
+	fetchImpl: typeof fetch = fetch,
+): Promise<BilibiliForwardResult> {
+	const targetUrl = buildBilibiliApi2Url(params);
+	const controller = new AbortController();
+	const timeout = setTimeout(() => controller.abort(), BILIBILI_UPSTREAM_TIMEOUT_MS);
+	try {
+		const response = await fetchImpl(targetUrl, {
+			method: 'GET',
+			cache: 'no-store',
+			signal: controller.signal,
+		});
+		let bilibiliCode: number | undefined;
+		let bilibiliMessage: string | undefined;
+		try {
+			const data = (await response.json()) as { code?: unknown; message?: unknown };
+			if (typeof data.code === 'number') bilibiliCode = data.code;
+			if (typeof data.message === 'string') bilibiliMessage = data.message;
+		} catch {
+			// Upstream returned non-JSON body.
+		}
+		const ok = response.ok && bilibiliCode === 0;
+		return {
+			ok,
+			status: response.status,
+			bilibiliCode,
+			bilibiliMessage,
+		};
+	} catch {
+		return {
+			ok: false,
+			status: 502,
+			bilibiliMessage: 'upstream request failed',
+		};
+	} finally {
+		clearTimeout(timeout);
+	}
+}
+
 export function reportBilibiliDownloadConversion(runtime: BilibiliReportRuntime): boolean {
-	const trackId = extractBilibiliTrackId(runtime.href);
+	const trackId =
+		extractBilibiliTrackId(runtime.href) ??
+		normalizeBilibiliTrackId(readStorageItem(runtime.storage, BILIBILI_TRACK_ID_STORAGE_KEY));
 	if (!trackId) return false;
 	if (hasReportedBilibiliTrackId(trackId, runtime.storage, runtime.reportedMemory)) {
 		return false;
 	}
 
-	const reportFn = getBilibiliReportFn(runtime.globalObj);
-	if (!reportFn) {
-		runtime.pendingMemory?.add(trackId);
-		return false;
-	}
-
-	runtime.pendingMemory?.delete(trackId);
-	markBilibiliTrackIdReported(trackId, runtime.storage, runtime.reportedMemory);
+	const payload: BilibiliConversionPayload = {
+		trackId,
+		convType: normalizeBilibiliConvType(runtime.convType),
+		convTime: normalizeBilibiliConvTime(runtime.now ? runtime.now() : Date.now()),
+	};
 	try {
-		reportFn();
+		const dispatched = runtime.send(BILIBILI_CONVERSION_ROUTE, payload);
+		if (!dispatched) return false;
 	} catch {
-		// Never block the user's download if the third-party SDK throws.
-	}
-	return true;
-}
-
-export function flushPendingBilibiliConversion(runtime: BilibiliReportRuntime): boolean {
-	const trackId = extractBilibiliTrackId(runtime.href);
-	if (!trackId || !runtime.pendingMemory?.has(trackId)) {
 		return false;
 	}
-	return reportBilibiliDownloadConversion(runtime);
+	markBilibiliTrackIdReported(trackId, runtime.storage, runtime.reportedMemory);
+	return true;
 }
 
 function getBrowserSessionStorage(): BilibiliStorageLike | undefined {
@@ -202,65 +304,46 @@ function getBrowserSessionStorage(): BilibiliStorageLike | undefined {
 	}
 }
 
-export function ensureBrowserBilibiliSdkLoaded(trackId: string | undefined, onReady?: () => void): void {
-	if (typeof document === 'undefined' || typeof window === 'undefined') return;
-	const shouldLoad = Boolean(trackId) || isDownloadsLandingPath(window.location.href);
-	if (!shouldLoad) return;
-
-	const targetTrackKey = trackId ?? '';
-	const existing = document.querySelector<HTMLScriptElement>(`script[${BILIBILI_SDK_ATTR}]`);
-	if (existing) {
-		const loadedTrackKey = existing.getAttribute(BILIBILI_SDK_ATTR) ?? '';
-		if (loadedTrackKey === targetTrackKey) {
-			if (onReady && getBilibiliReportFn(window as unknown as BilibiliGlobalSdk)) {
-				onReady();
+function sendBrowserConversion(endpoint: string, payload: BilibiliConversionPayload): boolean {
+	const body = JSON.stringify(payload);
+	if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+		try {
+			const blob = new Blob([body], { type: 'application/json' });
+			if (navigator.sendBeacon(endpoint, blob)) {
+				return true;
 			}
-			return;
+		} catch {
+			// Fallback to keepalive fetch below.
 		}
-		existing.remove();
-		// Clear stale SDK closures bound to the previous URL's track_id so early clicks queue until reload finishes.
-		const globalSdk = window as unknown as BilibiliGlobalSdk;
-		globalSdk.bilicm = undefined;
-		globalSdk.BiliCm = undefined;
 	}
-
-	const script = document.createElement('script');
-	script.src = BILIBILI_SDK_SRC;
-	script.async = true;
-	script.setAttribute(BILIBILI_SDK_ATTR, targetTrackKey);
-	if (onReady) {
-		script.addEventListener('load', onReady, { once: true });
+	if (typeof fetch === 'function') {
+		void fetch(endpoint, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body,
+			keepalive: true,
+		}).catch(() => {});
+		return true;
 	}
-	(document.head ?? document.documentElement).append(script);
+	return false;
 }
 
 export function syncBrowserBilibiliConversion(replaceUrl?: (nextUrl: string) => void): string | undefined {
 	if (typeof window === 'undefined') return undefined;
 	const storage = getBrowserSessionStorage();
-	const activeTrackId = syncBilibiliTrackId({
+	return syncBilibiliTrackId({
 		href: window.location.href,
 		storage,
 		replaceUrl,
 	});
-	ensureBrowserBilibiliSdkLoaded(activeTrackId, () => {
-		flushPendingBilibiliConversion({
-			href: window.location.href,
-			globalObj: window as unknown as BilibiliGlobalSdk,
-			storage: getBrowserSessionStorage(),
-			reportedMemory: sessionReportedTrackIds,
-			pendingMemory: pendingReportTrackIds,
-		});
-	});
-	return activeTrackId;
 }
 
 export function reportBrowserBilibiliDownloadConversion(): boolean {
 	if (typeof window === 'undefined') return false;
 	return reportBilibiliDownloadConversion({
 		href: window.location.href,
-		globalObj: window as unknown as BilibiliGlobalSdk,
 		storage: getBrowserSessionStorage(),
 		reportedMemory: sessionReportedTrackIds,
-		pendingMemory: pendingReportTrackIds,
+		send: sendBrowserConversion,
 	});
 }
