@@ -136,6 +136,7 @@ test('isRolloutComplete requires the expected image, observed generation, and al
 		updatedReplicas: 1,
 		availableReplicas: 1,
 		readyReplicas: 1,
+		conditions: [{ type: 'Progressing', status: 'True', reason: 'NewReplicaSetAvailable' }],
 	};
 
 	assert.equal(isRolloutComplete(deployment, expected), true);
@@ -153,6 +154,24 @@ test('isRolloutComplete requires the expected image, observed generation, and al
 	);
 });
 
+test('isRolloutComplete waits for the new ReplicaSet to become available', () => {
+	const deployment = createDeployment();
+	const expected = {
+		containerName: 'sealos-run-prod',
+		image: 'ghcr.io/labring/sealos.run:site-816ccf0',
+	};
+	deployment.status = {
+		observedGeneration: 55,
+		updatedReplicas: 1,
+		availableReplicas: 1,
+		readyReplicas: 1,
+	};
+
+	assert.equal(isRolloutComplete(deployment, expected), false);
+	deployment.status.conditions = [{ type: 'Progressing', status: 'True', reason: 'NewReplicaSetAvailable' }];
+	assert.equal(isRolloutComplete(deployment, expected), true);
+});
+
 test('isDeploymentCurrent requires both the full site SHA annotation and a completed rollout', () => {
 	const deployment = createDeployment();
 	const siteSha = 'abcdef0123456789abcdef0123456789abcdef01';
@@ -162,6 +181,7 @@ test('isDeploymentCurrent requires both the full site SHA annotation and a compl
 		updatedReplicas: 1,
 		availableReplicas: 1,
 		readyReplicas: 1,
+		conditions: [{ type: 'Progressing', status: 'True', reason: 'NewReplicaSetAvailable' }],
 	};
 	const expected = {
 		containerName: 'sealos-run-prod',

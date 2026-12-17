@@ -85,12 +85,19 @@ export function isRolloutComplete(deployment, { containerName, image }) {
 	const updatedReplicas = deployment?.status?.updatedReplicas ?? 0;
 	const availableReplicas = deployment?.status?.availableReplicas ?? 0;
 	const readyReplicas = deployment?.status?.readyReplicas ?? 0;
+	const newReplicaSetAvailable = deployment?.status?.conditions?.some(
+		(condition) =>
+			condition.type === 'Progressing' &&
+			condition.status === 'True' &&
+			condition.reason === 'NewReplicaSetAvailable',
+	);
 
 	return (
 		observedGeneration >= generation &&
 		updatedReplicas === replicas &&
 		availableReplicas === replicas &&
-		readyReplicas === replicas
+		readyReplicas === replicas &&
+		newReplicaSetAvailable === true
 	);
 }
 
