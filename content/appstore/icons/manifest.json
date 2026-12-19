@@ -63,6 +63,14 @@
 		"source": "local:agent-desk/logo.png",
 		"status": "copied"
 	},
+	"agentes-chat": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/agentes-chat.svg",
+		"path": "/appstore/icons/agentes-chat.svg",
+		"sha256": "6850fe0a1c4846c409eceb77c0ab49e7a2af94631a22ab2b303fe2f24bc37054",
+		"source": "local:agentes-chat/logo.svg",
+		"status": "copied"
+	},
 	"agora": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/agora.svg",
@@ -109,6 +117,14 @@
 		"path": "/appstore/icons/anki-sync-server.jpg",
 		"sha256": "a59faa7d4f5320d3824b6244c8495cab9af57bbe1ae58ff546accf3db8a99a6c",
 		"source": "local:anki-sync-server/logo.jpg",
+		"status": "copied"
+	},
+	"another-s3-manager": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/another-s3-manager.svg",
+		"path": "/appstore/icons/another-s3-manager.svg",
+		"sha256": "f3fbb478595b470e09c50947ec3e7b7083607d90eaacf0d20bf4f7322f8a1ead",
+		"source": "local:another-s3-manager/logo.svg",
 		"status": "copied"
 	},
 	"anything-llm": {
@@ -341,6 +357,14 @@
 		"path": "/appstore/icons/calibre-web-automated.png",
 		"sha256": "bdacf7aed3a11ea42c3a253b02122857858e325e5bc3ec7d919146784389fb34",
 		"source": "local:calibre-web-automated/logo.png",
+		"status": "copied"
+	},
+	"campfire": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/campfire.png",
+		"path": "/appstore/icons/campfire.png",
+		"sha256": "3a5f87e81a6abd449854539da3b211baea0a3e42a3acb19b79924f6760a721f7",
+		"source": "local:campfire/logo.png",
 		"status": "copied"
 	},
 	"cap": {
@@ -847,6 +871,14 @@
 		"source": "local:featbit-standard/logo.svg",
 		"status": "copied"
 	},
+	"figranium": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/figranium.svg",
+		"path": "/appstore/icons/figranium.svg",
+		"sha256": "e21dba3be7adc448b35fcef2af47c15d6e0a4991f785707ebc1a4f0bde010982",
+		"source": "local:figranium/logo.svg",
+		"status": "copied"
+	},
 	"filecodebox": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/filecodebox.png",
@@ -933,6 +965,14 @@
 		"path": "/appstore/icons/fredy.png",
 		"sha256": "888f87dda96dc7c3c05707821b4c53c3994ab53e82d621d3d28fb44131a15480",
 		"source": "local:fredy/logo.png",
+		"status": "copied"
+	},
+	"freebie-radar": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/freebie-radar.svg",
+		"path": "/appstore/icons/freebie-radar.svg",
+		"sha256": "8ef5855f8cb5a77060dfecd6b5be62592e94255995ac67a5feec60282545f1b0",
+		"source": "local:freebie-radar/logo.svg",
 		"status": "copied"
 	},
 	"freellmapi": {
@@ -1119,6 +1159,14 @@
 		"source": "local:hasura/logo.png",
 		"status": "copied"
 	},
+	"hatchdoor": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/hatchdoor.svg",
+		"path": "/appstore/icons/hatchdoor.svg",
+		"sha256": "534aee7d9ff7f076bcc3e727971fe79a1241139641819ba65b113f37db2359e2",
+		"source": "local:hatchdoor/logo.svg",
+		"status": "copied"
+	},
 	"haven": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/haven.svg",
@@ -1223,6 +1271,14 @@
 		"source": "local:huginn/logo.png",
 		"status": "copied"
 	},
+	"humux": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/humux.png",
+		"path": "/appstore/icons/humux.png",
+		"sha256": "7e47ead3843619e0087aa21c3aa0a70e69f9f0b488268a377658938e48ba8e9f",
+		"source": "local:humux/logo.png",
+		"status": "copied"
+	},
 	"illa-builder": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/illa-builder.svg",
@@ -1301,6 +1357,14 @@
 		"path": "/appstore/icons/jellyfin.png",
 		"sha256": "2d6e36fcc85d3e3cf2e5cf8973cf50eed41aff0e108fc9a73546043ae1ae83fe",
 		"source": "local:jellyfin/logo.png",
+		"status": "copied"
+	},
+	"jobtrace": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/jobtrace.svg",
+		"path": "/appstore/icons/jobtrace.svg",
+		"sha256": "061d2571039a522ab2526bc89611e6d1adc3b1f8b077d6a1504402059dc04b82",
+		"source": "local:jobtrace/logo.svg",
 		"status": "copied"
 	},
 	"joplin": {
@@ -2815,6 +2879,30 @@
 		"source": "local:skardi/logo.png",
 		"status": "copied"
 	},
+	"skytrace": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/skytrace.svg",
+		"path": "/appstore/icons/skytrace.svg",
+		"sha256": "9e4965264a77d35e6ae2c9408eaccfa1c9a0f299bd35dcbd0971b36f025d72b3",
+		"source": "local:skytrace/logo.svg",
+		"status": "copied"
+	},
+	"solidcraft": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/solidcraft.png",
+		"path": "/appstore/icons/solidcraft.png",
+		"sha256": "71a3e492720571cf572faa51d86a7ff75e9d7dea0916142b51de835bf857c5af",
+		"source": "local:solidcraft/logo.png",
+		"status": "copied"
+	},
+	"soundsible": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/soundsible.png",
+		"path": "/appstore/icons/soundsible.png",
+		"sha256": "bfd6548ddb30401a084dd1ab03846b8e7d0143903b9990d5775396177599302b",
+		"source": "local:soundsible/logo.png",
+		"status": "copied"
+	},
 	"speedtest-tracker": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/speedtest-tracker.png",
@@ -3095,6 +3183,14 @@
 		"source": "local:typo3/logo.png",
 		"status": "copied"
 	},
+	"tzeentch": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/tzeentch.png",
+		"path": "/appstore/icons/tzeentch.png",
+		"sha256": "254c841e2e0b6d747e94d0d4bdd6f3a6f81b1796297ebed0e75e25770a14e009",
+		"source": "local:tzeentch/logo.png",
+		"status": "copied"
+	},
 	"umami": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/umami.svg",
@@ -3149,6 +3245,14 @@
 		"path": "/appstore/icons/vllm.png",
 		"sha256": "9135010db4ef942650e6877b97fddb771039540b6c2d0419281904de42d12e70",
 		"source": "local:vllm/logo.png",
+		"status": "copied"
+	},
+	"voicestudio": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/voicestudio.png",
+		"path": "/appstore/icons/voicestudio.png",
+		"sha256": "410e52c6181af589fc702e6e091cb4ddaba1866ba667b82e2241e9e95b05ed1d",
+		"source": "local:voicestudio/logo.png",
 		"status": "copied"
 	},
 	"waha": {
@@ -3207,6 +3311,14 @@
 		"source": "local:wechat2rss/logo.png",
 		"status": "copied"
 	},
+	"weknora": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/weknora.png",
+		"path": "/appstore/icons/weknora.png",
+		"sha256": "28332a3b130d1970d208e40b7ab2c84f9ead10199f8c058e08e07fe21fe7ea49",
+		"source": "local:weknora/logo.png",
+		"status": "copied"
+	},
 	"wewe-rss": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/wewe-rss.png",
@@ -3261,6 +3373,14 @@
 		"path": "/appstore/icons/wrenai.png",
 		"sha256": "cd9d73be95a3618e13433b01a62cf6cd7e9a2c6cd9a209d16317ba3a9a04f644",
 		"source": "local:wrenai/logo.png",
+		"status": "copied"
+	},
+	"wyrmrss": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/wyrmrss.png",
+		"path": "/appstore/icons/wyrmrss.png",
+		"sha256": "4c64e267aec2380c4747d7b5fca49240288780f325254c0befa40f7d97ef1511",
+		"source": "local:wyrmrss/logo.png",
 		"status": "copied"
 	},
 	"yamtrack": {
