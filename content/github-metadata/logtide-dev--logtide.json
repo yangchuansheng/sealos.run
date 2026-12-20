@@ -67,13 +67,13 @@
 	"deployments_url": "https://api.github.com/repos/logtide-dev/logtide/deployments",
 	"created_at": "2025-11-14T23:55:56Z",
 	"updated_at": "2026-12-15T10:32:32Z",
-	"pushed_at": "2026-12-16T19:28:31Z",
+	"pushed_at": "2026-12-20T01:40:49Z",
 	"git_url": "git://github.com/logtide-dev/logtide.git",
 	"ssh_url": "git@github.com:logtide-dev/logtide.git",
 	"clone_url": "https://github.com/logtide-dev/logtide.git",
 	"svn_url": "https://github.com/logtide-dev/logtide",
 	"homepage": "https://logtide.dev",
-	"size": 18057,
+	"size": 23227,
 	"stargazers_count": 472,
 	"watchers_count": 472,
 	"language": "TypeScript",
@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 26,
+	"forks_count": 27,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -118,7 +118,7 @@
 		"typescript"
 	],
 	"visibility": "public",
-	"forks": 26,
+	"forks": 27,
 	"open_issues": 4,
 	"watchers": 472,
 	"default_branch": "main",
@@ -152,7 +152,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 26,
+	"network_count": 27,
 	"subscribers_count": 2,
 	"requested_repo": "logtide-dev/logtide"
 }

@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/Danixu/project-zomboid-server-docker/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/Danixu/project-zomboid-server-docker/deployments",
 	"created_at": "2022-01-09T12:27:58Z",
-	"updated_at": "2026-12-15T06:07:46Z",
+	"updated_at": "2026-12-17T17:35:46Z",
 	"pushed_at": "2026-12-05T06:10:06Z",
 	"git_url": "git://github.com/Danixu/project-zomboid-server-docker.git",
 	"ssh_url": "git@github.com:Danixu/project-zomboid-server-docker.git",

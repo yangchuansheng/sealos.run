@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/Smaug6739/Alexandrie/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/Smaug6739/Alexandrie/deployments",
 	"created_at": "2022-08-21T06:11:39Z",
-	"updated_at": "2026-12-17T04:05:52Z",
+	"updated_at": "2026-12-20T07:28:01Z",
 	"pushed_at": "2026-12-03T14:33:32Z",
 	"git_url": "git://github.com/Smaug6739/Alexandrie.git",
 	"ssh_url": "git@github.com:Smaug6739/Alexandrie.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/Smaug6739/Alexandrie",
 	"homepage": "https://alexandrie-hub.fr",
 	"size": 79898,
-	"stargazers_count": 4023,
-	"watchers_count": 4023,
+	"stargazers_count": 4030,
+	"watchers_count": 4030,
 	"language": "Vue",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 305,
+	"forks_count": 307,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 62,
+	"open_issues_count": 63,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -123,9 +123,9 @@
 		"wiki"
 	],
 	"visibility": "public",
-	"forks": 305,
-	"open_issues": 62,
-	"watchers": 4023,
+	"forks": 307,
+	"open_issues": 63,
+	"watchers": 4030,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
@@ -135,7 +135,7 @@
 		"pull": false
 	},
 	"temp_clone_token": "",
-	"network_count": 305,
+	"network_count": 307,
 	"subscribers_count": 18,
 	"requested_repo": "smaug6739/alexandrie"
 }

@@ -83,7 +83,7 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 98,
+	"forks_count": 100,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -102,7 +102,7 @@
 	"pull_request_creation_policy": "all",
 	"topics": [],
 	"visibility": "public",
-	"forks": 98,
+	"forks": 100,
 	"open_issues": 13,
 	"watchers": 1001,
 	"default_branch": "main",
@@ -114,7 +114,7 @@
 		"pull": false
 	},
 	"temp_clone_token": "",
-	"network_count": 98,
+	"network_count": 100,
 	"subscribers_count": 2,
 	"requested_repo": "ricwang/docker-wechat"
 }

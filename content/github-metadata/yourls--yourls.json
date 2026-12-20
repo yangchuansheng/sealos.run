@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/YOURLS/YOURLS/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/YOURLS/YOURLS/deployments",
 	"created_at": "2012-08-22T11:36:52Z",
-	"updated_at": "2026-12-17T07:18:00Z",
+	"updated_at": "2026-12-19T13:50:46Z",
 	"pushed_at": "2026-12-14T20:58:59Z",
 	"git_url": "git://github.com/YOURLS/YOURLS.git",
 	"ssh_url": "git@github.com:YOURLS/YOURLS.git",
@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 2075,
+	"forks_count": 2074,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -111,7 +111,7 @@
 		"yourls"
 	],
 	"visibility": "public",
-	"forks": 2075,
+	"forks": 2074,
 	"open_issues": 44,
 	"watchers": 12325,
 	"default_branch": "master",
@@ -145,7 +145,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 2075,
-	"subscribers_count": 325,
+	"network_count": 2074,
+	"subscribers_count": 324,
 	"requested_repo": "yourls/yourls"
 }

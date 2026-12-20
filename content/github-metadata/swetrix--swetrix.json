@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/Swetrix/swetrix/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/Swetrix/swetrix/deployments",
 	"created_at": "2021-03-18T21:55:22Z",
-	"updated_at": "2026-12-17T00:03:05Z",
+	"updated_at": "2026-12-20T02:12:29Z",
 	"pushed_at": "2026-12-15T02:33:37Z",
 	"git_url": "git://github.com/Swetrix/swetrix.git",
 	"ssh_url": "git@github.com:Swetrix/swetrix.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/Swetrix/swetrix",
 	"homepage": "https://swetrix.com",
 	"size": 95583,
-	"stargazers_count": 1239,
-	"watchers_count": 1239,
+	"stargazers_count": 1241,
+	"watchers_count": 1241,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": true,
 	"has_discussions": false,
-	"forks_count": 81,
+	"forks_count": 83,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 18,
+	"open_issues_count": 20,
 	"license": {
 		"key": "agpl-3.0",
 		"name": "GNU Affero General Public License v3.0",
@@ -121,9 +121,9 @@
 		"website"
 	],
 	"visibility": "public",
-	"forks": 81,
-	"open_issues": 18,
-	"watchers": 1239,
+	"forks": 83,
+	"open_issues": 20,
+	"watchers": 1241,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
@@ -155,7 +155,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 81,
+	"network_count": 83,
 	"subscribers_count": 6,
 	"requested_repo": "swetrix/swetrix"
 }

@@ -67,13 +67,13 @@
 	"deployments_url": "https://api.github.com/repos/tolgee/tolgee-platform/deployments",
 	"created_at": "2020-10-13T16:36:39Z",
 	"updated_at": "2026-12-16T12:22:14Z",
-	"pushed_at": "2026-12-17T08:36:52Z",
+	"pushed_at": "2026-12-19T23:46:45Z",
 	"git_url": "git://github.com/tolgee/tolgee-platform.git",
 	"ssh_url": "git@github.com:tolgee/tolgee-platform.git",
 	"clone_url": "https://github.com/tolgee/tolgee-platform.git",
 	"svn_url": "https://github.com/tolgee/tolgee-platform",
 	"homepage": "https://tolgee.io",
-	"size": 297343,
+	"size": 298208,
 	"stargazers_count": 4173,
 	"watchers_count": 4173,
 	"language": "TypeScript",
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 385,
+	"forks_count": 387,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 250,
+	"open_issues_count": 246,
 	"license": {
 		"key": "other",
 		"name": "Other",
@@ -119,8 +119,8 @@
 		"vue"
 	],
 	"visibility": "public",
-	"forks": 385,
-	"open_issues": 250,
+	"forks": 387,
+	"open_issues": 246,
 	"watchers": 4173,
 	"default_branch": "main",
 	"permissions": {
@@ -153,7 +153,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 385,
+	"network_count": 387,
 	"subscribers_count": 17,
 	"requested_repo": "tolgee/tolgee-platform"
 }

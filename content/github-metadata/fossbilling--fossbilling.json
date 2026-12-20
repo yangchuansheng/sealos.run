@@ -66,14 +66,14 @@
 	"releases_url": "https://api.github.com/repos/FOSSBilling/FOSSBilling/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/FOSSBilling/FOSSBilling/deployments",
 	"created_at": "2022-05-18T07:13:32Z",
-	"updated_at": "2026-12-16T08:36:46Z",
-	"pushed_at": "2026-12-17T07:43:32Z",
+	"updated_at": "2026-12-18T15:02:59Z",
+	"pushed_at": "2026-12-19T02:11:58Z",
 	"git_url": "git://github.com/FOSSBilling/FOSSBilling.git",
 	"ssh_url": "git@github.com:FOSSBilling/FOSSBilling.git",
 	"clone_url": "https://github.com/FOSSBilling/FOSSBilling.git",
 	"svn_url": "https://github.com/FOSSBilling/FOSSBilling",
 	"homepage": "https://fossbilling.org",
-	"size": 150655,
+	"size": 150785,
 	"stargazers_count": 1779,
 	"watchers_count": 1779,
 	"language": "PHP",
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 375,
+	"forks_count": 374,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 189,
+	"open_issues_count": 197,
 	"license": {
 		"key": "apache-2.0",
 		"name": "Apache License 2.0",
@@ -115,8 +115,8 @@
 		"twig"
 	],
 	"visibility": "public",
-	"forks": 375,
-	"open_issues": 189,
+	"forks": 374,
+	"open_issues": 197,
 	"watchers": 1779,
 	"default_branch": "main",
 	"permissions": {
@@ -149,7 +149,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 375,
+	"network_count": 374,
 	"subscribers_count": 27,
 	"requested_repo": "fossbilling/fossbilling"
 }

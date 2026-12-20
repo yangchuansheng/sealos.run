@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/ItzCrazyKns/Vane/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/ItzCrazyKns/Vane/deployments",
 	"created_at": "2024-04-09T10:51:32Z",
-	"updated_at": "2026-12-17T08:21:49Z",
+	"updated_at": "2026-12-20T07:03:37Z",
 	"pushed_at": "2026-12-01T18:45:16Z",
 	"git_url": "git://github.com/ItzCrazyKns/Vane.git",
 	"ssh_url": "git@github.com:ItzCrazyKns/Vane.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/ItzCrazyKns/Vane",
 	"homepage": "",
 	"size": 113093,
-	"stargazers_count": 38559,
-	"watchers_count": 38559,
+	"stargazers_count": 38599,
+	"watchers_count": 38599,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 4345,
+	"forks_count": 4350,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 403,
+	"open_issues_count": 406,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -117,9 +117,9 @@
 		"vane"
 	],
 	"visibility": "public",
-	"forks": 4345,
-	"open_issues": 403,
-	"watchers": 38559,
+	"forks": 4350,
+	"open_issues": 406,
+	"watchers": 38599,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
@@ -129,7 +129,7 @@
 		"pull": false
 	},
 	"temp_clone_token": "",
-	"network_count": 4345,
+	"network_count": 4350,
 	"subscribers_count": 211,
 	"requested_repo": "itzcrazykns/vane"
 }

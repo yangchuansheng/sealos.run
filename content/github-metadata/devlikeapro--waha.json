@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/devlikeapro/waha/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/devlikeapro/waha/deployments",
 	"created_at": "2020-10-20T08:49:48Z",
-	"updated_at": "2026-12-17T07:55:51Z",
+	"updated_at": "2026-12-20T02:21:36Z",
 	"pushed_at": "2026-12-16T12:35:08Z",
 	"git_url": "git://github.com/devlikeapro/waha.git",
 	"ssh_url": "git@github.com:devlikeapro/waha.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/devlikeapro/waha",
 	"homepage": "https://waha.devlike.pro/",
 	"size": 40545,
-	"stargazers_count": 8111,
-	"watchers_count": 8111,
+	"stargazers_count": 8128,
+	"watchers_count": 8128,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": true,
 	"has_discussions": true,
-	"forks_count": 1975,
+	"forks_count": 1977,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 503,
+	"open_issues_count": 508,
 	"license": {
 		"key": "apache-2.0",
 		"name": "Apache License 2.0",
@@ -118,9 +118,9 @@
 		"whatsapp-web-api"
 	],
 	"visibility": "public",
-	"forks": 1975,
-	"open_issues": 503,
-	"watchers": 8111,
+	"forks": 1977,
+	"open_issues": 508,
+	"watchers": 8128,
 	"default_branch": "core",
 	"permissions": {
 		"admin": false,
@@ -152,7 +152,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 1975,
+	"network_count": 1977,
 	"subscribers_count": 62,
 	"requested_repo": "devlikeapro/waha"
 }

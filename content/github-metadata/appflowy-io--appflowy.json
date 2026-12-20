@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/AppFlowy-IO/AppFlowy/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/AppFlowy-IO/AppFlowy/deployments",
 	"created_at": "2021-06-16T12:56:48Z",
-	"updated_at": "2026-12-17T08:27:50Z",
+	"updated_at": "2026-12-20T07:41:25Z",
 	"pushed_at": "2026-12-11T08:25:22Z",
 	"git_url": "git://github.com/AppFlowy-IO/AppFlowy.git",
 	"ssh_url": "git@github.com:AppFlowy-IO/AppFlowy.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/AppFlowy-IO/AppFlowy",
 	"homepage": "https://appflowy.com",
 	"size": 93941,
-	"stargazers_count": 80579,
-	"watchers_count": 80579,
+	"stargazers_count": 80685,
+	"watchers_count": 80685,
 	"language": "Dart",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 6499,
+	"forks_count": 6517,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 809,
+	"open_issues_count": 813,
 	"license": {
 		"key": "agpl-3.0",
 		"name": "GNU Affero General Public License v3.0",
@@ -115,9 +115,9 @@
 		"wiki"
 	],
 	"visibility": "public",
-	"forks": 6499,
-	"open_issues": 809,
-	"watchers": 80579,
+	"forks": 6517,
+	"open_issues": 813,
+	"watchers": 80685,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
@@ -149,7 +149,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 6499,
-	"subscribers_count": 407,
+	"network_count": 6517,
+	"subscribers_count": 406,
 	"requested_repo": "appflowy-io/appflowy"
 }
