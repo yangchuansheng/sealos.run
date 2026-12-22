@@ -5,15 +5,17 @@ export type RuntimeEnv = Record<string, string | undefined>;
 
 /**
  * Build Next.js verification metadata from server-runtime environment variables.
- * Returns undefined when none of GSC, Bing, or Baidu is configured so parent metadata
+ * Returns undefined when no engine verification token is configured so parent metadata
  * never emits empty verification tags.
  */
 export function readVerificationEnv(env: RuntimeEnv): Metadata['verification'] | undefined {
 	const google = env['GSC_VERIFICATION']?.trim();
 	const bing = env['BING_VERIFICATION']?.trim();
 	const baidu = env['BAIDU_VERIFICATION']?.trim();
+	const so360 = env['SO360_VERIFICATION']?.trim();
+	const sogou = env['SOGOU_VERIFICATION']?.trim();
 
-	if (!google && !bing && !baidu) {
+	if (!google && !bing && !baidu && !so360 && !sogou) {
 		return undefined;
 	}
 
@@ -21,10 +23,12 @@ export function readVerificationEnv(env: RuntimeEnv): Metadata['verification'] |
 	if (google) {
 		verification.google = google;
 	}
-	if (bing || baidu) {
+	if (bing || baidu || so360 || sogou) {
 		verification.other = {
 			...(bing ? { 'msvalidate.01': bing } : {}),
 			...(baidu ? { 'baidu-site-verification': baidu } : {}),
+			...(so360 ? { '360-site-verification': so360 } : {}),
+			...(sogou ? { sogou_site_verification: sogou } : {}),
 		};
 	}
 
