@@ -87,6 +87,18 @@ function inferDownloadReferrerPath(
 	return refPath && refPath !== page?.pathname ? refPath : undefined;
 }
 
+const ALLOWED_CTA_POSITIONS = new Set<string>([
+	'hero_bar',
+	'in_article_card',
+	'sticky_bottom',
+	'sidebar',
+	'footer',
+	'downloads_matrix',
+	'mobile_copy_link',
+]);
+const DIRECT_BINARY_EXT_PATTERN = /\.(?:dmg|exe|pkg|msi|zip|tar\.gz|appimage|deb|rpm)$/i;
+const AB_VARIANT_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+
 function inferInstallerPlatform(href: string | undefined): string | undefined {
 	if (!href) return undefined;
 	const parsed = parseUrl(href, window.location.href);
@@ -99,6 +111,54 @@ function inferInstallerPlatform(href: string | undefined): string | undefined {
 		return 'mac';
 	}
 	return undefined;
+}
+
+function inferOsArch(href: string | undefined, platform: string | undefined): string | undefined {
+	if (platform === 'mac_arm64') return 'mac-arm64';
+	if (platform === 'mac_x64') return 'mac-x64';
+	if (platform === 'mac') return 'mac';
+	if (platform === 'windows') {
+		const pathname = href ? parseUrl(href, window.location.href)?.pathname.toLowerCase() : undefined;
+		return pathname && /(?:arm64|aarch64)/i.test(pathname) ? 'windows-arm64' : 'windows-x64';
+	}
+	return undefined;
+}
+
+function isDirectBinaryUrl(href: string | undefined): 'true' | 'false' {
+	if (!href) return 'false';
+	const pathname = parseUrl(href, window.location.href)?.pathname;
+	return pathname && DIRECT_BINARY_EXT_PATTERN.test(pathname) ? 'true' : 'false';
+}
+
+function inferDeviceType(): string | undefined {
+	const ua =
+		typeof window !== 'undefined' && typeof window.navigator?.userAgent === 'string'
+			? window.navigator.userAgent
+			: '';
+	if (!ua) return undefined;
+	if (/ipad|tablet|playbook|silk/i.test(ua)) return 'Tablet';
+	if (/mobi|android|iphone|ipod|windows phone/i.test(ua)) return 'Mobile';
+	return 'Desktop';
+}
+
+function resolveCtaPosition(explicit: string | null | undefined, label: string | undefined): string | undefined {
+	const trimmed = explicit?.trim().toLowerCase();
+	if (trimmed && ALLOWED_CTA_POSITIONS.has(trimmed)) return trimmed;
+	const lowerLabel = label?.toLowerCase();
+	if (!lowerLabel) return undefined;
+	if (lowerLabel.includes('mobile_copy_link')) return 'mobile_copy_link';
+	if (lowerLabel.includes('sticky')) return 'sticky_bottom';
+	if (lowerLabel.includes('sidebar')) return 'sidebar';
+	if (lowerLabel.includes('footer')) return 'footer';
+	if (lowerLabel.includes('hero')) return 'hero_bar';
+	if (lowerLabel.startsWith('downloads_')) return 'downloads_matrix';
+	if (lowerLabel.startsWith('blog_')) return 'in_article_card';
+	return undefined;
+}
+
+function sanitizeAbVariant(value: string | null | undefined): string | undefined {
+	const trimmed = value?.trim();
+	return trimmed && AB_VARIANT_PATTERN.test(trimmed) ? trimmed : undefined;
 }
 
 function buildRybbitProperties(context: AcquisitionContext, extra?: Record<string, unknown>): Record<string, string> {
@@ -399,10 +459,26 @@ export function AcquisitionObserver({ clarityEnabled = false }: { clarityEnabled
 						? downloadTarget.getAttribute('data-template-slug')
 						: undefined,
 				);
+				const installerPlatform = inferInstallerPlatform(downloadHref);
+				const explicitPosition =
+					typeof downloadTarget.getAttribute === 'function'
+						? downloadTarget.getAttribute('data-cta-position')
+						: undefined;
+				const explicitVariant =
+					typeof downloadTarget.getAttribute === 'function'
+						? downloadTarget.getAttribute('data-ab-variant')
+						: undefined;
 				emit('download_click', {
-					installer_platform: inferInstallerPlatform(downloadHref),
+					installer_platform: installerPlatform,
+					os_arch: inferOsArch(downloadHref, installerPlatform),
+					device_type: inferDeviceType(),
 					cta_label: downloadLabel,
+					cta_position: resolveCtaPosition(explicitPosition, downloadLabel),
+					variant: sanitizeAbVariant(explicitVariant),
+					is_direct_binary: isDirectBinaryUrl(downloadHref),
 					handoff_mode: handoff ? 'handoff' : 'direct',
+					from: downloadExtras['referrer_path'],
+					template: downloadExtras['template_slug'],
 					...downloadExtras,
 				});
 				if (!handoff) return;

@@ -3673,3 +3673,75 @@ test('observer carries sealos.cn invite cookie through sealos.run handoff on ins
 	assert.equal(assignedUrl.searchParams.get('to'), INSTALLER);
 	harness.cleanup();
 });
+
+test('AcquisitionObserver enriches download_click with from, template, cta_position, os_arch, device_type, variant, and is_direct_binary', () => {
+	const h = funnelObserverHarness((runtime) => {
+		runtime.analyticsEnabled = true;
+		runtime.href = 'https://sealos.cn/downloads?from=%2Fblog%2Frustdesk-guide';
+		runtime.referrer = 'https://www.baidu.com/s?wd=rustdesk';
+	});
+	Object.defineProperty(h.window, 'navigator', {
+		configurable: true,
+		value: { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 Chrome/131.0' },
+	});
+	h.ready();
+	h.rybbitCalls.length = 0;
+
+	const macArmAnchor = new h.MockAnchor(
+		'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/1.0.0/Sealos-1.0.0-arm64.dmg',
+		{
+			download: '',
+			'data-desktop-download': '',
+			'data-template-slug': 'rustdesk',
+			'data-track-label': 'appstore_hero_installer_mac_arm64',
+			'data-cta-position': 'in_article_card',
+			'data-ab-variant': 'h1_exp_a',
+		},
+	);
+	h.clickElement(macArmAnchor);
+	assert.equal(h.rybbitCalls.length, 1);
+	const p1 = h.rybbitCalls[0].properties;
+	assert.equal(p1.from, '/blog/rustdesk-guide');
+	assert.equal(p1.referrer_path, '/blog/rustdesk-guide');
+	assert.equal(p1.template, 'rustdesk');
+	assert.equal(p1.template_slug, 'rustdesk');
+	assert.equal(p1.cta_position, 'in_article_card');
+	assert.equal(p1.os_arch, 'mac-arm64');
+	assert.equal(p1.device_type, 'Desktop');
+	assert.equal(p1.variant, 'h1_exp_a');
+	assert.equal(p1.is_direct_binary, 'true');
+
+	// Fallback position inference, Windows arm64/x64, mobile UA, non-binary href, and invalid explicit attrs dropped.
+	Object.defineProperty(h.window, 'navigator', {
+		configurable: true,
+		value: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148' },
+	});
+	const winAnchor = new h.MockAnchor(
+		'https://sealox.oss-cn-hangzhou.aliyuncs.com/app/releases/1.0.0/Sealos-1.0.0-x64.exe',
+		{
+			download: '',
+			'data-desktop-download': '',
+			'data-track-label': 'downloads_card_windows',
+			'data-cta-position': 'not_in_enum',
+			'data-ab-variant': 'bad variant!',
+		},
+	);
+	h.clickElement(winAnchor, { metaKey: true });
+	const p2 = h.rybbitCalls[1].properties;
+	assert.equal(p2.cta_position, 'downloads_matrix');
+	assert.equal(p2.os_arch, 'windows-x64');
+	assert.equal(p2.device_type, 'Mobile');
+	assert.equal(p2.variant, undefined);
+	assert.equal(p2.is_direct_binary, 'true');
+
+	const nonBinaryAnchor = new h.MockAnchor('https://sealos.cn/downloads', {
+		'data-desktop-download': '',
+		'data-track-label': 'appstore_sidebar_download',
+	});
+	h.clickElement(nonBinaryAnchor, { metaKey: true });
+	const p3 = h.rybbitCalls[2].properties;
+	assert.equal(p3.cta_position, 'sidebar');
+	assert.equal(p3.os_arch, undefined);
+	assert.equal(p3.is_direct_binary, 'false');
+	h.cleanup();
+});
