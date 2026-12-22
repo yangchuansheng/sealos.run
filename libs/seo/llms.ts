@@ -28,9 +28,17 @@ export type LlmsPostItem = {
 	date?: string;
 };
 
+export type LlmsDocItem = {
+	title: string;
+	url: string;
+	description?: string;
+};
+
 export type LlmsTxtOptions = {
 	recentPosts?: ReadonlyArray<LlmsPostItem>;
 	appStoreCount?: number;
+	docs?: ReadonlyArray<LlmsDocItem>;
+	includeAllPosts?: boolean;
 };
 
 const MAX_RECENT_POSTS = 25;
@@ -86,7 +94,7 @@ export function buildLlmsTxt(options?: LlmsTxtOptions): string {
 	const seenBlogPaths = new Set(SPOKE_ARTICLES.map((article) => normalizePathname(article.url)));
 	const recentPostLines: string[] = [];
 	for (const post of options?.recentPosts ?? []) {
-		if (recentPostLines.length >= MAX_RECENT_POSTS) {
+		if (!options?.includeAllPosts && recentPostLines.length >= MAX_RECENT_POSTS) {
 			break;
 		}
 		const normalizedPath = normalizePathname(post.url);
@@ -102,6 +110,14 @@ export function buildLlmsTxt(options?: LlmsTxtOptions): string {
 		const descPart = safeDesc ? `: ${safeDesc}` : '';
 		recentPostLines.push(`- [${safeTitle}](${SITE_URL}${safePath})${datePart}${descPart}`);
 	}
+
+	const docLines = (options?.docs ?? []).map((doc) => {
+		const safeTitle = sanitizeMarkdownLinkLabel(doc.title);
+		const safePath = sanitizeMarkdownUrlPath(normalizePathname(doc.url));
+		const safeDesc = doc.description ? sanitizeMarkdownInline(doc.description) : '';
+		const descPart = safeDesc ? `: ${safeDesc}` : '';
+		return `- [${safeTitle}](${SITE_URL}${safePath})${descPart}`;
+	});
 
 	const sections = [
 		'# Sealos（sealos.cn）',
@@ -152,6 +168,19 @@ export function buildLlmsTxt(options?: LlmsTxtOptions): string {
 
 	if (recentPostLines.length > 0) {
 		sections.push('', '## 最新技术博客与实战文章', '', ...recentPostLines);
+	}
+
+	if (options?.includeAllPosts && docLines.length > 0) {
+		sections.push('', '## 中文技术文档（/docs）', '', ...docLines);
+	}
+
+	if (!options?.includeAllPosts) {
+		sections.push(
+			'',
+			'## 全量索引',
+			'',
+			`- [全量博客与文档索引（llms-full.txt）](${SITE_URL}/llms-full.txt): 汇总全部已发布中文博客与全部中文技术文档（/docs）的完整版索引。`,
+		);
 	}
 
 	sections.push('');
