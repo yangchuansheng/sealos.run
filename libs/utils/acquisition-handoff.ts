@@ -443,7 +443,7 @@ const ORGANIC_SEARCH_HOST_PATTERNS = [
 	/^(?:www\.)?ecosia\.org$/i,
 ] as const;
 
-const PAID_CLICK_ID_PARAMS = ['msclkid', 'e_keywordid', 'bd_vid', 'gclid', 'wbraid', 'gbraid'] as const;
+const PAID_CLICK_ID_PARAMS = ['msclkid', 'e_keywordid', 'bd_vid', 'gclid', 'wbraid', 'gbraid', 'qz_gdt'] as const;
 
 function deriveReferrerMedium(referrerHost: string): 'organic' | 'ai_referral' | undefined {
 	const normalized = referrerHost.toLowerCase();
