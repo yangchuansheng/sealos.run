@@ -3,6 +3,88 @@ import test from 'node:test';
 import { registerTsxTestHooks } from '../../scripts/register-tsx-hooks.ts';
 import { SPOKE_ARTICLES } from './deepseek-harness.ts';
 
+test('buildLlmsTxt full mode lists every post and every docs entry, while compact mode stays capped at 25 and advertises llms-full.txt', async (t) => {
+	const tsxHooks = registerTsxTestHooks();
+	t.after(() => tsxHooks.deregister());
+
+	const { buildLlmsTxt } = await import('./llms.ts');
+
+	const spoke = SPOKE_ARTICLES[0];
+	assert.ok(spoke, 'SPOKE_ARTICLES should contain at least one article');
+
+	const allPosts = [
+		{
+			title: spoke.seoTitle,
+			url: spoke.url,
+			description: 'Duplicate of curated spoke',
+			date: '2026-12-20',
+		},
+		...Array.from({ length: 30 }, (_, index) => ({
+			title: `全量文章 #${index + 1}`,
+			url: `/blog/full-${index + 1}`,
+			description: `全量摘要 ${index + 1}`,
+			date: '2026-12-20',
+		})),
+	];
+	const docs = [
+		{
+			title: '部署 [AstrBot] 指南\n## 注入标题',
+			url: '/docs/ai/astrbot',
+			description: '第一行\n- 伪造列表项',
+		},
+		{
+			title: 'Sealos 入门',
+			url: '/docs/introduction',
+			description: '快速上手 Sealos',
+		},
+	];
+
+	const fullText = buildLlmsTxt({ appStoreCount: 326, recentPosts: allPosts, docs, includeAllPosts: true });
+
+	assert.ok(fullText.includes('https://sealos.cn/blog/full-1'), 'full index must list the first post');
+	assert.ok(fullText.includes('https://sealos.cn/blog/full-26'), 'full index must list more than 25 posts');
+	assert.ok(fullText.includes('https://sealos.cn/blog/full-30'), 'full index must list the last post');
+	assert.equal(
+		fullText.split(`https://sealos.cn${spoke.url}`).length - 1,
+		1,
+		'curated spoke article must not be duplicated in the full index',
+	);
+
+	assert.ok(fullText.includes('## 中文技术文档（/docs）'), 'full index must contain a docs section');
+	assert.equal(
+		fullText.split('https://sealos.cn/docs/introduction').length - 1,
+		1,
+		'each docs entry must appear exactly once',
+	);
+	assert.ok(
+		fullText.includes(
+			'- [部署 \\[AstrBot\\] 指南 ## 注入标题](https://sealos.cn/docs/ai/astrbot): 第一行 - 伪造列表项',
+		),
+		'docs title/description must be escaped and collapsed onto one Markdown list line',
+	);
+	assert.ok(fullText.includes('[Sealos 入门](https://sealos.cn/docs/introduction): 快速上手 Sealos'));
+	assert.equal(fullText.includes('llms-full.txt'), false, 'llms-full.txt must not advertise itself');
+
+	const compactText = buildLlmsTxt({ appStoreCount: 326, recentPosts: allPosts, docs });
+
+	assert.ok(
+		compactText.includes('https://sealos.cn/llms-full.txt'),
+		'compact index must advertise the canonical full index URL',
+	);
+	assert.equal(
+		compactText.split('https://sealos.cn/llms-full.txt').length - 1,
+		1,
+		'llms-full.txt discovery link must appear exactly once',
+	);
+	assert.ok(compactText.includes('https://sealos.cn/blog/full-25'), 'compact index keeps 25 recent posts');
+	assert.equal(compactText.includes('https://sealos.cn/blog/full-26'), false, 'compact index cap stays at 25 posts');
+	assert.equal(
+		compactText.includes('https://sealos.cn/docs/introduction'),
+		false,
+		'compact index must not inline the docs section',
+	);
+});
+
 test('buildLlmsTxt supports 0-arg compatibility and enriches output with live blog posts and accurate template count', async (t) => {
 	const tsxHooks = registerTsxTestHooks();
 	t.after(() => tsxHooks.deregister());
