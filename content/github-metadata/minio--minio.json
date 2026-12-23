@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/minio/minio/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/minio/minio/deployments",
 	"created_at": "2015-01-14T19:23:58Z",
-	"updated_at": "2026-12-23T02:41:17Z",
+	"updated_at": "2026-12-20T08:10:10Z",
 	"pushed_at": "2026-04-24T17:54:39Z",
 	"git_url": "git://github.com/minio/minio.git",
 	"ssh_url": "git@github.com:minio/minio.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/minio/minio",
 	"homepage": "",
 	"size": 125263,
-	"stargazers_count": 61262,
-	"watchers_count": 61262,
+	"stargazers_count": 61222,
+	"watchers_count": 61222,
 	"language": "Go",
 	"has_issues": true,
 	"has_projects": false,
@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": true,
 	"has_discussions": true,
-	"forks_count": 8454,
+	"forks_count": 8437,
 	"mirror_url": null,
 	"archived": true,
 	"disabled": false,
@@ -115,16 +115,16 @@
 		"storage"
 	],
 	"visibility": "public",
-	"forks": 8454,
+	"forks": 8437,
 	"open_issues": 78,
-	"watchers": 61262,
+	"watchers": 61222,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"custom_properties": {},
@@ -149,7 +149,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 8454,
-	"subscribers_count": 75,
+	"network_count": 8437,
+	"subscribers_count": 33,
 	"requested_repo": "minio/minio"
 }

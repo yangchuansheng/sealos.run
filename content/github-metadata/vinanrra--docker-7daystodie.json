@@ -67,7 +67,7 @@
 	"deployments_url": "https://api.github.com/repos/vinanrra/Docker-7DaysToDie/deployments",
 	"created_at": "2019-10-22T18:50:15Z",
 	"updated_at": "2026-12-09T06:43:42Z",
-	"pushed_at": "2026-12-21T12:04:40Z",
+	"pushed_at": "2026-11-18T12:04:34Z",
 	"git_url": "git://github.com/vinanrra/Docker-7DaysToDie.git",
 	"ssh_url": "git@github.com:vinanrra/Docker-7DaysToDie.git",
 	"clone_url": "https://github.com/vinanrra/Docker-7DaysToDie.git",
@@ -121,7 +121,7 @@
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"network_count": 58,

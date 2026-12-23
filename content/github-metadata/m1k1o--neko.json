@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/m1k1o/neko/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/m1k1o/neko/deployments",
 	"created_at": "2020-03-14T20:46:07Z",
-	"updated_at": "2026-12-23T01:50:18Z",
+	"updated_at": "2026-12-20T06:54:36Z",
 	"pushed_at": "2026-12-10T10:35:22Z",
 	"git_url": "git://github.com/m1k1o/neko.git",
 	"ssh_url": "git@github.com:m1k1o/neko.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/m1k1o/neko",
 	"homepage": "https://neko.m1k1o.net/",
 	"size": 92177,
-	"stargazers_count": 22848,
-	"watchers_count": 22848,
+	"stargazers_count": 22838,
+	"watchers_count": 22838,
 	"language": "Go",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": true,
 	"has_discussions": false,
-	"forks_count": 1684,
+	"forks_count": 1690,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -112,19 +112,19 @@
 		"webrtc"
 	],
 	"visibility": "public",
-	"forks": 1684,
+	"forks": 1690,
 	"open_issues": 149,
-	"watchers": 22848,
+	"watchers": 22838,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
-	"network_count": 1684,
+	"network_count": 1690,
 	"subscribers_count": 102,
 	"requested_repo": "m1k1o/neko"
 }

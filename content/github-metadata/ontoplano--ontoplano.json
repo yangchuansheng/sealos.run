@@ -67,13 +67,13 @@
 	"deployments_url": "https://api.github.com/repos/ontoplano/ontoplano/deployments",
 	"created_at": "2026-09-05T20:12:28Z",
 	"updated_at": "2026-12-18T18:18:17Z",
-	"pushed_at": "2026-12-22T00:34:14Z",
+	"pushed_at": "2026-12-15T01:15:09Z",
 	"git_url": "git://github.com/ontoplano/ontoplano.git",
 	"ssh_url": "git@github.com:ontoplano/ontoplano.git",
 	"clone_url": "https://github.com/ontoplano/ontoplano.git",
 	"svn_url": "https://github.com/ontoplano/ontoplano",
 	"homepage": "",
-	"size": 126189,
+	"size": 123466,
 	"stargazers_count": 30,
 	"watchers_count": 30,
 	"language": "TypeScript",
@@ -87,7 +87,7 @@
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 1,
+	"open_issues_count": 3,
 	"license": {
 		"key": "agpl-3.0",
 		"name": "GNU Affero General Public License v3.0",
@@ -103,7 +103,7 @@
 	"topics": [],
 	"visibility": "public",
 	"forks": 3,
-	"open_issues": 1,
+	"open_issues": 3,
 	"watchers": 30,
 	"default_branch": "master",
 	"permissions": {
@@ -111,7 +111,7 @@
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"custom_properties": {},

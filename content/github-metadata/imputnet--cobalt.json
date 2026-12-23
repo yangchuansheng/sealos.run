@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/imputnet/cobalt/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/imputnet/cobalt/deployments",
 	"created_at": "2022-07-08T18:12:55Z",
-	"updated_at": "2026-12-23T04:16:10Z",
+	"updated_at": "2026-12-20T08:08:52Z",
 	"pushed_at": "2026-04-06T11:59:56Z",
 	"git_url": "git://github.com/imputnet/cobalt.git",
 	"ssh_url": "git@github.com:imputnet/cobalt.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/imputnet/cobalt",
 	"homepage": "https://cobalt.tools",
 	"size": 18177,
-	"stargazers_count": 48161,
-	"watchers_count": 48161,
+	"stargazers_count": 48070,
+	"watchers_count": 48070,
 	"language": "Svelte",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 4357,
+	"forks_count": 4348,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -121,16 +121,16 @@
 		"youtube-downloader"
 	],
 	"visibility": "public",
-	"forks": 4357,
+	"forks": 4348,
 	"open_issues": 297,
-	"watchers": 48161,
+	"watchers": 48070,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"custom_properties": {},
@@ -155,7 +155,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 4357,
-	"subscribers_count": 199,
+	"network_count": 4348,
+	"subscribers_count": 200,
 	"requested_repo": "imputnet/cobalt"
 }

@@ -215,6 +215,14 @@
 		"source": "local:atlas-cmms/logo.png",
 		"status": "copied"
 	},
+	"audiomuse-ai": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/audiomuse-ai.png",
+		"path": "/appstore/icons/audiomuse-ai.png",
+		"sha256": "9131c22e43e2a347942c5029158006ef488d9911068b9f072813054ecc25d5fa",
+		"source": "local:audiomuse-ai/logo.png",
+		"status": "copied"
+	},
 	"authentik": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/authentik.png",
@@ -413,6 +421,14 @@
 		"path": "/appstore/icons/casdoor.png",
 		"sha256": "f77b84ceaac60c553db6d9ec6c5abc277dd90881fd3e6b65d3ec108cd1981baf",
 		"source": "local:casdoor/logo.png",
+		"status": "copied"
+	},
+	"casecite": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/casecite.png",
+		"path": "/appstore/icons/casecite.png",
+		"sha256": "1c86b72828389bdc4f434e247504ef8145c0ca14348722cf22734b9ab88fe9eb",
+		"source": "local:casecite/logo.png",
 		"status": "copied"
 	},
 	"celerity-panel": {
@@ -1469,6 +1485,14 @@
 		"path": "/appstore/icons/jellyfin.png",
 		"sha256": "2d6e36fcc85d3e3cf2e5cf8973cf50eed41aff0e108fc9a73546043ae1ae83fe",
 		"source": "local:jellyfin/logo.png",
+		"status": "copied"
+	},
+	"jesse": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/jesse.png",
+		"path": "/appstore/icons/jesse.png",
+		"sha256": "8a63351798a74936b5bdb2d096fdb7b3aa66e4957aa34b7bdf65e00d8ed37b19",
+		"source": "local:jesse/logo.png",
 		"status": "copied"
 	},
 	"jobtrace": {
