@@ -2697,6 +2697,30 @@ test('resolveAcquisitionSource classifies search engines as organic and AI engin
 	});
 });
 
+test('nonblank qz_gdt blocks organic derivation without being propagated by the outbound handoff', () => {
+	// A GDT paid click landing must not be misclassified as organic even with a search referrer.
+	const paid = api.resolveAcquisitionSource({
+		href: 'https://sealos.run/?qz_gdt=GDT9f8e7d6c5a4b',
+		referrer: 'https://www.google.com/',
+	});
+	assert.equal(paid.source, 'www.google.com');
+	assert.equal(paid.medium, undefined);
+
+	// A whitespace-only qz_gdt is ignored and the existing organic rule still applies.
+	const blank = api.resolveAcquisitionSource({
+		href: 'https://sealos.run/?qz_gdt=%20',
+		referrer: 'https://www.google.com/',
+	});
+	assert.equal(blank.source, 'www.google.com');
+	assert.equal(blank.medium, 'organic');
+
+	// qz_gdt itself must not be newly propagated through the existing outbound handoff.
+	assert.equal('qz_gdt' in paid, false);
+	const decorated = new URL(api.decorateConsoleUrl('https://cloud.sealos.run/', paid));
+	assert.equal(decorated.searchParams.get('utm_source'), 'www.google.com');
+	assert.equal(decorated.searchParams.get('qz_gdt'), null);
+});
+
 test('readAcquisitionContext persists sanitized first-touch landing_path in localStorage across navigation and excludes it from shared Cookie', () => {
 	const { runtime, values } = browser();
 	runtime.analyticsEnabled = true;
