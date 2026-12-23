@@ -607,6 +607,14 @@
 		"source": "local:crawl4ai/logo.png",
 		"status": "copied"
 	},
+	"crawlseo": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/crawlseo.png",
+		"path": "/appstore/icons/crawlseo.png",
+		"sha256": "735736d225b672a2bb477a64a15a98c40cf71035c28f4f978e33a1b636ef40c1",
+		"source": "local:crawlseo/logo.png",
+		"status": "copied"
+	},
 	"crmeb": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/crmeb.png",
@@ -757,6 +765,14 @@
 		"path": "/appstore/icons/directus.svg",
 		"sha256": "72f2e611efec103e89cc97db125ad68fd14741c10715e0fed359f368901aa3e0",
 		"source": "local:directus/logo.svg",
+		"status": "copied"
+	},
+	"dispatchseo": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/dispatchseo.png",
+		"path": "/appstore/icons/dispatchseo.png",
+		"sha256": "86015abfedf87a19fe60ddad2e1adfcc7699219b5d719d5ba89293a39e6f057b",
+		"source": "local:dispatchseo/logo.png",
 		"status": "copied"
 	},
 	"docker-stacks": {
@@ -2071,6 +2087,14 @@
 		"source": "local:mongo-express/logo.svg",
 		"status": "copied"
 	},
+	"monkeyai": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/monkeyai.png",
+		"path": "/appstore/icons/monkeyai.png",
+		"sha256": "fd0812ed97ec7e4f057ae37978a85884bcbf65388f40907377af06139de1fdec",
+		"source": "local:monkeyai/logo.png",
+		"status": "copied"
+	},
 	"mosquitto": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/mosquitto.png",
@@ -2783,6 +2807,14 @@
 		"source": "local:prestashop/logo.png",
 		"status": "copied"
 	},
+	"printguard": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/printguard.png",
+		"path": "/appstore/icons/printguard.png",
+		"sha256": "8a23c765bbb129a9687c3fd80fb3e12b3972e05e2c3dd1af170b0d0e2fb5a7ed",
+		"source": "local:printguard/logo.png",
+		"status": "copied"
+	},
 	"privatebin": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/privatebin.svg",
@@ -2869,6 +2901,14 @@
 		"path": "/appstore/icons/ragflow.svg",
 		"sha256": "2afb2a5618b0d80579768ca699256b2fc917a00f6b015901edc9502bdab0f3cf",
 		"source": "local:ragflow/logo.svg",
+		"status": "copied"
+	},
+	"ratelog": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/ratelog.png",
+		"path": "/appstore/icons/ratelog.png",
+		"sha256": "d03be5bb88e87c377c8f2ac78f16ef71c9a24eb5d10f157aba6335abcf3f6263",
+		"source": "local:ratelog/logo.png",
 		"status": "copied"
 	},
 	"rclone": {
@@ -3439,6 +3479,14 @@
 		"source": "local:typesense/logo.png",
 		"status": "copied"
 	},
+	"typetype": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/typetype.png",
+		"path": "/appstore/icons/typetype.png",
+		"sha256": "1b085539eca6fab303afa47ff73248efb159a261077d3f392fb79a963e55c8ee",
+		"source": "local:typetype/logo.png",
+		"status": "copied"
+	},
 	"typo3": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/typo3.png",
@@ -3533,6 +3581,14 @@
 		"path": "/appstore/icons/wamr.png",
 		"sha256": "ba04c9bc58371cbc4648bbc7cd3cff0ac7c5fcd9eecabe21c54c6d821240f6c1",
 		"source": "local:wamr/logo.png",
+		"status": "copied"
+	},
+	"warmbly": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/warmbly.png",
+		"path": "/appstore/icons/warmbly.png",
+		"sha256": "23641a9d9eb6d48660c1c5a0928446b88c99c11e047cc8251bcb677183ee0a03",
+		"source": "local:warmbly/logo.png",
 		"status": "copied"
 	},
 	"warpgate": {
