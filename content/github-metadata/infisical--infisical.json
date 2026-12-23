@@ -66,16 +66,16 @@
 	"releases_url": "https://api.github.com/repos/Infisical/infisical/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/Infisical/infisical/deployments",
 	"created_at": "2022-08-05T13:50:00Z",
-	"updated_at": "2026-12-20T08:07:22Z",
-	"pushed_at": "2026-12-20T08:06:12Z",
+	"updated_at": "2026-12-23T04:25:59Z",
+	"pushed_at": "2026-12-23T04:14:52Z",
 	"git_url": "git://github.com/Infisical/infisical.git",
 	"ssh_url": "org-107880645@github.com:Infisical/infisical.git",
 	"clone_url": "https://github.com/Infisical/infisical.git",
 	"svn_url": "https://github.com/Infisical/infisical",
 	"homepage": "https://infisical.com",
-	"size": 2215644,
-	"stargazers_count": 34316,
-	"watchers_count": 34316,
+	"size": 2234685,
+	"stargazers_count": 34418,
+	"watchers_count": 34418,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 2772,
+	"forks_count": 2759,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 960,
+	"open_issues_count": 962,
 	"license": {
 		"key": "other",
 		"name": "Other",
@@ -123,16 +123,16 @@
 		"vault"
 	],
 	"visibility": "public",
-	"forks": 2772,
-	"open_issues": 960,
-	"watchers": 34316,
+	"forks": 2759,
+	"open_issues": 962,
+	"watchers": 34418,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
 	"custom_properties": {
@@ -159,7 +159,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 2772,
+	"network_count": 2759,
 	"subscribers_count": 83,
 	"requested_repo": "infisical/infisical"
 }

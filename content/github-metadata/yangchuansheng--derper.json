@@ -83,7 +83,7 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 6,
+	"forks_count": 5,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -102,7 +102,7 @@
 	"pull_request_creation_policy": "all",
 	"topics": [],
 	"visibility": "public",
-	"forks": 6,
+	"forks": 5,
 	"open_issues": 0,
 	"watchers": 18,
 	"default_branch": "main",
@@ -111,10 +111,10 @@
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
-	"network_count": 6,
+	"network_count": 5,
 	"subscribers_count": 0,
 	"requested_repo": "yangchuansheng/derper"
 }

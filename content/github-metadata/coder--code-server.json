@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/coder/code-server/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/coder/code-server/deployments",
 	"created_at": "2019-02-27T16:50:41Z",
-	"updated_at": "2026-12-20T07:58:56Z",
+	"updated_at": "2026-12-23T03:16:35Z",
 	"pushed_at": "2026-12-19T16:10:13Z",
 	"git_url": "git://github.com/coder/code-server.git",
 	"ssh_url": "git@github.com:coder/code-server.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/coder/code-server",
 	"homepage": "https://coder.com",
 	"size": 54744,
-	"stargazers_count": 80122,
-	"watchers_count": 80122,
+	"stargazers_count": 80137,
+	"watchers_count": 80137,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 6938,
+	"forks_count": 6932,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 152,
+	"open_issues_count": 154,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -102,16 +102,16 @@
 	"pull_request_creation_policy": "all",
 	"topics": ["browser-ide", "dev-tools", "development-environment", "ide", "remote-work", "vscode", "vscode-remote"],
 	"visibility": "public",
-	"forks": 6938,
-	"open_issues": 152,
-	"watchers": 80122,
+	"forks": 6932,
+	"open_issues": 154,
+	"watchers": 80137,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
 	"custom_properties": {
@@ -138,7 +138,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 6938,
-	"subscribers_count": 737,
+	"network_count": 6932,
+	"subscribers_count": 738,
 	"requested_repo": "coder/code-server"
 }

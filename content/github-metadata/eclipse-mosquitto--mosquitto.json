@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/eclipse-mosquitto/mosquitto/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/eclipse-mosquitto/mosquitto/deployments",
 	"created_at": "2016-03-10T20:19:09Z",
-	"updated_at": "2026-12-19T20:46:00Z",
+	"updated_at": "2026-12-23T02:33:20Z",
 	"pushed_at": "2026-12-10T10:47:02Z",
 	"git_url": "git://github.com/eclipse-mosquitto/mosquitto.git",
 	"ssh_url": "git@github.com:eclipse-mosquitto/mosquitto.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/eclipse-mosquitto/mosquitto",
 	"homepage": "https://mosquitto.org",
 	"size": 18670,
-	"stargazers_count": 11587,
-	"watchers_count": 11587,
+	"stargazers_count": 11591,
+	"watchers_count": 11591,
 	"language": "C",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 2690,
+	"forks_count": 2692,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -112,16 +112,16 @@
 		"mqtt-server"
 	],
 	"visibility": "public",
-	"forks": 2690,
+	"forks": 2692,
 	"open_issues": 967,
-	"watchers": 11587,
+	"watchers": 11591,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
 	"custom_properties": {
@@ -148,7 +148,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 2690,
+	"network_count": 2692,
 	"subscribers_count": 268,
 	"requested_repo": "eclipse-mosquitto/mosquitto"
 }

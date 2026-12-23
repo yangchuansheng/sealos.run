@@ -67,13 +67,13 @@
 	"deployments_url": "https://api.github.com/repos/epure-sh/epure/deployments",
 	"created_at": "2026-09-15T21:25:45Z",
 	"updated_at": "2026-11-10T21:26:49Z",
-	"pushed_at": "2026-12-17T15:09:23Z",
+	"pushed_at": "2026-12-23T04:14:35Z",
 	"git_url": "git://github.com/epure-sh/epure.git",
 	"ssh_url": "git@github.com:epure-sh/epure.git",
 	"clone_url": "https://github.com/epure-sh/epure.git",
 	"svn_url": "https://github.com/epure-sh/epure",
 	"homepage": "https://epure.sh",
-	"size": 11728,
+	"size": 11803,
 	"stargazers_count": 12,
 	"watchers_count": 12,
 	"language": "TypeScript",
@@ -87,7 +87,7 @@
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 16,
+	"open_issues_count": 17,
 	"license": {
 		"key": "agpl-3.0",
 		"name": "GNU Affero General Public License v3.0",
@@ -113,7 +113,7 @@
 	],
 	"visibility": "public",
 	"forks": 0,
-	"open_issues": 16,
+	"open_issues": 17,
 	"watchers": 12,
 	"default_branch": "main",
 	"permissions": {
@@ -121,7 +121,7 @@
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
 	"custom_properties": {},

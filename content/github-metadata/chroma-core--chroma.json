@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/chroma-core/chroma/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/chroma-core/chroma/deployments",
 	"created_at": "2022-10-05T17:58:44Z",
-	"updated_at": "2026-12-20T04:24:33Z",
+	"updated_at": "2026-12-23T03:23:44Z",
 	"pushed_at": "2026-12-18T21:07:57Z",
 	"git_url": "git://github.com/chroma-core/chroma.git",
 	"ssh_url": "git@github.com:chroma-core/chroma.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/chroma-core/chroma",
 	"homepage": "https://www.trychroma.com/",
 	"size": 891067,
-	"stargazers_count": 29913,
-	"watchers_count": 29913,
+	"stargazers_count": 29933,
+	"watchers_count": 29933,
 	"language": "Rust",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": true,
 	"has_discussions": false,
-	"forks_count": 2676,
+	"forks_count": 2688,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 1052,
+	"open_issues_count": 1066,
 	"license": {
 		"key": "apache-2.0",
 		"name": "Apache License 2.0",
@@ -102,16 +102,16 @@
 	"pull_request_creation_policy": "all",
 	"topics": ["agents", "ai", "ai-agents", "database", "rust", "rust-lang"],
 	"visibility": "public",
-	"forks": 2676,
-	"open_issues": 1052,
-	"watchers": 29913,
+	"forks": 2688,
+	"open_issues": 1066,
+	"watchers": 29933,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
 	"custom_properties": {},
@@ -136,7 +136,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 2676,
+	"network_count": 2688,
 	"subscribers_count": 134,
 	"requested_repo": "chroma-core/chroma"
 }

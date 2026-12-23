@@ -66,16 +66,16 @@
 	"releases_url": "https://api.github.com/repos/Lazztech/Libre-Closet/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/Lazztech/Libre-Closet/deployments",
 	"created_at": "2026-02-23T23:54:26Z",
-	"updated_at": "2026-12-18T15:31:15Z",
-	"pushed_at": "2026-12-20T06:56:44Z",
+	"updated_at": "2026-12-22T21:38:11Z",
+	"pushed_at": "2026-12-21T05:07:14Z",
 	"git_url": "git://github.com/Lazztech/Libre-Closet.git",
 	"ssh_url": "git@github.com:Lazztech/Libre-Closet.git",
 	"clone_url": "https://github.com/Lazztech/Libre-Closet.git",
 	"svn_url": "https://github.com/Lazztech/Libre-Closet",
 	"homepage": "https://librecloset.lazz.tech",
 	"size": 7730,
-	"stargazers_count": 451,
-	"watchers_count": 451,
+	"stargazers_count": 455,
+	"watchers_count": 455,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 46,
+	"forks_count": 47,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 42,
+	"open_issues_count": 41,
 	"license": {
 		"key": "agpl-3.0",
 		"name": "GNU Affero General Public License v3.0",
@@ -102,16 +102,16 @@
 	"pull_request_creation_policy": "all",
 	"topics": ["docker", "nestjs", "open-source", "pwa", "self-hosted", "wardrobe"],
 	"visibility": "public",
-	"forks": 46,
-	"open_issues": 42,
-	"watchers": 451,
+	"forks": 47,
+	"open_issues": 41,
+	"watchers": 455,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
 	"template_repository": {
@@ -227,7 +227,7 @@
 			"maintain": false,
 			"push": false,
 			"triage": false,
-			"pull": false
+			"pull": true
 		},
 		"temp_clone_token": ""
 	},
@@ -253,7 +253,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 46,
+	"network_count": 47,
 	"subscribers_count": 3,
 	"requested_repo": "lazztech/libre-closet"
 }

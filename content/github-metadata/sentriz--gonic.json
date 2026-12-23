@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/sentriz/gonic/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/sentriz/gonic/deployments",
 	"created_at": "2019-03-29T15:55:54Z",
-	"updated_at": "2026-12-19T15:34:24Z",
+	"updated_at": "2026-12-22T06:43:21Z",
 	"pushed_at": "2026-12-15T14:49:45Z",
 	"git_url": "git://github.com/sentriz/gonic.git",
 	"ssh_url": "git@github.com:sentriz/gonic.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/sentriz/gonic",
 	"homepage": "https://web.libera.chat/?channels=#gonic",
 	"size": 58981,
-	"stargazers_count": 2690,
-	"watchers_count": 2690,
+	"stargazers_count": 2691,
+	"watchers_count": 2691,
 	"language": "Go",
 	"has_issues": true,
 	"has_projects": false,
@@ -87,7 +87,7 @@
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 91,
+	"open_issues_count": 94,
 	"license": {
 		"key": "gpl-3.0",
 		"name": "GNU General Public License v3.0",
@@ -124,18 +124,18 @@
 	],
 	"visibility": "public",
 	"forks": 190,
-	"open_issues": 91,
-	"watchers": 2690,
+	"open_issues": 94,
+	"watchers": 2691,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": false
+		"pull": true
 	},
 	"temp_clone_token": "",
 	"network_count": 190,
-	"subscribers_count": 18,
+	"subscribers_count": 19,
 	"requested_repo": "sentriz/gonic"
 }
