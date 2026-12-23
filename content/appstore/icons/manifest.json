@@ -215,6 +215,14 @@
 		"source": "local:atlas-cmms/logo.png",
 		"status": "copied"
 	},
+	"audiomuse-ai": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/audiomuse-ai.png",
+		"path": "/appstore/icons/audiomuse-ai.png",
+		"sha256": "9131c22e43e2a347942c5029158006ef488d9911068b9f072813054ecc25d5fa",
+		"source": "local:audiomuse-ai/logo.png",
+		"status": "copied"
+	},
 	"authentik": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/authentik.png",
@@ -293,6 +301,22 @@
 		"path": "/appstore/icons/blossom.png",
 		"sha256": "44e3b1188ba8eb18b5ce6cb655b56c6122bd7e1ad9971c4ebd6efef3b02f12ef",
 		"source": "local:blossom/logo.png",
+		"status": "copied"
+	},
+	"blunderbase": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/blunderbase.png",
+		"path": "/appstore/icons/blunderbase.png",
+		"sha256": "12c0a0f10e781ac6badfe5fbc47ecc1b7b5d2da7f7a602384add0f27df4efc61",
+		"source": "local:blunderbase/logo.png",
+		"status": "copied"
+	},
+	"bowerbird": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/bowerbird.png",
+		"path": "/appstore/icons/bowerbird.png",
+		"sha256": "4759e0821136ce645561c6dabec70032083abf378fee3efd0afb9c5fe34f7975",
+		"source": "local:bowerbird/logo.png",
 		"status": "copied"
 	},
 	"browserbox": {
@@ -375,6 +399,14 @@
 		"source": "local:campfire/logo.png",
 		"status": "copied"
 	},
+	"canonry": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/canonry.png",
+		"path": "/appstore/icons/canonry.png",
+		"sha256": "5c357d6c48bf5946564b0e6c17d2759a5834018829dbdcddf54e8e9fc9745aab",
+		"source": "local:canonry/logo.png",
+		"status": "copied"
+	},
 	"cap": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/cap.svg",
@@ -391,12 +423,28 @@
 		"source": "local:casdoor/logo.png",
 		"status": "copied"
 	},
+	"casecite": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/casecite.png",
+		"path": "/appstore/icons/casecite.png",
+		"sha256": "1c86b72828389bdc4f434e247504ef8145c0ca14348722cf22734b9ab88fe9eb",
+		"source": "local:casecite/logo.png",
+		"status": "copied"
+	},
 	"celerity-panel": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/celerity-panel.svg",
 		"path": "/appstore/icons/celerity-panel.svg",
 		"sha256": "5d8eb011bff83b7984fff58aa2e86b834a69eb52d871a71deff0f9feaa8d7669",
 		"source": "local:celerity-panel/logo.svg",
+		"status": "copied"
+	},
+	"certo": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/certo.png",
+		"path": "/appstore/icons/certo.png",
+		"sha256": "6186130406737b8f683c7196ea11f4f5feb96d3efb4a11a47231b681492e200d",
+		"source": "local:certo/logo.png",
 		"status": "copied"
 	},
 	"changedetection": {
@@ -469,6 +517,14 @@
 		"path": "/appstore/icons/chhoto-url.svg",
 		"sha256": "b02fe101494e1821311f29fdc2cdf0f45d76c88efb65d133d566c6d46b092fb3",
 		"source": "local:chhoto-url/logo.svg",
+		"status": "copied"
+	},
+	"chili3d": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/chili3d.svg",
+		"path": "/appstore/icons/chili3d.svg",
+		"sha256": "fb3ab542e4b6654d039f64032a4b0038418e972684ec44269a888a01edb5e0b2",
+		"source": "local:chili3d/logo.svg",
 		"status": "copied"
 	},
 	"chroma": {
@@ -589,6 +645,22 @@
 		"path": "/appstore/icons/cyberchef.svg",
 		"sha256": "e6582ba4f0f6141f62f6214420abcf524475f5a887e3aaee6169974f78462589",
 		"source": "local:cyberchef/logo.svg",
+		"status": "copied"
+	},
+	"dagu": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/dagu.png",
+		"path": "/appstore/icons/dagu.png",
+		"sha256": "078b05cdf4aab529ee413b284874cc95738d9b059c634e92cc673b886cb2888f",
+		"source": "local:dagu/logo.png",
+		"status": "copied"
+	},
+	"daily-stock-analysis": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/daily-stock-analysis.png",
+		"path": "/appstore/icons/daily-stock-analysis.png",
+		"sha256": "46852d3fcbe11e027c145b31f5ce90d83f08c226d5e8d03c7c531f8626b0be37",
+		"source": "local:daily-stock-analysis/logo.png",
 		"status": "copied"
 	},
 	"dashy": {
@@ -725,6 +797,14 @@
 		"path": "/appstore/icons/dolibarr.png",
 		"sha256": "e2681e9890ad267475064f5eac27ce13b0ff676878d36d2857b8ea60a95218a7",
 		"source": "local:dolibarr/logo.png",
+		"status": "copied"
+	},
+	"doop": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/doop.png",
+		"path": "/appstore/icons/doop.png",
+		"sha256": "529bac80571a2364179f499d8275d6899811f3e6980244fddd0d9306337e3b6e",
+		"source": "local:doop/logo.png",
 		"status": "copied"
 	},
 	"drawdb": {
@@ -1167,6 +1247,14 @@
 		"source": "local:harbor/logo.png",
 		"status": "copied"
 	},
+	"harken": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/harken.png",
+		"path": "/appstore/icons/harken.png",
+		"sha256": "ca90b97da43251113ff3cefb8e095a8fe34e478f0ca23f3776699e2a4334174c",
+		"source": "local:harken/logo.png",
+		"status": "copied"
+	},
 	"hasura": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/hasura.png",
@@ -1229,6 +1317,14 @@
 		"path": "/appstore/icons/heyform.svg",
 		"sha256": "976db4492d6ad341687805bb8050067d844aa4e4f099612e1e0c78c236a44b91",
 		"source": "local:heyform/logo.svg",
+		"status": "copied"
+	},
+	"hivekeep": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/hivekeep.png",
+		"path": "/appstore/icons/hivekeep.png",
+		"sha256": "42fc1bd74d905a32803a3e1ef9148dc3d3782b456a728477f5e09cc3e172db68",
+		"source": "local:hivekeep/logo.png",
 		"status": "copied"
 	},
 	"holyarrs": {
@@ -1367,6 +1463,14 @@
 		"source": "local:insforge/logo.svg",
 		"status": "copied"
 	},
+	"islandr": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/islandr.png",
+		"path": "/appstore/icons/islandr.png",
+		"sha256": "b267a954a40869cc18c23474eaf819238dca6e2551eaa31b477930a406707d91",
+		"source": "local:islandr/logo.png",
+		"status": "copied"
+	},
 	"it-tools": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/it-tools.png",
@@ -1381,6 +1485,14 @@
 		"path": "/appstore/icons/jellyfin.png",
 		"sha256": "2d6e36fcc85d3e3cf2e5cf8973cf50eed41aff0e108fc9a73546043ae1ae83fe",
 		"source": "local:jellyfin/logo.png",
+		"status": "copied"
+	},
+	"jesse": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/jesse.png",
+		"path": "/appstore/icons/jesse.png",
+		"sha256": "8a63351798a74936b5bdb2d096fdb7b3aa66e4957aa34b7bdf65e00d8ed37b19",
+		"source": "local:jesse/logo.png",
 		"status": "copied"
 	},
 	"jobtrace": {
@@ -1647,6 +1759,14 @@
 		"source": "local:listmonk/logo.png",
 		"status": "copied"
 	},
+	"litecomics": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/litecomics.png",
+		"path": "/appstore/icons/litecomics.png",
+		"sha256": "ab8f831c6f790f453780cc784de9c739f197e5ec9d04a1a8a007e1e339bf7047",
+		"source": "local:litecomics/logo.png",
+		"status": "copied"
+	},
 	"litellm": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/litellm.png",
@@ -1903,6 +2023,14 @@
 		"source": "local:mirotalk/logo.png",
 		"status": "copied"
 	},
+	"mirotalkwebrtc": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/mirotalkwebrtc.png",
+		"path": "/appstore/icons/mirotalkwebrtc.png",
+		"sha256": "6b82e2d6128b662ad6b578166cecdad6737e821f82c6e17320155ea152803a01",
+		"source": "local:mirotalkwebrtc/logo.png",
+		"status": "copied"
+	},
 	"mission-control": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/mission-control.png",
@@ -1959,6 +2087,14 @@
 		"source": "local:mstream/logo.png",
 		"status": "copied"
 	},
+	"mu": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/mu.png",
+		"path": "/appstore/icons/mu.png",
+		"sha256": "f9feab82b0852a27b1ca0675517b25d19d997dbb9012ddd7d09d91404e3589c2",
+		"source": "local:mu/logo.png",
+		"status": "copied"
+	},
 	"music-assistant": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/music-assistant.png",
@@ -1997,6 +2133,14 @@
 		"path": "/appstore/icons/nanobot.png",
 		"sha256": "10b67385e369e657fa74c7f4a1dc6fdf54cdc6b4fdf9629309d6e8e289d27a31",
 		"source": "local:nanobot/logo.png",
+		"status": "copied"
+	},
+	"nanomuse": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/nanomuse.svg",
+		"path": "/appstore/icons/nanomuse.svg",
+		"sha256": "d98281bcd8c9e2352a4474994f401a1739c25704326713d903ecfa09cb736510",
+		"source": "local:nanomuse/logo.svg",
 		"status": "copied"
 	},
 	"neko": {
@@ -2215,6 +2359,14 @@
 		"source": "local:openagents/logo.png",
 		"status": "copied"
 	},
+	"opencanary": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/opencanary.png",
+		"path": "/appstore/icons/opencanary.png",
+		"sha256": "9017a7faa52c713dae66c7ebcac86cedb74e0f067c30ffab10c85da5b94ff3b0",
+		"source": "local:opencanary/logo.png",
+		"status": "copied"
+	},
 	"opencart": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/opencart.png",
@@ -2325,6 +2477,14 @@
 		"path": "/appstore/icons/overleaf.svg",
 		"sha256": "6b04dc5bdb3a992ce9aa5b0b159928f4a8112a63936350f5b9209c160201c802",
 		"source": "local:overleaf/logo.svg",
+		"status": "copied"
+	},
+	"overload": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/overload.png",
+		"path": "/appstore/icons/overload.png",
+		"sha256": "9d4b26435f027fb41f9a54c9fa4cfb2ab263d448e54dab161fae7939adfac7aa",
+		"source": "local:overload/logo.png",
 		"status": "copied"
 	},
 	"oxynote": {
@@ -2445,6 +2605,14 @@
 		"path": "/appstore/icons/pdfcraft.png",
 		"sha256": "47094c09fb77eb35d465eee46445626a4d78c7ef50629cc7d04a602de3e144e9",
 		"source": "local:pdfcraft/logo.png",
+		"status": "copied"
+	},
+	"peakcut": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/peakcut.svg",
+		"path": "/appstore/icons/peakcut.svg",
+		"sha256": "9357e3eaa30282cf0586412940beb0d5e22ce4f7bd1cd6f288122e403bfda89d",
+		"source": "local:peakcut/logo.svg",
 		"status": "copied"
 	},
 	"penpot": {
@@ -2789,6 +2957,14 @@
 		"path": "/appstore/icons/romm.png",
 		"sha256": "5669492aa4720deb87a62314acb1ae9210b2becff9f0c4561153d7917c8233da",
 		"source": "local:romm/logo.png",
+		"status": "copied"
+	},
+	"rootprint": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/rootprint.png",
+		"path": "/appstore/icons/rootprint.png",
+		"sha256": "a542efe3d37c223435465a1f9cb642b852d8151bd41b2ef9016a5a9781c91506",
+		"source": "local:rootprint/logo.png",
 		"status": "copied"
 	},
 	"rsshub": {
@@ -3175,6 +3351,14 @@
 		"source": "local:tooljet/logo.svg",
 		"status": "copied"
 	},
+	"toonflow": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/toonflow.png",
+		"path": "/appstore/icons/toonflow.png",
+		"sha256": "f7dcd68febfad3733a6613b3950123f83edd77718d93aff0ce4a4cec4e957e8b",
+		"source": "local:toonflow/logo.png",
+		"status": "copied"
+	},
 	"traceway": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/traceway.png",
@@ -3343,6 +3527,14 @@
 		"source": "local:waha/logo.png",
 		"status": "copied"
 	},
+	"wamr": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/wamr.png",
+		"path": "/appstore/icons/wamr.png",
+		"sha256": "ba04c9bc58371cbc4648bbc7cd3cff0ac7c5fcd9eecabe21c54c6d821240f6c1",
+		"source": "local:wamr/logo.png",
+		"status": "copied"
+	},
 	"warpgate": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/warpgate.png",
@@ -3461,6 +3653,14 @@
 		"path": "/appstore/icons/wyrmrss.png",
 		"sha256": "4c64e267aec2380c4747d7b5fca49240288780f325254c0befa40f7d97ef1511",
 		"source": "local:wyrmrss/logo.png",
+		"status": "copied"
+	},
+	"xmailman": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/xmailman.png",
+		"path": "/appstore/icons/xmailman.png",
+		"sha256": "29e4a363b10dbec77601e9fc5a76eb05aa51c03cbb6a53b80959efc907df907f",
+		"source": "local:xmailman/logo.png",
 		"status": "copied"
 	},
 	"yamtrack": {
