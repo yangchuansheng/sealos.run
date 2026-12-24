@@ -67,6 +67,7 @@ const config: NextConfig = {
 	experimental: {
 		// app/global-not-found.tsx 需要：站点没有根 layout，未匹配路由只有它能兜住。
 		globalNotFound: true,
+		// Only caps post-compile static workers; CI CPU affinity caps Turbopack compile parallelism.
 		cpus: 2,
 		memoryBasedWorkersCount: true,
 		turbopackMemoryLimit: 1024 * 1024 * 1024,

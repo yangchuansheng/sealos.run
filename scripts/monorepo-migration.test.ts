@@ -43,6 +43,7 @@ type WorkflowDoc = {
 		string,
 		{
 			steps?: Array<{
+				name?: string;
 				uses?: string;
 				with?: Record<string, unknown>;
 				run?: string;
@@ -260,17 +261,28 @@ test('sync-templates.yml and sync-github-metadata.yml run on schedule + workflow
 			steps.some((step) => step.run?.includes('pnpm exec biome format --write content config')),
 			`${file} must format content config`,
 		);
-		assert.ok(
-			steps.some(
-				(step) =>
-					(!requiresContentTest || step.run?.includes('pnpm test:content')) &&
-					step.run?.includes('pnpm test:appstore') &&
-					step.run.includes('pnpm typecheck') &&
-					step.run.includes('pnpm lint:check') &&
-					step.run.includes('pnpm build'),
-			),
-			`${file} must validate generated changes before pushing to v1`,
+		const validationStep = steps.find(
+			(step) =>
+				(!requiresContentTest || step.run?.includes('pnpm test:content')) &&
+				step.run?.includes('pnpm test:appstore') &&
+				step.run.includes('pnpm typecheck') &&
+				step.run.includes('pnpm lint:check'),
 		);
+		assert.ok(validationStep, `${file} must validate generated changes before pushing to v1`);
+
+		const buildStep = steps.find((step) => step.run?.includes('pnpm build'));
+		assert.ok(buildStep, `${file} must build the website before pushing to v1`);
+		if (file === '.github/workflows/sync-templates.yml') {
+			assert.equal(buildStep?.name, 'Build website', 'sync-templates.yml must isolate the build step');
+			assert.ok(
+				buildStep?.run?.includes('os.sched_getaffinity(0)'),
+				'sync-templates.yml must select allowed CPU cores before building',
+			);
+			assert.ok(
+				buildStep?.run?.includes('taskset -c "$selected_cores" pnpm build'),
+				'sync-templates.yml must cap build concurrency to reduce CI memory pressure',
+			);
+		}
 		assert.ok(
 			steps.some(
 				(step) =>
