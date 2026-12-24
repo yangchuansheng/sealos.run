@@ -339,7 +339,7 @@ test('default OG image asset exists as 1200x630 PNG and is bypassed by proxy.ts'
 	assert.ok(proxySource.includes('images/'), 'proxy.ts matcher must bypass public/images/');
 });
 
-test('Baidu site verification HTML exists verbatim at site root and is bypassed by proxy.ts', async () => {
+test('Baidu and Shenma site verification files bypass i18n routing', async () => {
 	const verificationFile = await fs.readFile(
 		path.join(repoRoot, 'public', 'baidu_verify_codeva-VhjEqATFCt.html'),
 		'utf8',
@@ -360,6 +360,18 @@ test('Baidu site verification HTML exists verbatim at site root and is bypassed 
 		matcherRegexes.some((matcher) => matcher.test('/baidu_verify_codeva-VhjEqATFCt.html')),
 		false,
 	);
+	assert.equal(
+		matcherRegexes.some((matcher) => matcher.test('/shenma-site-verification.txt')),
+		false,
+		'Shenma verification must bypass i18n routing',
+	);
+	assert.equal(
+		matcherRegexes.some((matcher) => matcher.test('/shenma-site-verification.txt-extra')),
+		true,
+		'Only the verification file itself should bypass i18n routing',
+	);
+	const shenmaVerification = await fs.readFile(path.join(repoRoot, 'public', 'shenma-site-verification.txt'), 'utf8');
+	assert.match(shenmaVerification, /^shenma-site-verification:[^\s]+\s*$/u);
 	assert.equal(
 		matcherRegexes.some((matcher) => matcher.test('/blog/what-is-sealos')),
 		true,
