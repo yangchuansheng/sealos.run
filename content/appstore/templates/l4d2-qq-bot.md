@@ -1,5 +1,5 @@
 ---
-title: L4D2 QQ Bot
+title: 求生之路 2 QQ 查服机器人
 templateName: l4d2-qq-bot
 description: 在 QQ 群查询求生之路 2 服务器、地图和玩家，提供网页配置。
 category: game

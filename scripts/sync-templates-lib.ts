@@ -36,6 +36,7 @@ export type TemplateSpec = {
 		zh?: {
 			description?: string;
 			inputs?: Record<string, Partial<TemplateInput>>;
+			title?: string;
 		};
 	};
 	inputs?: Record<string, TemplateInput>;
@@ -390,6 +391,10 @@ function extractFirstChineseParagraph(readmeZh?: string): string | undefined {
 	}
 
 	return flushParagraph();
+}
+
+export function resolveTemplateTitle(spec: TemplateSpec): string {
+	return spec.i18n?.zh?.title?.trim() || spec.title;
 }
 
 export function resolveChineseDescription({

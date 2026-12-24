@@ -26,6 +26,7 @@ import {
 	resolveChineseDescription,
 	resolveTemplateCategory,
 	resolveTemplateIdentifiers,
+	resolveTemplateTitle,
 	resolveTemplateUpdatedAt,
 	serializeIconManifest,
 	type TemplateManifest,
@@ -648,7 +649,7 @@ async function parseTemplates({
 			manifestPath,
 			spec,
 			appstore: {
-				title: spec.title,
+				title: resolveTemplateTitle(spec),
 				templateName,
 				description,
 				category,

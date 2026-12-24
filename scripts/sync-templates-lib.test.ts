@@ -18,6 +18,7 @@ import {
 	resolveChineseDescription,
 	resolveTemplateCategory,
 	resolveTemplateIdentifiers,
+	resolveTemplateTitle,
 	resolveTemplateUpdatedAt,
 	serializeIconManifest,
 } from './sync-templates-lib.ts';
@@ -83,6 +84,15 @@ spec:
 		slug: 'reactive-resume',
 		templateName: 'Reactive-Resume',
 	});
+});
+
+test('prefers the upstream Chinese title for the Chinese app store', () => {
+	const spec = {
+		title: 'MonkeyAI',
+		templateType: 'inline',
+		i18n: { zh: { title: '百智办公' } },
+	};
+	assert.equal(resolveTemplateTitle(spec), '百智办公');
 });
 
 test('resolves description in priority i18n.zh -> CJK spec.description -> first CJK paragraph of README_zh.md -> English spec.description fallback, and throws when all missing', () => {

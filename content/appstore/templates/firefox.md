@@ -1,5 +1,5 @@
 ---
-title: Firefox Browser
+title: Firefox 浏览器
 templateName: firefox
 description: 运行在容器中的 Firefox 浏览器，通过 noVNC 在浏览器中访问。
 category: tool
