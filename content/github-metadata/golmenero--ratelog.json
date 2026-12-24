@@ -115,7 +115,14 @@
 	"open_issues": 1,
 	"watchers": 21,
 	"default_branch": "master",
-	"temp_clone_token": null,
+	"permissions": {
+		"admin": false,
+		"maintain": false,
+		"push": false,
+		"triage": false,
+		"pull": false
+	},
+	"temp_clone_token": "",
 	"network_count": 2,
 	"subscribers_count": 0,
 	"requested_repo": "golmenero/ratelog"

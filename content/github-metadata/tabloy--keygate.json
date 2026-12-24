@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/tabloy/keygate/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/tabloy/keygate/deployments",
 	"created_at": "2026-03-26T04:20:49Z",
-	"updated_at": "2026-12-19T15:15:59Z",
+	"updated_at": "2026-12-24T03:26:44Z",
 	"pushed_at": "2026-12-10T05:35:46Z",
 	"git_url": "git://github.com/tabloy/keygate.git",
 	"ssh_url": "git@github.com:tabloy/keygate.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/tabloy/keygate",
 	"homepage": "https://keygate.app",
 	"size": 2048,
-	"stargazers_count": 304,
-	"watchers_count": 304,
+	"stargazers_count": 310,
+	"watchers_count": 310,
 	"language": "Go",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 114,
+	"forks_count": 117,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 32,
+	"open_issues_count": 39,
 	"license": {
 		"key": "agpl-3.0",
 		"name": "GNU Affero General Public License v3.0",
@@ -118,9 +118,9 @@
 		"usage-metering"
 	],
 	"visibility": "public",
-	"forks": 114,
-	"open_issues": 32,
-	"watchers": 304,
+	"forks": 117,
+	"open_issues": 39,
+	"watchers": 310,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
@@ -152,7 +152,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 114,
+	"network_count": 117,
 	"subscribers_count": 5,
 	"requested_repo": "tabloy/keygate"
 }

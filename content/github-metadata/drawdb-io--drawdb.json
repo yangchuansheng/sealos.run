@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/drawdb-io/drawdb/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/drawdb-io/drawdb/deployments",
 	"created_at": "2023-07-16T17:09:20Z",
-	"updated_at": "2026-12-19T20:33:17Z",
+	"updated_at": "2026-12-24T08:12:53Z",
 	"pushed_at": "2026-12-19T21:08:22Z",
 	"git_url": "git://github.com/drawdb-io/drawdb.git",
 	"ssh_url": "git@github.com:drawdb-io/drawdb.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/drawdb-io/drawdb",
 	"homepage": "https://drawdb.app",
 	"size": 8043,
-	"stargazers_count": 40522,
-	"watchers_count": 40522,
+	"stargazers_count": 40530,
+	"watchers_count": 40530,
 	"language": "JavaScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 3403,
+	"forks_count": 3405,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 277,
+	"open_issues_count": 293,
 	"license": {
 		"key": "agpl-3.0",
 		"name": "GNU Affero General Public License v3.0",
@@ -123,9 +123,9 @@
 		"sqlite"
 	],
 	"visibility": "public",
-	"forks": 3403,
-	"open_issues": 277,
-	"watchers": 40522,
+	"forks": 3405,
+	"open_issues": 293,
+	"watchers": 40530,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
@@ -157,7 +157,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 3403,
-	"subscribers_count": 149,
+	"network_count": 3405,
+	"subscribers_count": 148,
 	"requested_repo": "drawdb-io/drawdb"
 }

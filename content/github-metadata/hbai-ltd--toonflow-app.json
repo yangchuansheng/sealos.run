@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/HBAI-Ltd/Toonflow-app/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/HBAI-Ltd/Toonflow-app/deployments",
 	"created_at": "2026-01-29T10:25:45Z",
-	"updated_at": "2026-12-23T04:20:50Z",
+	"updated_at": "2026-12-24T09:05:30Z",
 	"pushed_at": "2026-12-19T18:53:22Z",
 	"git_url": "git://github.com/HBAI-Ltd/Toonflow-app.git",
 	"ssh_url": "git@github.com:HBAI-Ltd/Toonflow-app.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/HBAI-Ltd/Toonflow-app",
 	"homepage": "https://toonflow.net",
 	"size": 382612,
-	"stargazers_count": 25057,
-	"watchers_count": 25057,
+	"stargazers_count": 25151,
+	"watchers_count": 25151,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": false,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 4583,
+	"forks_count": 4600,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 5,
+	"open_issues_count": 4,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -123,19 +123,19 @@
 		"workflow-automation"
 	],
 	"visibility": "public",
-	"forks": 4583,
-	"open_issues": 5,
-	"watchers": 25057,
+	"forks": 4600,
+	"open_issues": 4,
+	"watchers": 25151,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
-	"network_count": 4583,
+	"network_count": 4600,
 	"subscribers_count": 102,
 	"requested_repo": "hbai-ltd/toonflow-app"
 }

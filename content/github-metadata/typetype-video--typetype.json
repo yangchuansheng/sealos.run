@@ -87,7 +87,7 @@
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 6,
+	"open_issues_count": 10,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -103,10 +103,17 @@
 	"topics": [],
 	"visibility": "public",
 	"forks": 21,
-	"open_issues": 6,
+	"open_issues": 10,
 	"watchers": 668,
 	"default_branch": "main",
-	"temp_clone_token": null,
+	"permissions": {
+		"admin": false,
+		"maintain": false,
+		"push": false,
+		"triage": false,
+		"pull": false
+	},
+	"temp_clone_token": "",
 	"custom_properties": {},
 	"organization": {
 		"login": "TypeType-Video",

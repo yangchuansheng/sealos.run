@@ -127,7 +127,14 @@
 	"open_issues": 22,
 	"watchers": 106,
 	"default_branch": "main",
-	"temp_clone_token": null,
+	"permissions": {
+		"admin": false,
+		"maintain": false,
+		"push": false,
+		"triage": false,
+		"pull": false
+	},
+	"temp_clone_token": "",
 	"network_count": 18,
 	"subscribers_count": 1,
 	"requested_repo": "neozi12/dispatchseo"

@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/mindsdb/mindshub/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/mindsdb/mindshub/deployments",
 	"created_at": "2018-08-02T17:56:45Z",
-	"updated_at": "2026-12-20T00:08:46Z",
+	"updated_at": "2026-12-24T07:46:30Z",
 	"pushed_at": "2026-12-18T17:21:10Z",
 	"git_url": "git://github.com/mindsdb/mindshub.git",
 	"ssh_url": "git@github.com:mindsdb/mindshub.git",
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": true,
 	"has_discussions": true,
-	"forks_count": 6229,
+	"forks_count": 6223,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 8,
+	"open_issues_count": 10,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -118,8 +118,8 @@
 		"mindsdb"
 	],
 	"visibility": "public",
-	"forks": 6229,
-	"open_issues": 8,
+	"forks": 6223,
+	"open_issues": 10,
 	"watchers": 39919,
 	"default_branch": "main",
 	"permissions": {
@@ -152,7 +152,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 6229,
+	"network_count": 6223,
 	"subscribers_count": 434,
 	"requested_repo": "mindsdb/mindsdb"
 }

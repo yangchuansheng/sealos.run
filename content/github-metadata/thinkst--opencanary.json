@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/thinkst/opencanary/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/thinkst/opencanary/deployments",
 	"created_at": "2015-08-05T14:44:09Z",
-	"updated_at": "2026-12-23T02:04:02Z",
+	"updated_at": "2026-12-24T03:53:15Z",
 	"pushed_at": "2026-12-22T03:12:19Z",
 	"git_url": "git://github.com/thinkst/opencanary.git",
 	"ssh_url": "git@github.com:thinkst/opencanary.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/thinkst/opencanary",
 	"homepage": "http://opencanary.org",
 	"size": 3532,
-	"stargazers_count": 3237,
-	"watchers_count": 3237,
+	"stargazers_count": 3259,
+	"watchers_count": 3259,
 	"language": "Python",
 	"has_issues": true,
 	"has_projects": false,
@@ -87,7 +87,7 @@
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 17,
+	"open_issues_count": 18,
 	"license": {
 		"key": "bsd-3-clause",
 		"name": "BSD 3-Clause \"New\" or \"Revised\" License",
@@ -103,15 +103,15 @@
 	"topics": [],
 	"visibility": "public",
 	"forks": 445,
-	"open_issues": 17,
-	"watchers": 3237,
+	"open_issues": 18,
+	"watchers": 3259,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
 		"maintain": false,
 		"push": false,
 		"triage": false,
-		"pull": true
+		"pull": false
 	},
 	"temp_clone_token": "",
 	"custom_properties": {

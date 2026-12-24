@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/jonschoning/espial/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/jonschoning/espial/deployments",
 	"created_at": "2018-04-10T00:17:07Z",
-	"updated_at": "2026-12-14T15:50:58Z",
+	"updated_at": "2026-12-23T05:53:30Z",
 	"pushed_at": "2026-11-12T07:12:54Z",
 	"git_url": "git://github.com/jonschoning/espial.git",
 	"ssh_url": "git@github.com:jonschoning/espial.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/jonschoning/espial",
 	"homepage": "",
 	"size": 42081,
-	"stargazers_count": 934,
-	"watchers_count": 934,
+	"stargazers_count": 938,
+	"watchers_count": 938,
 	"language": "Haskell",
 	"has_issues": true,
 	"has_projects": false,
@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 33,
+	"forks_count": 32,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -113,9 +113,9 @@
 		"typescript"
 	],
 	"visibility": "public",
-	"forks": 33,
+	"forks": 32,
 	"open_issues": 4,
-	"watchers": 934,
+	"watchers": 938,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
@@ -125,7 +125,7 @@
 		"pull": false
 	},
 	"temp_clone_token": "",
-	"network_count": 33,
+	"network_count": 32,
 	"subscribers_count": 16,
 	"requested_repo": "jonschoning/espial"
 }

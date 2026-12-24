@@ -106,7 +106,14 @@
 	"open_issues": 9,
 	"watchers": 448,
 	"default_branch": "main",
-	"temp_clone_token": null,
+	"permissions": {
+		"admin": false,
+		"maintain": false,
+		"push": false,
+		"triage": false,
+		"pull": false
+	},
+	"temp_clone_token": "",
 	"network_count": 45,
 	"subscribers_count": 9,
 	"requested_repo": "oliverbravery/printguard"

@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 113,
+	"forks_count": 114,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 3,
+	"open_issues_count": 5,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -122,11 +122,18 @@
 		"typescript"
 	],
 	"visibility": "public",
-	"forks": 113,
-	"open_issues": 3,
+	"forks": 114,
+	"open_issues": 5,
 	"watchers": 753,
 	"default_branch": "main",
-	"temp_clone_token": null,
+	"permissions": {
+		"admin": false,
+		"maintain": false,
+		"push": false,
+		"triage": false,
+		"pull": false
+	},
+	"temp_clone_token": "",
 	"custom_properties": {},
 	"organization": {
 		"login": "crawlseo",
@@ -149,7 +156,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 113,
+	"network_count": 114,
 	"subscribers_count": 1,
 	"requested_repo": "crawlseo/crawlseo"
 }

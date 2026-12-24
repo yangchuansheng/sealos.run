@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/blossom-editor/blossom/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/blossom-editor/blossom/deployments",
 	"created_at": "2023-08-07T03:02:17Z",
-	"updated_at": "2026-12-17T00:05:35Z",
+	"updated_at": "2026-12-23T14:55:13Z",
 	"pushed_at": "2026-06-27T10:24:28Z",
 	"git_url": "git://github.com/blossom-editor/blossom.git",
 	"ssh_url": "git@github.com:blossom-editor/blossom.git",
