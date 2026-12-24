@@ -5,6 +5,7 @@ import { buildTemplateDeployUrl } from '@/libs/appstore/helpers';
 import type { AppStoreTemplate } from '@/libs/appstore/types';
 import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { getGlobalAppStoreUrl } from '@/libs/seo/global-links';
+import { getH4AppStoreSeoOverride } from '@/libs/seo/h4-experiment';
 import { SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { isCircuitBrokenTemplateSlug } from '@/libs/utils/console-links';
 
@@ -62,10 +63,12 @@ export function buildAppDetailMetaDescription(template: AppStoreTemplate): strin
 
 export function buildAppDetailMetadata(template: AppStoreTemplate, locale: string): Metadata {
 	const canonicalPath = `/products/app-store/${template.slug}`;
-	const title = isTemplateCircuitBroken(template)
+	const circuitBroken = isTemplateCircuitBroken(template);
+	const h4Override = circuitBroken ? undefined : getH4AppStoreSeoOverride(template.slug);
+	const title = circuitBroken
 		? `${template.title} 使用指南与维护说明 - Sealos 应用商店`
-		: `${template.title} 一键部署与使用指南 - Sealos 应用商店`;
-	const description = buildAppDetailMetaDescription(template);
+		: (h4Override?.title ?? `${template.title} 一键部署与使用指南 - Sealos 应用商店`);
+	const description = h4Override?.description ?? buildAppDetailMetaDescription(template);
 	const isIndexableLocale = locale.trim().toLowerCase().startsWith('zh');
 	const ogImageUrl = template.screenshot ? `${SITE_URL}/appstore/og/${template.slug}.jpg` : undefined;
 	const dateUpdateMeta = buildBaiduDateUpdateMeta(template.updatedAt);

@@ -19,9 +19,9 @@ const DEVBOX_DOWNLOADS_HREF = '/downloads?from=/products/devbox';
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
-	const title = 'DevBox 云开发环境 — 开发测试上线一体云平台 - Sealos';
+	const title = 'DevBox 云开发环境：VS Code / Cursor 远程直连与一键上线 - Sealos';
 	const description =
-		'Sealos DevBox 提供云端开发环境，支持 Python、Java、Go、Node.js 与 VS Code、JetBrains 远程连接，环境隔离、自动构建镜像并一键上线，免本地配环境。';
+		'免本地配环境，Sealos DevBox 支持 Python、Java、Go、Node.js 与 VS Code、JetBrains、Cursor 远程开发，环境隔离自动构建镜像一键上线，按量计费暂停不计费，首次下载登录并完成实名，赠 ¥10 余额。';
 
 	return {
 		metadataBase: new URL(SITE_URL),

@@ -515,6 +515,27 @@ export async function DownloadContent() {
 						</Link>
 					))}
 				</div>
+				<div className='text-muted-foreground mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm'>
+					<span>更多热门指南：</span>
+					<Link
+						href='/compare/vercel'
+						className='text-brand hover:underline'
+					>
+						Vercel 与 Sealos 部署对比
+					</Link>
+					<Link
+						href='/products/app-store/rustdesk'
+						className='text-brand hover:underline'
+					>
+						RustDesk 远程桌面一键部署
+					</Link>
+					<Link
+						href='/blog/rustdesk-self-host-server-port-key-acceptance'
+						className='text-brand hover:underline'
+					>
+						RustDesk 端口与密钥验收教程
+					</Link>
+				</div>
 			</section>
 
 			<section className={cn(styles['section'], styles['container'], styles['faq'])}>

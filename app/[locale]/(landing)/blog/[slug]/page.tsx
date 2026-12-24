@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { StaticImageData } from 'next/image';
 import { notFound } from 'next/navigation';
+import { appDownloadsEnabled } from '@/app/[locale]/(landing)/downloads/utils/download.config';
 import { DefaultBlogCoverImage } from '@/assets';
 import { FramedCalendarIcon, FramedClockIcon, PersonIcon } from '@/assets/icons';
 import { getRelatedAppStoreTemplatesForBlogPost } from '@/libs/appstore/blog-links';
@@ -13,6 +14,7 @@ import { buildBlogPostJsonLd, buildCanonicalBlogUrl } from '@/libs/blog/seo';
 import type { BlogPost } from '@/libs/blog/types';
 import { getPublishedPost, resolveBlogCategorySlug } from '@/libs/blog/utils';
 import { DesktopConversionCta } from '@/libs/components/DesktopConversionCta';
+import { H1DesktopStickyBar, H1InContentDownloadCard } from '@/libs/components/H1DownloadExperiment';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link } from '@/libs/i18n/navigation';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
@@ -20,8 +22,10 @@ import { getTranslations } from '@/libs/i18n/server';
 import { buildBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { SPOKE_ARTICLES } from '@/libs/seo/deepseek-harness';
 import { getGlobalBlogUrl } from '@/libs/seo/global-links';
+import { computeH1MidBlockIndex, getH1BlogVariant } from '@/libs/seo/h1-experiment';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL, serializeJsonLd } from '@/libs/seo/site';
 import { resolveBlogConversionTarget } from '@/libs/utils/console-links';
+import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
 import { buildDownloadsHrefForIntercept, buildSealosTemplateDeeplink } from '@/libs/utils/sealos-deeplink';
 import { BlogMobileStickyBar, BlogTopActionBar, formatBlogConversionCopy } from './components/BlogConversionWidgets';
 import { BlogFaqSection } from './components/BlogFaqSection';
@@ -167,6 +171,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 		tags: currentPost.tags,
 		faqs: validFaqs,
 	});
+	const isH1ExpB = getH1BlogVariant(currentPost.slug) === 'h1_exp_b';
+	const h1Downloads = isH1ExpB && appDownloadsEnabled ? await getDesktopDownloads() : {};
+	const h1MidIndex = isH1ExpB ? computeH1MidBlockIndex(post.blocks.length) : null;
+	const h1Label = conversionTarget.templateLabel ?? '开源应用与后端服务';
 	const relatedAppTemplates = getRelatedAppStoreTemplatesForBlogPost(currentPost, getAppStoreTemplates(locale), 3);
 
 	return (
@@ -257,7 +265,24 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 					)}
 
 					<div className='prose prose-zinc dark:prose-invert prose-headings:font-semibold prose-headings:text-foreground prose-p:text-muted-foreground prose-p:leading-6 prose-a:text-primary prose-strong:text-foreground max-w-none'>
-						<FeishuBlogRenderer blocks={post.blocks} />
+						{h1MidIndex !== null ? (
+							<>
+								<FeishuBlogRenderer blocks={post.blocks.slice(0, h1MidIndex)} />
+								<div className='not-prose'>
+									<H1InContentDownloadCard
+										label={h1Label}
+										downloads={h1Downloads}
+										downloadsHref={downloadsHref}
+										templateSlug={conversionTarget.trackTemplateSlug}
+										secondaryHref={downloadsHref}
+										secondaryLabel='查看下载说明'
+									/>
+								</div>
+								<FeishuBlogRenderer blocks={post.blocks.slice(h1MidIndex)} />
+							</>
+						) : (
+							<FeishuBlogRenderer blocks={post.blocks} />
+						)}
 					</div>
 
 					<RelatedAppTemplatesSection templates={relatedAppTemplates} />
@@ -306,6 +331,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 				target={conversionTarget}
 				sourcePath={currentPost.url}
 			/>
+			{isH1ExpB && (
+				<H1DesktopStickyBar
+					label={h1Label}
+					downloads={h1Downloads}
+					downloadsHref={downloadsHref}
+					templateSlug={conversionTarget.trackTemplateSlug}
+				/>
+			)}
 		</div>
 	);
 }

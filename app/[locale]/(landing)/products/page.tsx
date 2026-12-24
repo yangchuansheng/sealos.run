@@ -4,6 +4,7 @@ import { ArchitectureBoxIcon, FramedCheckIcon, MoreIcon, SealosBoxIcon } from '@
 import { Icon } from '@/libs/components/ui/icon';
 import { VerticalDashedLine } from '@/libs/components/VerticalDashedLine';
 import { Config } from '@/libs/config';
+import { Link } from '@/libs/i18n/navigation';
 import { buildStaticRouteBaiduDateUpdateMeta } from '@/libs/seo/baidu';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL, SITE_NAME, SITE_URL } from '@/libs/seo/site';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
@@ -201,6 +202,50 @@ export default async function ProductsPage() {
 				</VerticalDashedLine>
 
 				<PrivateDeploySection />
+			</section>
+
+			<section className='container mx-auto px-6 pb-12'>
+				<div className='border-border border-hairline rounded-xl border bg-zinc-50/70 px-6 py-5'>
+					<h2 className='text-foreground text-sm font-semibold'>热门部署与对比指南</h2>
+					<div className='mt-3 flex flex-wrap gap-x-6 gap-y-2.5 text-sm'>
+						<Link
+							href='/products/app-store/rustdesk'
+							className='text-brand hover:underline'
+						>
+							RustDesk 远程桌面一键部署
+						</Link>
+						<Link
+							href='/blog/rustdesk-self-host-server-port-key-acceptance'
+							className='text-brand hover:underline'
+						>
+							RustDesk 端口与密钥验收指南
+						</Link>
+						<Link
+							href='/compare/vercel'
+							className='text-brand hover:underline'
+						>
+							Vercel 与 Sealos 对比
+						</Link>
+						<Link
+							href='/use-cases/deepseek-harness'
+							className='text-brand hover:underline'
+						>
+							DeepSeek 大肥鱼部署
+						</Link>
+						<Link
+							href='/products/devbox'
+							className='text-brand hover:underline'
+						>
+							DevBox 云开发环境
+						</Link>
+						<Link
+							href='/products/aiproxy'
+							className='text-brand hover:underline'
+						>
+							AI Proxy 模型网关
+						</Link>
+					</div>
+				</div>
 			</section>
 
 			<section className='flex w-full flex-col items-center bg-zinc-100 py-12'>

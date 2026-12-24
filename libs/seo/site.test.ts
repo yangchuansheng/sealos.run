@@ -1945,8 +1945,8 @@ test('#97 Wave 3 fixes SSR blog category hubs, docs/core metadata hygiene, and h
 	assert.ok(/^seoDescription:\s*.{70,}$/m.test(docsIndexMdx), '/docs index must define a substantive seoDescription');
 	assert.ok(zeaburConfig.includes('从 Zeabur 迁移到 Sealos — 一句 Prompt 平滑迁入'));
 	assert.ok(zeaburHero.includes("{' '}"), 'Zeabur migration H1 must include explicit space between block spans');
-	assert.ok(devboxPage.includes('DevBox 云开发环境 — 开发测试上线一体云平台 - Sealos'));
-	assert.ok(databasePage.includes('Sealos 托管云数据库 — 一键部署 MySQL、PG、Redis'));
+	assert.ok(devboxPage.includes('DevBox 云开发环境：VS Code / Cursor 远程直连与一键上线 - Sealos'));
+	assert.ok(databasePage.includes('托管云数据库一键部署：MySQL、PostgreSQL、Redis 按量计费 - Sealos'));
 
 	// Pillar 3: Homepage showcase/CTA/puzzle/footer image semantics (meaningful alt on primaries, aria-hidden on duplicates/decorations)
 	assert.ok(marketplaceShowcase.includes("aria-hidden={app.isPrimary ? undefined : 'true'}"));

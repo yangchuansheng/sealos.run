@@ -14,9 +14,9 @@ const PAGE_PATH = '/private-cloud';
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
 	const { locale } = await params;
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
-	const title = '企业私有云 - 云原生私有化部署平台与 Kubernetes 方案 - Sealos';
+	const title = '企业私有云与私有化部署：开箱即用 Kubernetes 与信创适配 - Sealos';
 	const description =
-		'Sealos 企业私有云为企业提供安全可控、开箱即用的云原生私有化部署平台，支持 Kubernetes、信创国产化、多云异构适配、统一应用管理与标准化交付。';
+		'Sealos 企业私有云提供安全可控的云原生私有化部署方案，支持 Kubernetes 集群、信创国产化、多云异构纳管、统一应用商店与标准化交付，降低政企运维成本。';
 
 	return {
 		metadataBase: new URL(SITE_URL),

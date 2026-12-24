@@ -240,4 +240,20 @@ describe('app-store detail seo', () => {
 			'https://cloud.sealos.run/?openapp=system-template%3FtemplateName%3Dastrbot',
 		);
 	});
+
+	test('buildAppDetailMetadata applies H4 overrides for treatment slugs while keeping circuit-broken templates neutral', () => {
+		const tickMeta = buildAppDetailMetadata(
+			makeTemplate({ slug: 'tick-stock-panel', templateName: 'tick-stock-panel', title: 'Tick Stock Panel' }),
+			'zh',
+		);
+		assert.equal(tickMeta.title, 'Tick Stock Panel 一键部署指南：A股量化研究工作台 - Sealos');
+		assert.ok((tickMeta.description ?? '').includes('A股量化研究工作台'));
+
+		const caddyMeta = buildAppDetailMetadata(
+			makeTemplate({ slug: 'caddy', templateName: 'caddy', title: 'Caddy', category: 'tool' }),
+			'zh',
+		);
+		assert.equal(caddyMeta.title, 'Caddy 中文部署教程：自动 HTTPS 反向代理一键上线 - Sealos');
+		assert.ok((caddyMeta.description ?? '').includes('中文操作步骤'));
+	});
 });

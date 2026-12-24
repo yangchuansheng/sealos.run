@@ -8,6 +8,7 @@ import { getRelatedAppStoreTemplates, isCanonicalSlug, normalizeTemplateSlug } f
 import { getAppStoreTemplateDetail, getAppStoreTemplates } from '@/libs/appstore/utils';
 import { getAllPosts } from '@/libs/blog/utils';
 import { DesktopConversionCta } from '@/libs/components/DesktopConversionCta';
+import { H1DesktopStickyBar, H1InContentDownloadCard } from '@/libs/components/H1DownloadExperiment';
 import { ProseImage } from '@/libs/components/prose';
 import { Icon } from '@/libs/components/ui/icon';
 import { Config } from '@/libs/config';
@@ -21,6 +22,7 @@ import {
 	UU_REMOTE_ALTERNATIVE_PATH,
 } from '@/libs/seo/ad-use-cases';
 import { HUB_PATH, isDafeiyuTemplateSlug } from '@/libs/seo/deepseek-harness';
+import { getH1AppStoreVariant } from '@/libs/seo/h1-experiment';
 import { serializeJsonLd } from '@/libs/seo/site';
 import { isCircuitBrokenTemplateSlug } from '@/libs/utils/console-links';
 import { getDesktopDownloads } from '@/libs/utils/desktop-downloads';
@@ -78,6 +80,7 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 	const liveBlogPosts = await getAllPosts(locale);
 	const isCircuitBroken =
 		isCircuitBrokenTemplateSlug(template.slug) || isCircuitBrokenTemplateSlug(template.templateName);
+	const isH1ExpB = !isCircuitBroken && getH1AppStoreVariant(template.slug) === 'h1_exp_b';
 	const relatedTemplates = isCircuitBroken ? [] : getRelatedAppStoreTemplates(allTemplates, template, 4);
 	const templateDeeplink = isCircuitBroken ? null : buildSealosTemplateDeeplink(template.templateName);
 	const downloadsHref = buildDownloadsHrefForIntercept(
@@ -111,6 +114,17 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 					title={template.title}
 					screenshot={template.screenshot}
 				/>
+
+				{isH1ExpB && (
+					<H1InContentDownloadCard
+						label={template.title}
+						downloads={appDownloadsEnabled ? downloads : {}}
+						downloadsHref={downloadsHref}
+						templateSlug={template.templateName}
+						secondaryHref='#guide'
+						secondaryLabel='查看部署步骤'
+					/>
+				)}
 
 				{isDafeiyuTemplateSlug(template.slug) && (
 					<div className='border-border border-hairline mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-blue-50/60 px-5 py-3.5'>
@@ -266,6 +280,15 @@ export default async function AppStoreDetailPage({ params }: PageProps) {
 					/>
 				</div>
 			</section>
+
+			{isH1ExpB && (
+				<H1DesktopStickyBar
+					label={template.title}
+					downloads={appDownloadsEnabled ? downloads : {}}
+					downloadsHref={downloadsHref}
+					templateSlug={template.templateName}
+				/>
+			)}
 		</div>
 	);
 }

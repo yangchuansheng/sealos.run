@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 	const { locale } = await params;
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
 	const modelCount = getAiproxyModels().length;
-	const title = 'AI Proxy - 国内多模型 AI API 统一接入平台 - Sealos';
-	const description = `Sealos AI Proxy 用一个 API Key 接入国内目录 ${modelCount} 款主流大模型，覆盖语言、语音、图片、视频等多模态能力。统一计费、按量付费，免去多平台密钥管理，快速集成到你的 AI 应用。`;
+	const title = `AI Proxy 国内多模型网关：一个 Key 接入 ${modelCount} 款大模型 - Sealos`;
+	const description = `兼容 OpenAI 接口，一个 API Key 统一接入国内目录 ${modelCount} 款语言、语音、图片与视频大模型，按量计费集中查看调用日志与费用，首次下载登录并完成实名，赠 ¥10 余额。`;
 
 	return {
 		metadataBase: new URL(SITE_URL),

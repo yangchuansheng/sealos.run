@@ -18,8 +18,8 @@ const maibotBjaMonthly = formatEstimatedMonthlyPrice(calculateTierCost('maibot-c
 const dshBjaMonthly = formatEstimatedMonthlyPrice(calculateTierCost('dsh-standard', 'bja').monthlyTotal);
 
 export const HUB_META = {
-	title: 'DeepSeek 大肥鱼 / Harness 云端部署 — 24 小时在线 | Sealos',
-	description: `用 Sealos 模板一键部署 AstrBot、DeepSeek Harness 或 MaiBot，内置 Agent 帮你接 QQ、装插件和排障；北京区${ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY}，首次下载登录并完成实名，赠 ¥10 余额（可免费养约 2 个月），邀好友完成首登实名双方各得 ¥5 邀请奖励。`,
+	title: `DeepSeek 大肥鱼云端部署：${ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY} 24 小时在线 - Sealos`,
+	description: `关电脑也不掉线。用 Sealos 模板一键部署 AstrBot、DeepSeek Harness 或 MaiBot，内置 Agent 帮你接 QQ、装插件和排障；北京区${ASTRBOT_BASIC_BJA_ESTIMATED_MONTHLY}，首次下载登录并完成实名，赠 ¥10 余额（可免费养约 2 个月），邀好友完成首登实名双方各得 ¥5 邀请奖励。`,
 	h1: '给你的大肥鱼一个 24 小时在线的云端小窝',
 	lead: '面向 AstrBot、DeepSeek Harness（DSH）与 MaiBot 玩家的零运维云端部署方案——模板一键部署，内置 Agent 帮你接 QQ、装插件并实现 24 小时在线。',
 	datePublished: '2026-11-19',

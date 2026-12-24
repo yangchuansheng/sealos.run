@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 	const { locale } = await params;
 	const isIndexableLocale = getPrimaryLocale(locale) === 'zh';
 	const templateCount = getAppStoreTemplates(locale).length;
-	const title = `应用商店 - ${templateCount} 款开源项目模板一键部署 - Sealos`;
-	const description = `Sealos 应用商店收录 ${templateCount} 款开源项目模板，已部署超 10 万应用实例。无需配置 YAML，搜索项目名称即可像安装 App 一样一键部署数据库、AI、博客、开发工具等开源应用。`;
+	const title = `开源应用商店：${templateCount} 款 Docker 项目模板免配一键部署 - Sealos`;
+	const description = `收录 ${templateCount} 款开源项目模板，已部署超 10 万应用实例。免写 YAML 一键上线 AI、数据库、博客、网盘与开发工具，自动配 HTTPS，首次下载登录并完成实名，赠 ¥10 余额。`;
 
 	return {
 		metadataBase: new URL(SITE_URL),
