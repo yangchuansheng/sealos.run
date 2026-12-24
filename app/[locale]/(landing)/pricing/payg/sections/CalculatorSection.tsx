@@ -109,7 +109,7 @@ function SliderWithLabels({
 				step={step}
 				aria-label={inputAriaLabel}
 				className={cn(
-					'w-full',
+					'w-full py-2',
 					'**:data-[slot=slider-track]:bg-secondary',
 					'**:data-[slot=slider-range]:bg-zinc-900',
 					'**:data-[slot=slider-thumb]:border-zinc-900',
@@ -468,7 +468,9 @@ export function CalculatorSection() {
 								<div className='flex items-center gap-3'>
 									<NumberInput
 										value={storageGiB}
-										onValueChange={(v) => setStorageBytes(fromGiB(clampInt(v ?? 1, 1, 10_000)))}
+										onValueChange={(v) => {
+											if (v !== undefined) setStorageBytes(fromGiB(clampInt(v, 1, 10_000)));
+										}}
 										min={1}
 										max={10_000}
 										stepper={1}
@@ -488,7 +490,9 @@ export function CalculatorSection() {
 								<div className='flex items-center gap-3'>
 									<NumberInput
 										value={ports}
-										onValueChange={(v) => setPorts(clampInt(v ?? 1, 1, 999))}
+										onValueChange={(v) => {
+											if (v !== undefined) setPorts(clampInt(v, 1, 999));
+										}}
 										min={1}
 										max={999}
 										stepper={1}
@@ -508,15 +512,13 @@ export function CalculatorSection() {
 								<div className='flex flex-wrap items-center gap-4'>
 									<NumberInput
 										value={runtimeValue}
-										onValueChange={(v) =>
-											setRuntimeValue(
-												clampInt(
-													v ?? runtimeConstraints.min,
-													runtimeConstraints.min,
-													runtimeConstraints.max,
-												),
-											)
-										}
+										onValueChange={(v) => {
+											if (v !== undefined) {
+												setRuntimeValue(
+													clampInt(v, runtimeConstraints.min, runtimeConstraints.max),
+												);
+											}
+										}}
 										min={runtimeConstraints.min}
 										max={runtimeConstraints.max}
 										stepper={1}

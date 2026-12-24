@@ -6,6 +6,7 @@ import QRCode from 'qrcode';
 import React from 'react';
 import { Button } from '@/libs/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/libs/components/ui/dialog';
+import { SITE_URL } from '@/libs/seo/site';
 import { cn } from '@/libs/utils/styling';
 import { buildVibegameShareUrl } from '@/libs/vibegame/links';
 import type { RankedVibegameGame } from '@/libs/vibegame/types';
@@ -58,7 +59,7 @@ export function SharePosterDialog({ open, onOpenChange, game }: SharePosterDialo
 	const [posterError, setPosterError] = React.useState<string | null>(null);
 
 	const shareUrl = React.useMemo(() => {
-		const origin = typeof window !== 'undefined' ? window.location.origin : 'https://sealos.run';
+		const origin = typeof window !== 'undefined' ? window.location.origin : SITE_URL;
 		return buildVibegameShareUrl(origin, game.id, playEnabled);
 	}, [game.id, playEnabled]);
 

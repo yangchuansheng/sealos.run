@@ -3,11 +3,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import yaml from 'js-yaml';
-import {
-	findGitHubMetadataByRepo,
-	type GitHubMetadataEntryLike,
-	normalizeGitHubMetadataEntry,
-} from '../github-metadata/helpers.ts';
 import { SITE_URL } from './site.ts';
 import { buildSitemapEntries, renderSitemapUrlsetXml } from './sitemap.ts';
 
@@ -95,10 +90,10 @@ export async function generateStaticSitemapXml(options: {
 	const locales = options.locales && options.locales.length > 0 ? options.locales : [defaultLocale];
 	const localeSet = new Set(locales);
 
-	const [docGitTimestamps, docDirEntries, githubDirEntries, templateDirEntries] = await Promise.all([
+	const [docGitTimestamps, templateGitTimestamps, docDirEntries, templateDirEntries] = await Promise.all([
 		readGitAuthorTimestamps(repoRoot, 'content/docs'),
+		readGitAuthorTimestamps(repoRoot, 'content/appstore/templates'),
 		fs.readdir(path.join(repoRoot, 'content/docs'), { recursive: true, withFileTypes: true }),
-		fs.readdir(path.join(repoRoot, 'content/github-metadata'), { withFileTypes: true }),
 		fs.readdir(path.join(repoRoot, 'content/appstore/templates'), { withFileTypes: true }),
 	]);
 
@@ -125,18 +120,6 @@ export async function generateStaticSitemapXml(options: {
 		});
 	}
 
-	const githubMetadataFiles = githubDirEntries
-		.filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
-		.map((entry) => entry.name)
-		.sort((a, b) => a.localeCompare(b, 'en'));
-
-	const githubEntries: GitHubMetadataEntryLike[] = await Promise.all(
-		githubMetadataFiles.map(async (fileName) => {
-			const raw = await fs.readFile(path.join(repoRoot, 'content/github-metadata', fileName), 'utf8');
-			return JSON.parse(raw) as GitHubMetadataEntryLike;
-		}),
-	);
-
 	const templateFiles = templateDirEntries
 		.filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
 		.map((entry) => entry.name)
@@ -147,13 +130,11 @@ export async function generateStaticSitemapXml(options: {
 			const slug = fileName.slice(0, -'.md'.length);
 			const raw = await fs.readFile(path.join(repoRoot, 'content/appstore/templates', fileName), 'utf8');
 			const fm = parseFrontmatter(raw);
-			const githubUrl = typeof fm['github'] === 'string' ? fm['github'].trim() : undefined;
 			const frontmatterUpdatedAt = normalizeFrontmatterDate(fm['updatedAt']);
-			const githubMatch = githubUrl ? findGitHubMetadataByRepo(githubEntries, githubUrl) : undefined;
-			const githubUpdatedAt = githubMatch ? normalizeGitHubMetadataEntry(githubMatch).updatedAt : undefined;
+			const gitUpdatedAt = templateGitTimestamps.get(`content/appstore/templates/${fileName}`)?.toISOString();
 			return {
 				slug,
-				updatedAt: githubUpdatedAt ?? frontmatterUpdatedAt,
+				updatedAt: frontmatterUpdatedAt ?? gitUpdatedAt,
 			};
 		}),
 	);

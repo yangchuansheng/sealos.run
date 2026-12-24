@@ -226,6 +226,15 @@ test('sitemap index, static /sitemap-pages.xml, and proxy /blog/sitemap.xml serv
 		false,
 		'static /sitemap-pages.xml builder must not couple to dynamic blog S3',
 	);
+	assert.equal(
+		staticBuilderSource.includes('github-metadata'),
+		false,
+		'static /sitemap-pages.xml builder must not bump app-store lastmod from upstream GitHub pushed_at',
+	);
+	assert.ok(
+		staticBuilderSource.includes("readGitAuthorTimestamps(repoRoot, 'content/appstore/templates')"),
+		'static /sitemap-pages.xml builder must derive template lastmod fallback from template file git history',
+	);
 
 	const { xml: generatedStaticXml, urlCount } = await generateStaticSitemapXml({ repoRoot });
 	assert.ok(urlCount >= 490, `expected >= 490 static sitemap URLs, got ${urlCount}`);

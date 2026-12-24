@@ -115,6 +115,18 @@ export const LEGACY_EXACT_REDIRECTS: readonly LegacyRedirectRule[] = [
 		source: '/docs/overview/what-is-sealos',
 		destination: '/blog/what-is-sealos',
 	},
+	{
+		source: '/docs/5.0.0',
+		destination: '/docs',
+	},
+	{
+		source: '/docs/5.0.0/Intro',
+		destination: '/docs',
+	},
+	{
+		source: '/docs/quick-start/use-database',
+		destination: '/docs/guides/databases',
+	},
 
 	// K8s docs moved under /docs/advanced/k8s/*
 	{

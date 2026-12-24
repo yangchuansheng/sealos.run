@@ -235,7 +235,7 @@ export function SkillsPageView() {
 							return (
 								<article
 									key={capability.title}
-									className='flex flex-col rounded-lg border border-zinc-200 bg-white p-5 transition-colors hover:border-zinc-400 hover:shadow-xs'
+									className='flex flex-col rounded-lg border border-zinc-200 bg-white p-5'
 								>
 									<span className='flex size-10 items-center justify-center text-zinc-800'>
 										<Icon
