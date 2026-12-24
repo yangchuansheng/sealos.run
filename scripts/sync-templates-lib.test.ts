@@ -23,6 +23,8 @@ import {
 	serializeIconManifest,
 } from './sync-templates-lib.ts';
 
+const repoRoot = path.resolve(import.meta.dirname, '..');
+
 const VALID_CATEGORIES = [
 	'tool',
 	'ai',
@@ -86,13 +88,30 @@ spec:
 	});
 });
 
-test('prefers the upstream Chinese title for the Chinese app store', () => {
-	const spec = {
-		title: 'MonkeyAI',
-		templateType: 'inline',
-		i18n: { zh: { title: '百智办公' } },
-	};
-	assert.equal(resolveTemplateTitle(spec), '百智办公');
+test('prefers the upstream Chinese title and keeps the source title for untranslated templates', () => {
+	assert.equal(
+		resolveTemplateTitle({
+			title: 'MonkeyAI',
+			templateType: 'inline',
+			i18n: { zh: { title: '百智办公' } },
+		}),
+		'百智办公',
+	);
+	assert.equal(resolveTemplateTitle({ title: 'Dify', templateType: 'inline' }), 'Dify');
+	assert.equal(
+		resolveTemplateTitle({ title: 'Dify', templateType: 'inline', i18n: { zh: { title: '   ' } } }),
+		'Dify',
+	);
+});
+
+test('sync wires localized titles and preserves the English title as a search alias', async () => {
+	const source = await fs.readFile(path.join(repoRoot, 'scripts/sync-templates.ts'), 'utf8');
+	assert.ok(source.includes('const title = resolveTemplateTitle(spec);'));
+	assert.ok(source.includes('originalTitle: title === spec.title ? undefined : spec.title'));
+
+	const monkeyai = await fs.readFile(path.join(repoRoot, 'content/appstore/templates/monkeyai.md'), 'utf8');
+	assert.match(monkeyai, /^title: 百智办公$/mu);
+	assert.match(monkeyai, /^originalTitle: MonkeyAI$/mu);
 });
 
 test('resolves description in priority i18n.zh -> CJK spec.description -> first CJK paragraph of README_zh.md -> English spec.description fallback, and throws when all missing', () => {

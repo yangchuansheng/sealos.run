@@ -59,6 +59,7 @@ export type TemplateManifest = {
 
 export type AppstorePageSchema = {
 	title: string;
+	originalTitle?: string;
 	templateName: string;
 	description: string;
 	category: string;

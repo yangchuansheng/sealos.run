@@ -83,6 +83,7 @@ export const appstore = defineDocs({
 		schema: pageSchema.extend({
 			category: z.string().min(1),
 			templateName: z.string().min(1),
+			originalTitle: z.string().optional(),
 			github: z.url().optional(),
 			website: z.url().optional(),
 			youtube: z.url().optional(),

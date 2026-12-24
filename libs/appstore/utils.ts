@@ -77,6 +77,7 @@ function mapAppStoreTemplatePage(page: AppStorePage, locale: string): AppStoreTe
 		slug,
 		templateName: data.templateName,
 		title,
+		originalTitle: data.originalTitle,
 		description,
 		category,
 		github: data.github,

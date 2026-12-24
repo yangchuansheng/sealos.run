@@ -1,5 +1,6 @@
 ---
 title: Agora Token 服务
+originalTitle: Agora Token Service
 templateName: agora
 description: Agora Token 服务用于生成 RTC 和 RTM Token，在用户访问 Agora 服务或加入 RTC 频道之前进行身份验证
 category: tool

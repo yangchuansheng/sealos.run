@@ -57,6 +57,7 @@ export type AppStoreListRow = readonly [
 	starsText?: string,
 	versionText?: string,
 	thumbnail?: string,
+	originalTitle?: string,
 ];
 
 export function packAppStoreDirectory(
@@ -85,6 +86,9 @@ export function toAppStoreListItem(template: AppStoreTemplate): AppStoreListItem
 	if (template.thumbnail) {
 		item.thumbnail = template.thumbnail;
 	}
+	if (template.originalTitle) {
+		item.originalTitle = template.originalTitle;
+	}
 
 	return item;
 }
@@ -100,6 +104,7 @@ export function packAppStoreTemplates(templates: readonly AppStoreTemplate[]): A
 			template.starsText ?? '',
 			template.versionText ?? '',
 			compressThumbnail(template.thumbnail, template.slug),
+			template.originalTitle ?? '',
 		];
 		while (row.length > 4 && row[row.length - 1] === '') {
 			row.pop();
@@ -130,6 +135,9 @@ export function unpackAppStoreTemplates(rows: readonly AppStoreListRow[]): AppSt
 		const thumbnail = expandThumbnail(row[7], row[0]);
 		if (thumbnail) {
 			item.thumbnail = thumbnail;
+		}
+		if (row[8]) {
+			item.originalTitle = row[8];
 		}
 
 		return item;

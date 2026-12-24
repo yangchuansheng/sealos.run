@@ -24,6 +24,7 @@ function makeTemplate(
 		slug: overrides.slug,
 		templateName: overrides.templateName ?? overrides.title,
 		title: overrides.title,
+		originalTitle: overrides.originalTitle,
 		description: overrides.description ?? `${overrides.title} description`,
 		category: overrides.category ?? 'ai',
 		inputs: overrides.inputs ?? [],
@@ -124,6 +125,17 @@ test('toAppStoreListItem keeps only list-view fields and omits undefined optiona
 
 	const minimal = toAppStoreListItem(makeTemplate({ slug: 'minimal', title: 'Minimal' }));
 	assert.deepEqual(Object.keys(minimal).sort(), ['category', 'description', 'slug', 'title']);
+});
+
+test('packAppStoreTemplates preserves the original English title as a search alias', () => {
+	const template = makeTemplate({
+		slug: 'monkeyai',
+		title: '百智办公',
+		originalTitle: 'MonkeyAI',
+	});
+	const packed = packAppStoreTemplates([template]);
+	assert.equal(packed[0]?.[8], 'MonkeyAI');
+	assert.deepEqual(unpackAppStoreTemplates(packed), [toAppStoreListItem(template)]);
 });
 
 test('buildAppStoreItemListJsonLd matches numberOfItems to capped itemListElement length', () => {

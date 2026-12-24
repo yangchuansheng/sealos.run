@@ -1,5 +1,6 @@
 ---
 title: 百智办公
+originalTitle: MonkeyAI
 templateName: monkeyai
 description: 开源团队 AI 工作空间与企业管理后台，支持模型与知识库共享、MCP 连接器、pgvector 向量检索，可选内置 RustFS 或 Sealos S3 对象存储。
 category: ai

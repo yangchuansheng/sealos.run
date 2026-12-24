@@ -109,6 +109,7 @@ export function AppStoreSearchExperience({
 				threshold: 0.4,
 				keys: [
 					{ name: 'title', weight: 0.45 },
+					{ name: 'originalTitle', weight: 0.35 },
 					{ name: 'slug', weight: 0.25 },
 					{ name: 'github', weight: 0.2 },
 					{ name: 'description', weight: 0.1 },

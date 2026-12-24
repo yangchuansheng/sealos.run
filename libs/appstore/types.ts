@@ -19,6 +19,7 @@ export type AppStoreTemplate = {
 	slug: string;
 	templateName: string;
 	title: string;
+	originalTitle?: string;
 	description: string;
 	category: AppStoreTemplateCategory;
 	github?: string;
@@ -38,7 +39,15 @@ export type AppStoreTemplate = {
 
 export type AppStoreListItem = Pick<
 	AppStoreTemplate,
-	'slug' | 'title' | 'description' | 'category' | 'github' | 'starsText' | 'versionText' | 'thumbnail'
+	| 'slug'
+	| 'title'
+	| 'originalTitle'
+	| 'description'
+	| 'category'
+	| 'github'
+	| 'starsText'
+	| 'versionText'
+	| 'thumbnail'
 >;
 
 export type AppStoreTemplateDetail = {

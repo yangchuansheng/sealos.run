@@ -952,6 +952,10 @@ test('HTML weight compression contracts on /products/aiproxy and /products/app-s
 		'AppStoreSearchExperience must unpack compact template tuples',
 	);
 	assert.ok(
+		appStoreSearch.includes("{ name: 'originalTitle'"),
+		'AppStoreSearchExperience must keep English titles searchable after localization',
+	);
+	assert.ok(
 		appStoreSearch.includes('/api/appstore/templates'),
 		'AppStoreSearchExperience must hydrate full catalog on demand from /api/appstore/templates',
 	);

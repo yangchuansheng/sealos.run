@@ -626,6 +626,7 @@ async function parseTemplates({
 			override?.readme_replacements,
 		);
 		const description = resolveChineseDescription({ spec, readmeZh: rawReadme, slug });
+		const title = resolveTemplateTitle(spec);
 		const category = resolveTemplateCategory({
 			slug,
 			specCategories: spec.categories,
@@ -649,7 +650,8 @@ async function parseTemplates({
 			manifestPath,
 			spec,
 			appstore: {
-				title: resolveTemplateTitle(spec),
+				title,
+				originalTitle: title === spec.title ? undefined : spec.title,
 				templateName,
 				description,
 				category,
