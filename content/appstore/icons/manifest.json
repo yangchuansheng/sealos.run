@@ -79,6 +79,14 @@
 		"source": "local:agora/logo.svg",
 		"status": "copied"
 	},
+	"ai-goofish-monitor": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/ai-goofish-monitor.png",
+		"path": "/appstore/icons/ai-goofish-monitor.png",
+		"sha256": "61d513e58627abe5c376c84e805540692e0938495d5f256e7d0ddf6a7b5dd92c",
+		"source": "local:ai-goofish-monitor/logo.png",
+		"status": "copied"
+	},
 	"airbyte": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/airbyte.svg",
@@ -181,6 +189,14 @@
 		"path": "/appstore/icons/archivebox.png",
 		"sha256": "5f1c8e131ff92c515ca165e35e5ecb95ada760b94b976072e14b2dadc02a809f",
 		"source": "local:archivebox/logo.png",
+		"status": "copied"
+	},
+	"arcreel": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/arcreel.png",
+		"path": "/appstore/icons/arcreel.png",
+		"sha256": "4fc3bf452ba264b862a5d11f751facdc11265c6d6abb2d404948179385843a0b",
+		"source": "local:arcreel/logo.png",
 		"status": "copied"
 	},
 	"artalk": {
@@ -823,6 +839,14 @@
 		"source": "local:doop/logo.png",
 		"status": "copied"
 	},
+	"doory": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/doory.png",
+		"path": "/appstore/icons/doory.png",
+		"sha256": "3f03ac48e5171cacd1558fa9a25e4ca2c5ec88a83e3f2053bbb5d1d31f03b445",
+		"source": "local:doory/logo.png",
+		"status": "copied"
+	},
 	"drawdb": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/drawdb.png",
@@ -1359,6 +1383,14 @@
 		"source": "local:home-assistant/logo.png",
 		"status": "copied"
 	},
+	"homelab-builder": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/homelab-builder.svg",
+		"path": "/appstore/icons/homelab-builder.svg",
+		"sha256": "12e6870c4d4640c3623230eab342ef71ab520c117159e34b4ef13ba3c7c50cd0",
+		"source": "local:homelab-builder/logo.svg",
+		"status": "copied"
+	},
 	"homelable": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/homelable.png",
@@ -1605,6 +1637,14 @@
 		"path": "/appstore/icons/kitten-tts.svg",
 		"sha256": "8590e728efbc174bae440836660574afc24021f9e54f122d6d564492daf272c3",
 		"source": "local:kitten-tts/logo.svg",
+		"status": "copied"
+	},
+	"koalasync": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/koalasync.png",
+		"path": "/appstore/icons/koalasync.png",
+		"sha256": "0d1b7e98b98fb5013fd405f6e9b6900fd2f4867207dec7d16c1b95ddad1a319f",
+		"source": "local:koalasync/logo.png",
 		"status": "copied"
 	},
 	"kodcloud": {
@@ -3183,6 +3223,14 @@
 		"source": "local:skyvern/logo.png",
 		"status": "copied"
 	},
+	"slaanesh": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/slaanesh.png",
+		"path": "/appstore/icons/slaanesh.png",
+		"sha256": "f9523c277ee6111a5541cce5ef8eb8feced3436b67e2a4004d6584a748e91eb3",
+		"source": "local:slaanesh/logo.png",
+		"status": "copied"
+	},
 	"solidcraft": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/solidcraft.png",
@@ -3653,6 +3701,22 @@
 		"path": "/appstore/icons/wewe-rss.png",
 		"sha256": "3b6491f8e37689a6c25630ee0df2d6c691a5df9402acf77276c5eb76a1bfd060",
 		"source": "local:wewe-rss/logo.png",
+		"status": "copied"
+	},
+	"who-contacts": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/who-contacts.png",
+		"path": "/appstore/icons/who-contacts.png",
+		"sha256": "00e37a5aeb214de7ca13b0174d5e2efcce493a879a24c109e762b530c86c4413",
+		"source": "local:who-contacts/logo.png",
+		"status": "copied"
+	},
+	"whoogle-search": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/whoogle-search.png",
+		"path": "/appstore/icons/whoogle-search.png",
+		"sha256": "e321ec7f5347323f2d855b1a3fa7df8e8163b9ac1fecb3abc3887113137c3ff9",
+		"source": "local:whoogle-search/logo.png",
 		"status": "copied"
 	},
 	"windshift": {
