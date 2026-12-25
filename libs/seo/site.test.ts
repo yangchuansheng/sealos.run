@@ -3093,7 +3093,38 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		heroCtaHtml.includes('在电脑上下载 Sealos') && heroCtaHtml.includes('href="/downloads?from=%2F"'),
 		'Homepage Hero must render a mobile-only computer download guide with source attribution',
 	);
-	assert.ok(heroCtaHtml.includes('lg:hidden'), 'Mobile download guide must be hidden from desktop viewports');
+	assert.ok(
+		heroCtaHtml.includes('data-download-device="other"'),
+		'Homepage Hero must expose the detected download device state for responsive control rendering',
+	);
+	const downloadContentCss = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/downloads/sections/DownloadContent.module.css'),
+		'utf8',
+	);
+	assert.doesNotMatch(
+		downloadContentCss,
+		/\.page\s+a\s*\{[^}]*color:/u,
+		'Homepage anchor reset must not override Tailwind text color utilities such as text-white',
+	);
+	const responsiveDownloadButtonsSource = await fs.readFile(
+		path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadButtons.tsx'),
+		'utf8',
+	);
+	assert.equal(
+		responsiveDownloadButtonsSource.includes("cn(styles['downloadButtons'], 'hidden lg:flex')"),
+		false,
+		'Responsive desktop controls must not combine an unlayered display:flex class with hidden',
+	);
+	assert.ok(
+		responsiveDownloadButtonsSource.includes('detectInterceptDeviceKind(') &&
+			responsiveDownloadButtonsSource.includes('data-download-device={clientDevice}'),
+		'Homepage download controls must switch by detected device instead of viewport width alone',
+	);
+	assert.equal(
+		responsiveDownloadButtonsSource.includes('lg:hidden'),
+		false,
+		'Mobile download guide must not rely on viewport width alone',
+	);
 
 	const downloadsHeroCtaHtml = renderToStaticMarkup(
 		React.createElement(DownloadButtons, {
@@ -3157,9 +3188,9 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/en.json'), 'utf8'),
 	]);
 	assert.ok(
-		downloadButtonsSource.includes("cn(styles['downloadButtons'], 'hidden lg:flex')") &&
-			downloadButtonsSource.includes("className='hidden lg:block'") &&
-			downloadButtonsSource.includes('<div className={controlsClassName}>'),
+		downloadButtonsSource.includes("cn('flex-wrap justify-center gap-2.5', isMobile ? 'hidden' : 'flex')") &&
+			downloadButtonsSource.includes("className={isMobile ? 'hidden' : 'block'}") &&
+			downloadButtonsSource.includes('data-download-device={clientDevice}'),
 		'Both enabled and unavailable direct-download branches must remain desktop-only while keeping SSR links',
 	);
 

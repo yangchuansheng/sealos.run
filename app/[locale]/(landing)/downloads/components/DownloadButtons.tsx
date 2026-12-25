@@ -6,6 +6,7 @@ import { ChevronDownIcon } from '@/assets/icons';
 import { Icon } from '@/libs/components/ui/icon';
 import { Link, usePathname } from '@/libs/i18n/navigation';
 import type { DesktopDownloads } from '@/libs/utils/desktop-downloads';
+import { detectInterceptDeviceKind, type InterceptDeviceKind } from '@/libs/utils/sealos-deeplink';
 import { cn } from '@/libs/utils/styling';
 import styles from '../sections/DownloadContent.module.css';
 
@@ -86,6 +87,19 @@ export function DownloadButtons({
 	const menuRef = React.useRef<HTMLDivElement>(null);
 	const openedByHoverOnlyRef = React.useRef(false);
 	const closeTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const [clientDevice, setClientDevice] = React.useState<InterceptDeviceKind>('other');
+
+	React.useEffect(() => {
+		setClientDevice(
+			detectInterceptDeviceKind(
+				navigator.userAgent || '',
+				navigator.platform || '',
+				navigator.maxTouchPoints || 0,
+			),
+		);
+	}, []);
+
+	const isMobile = clientDevice === 'mobile';
 
 	const cancelClose = React.useCallback(() => clearTimeout(closeTimer.current), []);
 
@@ -235,9 +249,14 @@ export function DownloadButtons({
 
 	if (!enabled) {
 		return (
-			<div className={controlsClassName}>
-				<MobileDownloadLink />
-				<div className='hidden lg:block'>
+			<div
+				className={controlsClassName}
+				data-download-device={clientDevice}
+			>
+				<div className={isMobile ? 'block' : 'hidden'}>
+					<MobileDownloadLink />
+				</div>
+				<div className={isMobile ? 'hidden' : 'block'}>
 					<Tooltip.Provider delayDuration={200}>
 						<div className={styles['downloadButtons']}>
 							{(['Mac', 'Windows'] as const).map((platform) => (
@@ -273,9 +292,14 @@ export function DownloadButtons({
 	}
 
 	return (
-		<div className={controlsClassName}>
-			<MobileDownloadLink />
-			<div className={cn(styles['downloadButtons'], 'hidden lg:flex')}>
+		<div
+			className={controlsClassName}
+			data-download-device={clientDevice}
+		>
+			<div className={isMobile ? 'block' : 'hidden'}>
+				<MobileDownloadLink />
+			</div>
+			<div className={cn('flex-wrap justify-center gap-2.5', isMobile ? 'hidden' : 'flex')}>
 				{macUrl ? (
 					<div
 						ref={wrapperRef}
@@ -420,7 +444,7 @@ function MobileDownloadLink() {
 			href={`/downloads${from}`}
 			data-track='cta_click'
 			data-track-label='mobile_downloads_guide'
-			className='bg-[#171717] hover:bg-black active:bg-black inline-flex min-h-11 items-center justify-center rounded-full px-6 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff] lg:hidden'
+			className='bg-[#171717] hover:bg-black active:bg-black inline-flex min-h-11 items-center justify-center rounded-full px-6 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bff]'
 		>
 			在电脑上下载 Sealos
 		</Link>
