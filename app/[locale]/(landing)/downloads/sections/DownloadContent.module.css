@@ -101,7 +101,6 @@
 	outline-offset: 2px;
 }
 .downloadButtons {
-	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
 	gap: 10px;

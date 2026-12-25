@@ -3106,9 +3106,19 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		/\.page\s+a\s*\{[^}]*color:/u,
 		'Homepage anchor reset must not override Tailwind text color utilities such as text-white',
 	);
+	assert.doesNotMatch(
+		downloadContentCss,
+		/\.downloadButtons\s*\{[^}]*display:/u,
+		'Download button layout class must not override device-based hidden/flex display utilities',
+	);
 	const responsiveDownloadButtonsSource = await fs.readFile(
 		path.join(repoRoot, 'app/[locale]/(landing)/downloads/components/DownloadButtons.tsx'),
 		'utf8',
+	);
+	assert.ok(
+		responsiveDownloadButtonsSource.includes("cn(styles['downloadButtons'], isMobile ? 'hidden' : 'flex')") &&
+			responsiveDownloadButtonsSource.includes("cn(styles['downloadButtons'], 'flex')"),
+		'Both download button branches must keep the capsule style class while controlling display separately',
 	);
 	assert.equal(
 		responsiveDownloadButtonsSource.includes("cn(styles['downloadButtons'], 'hidden lg:flex')"),
@@ -3188,7 +3198,7 @@ test('Fast Pack 1A (#109/#111/#120) enforces homepage hero dual download buttons
 		fs.readFile(path.join(repoRoot, 'libs/i18n/messages/en.json'), 'utf8'),
 	]);
 	assert.ok(
-		downloadButtonsSource.includes("cn('flex-wrap justify-center gap-2.5', isMobile ? 'hidden' : 'flex')") &&
+		downloadButtonsSource.includes("cn(styles['downloadButtons'], isMobile ? 'hidden' : 'flex')") &&
 			downloadButtonsSource.includes("className={isMobile ? 'hidden' : 'block'}") &&
 			downloadButtonsSource.includes('data-download-device={clientDevice}'),
 		'Both enabled and unavailable direct-download branches must remain desktop-only while keeping SSR links',

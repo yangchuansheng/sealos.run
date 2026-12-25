@@ -258,7 +258,7 @@ export function DownloadButtons({
 				</div>
 				<div className={isMobile ? 'hidden' : 'block'}>
 					<Tooltip.Provider delayDuration={200}>
-						<div className={styles['downloadButtons']}>
+						<div className={cn(styles['downloadButtons'], 'flex')}>
 							{(['Mac', 'Windows'] as const).map((platform) => (
 								<Tooltip.Root key={platform}>
 									<Tooltip.Trigger asChild>
@@ -299,7 +299,7 @@ export function DownloadButtons({
 			<div className={isMobile ? 'block' : 'hidden'}>
 				<MobileDownloadLink />
 			</div>
-			<div className={cn('flex-wrap justify-center gap-2.5', isMobile ? 'hidden' : 'flex')}>
+			<div className={cn(styles['downloadButtons'], isMobile ? 'hidden' : 'flex')}>
 				{macUrl ? (
 					<div
 						ref={wrapperRef}
