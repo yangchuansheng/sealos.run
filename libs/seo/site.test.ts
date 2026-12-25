@@ -378,6 +378,26 @@ test('Baidu and Shenma site verification files bypass i18n routing', async () =>
 	);
 });
 
+test('Deploy on Sealos SVG bypasses i18n routing', async () => {
+	const svg = await fs.readFile(path.join(repoRoot, 'public', 'Deploy-on-Sealos.svg'), 'utf8');
+	assert.match(svg, /^<svg\b/u);
+
+	const proxySource = await fs.readFile(path.join(repoRoot, 'proxy.ts'), 'utf8');
+	const matcherBlock = proxySource.match(/matcher:\s*\[([\s\S]*?)\n\s*\],/u)?.[1] ?? '';
+	const matchers = [...matcherBlock.matchAll(/'([^']+)'/gu)].map((match) => match[1] ?? '').filter(Boolean);
+	const matcherRegexes = matchers.map((matcher) => new RegExp(`^${matcher}$`, 'u'));
+	assert.equal(
+		matcherRegexes.some((matcher) => matcher.test('/Deploy-on-Sealos.svg')),
+		false,
+		'Deploy on Sealos SVG must bypass i18n routing',
+	);
+	assert.equal(
+		matcherRegexes.some((matcher) => matcher.test('/Deploy-on-Sealos.svg-extra')),
+		true,
+		'Only the SVG asset itself should bypass i18n routing',
+	);
+});
+
 test('layout, landing, blog, and showcase metadata declare openGraph images and showcase detail emits JSON-LD', async () => {
 	const metadataFiles = [
 		'app/[locale]/layout.tsx',

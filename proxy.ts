@@ -57,6 +57,6 @@ export default async function proxy(request: NextRequest) {
 export const config = {
 	matcher: [
 		'/api/vibegame/:path*',
-		'/((?!api|_next/static|_next/image|appstore/icons/|appstore/screenshots/|appstore/assets/|appstore/og/|images/|icons/|favicon/|favicon.ico|logo.svg|sealos.svg|sealos-full.svg|robots.txt|blog/rss[.]xml|showcase/sitemap[.]xml|llms-full[.]txt|llms.txt|rss.xml|shenma-site-verification[.]txt$|baidu_verify_codeva-VhjEqATFCt[.]html).*)',
+		'/((?!api|_next/static|_next/image|appstore/icons/|appstore/screenshots/|appstore/assets/|appstore/og/|images/|icons/|favicon/|favicon.ico|logo.svg|sealos.svg|sealos-full.svg|Deploy-on-Sealos[.]svg$|robots.txt|blog/rss[.]xml|showcase/sitemap[.]xml|llms-full[.]txt|llms.txt|rss.xml|shenma-site-verification[.]txt$|baidu_verify_codeva-VhjEqATFCt[.]html).*)',
 	],
 };
