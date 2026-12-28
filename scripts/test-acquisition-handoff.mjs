@@ -2719,6 +2719,20 @@ test('nonblank qz_gdt blocks organic derivation without being propagated by the 
 	const decorated = new URL(api.decorateConsoleUrl('https://cloud.sealos.run/', paid));
 	assert.equal(decorated.searchParams.get('utm_source'), 'www.google.com');
 	assert.equal(decorated.searchParams.get('qz_gdt'), null);
+
+	// Tencent WeChat click params (gdt_vid, weixinadinfo, wx_aid) also block organic derivation without leaking into outbound handoff.
+	for (const param of ['gdt_vid=wx0im5kwh44gh2yq', 'weixinadinfo=180662151515.trace1.0.0', 'wx_aid=180662151515']) {
+		const tencentPaid = api.resolveAcquisitionSource({
+			href: `https://sealos.cn/?${param}`,
+			referrer: 'https://www.google.com/',
+		});
+		assert.equal(tencentPaid.source, 'www.google.com');
+		assert.equal(tencentPaid.medium, undefined);
+		const key = param.split('=')[0];
+		assert.equal(key in tencentPaid, false);
+		const tencentDecorated = new URL(api.decorateConsoleUrl('https://cloud.sealos.run/', tencentPaid));
+		assert.equal(tencentDecorated.searchParams.get(key), null);
+	}
 });
 
 test('readAcquisitionContext persists sanitized first-touch landing_path in localStorage across navigation and excludes it from shared Cookie', () => {

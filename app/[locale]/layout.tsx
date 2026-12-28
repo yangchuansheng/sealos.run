@@ -8,6 +8,7 @@ import { AcquisitionObserver } from '@/libs/components/AcquisitionObserver';
 import { BilibiliConversionTracker } from '@/libs/components/BilibiliConversionTracker';
 import { ClarityAnalytics } from '@/libs/components/ClarityAnalytics';
 import { RybbitAnalytics } from '@/libs/components/RybbitAnalytics';
+import { TencentConversionTracker } from '@/libs/components/TencentConversionTracker';
 import { WebConsoleInterceptModal } from '@/libs/components/WebConsoleInterceptModal';
 import { i18nUIProvider } from '@/libs/i18n/fumadocs';
 import { getPrimaryLocale } from '@/libs/i18n/routing';
@@ -185,6 +186,7 @@ export default async function RootLayout({ children, params }: Props) {
 					<ClarityAnalytics projectId={clarityProjectId} />
 					<AcquisitionObserver clarityEnabled={Boolean(clarityProjectId)} />
 					<BilibiliConversionTracker />
+					<TencentConversionTracker />
 					<WebConsoleInterceptModal />
 					<RybbitAnalytics />
 					<RootProvider
