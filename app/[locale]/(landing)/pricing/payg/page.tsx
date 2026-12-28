@@ -21,7 +21,7 @@ const lowestCpuPrice = formatUnitPriceCny(lowestCpuRegion.prices.cpuCoreHour);
 const metadataByLocale = {
 	zh: {
 		title: `云服务器按量计费价格表：CPU 低至 ${lowestCpuPrice}/核·小时 + 在线算价器 - Sealos`,
-		description: `0.5 核起按小时按量计费、暂停不计费，CPU 低至 ${lowestCpuPrice}/核·小时（${lowestCpuRegion.label}）。在线计算器实时估算网站、数据库与 AI 应用账单，首次下载登录并完成实名，赠 ¥10 余额。`,
+		description: `0.5 核起按小时按量计费，CPU 低至 ${lowestCpuPrice}/核·小时（${lowestCpuRegion.label}）。暂停应用后计算费用通常会停止，保留的存储卷仍可能计费。在线计算器实时估算网站、数据库与 AI 应用账单，首次下载登录并完成实名，赠 ¥10 余额。`,
 		locale: 'zh_CN',
 	},
 } as const;

@@ -1,5 +1,5 @@
 import { RootProvider } from 'fumadocs-ui/provider/next';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
@@ -22,6 +22,10 @@ import './global.css';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
+export const viewport: Viewport = {
+	width: 'device-width',
+	initialScale: 1,
+};
 
 export function generateStaticParams() {
 	return [];
@@ -112,11 +116,7 @@ export default async function RootLayout({ children, params }: Props) {
 					href='/favicon/site.webmanifest'
 				/>
 
-				{/* Viewport and Mobile Optimization */}
-				<meta
-					name='viewport'
-					content='width=device-width, initial-scale=1, shrink-to-fit=no'
-				/>
+				{/* Mobile Optimization */}
 				<meta
 					name='applicable-device'
 					content='pc,mobile'

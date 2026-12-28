@@ -8,7 +8,7 @@ import { formatUnitPriceCny, getLowestCpuRegionMeta } from '../utils/payg.config
 export function HeroSection() {
 	const lowestCpuRegion = getLowestCpuRegionMeta();
 	const lowestCpuPrice = formatUnitPriceCny(lowestCpuRegion.prices.cpuCoreHour);
-	const highlights = ['超低单价', '即开即用', '暂停不计费', '首次下载登录并完成实名，赠 ¥10 余额'];
+	const highlights = ['超低单价', '即开即用', '计算按运行时长计费', '首次下载登录并完成实名，赠 ¥10 余额'];
 
 	return (
 		<div className='relative flex min-h-128 w-full flex-col justify-end gap-6 py-20 lg:py-28'>
@@ -29,7 +29,13 @@ export function HeroSection() {
 				</h1>
 				<p className='text-muted-foreground max-w-xl text-lg'>
 					按小时计费，CPU 低至 {lowestCpuPrice}/核·小时（{lowestCpuRegion.label}
-					），0.5 核轻量配置即可起步，暂停不计费。
+					），0.5 核轻量配置即可起步。暂停应用后，计算费用通常会停止，保留的存储卷仍可能计费。{' '}
+					<Link
+						href='/docs/billing'
+						className='text-brand underline underline-offset-4'
+					>
+						查看计价标准
+					</Link>
 				</p>
 
 				<div className='flex flex-wrap items-center gap-2'>

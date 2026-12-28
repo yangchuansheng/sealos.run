@@ -103,7 +103,7 @@ export function AppDetailHero({
 
 						<div className='min-w-0 flex-1'>
 							<div className='flex flex-wrap items-center gap-3'>
-								<h1 className='text-foreground text-3xl font-semibold tracking-tight break-words sm:text-4xl'>
+								<h1 className='text-foreground text-3xl font-semibold tracking-tight break-words text-pretty sm:text-4xl'>
 									{isCircuitBroken
 										? `${template.title} 使用指南与维护说明`
 										: `${template.title} 一键云端部署`}
