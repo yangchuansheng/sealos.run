@@ -142,7 +142,8 @@ export async function DownloadContent() {
 
 			<section className={cn(styles['section'], styles['container'])}>
 				<SectionTitle title='为什么选择 Sealos？'>
-					环境安装交给 AI，让内置 Agent 与云端协作，无缝承接本地代码以及其他 Agent 写出的项目。
+					想把项目直接交给平台托管上线与运维，用 Sealos 内置 Agent；想留在 Claude Code、Cursor
+					里边写代码边部署，就通过 Sealos Skills 让你的 Agent 接入。两条路现在都能选，不必换工作习惯。
 				</SectionTitle>
 				<div className={cn(styles['threeColumns'], styles['desktopColumns'])}>
 					{desktopBenefits.map((item) => (

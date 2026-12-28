@@ -1,4 +1,5 @@
-import { buildComputeCostComparison } from '@/libs/pricing/payg-prices';
+import { Link } from '@/libs/i18n/navigation';
+import { buildComputeCostComparison, formatUnitPriceCny, unitPricesByRegion } from '@/libs/pricing/payg-prices';
 
 export const appDownloadsEnabled = true;
 
@@ -30,7 +31,8 @@ export const desktopBenefits = [
 		title: '本地开发预览、云端线上部署',
 		description: (
 			<>
-				用 AI 在本地写完代码，<strong>上线部署的事情交给 Sealos Agent。</strong>
+				在本地写好代码，下载安装并登录 Sealos，把项目交给客户端里的<strong>内置 Agent</strong>
+				，由它完成依赖准备、构建镜像、部署上线与后续运维。
 			</>
 		),
 	},
@@ -39,8 +41,16 @@ export const desktopBenefits = [
 		title: '原生内置 Agent，开箱即用的交付力',
 		description: (
 			<>
-				全程深度护航，大幅提升应用部署的<strong>准确率</strong>与<strong>成功率</strong>。 Sealos Agent
-				未来还将支持与 Codex、Claude Code 等本地 Agents 无缝协同，做你现有 AI 工具的最佳交付搭档。
+				想留在 Claude Code、Cursor 等编程工具里继续写代码，不必搬进 Sealos 对话：安装并打开 Sealos
+				客户端、登录并授权当前工作区后，你的 Agent 就能通过 Sealos Skill 和 <strong>sealos-cli</strong>{' '}
+				直接完成部署与运维。安装条件与步骤，
+				<Link
+					href='/skills'
+					className='text-brand underline underline-offset-4'
+				>
+					查看 Sealos Skills 指引
+				</Link>
+				。
 			</>
 		),
 	},
@@ -181,8 +191,56 @@ export const milestones = [
 ] as const;
 
 export const faqs = [
-	['最小计费单位是什么？', '资源按量计费，具体计费单位与价格请在控制台的费用中心查看。'],
-	['新用户有什么优惠？', '首次下载登录并完成实名，赠 ¥10 余额，按量付费、暂停不计费。'],
+	[
+		'最小计费单位是什么？',
+		<>
+			Sealos 按量付费，按实际分配的量与用量计费；不同可用区单价不同，单价不等于项目总价——例如核/小时单价只是 1
+			核资源运行 1 小时的价格。计算按分配的 CPU（核/小时）与内存（GiB/小时）计；存储卷按分配的容量以
+			GiB/小时计，卷保留期间可能持续计费；公网端口按端口个数计（个/小时）；出网流量按实际用量计费（单位 M，即每
+			MiB 流量），同一集群内部互访不计外网流量费。以杭州可用区为例：CPU{' '}
+			{formatUnitPriceCny(unitPricesByRegion.hzh.cpuCoreHour)}/核·小时、内存{' '}
+			{formatUnitPriceCny(unitPricesByRegion.hzh.memoryGiBHour)}/GiB·小时、存储卷{' '}
+			{formatUnitPriceCny(unitPricesByRegion.hzh.storageGiBHour)}/GiB·小时、公网端口{' '}
+			{formatUnitPriceCny(unitPricesByRegion.hzh.portHour)}/个·小时、出网流量{' '}
+			{formatUnitPriceCny(unitPricesByRegion.hzh.networkGiB)}/M；北京、广东等其他可用区价格不同，可在
+			<Link
+				href='/pricing/payg'
+				className='text-brand underline underline-offset-4'
+			>
+				按量定价
+			</Link>
+			页对比，详细计费口径见
+			<Link
+				href='/docs/billing'
+				className='text-brand underline underline-offset-4'
+			>
+				计价规则说明
+			</Link>
+			。个人实际扣费明细以控制台费用中心为准。
+		</>,
+	],
+	['新用户有什么优惠？', '首次下载登录并完成实名，赠 ¥10 余额，按量付费，计算按运行时长计费。'],
 	['如何控制成本？', '根据业务负载选择资源规格，设置弹性伸缩，并在费用中心关注资源用量与账单。'],
 	['支持哪些付款方式？', '请在控制台的费用中心查看当前区域可用的充值与付款方式。'],
+	[
+		'有源码仓库或已有镜像，分别怎么开始部署？',
+		<>
+			只有 GitHub 上的源码仓库，不必先自己制作镜像：下载 Sealos 后可直接交给内置 Agent
+			分析仓库、构建并上线，想按步骤自己操作可看{' '}
+			<Link
+				href='/docs/getting-started/deploy-github-repo'
+				className='text-brand underline underline-offset-4'
+			>
+				GitHub 仓库部署文档
+			</Link>
+			；手头已有容器镜像则无需再从源码构建，直接用现成镜像部署，参考
+			<Link
+				href='/docs/getting-started/deploy-docker-image'
+				className='text-brand underline underline-offset-4'
+			>
+				容器镜像部署文档
+			</Link>
+			。
+		</>,
+	],
 ] as const;
