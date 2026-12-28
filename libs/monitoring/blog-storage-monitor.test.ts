@@ -201,7 +201,14 @@ test('runStorageMonitorCheck alerts via logger only when notify is absent', asyn
 	assert.equal(logger.warns.length, 1, 'the alert goes through logger.warn when no notify is wired');
 	assert.match(logger.warns[0] ?? '', /^\[博客对象存储告警\]/);
 	assert.equal(state.alerted, true);
-	assert.equal(state.lastAlertAtMs, null, 'no delivery means no cooldown timestamp');
+	assert.equal(
+		state.lastAlertAtMs,
+		5 * MINUTE,
+		'log-only alerts also record cooldown timestamp to avoid per-minute log spam',
+	);
+	const repeat = await runStorageMonitorCheck({ state, nowMs: 6 * MINUTE, probe: failProbe(), logger });
+	void repeat;
+	assert.equal(logger.warns.length, 1, 'log-only alert is not re-emitted every minute inside cooldown');
 });
 
 test('runStorageMonitorCheck never mutates the caller-provided state object', async () => {
@@ -221,7 +228,10 @@ test('probeBlogCatalogStorage probes blog/catalog.json under the configured base
 	const fetchImpl = async (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
 		requested.push(String(url));
 		assert.equal(init?.method, 'GET');
-		return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+		return new Response(JSON.stringify({ version: 1, generatedAt: '2026-12-28T00:00:00.000Z', posts: [] }), {
+			status: 200,
+			headers: { 'content-type': 'application/json' },
+		});
 	};
 
 	const ok = await probeBlogCatalogStorage({ baseUrl: 'https://s3.example.com/bucket/', fetchImpl });
@@ -249,4 +259,26 @@ test('probeBlogCatalogStorage probes blog/catalog.json under the configured base
 	const notConfigured = await probeBlogCatalogStorage({ baseUrl: '  ', fetchImpl });
 	assert.deepEqual(notConfigured, { ok: false, reason: 'BLOG_S3_PUBLIC_BASE_URL is not configured' });
 	assert.deepEqual(requested, ['https://s3.example.com/bucket/blog/catalog.json']);
+});
+
+test('probeBlogCatalogStorage rejects 200 responses with empty, non-JSON, or schema-invalid catalog bodies', async () => {
+	const badBodies = [
+		'',
+		'<html><body>502 upstream</body></html>',
+		'{}',
+		'{"version":2,"generatedAt":"x","posts":[]}',
+	];
+	for (const body of badBodies) {
+		const f = (async () => new Response(body, { status: 200 })) as unknown as typeof fetch;
+		const res = await probeBlogCatalogStorage({ baseUrl: 'https://s3.example.com/bucket', fetchImpl: f });
+		assert.equal(res.ok, false, `body ${body.slice(0, 30)} must not be considered healthy`);
+	}
+	const validFetch = (async () =>
+		new Response(JSON.stringify({ version: 1, generatedAt: '2026-12-28T00:00:00.000Z', posts: [] }), {
+			status: 200,
+		})) as unknown as typeof fetch;
+	assert.deepEqual(
+		await probeBlogCatalogStorage({ baseUrl: 'https://s3.example.com/bucket', fetchImpl: validFetch }),
+		{ ok: true },
+	);
 });

@@ -20,11 +20,10 @@ test('homepage faq answers state billing units and public prices, plus source/im
 	}
 
 	const faqSource = await fs.readFile(path.join(import.meta.dirname, 'sections/DownloadContent.tsx'), 'utf8');
-	const iconCount = faqSource.match(/Number0\dIcon,/gu)?.length ?? 0;
-	assert.ok(
-		iconCount >= faqs.length,
-		`featureIcons (${iconCount}) must cover faqs (${faqs.length}) without reusing icons`,
-	);
+	const arrayMatch = faqSource.match(/const featureIcons = \[([^\]]*)\]/u);
+	assert.ok(arrayMatch, 'featureIcons array must exist');
+	const iconNames = [...(arrayMatch[1] ?? '').matchAll(/Number0\dIcon/gu)].map((m) => m[0]);
+	assert.deepEqual(iconNames, ['Number01Icon', 'Number02Icon', 'Number03Icon', 'Number04Icon', 'Number05Icon']);
 
 	assert.ok(String(faqs[0][0]).includes('最小计费单位'), 'first faq must answer the smallest billing unit');
 	assert.ok(String(faqs[1][0]).includes('优惠'), 'second faq must cover the new-user reward');
@@ -57,6 +56,15 @@ test('homepage faq answers state billing units and public prices, plus source/im
 	assert.ok(billingAnswerHtml.includes('存储'), 'billing faq must cover storage');
 	assert.ok(billingAnswerHtml.includes('端口'), 'billing faq must cover public ports');
 	assert.ok(billingAnswerHtml.includes('出网'), 'billing faq must cover outbound traffic');
+	assert.equal(
+		billingAnswerHtml.includes('每 MiB'),
+		false,
+		'network unit wording must not assert a MiB equation that conflicts with linked billing docs',
+	);
+	assert.ok(
+		billingAnswerHtml.includes('不按小时'),
+		'network unit must clarify egress is billed by traffic volume not by hour',
+	);
 	assert.ok(billingAnswerHtml.includes('杭州'), 'billing faq must name the example region');
 	for (const expectedPrice of [
 		formatUnitPriceCny(hzh.cpuCoreHour),
@@ -108,7 +116,7 @@ test('desktop benefits describe both the built-in agent path and the local tools
 	);
 	assert.deepEqual(
 		desktopBenefits.map((item) => item.title),
-		['本地开发预览、云端线上部署', '原生内置 Agent，开箱即用的交付力', '解决项目所有依赖'],
+		['交给 Sealos 内置 Agent 上线运维', '留在 Claude Code / Cursor 里部署', '解决项目所有依赖'],
 	);
 
 	const mergedHtml = renderToStaticMarkup(
@@ -166,16 +174,25 @@ test('DownloadContent keeps native details FAQ markup and replaces the section l
 
 test('downloads CSS keeps button layout rules and page link color untouched', async () => {
 	const css = await fs.readFile(path.join(import.meta.dirname, 'sections/DownloadContent.module.css'), 'utf8');
+	let downloadButtonsRules = 0;
 	for (const match of css.matchAll(/([^{}]+)\{([^}]*)\}/gu)) {
-		const selector = match[1] ?? '';
+		const rawSelectors = match[1] ?? '';
 		const body = match[2] ?? '';
-		if (/\.downloadButtons\s*$/u.test(selector.trim())) {
-			assert.equal(body.includes('display:'), false, '.downloadButtons rule block must not set display');
-		}
-		if (selector.includes('.page a')) {
-			assert.equal(body.includes('color:'), false, '.page a selectors must not set color');
+		const parts = rawSelectors
+			.split(',')
+			.map((s) => s.trim())
+			.filter(Boolean);
+		for (const selector of parts) {
+			if (/\.downloadButtons$/u.test(selector)) {
+				downloadButtonsRules += 1;
+				assert.equal(body.includes('display:'), false, '.downloadButtons rule block must not set display');
+			}
+			if (selector.endsWith('.page a')) {
+				assert.equal(body.includes('color:'), false, '.page a selectors must not set color');
+			}
 		}
 	}
+	assert.ok(downloadButtonsRules > 0, 'at least one .downloadButtons CSS rule must be inspected');
 });
 
 test('homepage faq and skills links emit distinct cta_click labels separate from download completion events', async (t) => {

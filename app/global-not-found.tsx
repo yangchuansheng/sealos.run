@@ -25,10 +25,6 @@ export default function GlobalNotFound() {
 			suppressHydrationWarning
 		>
 			<head>
-				<meta
-					name='viewport'
-					content='width=device-width, initial-scale=1'
-				/>
 				<title>页面不存在 - Sealos</title>
 				<link
 					rel='icon'

@@ -22,6 +22,23 @@ const globalForMonitoring = globalThis as MonitoringGlobal;
 
 let storageMonitorState: StorageMonitorState = createInitialStorageMonitorState();
 let assetHealthState: AssetHealthState = createInitialAssetHealthState();
+let missingAlertEnvWarned = false;
+
+function resolveAlertNotify(): ((text: string) => Promise<void>) | undefined {
+	const alertConfig = readFeishuAlertConfig();
+	if (alertConfig) {
+		missingAlertEnvWarned = false;
+		return (text) => sendFeishuTextAlert(alertConfig, text);
+	}
+	if (!missingAlertEnvWarned) {
+		missingAlertEnvWarned = true;
+		const missing = ['FEISHU_APP_ID', 'FEISHU_APP_SECRET', 'BLOG_ALERT_CHAT_ID'].filter(
+			(key) => !process.env[key]?.trim(),
+		);
+		console.warn(`[monitoring] Feishu alert disabled: missing env vars ${missing.join(', ')} (names only logged)`);
+	}
+	return undefined;
+}
 
 function scheduleNextStorageCheck(delayMs: number): void {
 	const timer = setTimeout(() => {
@@ -32,12 +49,11 @@ function scheduleNextStorageCheck(delayMs: number): void {
 
 async function runScheduledStorageCheck(): Promise<void> {
 	try {
-		const alertConfig = readFeishuAlertConfig();
 		const nextState: StorageMonitorState = await runStorageMonitorCheck({
 			state: storageMonitorState,
 			nowMs: Date.now(),
 			probe: () => probeBlogCatalogStorage(),
-			notify: alertConfig ? (text) => sendFeishuTextAlert(alertConfig, text) : undefined,
+			notify: resolveAlertNotify(),
 		});
 		storageMonitorState = nextState;
 	} catch (error) {
@@ -56,11 +72,10 @@ function scheduleNextAssetCheck(delayMs: number): void {
 
 async function runScheduledAssetCheck(): Promise<void> {
 	try {
-		const alertConfig = readFeishuAlertConfig();
 		const outcome = await runAssetHealthCheck({
 			baseUrl: SITE_URL,
 			state: assetHealthState,
-			notify: alertConfig ? (text) => sendFeishuTextAlert(alertConfig, text) : undefined,
+			notify: resolveAlertNotify(),
 		});
 		assetHealthState = outcome.state;
 	} catch (error) {

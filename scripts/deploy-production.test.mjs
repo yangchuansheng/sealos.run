@@ -420,8 +420,12 @@ test('verifyProductionEndpoints prioritizes optimizer urls if the asset budget i
 		});
 	};
 
-	await verifyProductionEndpoints('https://sealos.cn', fetchImpl);
+	const siteSha = 'abcdef0123456789abcdef0123456789abcdef01';
+	await verifyProductionEndpoints('https://sealos.cn', fetchImpl, { siteSha });
 	const probedOptimizer = probedAssetUrls.filter((url) => url.includes('/_next/image?'));
 	assert.equal(probedOptimizer.length, 2, 'both optimizer urls must be verified ahead of overflowing static media');
-	assert.ok(probedOptimizer.every((url) => url.includes('&site_sha=') || !url.includes('site_sha=')));
+	assert.ok(
+		probedOptimizer.every((url) => url.includes(`&site_sha=${siteSha}`) && !url.includes('?site_sha=')),
+		'optimizer asset URLs append site_sha with & without corrupting w/q params',
+	);
 });

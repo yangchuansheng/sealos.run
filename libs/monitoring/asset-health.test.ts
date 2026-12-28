@@ -427,6 +427,137 @@ test('runAssetHealthCheck ignores font preload links and never pages on font/wof
 	);
 });
 
+test('runAssetHealthCheck suppresses phantom recovery and never claims 0 failures while 1 problem persists', async () => {
+	let activeBadImages = ['a', 'b'];
+	let deliveryOk = false;
+	const delivered: string[] = [];
+	const makeFetch = (): typeof fetch =>
+		(async (url: string | URL | Request) => {
+			const target = String(url);
+			if (!target.includes('/_next/')) {
+				return htmlResponse('<img src="/_next/static/media/a.png"><img src="/_next/static/media/b.png">');
+			}
+			const name = target.includes('a.png') ? 'a' : 'b';
+			return activeBadImages.includes(name) ? notFoundResponse() : imageResponse();
+		}) as typeof fetch;
+	const notify = async (text: string): Promise<void> => {
+		if (!deliveryOk) throw new Error('feishu down');
+		delivered.push(text);
+	};
+	const logger = createLoggerSpy();
+
+	const s1 = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl: makeFetch(),
+		pagePaths: ['/'],
+		notify,
+		state: createInitialAssetHealthState(),
+		nowMs: 1_000,
+		logger,
+	});
+	assert.equal(delivered.length, 0);
+	// Site heals before any alert ever reached chat -> must NOT emit recovery notice.
+	activeBadImages = [];
+	const s2 = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl: makeFetch(),
+		pagePaths: ['/'],
+		notify,
+		state: s1.state,
+		nowMs: 2_000,
+		logger,
+	});
+	assert.equal(delivered.length, 0, 'no recovery notice for an incident the chat was never told about');
+	assert.equal(s2.state.alerted, false);
+
+	// Incident announced (2 broken) -> heals partially to 1 broken -> must NOT emit 失败数 0 recovery and must keep alerted.
+	activeBadImages = ['a', 'b'];
+	deliveryOk = true;
+	const a1 = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl: makeFetch(),
+		pagePaths: ['/'],
+		notify,
+		state: createInitialAssetHealthState(),
+		nowMs: 10_000,
+		logger,
+	});
+	assert.equal(delivered.length, 1);
+	activeBadImages = ['a'];
+	const a2 = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl: makeFetch(),
+		pagePaths: ['/'],
+		notify,
+		state: a1.state,
+		nowMs: 20_000,
+		logger,
+	});
+	assert.equal(a2.result.failedAssets.length, 1);
+	assert.equal(delivered.length, 1, 'no false recovery notice while 1 problem still fails');
+	assert.equal(a2.state.alerted, true, 'incident stays open until fully recovered');
+	// Fully heals -> exactly one recovery notice with 失败数 0.
+	activeBadImages = [];
+	const a3 = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl: makeFetch(),
+		pagePaths: ['/'],
+		notify,
+		state: a2.state,
+		nowMs: 30_000,
+		logger,
+	});
+	assert.equal(delivered.length, 2);
+	assert.match(delivered[1] ?? '', /恢复/);
+	assert.equal(a3.state.alerted, false);
+	assert.equal(a3.state.lastAlertAtMs, null);
+});
+
+test('runAssetHealthCheck monitors allowlisted blog object storage images and never probes arbitrary external origins', async () => {
+	const blogBase = 'https://objectstorageapi.bja.sealos.run/mnq92rtf-showcase';
+	const bad1 = `${blogBase}/blog/images/bad1.png`;
+	const bad2 = `${blogBase}/blog/images/bad2.png`;
+	const thirdParty = 'https://unrelated-third-party.example/pic.png';
+	const requested: string[] = [];
+	const fetchImpl = async (url: string | URL | Request): Promise<Response> => {
+		const target = String(url);
+		requested.push(target);
+		if (target === bad1 || target === bad2) return notFoundResponse();
+		if (target.startsWith('https://objectstorageapi.bja.sealos.run/')) return imageResponse();
+		if (target.includes('/_next/')) return imageResponse();
+		return htmlResponse(
+			`<img src="${bad1}"><img src="${bad2}"><img src="${thirdParty}"><img src="https://objectstorageapi.bja.sealos.run/other-bucket/skip.png">`,
+		);
+	};
+	const notifyCalls: string[] = [];
+	const { result } = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/'],
+		remoteImagePrefixes: [`${blogBase}/blog/images/`],
+		notify: async (text) => {
+			notifyCalls.push(text);
+		},
+		state: createInitialAssetHealthState(),
+		logger: createLoggerSpy(),
+	});
+	assert.ok(
+		result.failedAssets.some((f) => f.url.includes(bad1)),
+		'blog storage 404 image must be reported',
+	);
+	assert.ok(
+		result.failedAssets.some((f) => f.url.includes(bad2)),
+		'second blog storage 404 image must be reported',
+	);
+	assert.equal(requested.includes(thirdParty), false, 'unrelated third-party images must never be probed');
+	assert.equal(
+		requested.some((u) => u.includes('other-bucket')),
+		false,
+		'paths outside BLOG_S3_PUBLIC_BASE_URL path prefix must not be probed',
+	);
+	assert.ok(notifyCalls.length >= 1, 'broken blog storage images trigger Feishu alert');
+});
+
 test('runAssetHealthCheck prioritizes optimizer urls within the asset budget so optimizer failures are counted', async () => {
 	const mediaTags = Array.from({ length: 65 }, (_, i) => `<img src="/_next/static/media/m${i}.png">`).join('');
 	const optimizerTags = Array.from(

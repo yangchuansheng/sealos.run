@@ -28,7 +28,7 @@ export const scenarios = [
 export const desktopBenefits = [
 	{
 		image: 'local-development',
-		title: '本地开发预览、云端线上部署',
+		title: '交给 Sealos 内置 Agent 上线运维',
 		description: (
 			<>
 				在本地写好代码，下载安装并登录 Sealos，把项目交给客户端里的<strong>内置 Agent</strong>
@@ -38,7 +38,7 @@ export const desktopBenefits = [
 	},
 	{
 		image: 'local-agents',
-		title: '原生内置 Agent，开箱即用的交付力',
+		title: '留在 Claude Code / Cursor 里部署',
 		description: (
 			<>
 				想留在 Claude Code、Cursor 等编程工具里继续写代码，不必搬进 Sealos 对话：安装并打开 Sealos
@@ -198,8 +198,8 @@ export const faqs = [
 		<>
 			Sealos 按量付费，按实际分配的量与用量计费；不同可用区单价不同，单价不等于项目总价——例如核/小时单价只是 1
 			核资源运行 1 小时的价格。计算按分配的 CPU（核/小时）与内存（GiB/小时）计；存储卷按分配的容量以
-			GiB/小时计，卷保留期间可能持续计费；公网端口按端口个数计（个/小时）；出网流量按实际用量计费（单位 M，即每
-			MiB 流量），同一集群内部互访不计外网流量费。以杭州可用区为例：CPU{' '}
+			GiB/小时计，卷保留期间可能持续计费；公网端口按端口个数计（个/小时）；出网流量按实际用量计费（公开单价单位
+			M，按流量计费、不按小时），同一集群内部互访不计外网流量费。以杭州可用区为例：CPU{' '}
 			{formatUnitPriceCny(unitPricesByRegion.hzh.cpuCoreHour)}/核·小时、内存{' '}
 			{formatUnitPriceCny(unitPricesByRegion.hzh.memoryGiBHour)}/GiB·小时、存储卷{' '}
 			{formatUnitPriceCny(unitPricesByRegion.hzh.storageGiBHour)}/GiB·小时、公网端口{' '}

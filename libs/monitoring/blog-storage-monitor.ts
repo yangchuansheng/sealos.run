@@ -1,3 +1,5 @@
+import { blogCatalogSchema } from '../blog/schema.ts';
+
 export const STORAGE_PROBE_TIMEOUT_MS = 5_000;
 export const STORAGE_ALERT_THRESHOLD_MS = 5 * 60 * 1000;
 export const STORAGE_ALERT_COOLDOWN_MS = 60 * 60 * 1000;
@@ -41,7 +43,15 @@ export async function probeBlogCatalogStorage(
 		await response.body?.cancel().catch(() => {});
 		return { ok: false, reason: `HTTP ${response.status}` };
 	}
-	await response.arrayBuffer().catch(() => {});
+	let rawJson: unknown;
+	try {
+		rawJson = await response.json();
+	} catch {
+		return { ok: false, reason: 'invalid catalog JSON' };
+	}
+	if (!blogCatalogSchema.safeParse(rawJson).success) {
+		return { ok: false, reason: 'catalog schema invalid' };
+	}
 	return { ok: true };
 }
 
@@ -106,7 +116,7 @@ export async function runStorageMonitorCheck(options: {
 
 	if (!options.notify) {
 		logger.warn(text);
-		return { ...next, alerted: true };
+		return { ...next, lastAlertAtMs: options.nowMs, alerted: true };
 	}
 	try {
 		await options.notify(text);

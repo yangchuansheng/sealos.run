@@ -67,6 +67,18 @@ test('#202 locale layout must keep exactly one Next-managed viewport declaration
 		layoutSource.includes("name='applicable-device'") && layoutSource.includes("content='pc,mobile'"),
 		'layout must keep the applicable-device meta for Baidu',
 	);
+
+	const globalNotFoundSource = await fs.readFile(path.join(import.meta.dirname, '../global-not-found.tsx'), 'utf8');
+	assert.equal(
+		globalNotFoundSource.includes("name='viewport'"),
+		false,
+		'global-not-found must not duplicate Next viewport meta',
+	);
+	assert.equal(
+		globalNotFoundSource.includes('name="viewport"'),
+		false,
+		'global-not-found must not duplicate Next viewport meta',
+	);
 });
 
 test('#207 app-store detail H1 must avoid single-character orphan lines on mobile', async (t) => {

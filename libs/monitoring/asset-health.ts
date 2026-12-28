@@ -22,6 +22,7 @@ const BLOG_LINK_EXCLUDED_SLUGS = new Set(['page', 'category']);
 const MEDIA_URL_PATTERN = /\/_next\/static\/media\/[^\s"'<>\\),]+/gu;
 const OPTIMIZER_URL_PATTERN = /\/_next\/image\?[^\s"'<>\\]+/gu;
 const IMAGE_MEDIA_EXT_PATTERN = /\.(?:png|jpe?g|webp|gif|avif|svg|ico|bmp|tiff?)$/iu;
+const REMOTE_IMG_SRC_PATTERN = /<img\b[^>]*\bsrc=["'](https?:\/\/[^"']+)["'][^>]*>/giu;
 
 export type AssetFailure = { url: string; status: number | 'error'; reason: string };
 
@@ -75,6 +76,16 @@ export function extractPageAssetUrls(html: string): { mediaUrls: string[]; optim
 		}),
 		optimizerUrls: dedupeUrls(optimizerMatches, true).filter((url) => url.startsWith('/_next/image?')),
 	};
+}
+
+export function extractRemoteImageUrls(html: string): string[] {
+	const normalized = html.replaceAll('\\/', '/');
+	const seen = new Set<string>();
+	for (const match of normalized.matchAll(REMOTE_IMG_SRC_PATTERN)) {
+		const candidate = (match[1] ?? '').replaceAll('&amp;', '&');
+		if (candidate) seen.add(candidate);
+	}
+	return [...seen];
 }
 
 export function findSvgOptimizerUrls(optimizerUrls: string[]): string[] {
@@ -181,6 +192,7 @@ export async function runAssetHealthCheck(options: {
 	fetchImpl?: typeof fetch;
 	pagePaths?: readonly string[];
 	threshold?: number;
+	remoteImagePrefixes?: readonly string[];
 	notify?: (text: string) => Promise<void>;
 	state?: AssetHealthState;
 	nowMs?: number;
@@ -211,8 +223,11 @@ export async function runAssetHealthCheck(options: {
 		}
 	}
 
+	const rawBlogBase = process.env['BLOG_S3_PUBLIC_BASE_URL']?.trim().replace(/\/+$/, '');
+	const remotePrefixes = options.remoteImagePrefixes ?? (rawBlogBase ? [`${rawBlogBase}/blog/images/`] : []);
 	const mediaSet = new Set<string>();
 	const optimizerSet = new Set<string>();
+	const remoteImageSet = new Set<string>();
 	for (const outcome of pageOutcomes) {
 		if (!outcome.ok || !outcome.html) {
 			continue;
@@ -224,9 +239,16 @@ export async function runAssetHealthCheck(options: {
 		for (const url of optimizerUrls) {
 			optimizerSet.add(url);
 		}
+		for (const url of extractRemoteImageUrls(outcome.html)) {
+			if (!remotePrefixes.some((prefix) => url.startsWith(prefix))) continue;
+			const pathOnly = url.split(/[?#]/u, 1)[0] ?? url;
+			if (IMAGE_MEDIA_EXT_PATTERN.test(pathOnly)) {
+				remoteImageSet.add(url);
+			}
+		}
 	}
 
-	const assetOrder = [...optimizerSet, ...mediaSet];
+	const assetOrder = [...optimizerSet, ...remoteImageSet, ...mediaSet];
 	const checkedAssets = [...new Set(assetOrder)].slice(0, ASSET_MAX_CHECKED);
 	const svgOptimizerUrls = findSvgOptimizerUrls([...optimizerSet]);
 
@@ -237,7 +259,8 @@ export async function runAssetHealthCheck(options: {
 	const failedAssets: AssetFailure[] = [];
 	const assetProbe = async (assetPath: string): Promise<void> => {
 		try {
-			const response = await fetchImpl(`${base}${assetPath}`, {
+			const requestUrl = /^https?:\/\//iu.test(assetPath) ? assetPath : `${base}${assetPath}`;
+			const response = await fetchImpl(requestUrl, {
 				cache: 'no-store',
 				headers: { 'cache-control': 'no-cache' },
 				signal: AbortSignal.timeout(ASSET_FETCH_TIMEOUT_MS),
@@ -303,18 +326,23 @@ export async function runAssetHealthCheck(options: {
 				);
 			}
 		}
-	} else if (state.alerted && options.notify) {
-		try {
-			await options.notify('[官网图片/优化器恢复] 小时检查已恢复正常，失败数 0');
+	} else if (problems === 0) {
+		if (state.alerted && state.lastAlertAtMs !== null && options.notify) {
+			try {
+				await options.notify('[官网图片/优化器恢复] 小时检查已恢复正常，失败数 0');
+				nextState = { alerted: false, lastAlertAtMs: null };
+			} catch (error) {
+				logger.error(
+					`[asset-health] recovery delivery failed: ${error instanceof Error ? error.message : String(error)}`,
+				);
+				nextState = { alerted: true, lastAlertAtMs: state.lastAlertAtMs };
+			}
+		} else {
 			nextState = { alerted: false, lastAlertAtMs: null };
-		} catch (error) {
-			logger.error(
-				`[asset-health] recovery delivery failed: ${error instanceof Error ? error.message : String(error)}`,
-			);
-			nextState = { alerted: true, lastAlertAtMs: state.lastAlertAtMs };
 		}
 	} else {
-		nextState = { alerted: false, lastAlertAtMs: state.lastAlertAtMs };
+		// 0 < problems < threshold: degraded below alert threshold — never claim recovery or clear incident state.
+		nextState = { alerted: state.alerted, lastAlertAtMs: state.lastAlertAtMs };
 	}
 
 	return {
