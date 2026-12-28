@@ -206,48 +206,143 @@ test('isDeploymentCurrent requires both the full site SHA annotation and a compl
 	);
 });
 
+const HOMEPAGE_HTML = [
+	'<html><body>',
+	'<img src="/_next/static/media/hero.abc.png">',
+	'<img src="/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero.abc.png&w=1080&q=75">',
+	'</body></html>',
+].join('');
+
+const DETAIL_HTML = [
+	'<html><body>',
+	'<img src="/_next/static/media/hero.abc.png">',
+	'<img src="/_next/static/media/card.def.png">',
+	'</body></html>',
+].join('');
+
+function createPageFetchImpl({ templatesBody, status = 200 }) {
+	const requests = [];
+	const fetchImpl = async (url, options) => {
+		requests.push({ url, options });
+		const target = String(url);
+		if (target.includes('/api/appstore/templates')) {
+			return new Response(JSON.stringify(templatesBody), {
+				status,
+				headers: { 'content-type': 'application/json' },
+			});
+		}
+		if (target.includes('/_next/')) {
+			return new Response('x', { status: 200, headers: { 'content-type': 'image/png' } });
+		}
+		return new Response(target.includes('/agent-desk') ? DETAIL_HTML : HOMEPAGE_HTML, {
+			status: 200,
+			headers: { 'content-type': 'text/html' },
+		});
+	};
+	return { requests, fetchImpl };
+}
+
 test('verifyProductionEndpoints checks the homepage, templates API, and a real template detail route', async () => {
+	const { requests, fetchImpl } = createPageFetchImpl({
+		templatesBody: { packedTemplates: [['agent-desk', 'Agent Desk']] },
+	});
+
+	const result = await verifyProductionEndpoints('https://sealos.cn', fetchImpl);
+	assert.deepEqual(result, { templateCount: 1, detailSlug: 'agent-desk', verifiedAssetCount: 3 });
+	assert.deepEqual(
+		requests.map((request) => request.url),
+		[
+			'https://sealos.cn/',
+			'https://sealos.cn/api/appstore/templates',
+			'https://sealos.cn/products/app-store/agent-desk',
+			'https://sealos.cn/_next/static/media/hero.abc.png',
+			'https://sealos.cn/_next/static/media/card.def.png',
+			'https://sealos.cn/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero.abc.png&w=1080&q=75',
+		],
+	);
+});
+
+test('verifyProductionEndpoints uses a fresh timeout and cache-bypass key for every request', async () => {
+	const siteSha = 'abcdef0123456789abcdef0123456789abcdef01';
+	const { requests, fetchImpl } = createPageFetchImpl({
+		templatesBody: { packedTemplates: [['agent-desk', 'Agent Desk']] },
+	});
+	const signals = [];
+
+	await verifyProductionEndpoints('https://sealos.cn', fetchImpl, { siteSha });
+	for (const request of requests) {
+		signals.push(request.options.signal);
+	}
+	assert.equal(new Set(signals).size, 6);
+	assert.deepEqual(
+		requests.map((request) => request.url),
+		[
+			`https://sealos.cn/?site_sha=${siteSha}`,
+			`https://sealos.cn/api/appstore/templates?site_sha=${siteSha}`,
+			`https://sealos.cn/products/app-store/agent-desk?site_sha=${siteSha}`,
+			`https://sealos.cn/_next/static/media/hero.abc.png?site_sha=${siteSha}`,
+			`https://sealos.cn/_next/static/media/card.def.png?site_sha=${siteSha}`,
+			`https://sealos.cn/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero.abc.png&w=1080&q=75&site_sha=${siteSha}`,
+		],
+	);
+});
+
+test('verifyProductionEndpoints fails closed when a static asset is missing', async () => {
 	const requests = [];
 	const fetchImpl = async (url) => {
-		requests.push(url);
-		if (url.endsWith('/api/appstore/templates')) {
+		const target = String(url);
+		requests.push(target);
+		if (target.includes('/api/appstore/templates')) {
 			return new Response(JSON.stringify({ packedTemplates: [['agent-desk', 'Agent Desk']] }), {
 				status: 200,
 				headers: { 'content-type': 'application/json' },
 			});
 		}
-		return new Response('ok', { status: 200 });
+		if (target === 'https://sealos.cn/_next/static/media/card.def.png') {
+			return new Response('gone', { status: 404, headers: { 'content-type': 'text/html' } });
+		}
+		if (target.includes('/_next/')) {
+			return new Response('x', { status: 200, headers: { 'content-type': 'image/png' } });
+		}
+		return new Response(target.includes('/agent-desk') ? DETAIL_HTML : HOMEPAGE_HTML, {
+			status: 200,
+			headers: { 'content-type': 'text/html' },
+		});
 	};
 
-	const result = await verifyProductionEndpoints('https://sealos.cn', fetchImpl);
-	assert.deepEqual(result, { templateCount: 1, detailSlug: 'agent-desk' });
-	assert.deepEqual(requests, [
-		'https://sealos.cn/',
-		'https://sealos.cn/api/appstore/templates',
-		'https://sealos.cn/products/app-store/agent-desk',
-	]);
+	await assert.rejects(
+		() => verifyProductionEndpoints('https://sealos.cn', fetchImpl),
+		(error) => {
+			assert.match(error.message, /\/_next\/static\/media\/card\.def\.png/);
+			assert.match(error.message, /404/);
+			return true;
+		},
+	);
 });
 
-test('verifyProductionEndpoints uses a fresh timeout and cache-bypass key for every request', async () => {
+test('verifyProductionEndpoints refuses to ship pages whose optimizer urls point at svgs', async () => {
 	const requests = [];
-	const signals = [];
-	const siteSha = 'abcdef0123456789abcdef0123456789abcdef01';
-	const fetchImpl = async (url, options) => {
-		requests.push(url);
-		signals.push(options.signal);
-		if (url.includes('/api/appstore/templates')) {
-			return new Response(JSON.stringify({ packedTemplates: [['agent-desk', 'Agent Desk']] }), { status: 200 });
+	const svgHtml = HOMEPAGE_HTML.replace(
+		'/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero.abc.png&w=1080&q=75',
+		'/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Flogo.svg&w=640&q=75',
+	);
+	const fetchImpl = async (url) => {
+		const target = String(url);
+		requests.push(target);
+		if (target.includes('/api/appstore/templates')) {
+			return new Response(JSON.stringify({ packedTemplates: [['agent-desk', 'Agent Desk']] }), {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			});
 		}
-		return new Response('ok', { status: 200 });
+		return new Response(target.endsWith('/agent-desk') ? DETAIL_HTML : svgHtml, {
+			status: 200,
+			headers: { 'content-type': 'text/html' },
+		});
 	};
 
-	await verifyProductionEndpoints('https://sealos.cn', fetchImpl, { siteSha });
-	assert.equal(new Set(signals).size, 3);
-	assert.deepEqual(requests, [
-		`https://sealos.cn/?site_sha=${siteSha}`,
-		`https://sealos.cn/api/appstore/templates?site_sha=${siteSha}`,
-		`https://sealos.cn/products/app-store/agent-desk?site_sha=${siteSha}`,
-	]);
+	await assert.rejects(() => verifyProductionEndpoints('https://sealos.cn', fetchImpl), /SVG/);
+	assert.equal(requests.filter((url) => url.includes('/_next/')).length, 0, 'svg defects fail before asset probing');
 });
 
 test('verifyProductionEndpoints fails closed on HTTP errors and empty template catalogs', async () => {

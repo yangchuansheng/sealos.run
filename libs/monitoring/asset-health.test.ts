@@ -1,0 +1,372 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+	ASSET_ALERT_FAILURE_THRESHOLD,
+	createInitialAssetHealthState,
+	DEFAULT_ASSET_CHECK_PAGES,
+	extractPageAssetUrls,
+	findSvgOptimizerUrls,
+	runAssetHealthCheck,
+} from './asset-health.ts';
+
+const htmlResponse = (body: string): Response =>
+	new Response(body, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
+const imageResponse = (): Response => new Response('x', { status: 200, headers: { 'content-type': 'image/png' } });
+const notFoundResponse = (): Response =>
+	new Response('nope', { status: 404, headers: { 'content-type': 'text/html' } });
+
+function createRouteFetch(routes: Record<string, (url: string) => Response>) {
+	const requested: string[] = [];
+	const fetchImpl = async (url: string | URL | Request): Promise<Response> => {
+		const target = String(url);
+		requested.push(target);
+		const route = Object.keys(routes).find((prefix) => target.startsWith(prefix));
+		if (!route) {
+			throw new Error(`unexpected fetch ${target}`);
+		}
+		const handler = routes[target] ?? routes[route];
+		if (!handler) {
+			throw new Error(`unexpected fetch ${target}`);
+		}
+		return handler(target);
+	};
+	return { fetchImpl, requested };
+}
+
+type LoggerSpy = { warns: string[]; errors: string[] };
+const createLoggerSpy = (): LoggerSpy & Pick<Console, 'warn' | 'error'> => {
+	const spy: LoggerSpy = { warns: [], errors: [] };
+	return {
+		warn: (message: string) => {
+			spy.warns.push(message);
+		},
+		error: (message: string) => {
+			spy.errors.push(message);
+		},
+		...spy,
+	} as LoggerSpy & Pick<Console, 'warn' | 'error'>;
+};
+
+test('extractPageAssetUrls extracts media, optimizer, srcset and JSON-escaped URLs with dedupe', () => {
+	const html = [
+		'<html><body>',
+		'<img src="/_next/static/media/hero.abc123.png">',
+		'<img srcset="/_next/static/media/a.def.png 1x, /_next/static/media/b.456.png 2x">',
+		'<img src="/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fc.789.png&amp;w=1080&amp;q=75">',
+		'<script>self.__next_f.push([1,"xxx\\/_next\\/static\\/media\\/d.012.png\\""])</script>',
+		'<img src="/_next/static/media/hero.abc123.png">',
+		'<a href="/_not_next/static/media/e.png">skip</a>',
+		'</body></html>',
+	].join('');
+
+	const { mediaUrls, optimizerUrls } = extractPageAssetUrls(html);
+
+	assert.deepEqual(mediaUrls, [
+		'/_next/static/media/hero.abc123.png',
+		'/_next/static/media/a.def.png',
+		'/_next/static/media/b.456.png',
+		'/_next/static/media/d.012.png',
+	]);
+	assert.deepEqual(optimizerUrls, ['/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fc.789.png&w=1080&q=75']);
+});
+
+test('findSvgOptimizerUrls matches svg targets and ignores png or missing url params', () => {
+	const urls = [
+		'/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fa.123.svg&w=640&q=75',
+		'/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fb.456.SVG',
+		'/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fc.789.png&w=1080&q=75',
+		'/_next/image?w=640&q=75',
+		'/_next/static/media/a.123.svg',
+	];
+
+	assert.deepEqual(findSvgOptimizerUrls(urls), [
+		'/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fa.123.svg&w=640&q=75',
+		'/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fb.456.SVG',
+	]);
+});
+
+test('DEFAULT_ASSET_CHECK_PAGES covers the main live routes and threshold is 2', () => {
+	assert.equal(ASSET_ALERT_FAILURE_THRESHOLD, 2);
+	assert.ok(DEFAULT_ASSET_CHECK_PAGES.includes('/'));
+	assert.ok(DEFAULT_ASSET_CHECK_PAGES.includes('/blog'));
+});
+
+function createHealthySiteFetch() {
+	return createRouteFetch({
+		'https://site.example/_next/': () => imageResponse(),
+		'https://site.example/blog': () =>
+			htmlResponse(
+				'<a href="/blog/deploy-guide">guide</a><a href="/blog/page">pager</a><a href="/blog/category">cat</a><a href="/blog/run-app">run</a>',
+			),
+		'https://site.example/': () =>
+			htmlResponse(
+				'<img src="/_next/static/media/hero.abc.png"><img src="/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero.abc.png&w=1080&q=75">',
+			),
+	});
+}
+
+test('runAssetHealthCheck with a fully healthy site checks assets, follows blog links, and never alerts', async () => {
+	const { fetchImpl, requested } = createHealthySiteFetch();
+	const logger = createLoggerSpy();
+	const notifyCalls: string[] = [];
+
+	const { result, state } = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/', '/blog'],
+		notify: async (text) => {
+			notifyCalls.push(text);
+		},
+		state: createInitialAssetHealthState(),
+		logger,
+	});
+
+	assert.equal(result.failedAssets.length, 0);
+	assert.equal(result.pageFailures.length, 0);
+	assert.equal(result.svgOptimizerUrls.length, 0);
+	assert.equal(result.checkedAssets, 2);
+	assert.equal(result.optimizerChecked, 1);
+	assert.match(result.summary, /^\[asset-health\]/);
+	assert.match(result.summary, /failed=0/);
+	assert.equal(state.alerted, false);
+	assert.equal(state.lastAlertAtMs, null);
+	assert.equal(notifyCalls.length, 0);
+	assert.equal(logger.warns.length, 1);
+	assert.equal(logger.errors.length, 0);
+	// blog page link discovery skips page/category and follows the two real posts
+	assert.ok(requested.includes('https://site.example/blog/deploy-guide'));
+	assert.ok(requested.includes('https://site.example/blog/run-app'));
+	assert.equal(requested.includes('https://site.example/blog/page'), false);
+	assert.equal(requested.includes('https://site.example/blog/category'), false);
+});
+
+test('runAssetHealthCheck raises an alert once failures reach the threshold and cools down afterwards', async () => {
+	let siteBroken = true;
+	const { fetchImpl } = createRouteFetch({
+		'https://site.example/': () =>
+			siteBroken
+				? htmlResponse(
+						'<img src="/_next/static/media/a.1.png"><img src="/_next/static/media/b.2.png"><img src="/_next/static/media/c.3.png">',
+					)
+				: htmlResponse('<img src="/_next/static/media/a.1.png">'),
+		'https://site.example/_next/static/media/a.1.png': () => imageResponse(),
+		'https://site.example/_next/static/media/b.2.png': () => (siteBroken ? notFoundResponse() : imageResponse()),
+		'https://site.example/_next/static/media/c.3.png': () => (siteBroken ? notFoundResponse() : imageResponse()),
+	});
+	const logger = createLoggerSpy();
+	const notifyCalls: string[] = [];
+	const nowMs = 1_000_000;
+
+	const first = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/'],
+		notify: async (text) => {
+			notifyCalls.push(text);
+		},
+		state: createInitialAssetHealthState(),
+		nowMs,
+		logger,
+	});
+
+	assert.equal(first.result.failedAssets.length, 2);
+	assert.equal(first.result.failedAssets[0]?.status, 404);
+	assert.equal(first.state.alerted, true);
+	assert.equal(first.state.lastAlertAtMs, nowMs);
+	assert.equal(notifyCalls.length, 1);
+	assert.match(notifyCalls[0] ?? '', /^\[官网图片\/优化器告警\]/);
+	assert.match(notifyCalls[0] ?? '', /HTTP 404/);
+
+	const second = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/'],
+		notify: async (text) => {
+			notifyCalls.push(text);
+		},
+		state: first.state,
+		nowMs: nowMs + 60 * 60 * 1000,
+		logger,
+	});
+	assert.equal(second.state.alerted, true);
+	assert.equal(second.state.lastAlertAtMs, nowMs, 'cooldown keeps the previous alert timestamp');
+	assert.equal(notifyCalls.length, 1, 'no duplicate alert inside the cooldown window');
+
+	siteBroken = false;
+	const recovered = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/'],
+		notify: async (text) => {
+			notifyCalls.push(text);
+		},
+		state: second.state,
+		nowMs: nowMs + 2 * 60 * 60 * 1000,
+		logger,
+	});
+	assert.equal(recovered.state.alerted, false);
+	assert.equal(recovered.state.lastAlertAtMs, null);
+	assert.equal(notifyCalls.length, 2);
+	assert.match(notifyCalls[1] ?? '', /^\[官网图片\/优化器恢复\]/);
+});
+
+test('runAssetHealthCheck flags svg optimizer urls as defects and alerts even when they return 200', async () => {
+	const { fetchImpl } = createRouteFetch({
+		'https://site.example/_next/image?': (url) =>
+			url.includes('broken.png') ? notFoundResponse() : imageResponse(),
+		'https://site.example/': () =>
+			htmlResponse(
+				'<img src="/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fa.svg&w=640&q=75"><img src="/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fbroken.png&w=1080&q=75">',
+			),
+	});
+	const notifyCalls: string[] = [];
+
+	const { result, state } = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/'],
+		notify: async (text) => {
+			notifyCalls.push(text);
+		},
+		state: createInitialAssetHealthState(),
+		nowMs: 5_000,
+		logger: createLoggerSpy(),
+	});
+
+	assert.equal(result.svgOptimizerUrls.length, 1);
+	assert.equal(result.failedAssets.length, 1);
+	assert.equal(result.failedOptimizerUrls.length, 1);
+	assert.equal(result.optimizerChecked, 2);
+	assert.equal(state.alerted, true);
+	assert.equal(notifyCalls.length, 1);
+});
+
+test('runAssetHealthCheck records page failures and keeps alerting through notify errors without crashing', async () => {
+	const { fetchImpl } = createRouteFetch({
+		'https://site.example/missing': () => new Response('gone', { status: 404 }),
+		'https://site.example/gone': () => new Response('gone', { status: 500 }),
+	});
+	const logger = createLoggerSpy();
+	let notifyAttempts = 0;
+	const notify = async (): Promise<void> => {
+		notifyAttempts += 1;
+		throw new Error('feishu down');
+	};
+
+	const first = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/missing', '/gone'],
+		notify,
+		state: createInitialAssetHealthState(),
+		nowMs: 10_000,
+		logger,
+	});
+	assert.equal(first.result.checkedPages, 2);
+	assert.equal(first.result.pageFailures.length, 2);
+	assert.match(first.result.pageFailures[0] ?? '', /\/missing/);
+	assert.match(first.result.pageFailures[0] ?? '', /404/);
+	assert.equal(first.state.alerted, true);
+	assert.equal(first.state.lastAlertAtMs, null, 'failed delivery must not advance the alert timestamp');
+	assert.equal(notifyAttempts, 1);
+	assert.equal(logger.errors.length, 1);
+
+	const second = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/missing', '/gone'],
+		notify,
+		state: first.state,
+		nowMs: 20_000,
+		logger,
+	});
+	assert.equal(notifyAttempts, 2, 'delivery is retried on the next cycle after a failure');
+	assert.equal(second.state.lastAlertAtMs, null);
+});
+
+test('runAssetHealthCheck without notify still tracks the alerted flag via logger', async () => {
+	const { fetchImpl } = createRouteFetch({
+		'https://site.example/_next/': () => notFoundResponse(),
+		'https://site.example/': () =>
+			htmlResponse('<img src="/_next/static/media/x.png"><img src="/_next/static/media/y.png">'),
+	});
+	const logger = createLoggerSpy();
+
+	const first = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/'],
+		state: createInitialAssetHealthState(),
+		nowMs: 1,
+		logger,
+	});
+	assert.equal(first.state.alerted, true);
+	assert.equal(first.state.lastAlertAtMs, null);
+	assert.ok(logger.warns.some((entry) => entry.startsWith('[asset-health]')));
+
+	const second = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/'],
+		state: first.state,
+		nowMs: 2,
+		logger,
+	});
+	assert.equal(second.state.alerted, true, 'without notify the alerted flag stays on until problems clear');
+
+	const healthy = createRouteFetch({
+		'https://site.example/_next/': () => imageResponse(),
+		'https://site.example/': () => htmlResponse('<img src="/_next/static/media/x.png">'),
+	});
+	const third = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl: healthy.fetchImpl,
+		pagePaths: ['/'],
+		state: second.state,
+		nowMs: 3,
+		logger,
+	});
+	assert.equal(third.state.alerted, false);
+	assert.equal(third.state.lastAlertAtMs, null);
+});
+
+test('runAssetHealthCheck caps asset requests at 60 entries', async () => {
+	const imgTags = Array.from({ length: 70 }, (_, i) => `<img src="/_next/static/media/n${i}.h.png">`).join('');
+	const { fetchImpl, requested } = createRouteFetch({
+		'https://site.example/_next/': () => imageResponse(),
+		'https://site.example/': () => htmlResponse(imgTags),
+	});
+
+	const { result } = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/'],
+		state: createInitialAssetHealthState(),
+		logger: createLoggerSpy(),
+	});
+
+	assert.equal(result.checkedAssets, 60);
+	assert.equal(requested.filter((url) => url.includes('/_next/static/media/')).length, 60);
+});
+
+test('runAssetHealthCheck never mutates the caller-provided state object', async () => {
+	const { fetchImpl } = createRouteFetch({
+		'https://site.example/': () => htmlResponse('<img src="/_next/static/media/x.png">'),
+		'https://site.example/_next/': () => notFoundResponse(),
+	});
+	const state = Object.freeze(createInitialAssetHealthState());
+
+	await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/'],
+		state,
+		logger: createLoggerSpy(),
+	});
+
+	assert.deepEqual(state, { lastAlertAtMs: null, alerted: false });
+});
+
+test('createInitialAssetHealthState starts clean', () => {
+	assert.deepEqual(createInitialAssetHealthState(), { lastAlertAtMs: null, alerted: false });
+});

@@ -120,6 +120,81 @@ async function fetchEndpoint(label, url, fetchImpl) {
 	}
 }
 
+const MEDIA_URL_PATTERN = /\/_next\/static\/media\/[^\s"'<>\\),]+/gu;
+const OPTIMIZER_URL_PATTERN = /\/_next\/image\?[^\s"'<>\\]+/gu;
+const MAX_VERIFIED_ASSETS = 60;
+const ASSET_VERIFY_CONCURRENCY = 8;
+
+function stripHtmlEscapeResidue(url) {
+	const decoded = url.replaceAll('&amp;', '&');
+	return decoded.replace(/&(?:amp|am|a)?$/u, '');
+}
+
+function dedupeUrls(html, pattern, { stripTrailingComma = false } = {}) {
+	const normalized = html.replaceAll('\\/', '/');
+	const seen = new Set();
+	const urls = [];
+	for (const match of normalized.matchAll(pattern)) {
+		let candidate = stripHtmlEscapeResidue(match[0] ?? '');
+		if (stripTrailingComma) {
+			candidate = candidate.replace(/,+$/u, '');
+		}
+		if (!seen.has(candidate)) {
+			seen.add(candidate);
+			urls.push(candidate);
+		}
+	}
+	return urls;
+}
+
+export function extractPageAssetUrls(html) {
+	const mediaUrls = dedupeUrls(html, MEDIA_URL_PATTERN).filter((url) => url.startsWith('/_next/static/media/'));
+	const optimizerUrls = dedupeUrls(html, OPTIMIZER_URL_PATTERN, { stripTrailingComma: true }).filter((url) =>
+		url.startsWith('/_next/image?'),
+	);
+	return { mediaUrls, optimizerUrls };
+}
+
+export function findSvgOptimizerUrls(optimizerUrls) {
+	const hits = [];
+	for (const candidate of optimizerUrls) {
+		let target = null;
+		try {
+			target = new URL(candidate, 'https://example.invalid').searchParams.get('url');
+		} catch {
+			target = null;
+		}
+		if (!target) {
+			continue;
+		}
+		const bare = target.split(/[?#]/u, 1)[0] ?? target;
+		let decoded = bare;
+		try {
+			decoded = decodeURIComponent(bare);
+		} catch {
+			decoded = bare;
+		}
+		if (decoded.toLowerCase().endsWith('.svg')) {
+			hits.push(candidate);
+		}
+	}
+	return hits;
+}
+
+async function mapWithConcurrency(items, limit, worker) {
+	const results = new Array(items.length);
+	let cursor = 0;
+	const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+		while (cursor < items.length) {
+			const index = cursor;
+			cursor += 1;
+			results[index] = await worker(items[index]);
+		}
+	});
+	await Promise.all(runners);
+	return results;
+}
+
 export async function verifyProductionEndpoints(baseUrl, fetchImpl = fetch, { siteSha } = {}) {
 	const base = baseUrl.replace(/\/+$/u, '');
 	const cacheQuery = siteSha ? `?site_sha=${encodeURIComponent(siteSha)}` : '';
@@ -157,7 +232,41 @@ export async function verifyProductionEndpoints(baseUrl, fetchImpl = fetch, { si
 		throw new Error(`template detail verification failed for ${detailSlug}: HTTP ${detail.status}`);
 	}
 
-	return { templateCount: templates.length, detailSlug };
+	const [homepageHtml, detailHtml] = await Promise.all([homepage.text(), detail.text()]);
+	const homepageAssets = extractPageAssetUrls(homepageHtml);
+	const detailAssets = extractPageAssetUrls(detailHtml);
+	const allOptimizerUrls = [...homepageAssets.optimizerUrls, ...detailAssets.optimizerUrls];
+	const svgOptimizerUrls = findSvgOptimizerUrls(allOptimizerUrls);
+	if (svgOptimizerUrls.length > 0) {
+		throw new Error(
+			`SVG must not be served through the image optimizer; found ${svgOptimizerUrls.length} offending url(s), e.g. ${svgOptimizerUrls[0]}`,
+		);
+	}
+
+	const assets = [...new Set([...homepageAssets.mediaUrls, ...detailAssets.mediaUrls, ...allOptimizerUrls])].slice(
+		0,
+		MAX_VERIFIED_ASSETS,
+	);
+	await mapWithConcurrency(assets, ASSET_VERIFY_CONCURRENCY, async (assetPath) => {
+		// 优化器 URL 自带 query（/_next/image?...），site_sha 参数必须改用 & 拼接，否则 query 会坏。
+		const assetCacheQuery =
+			cacheQuery === '' ? '' : assetPath.includes('?') ? `&${cacheQuery.slice(1)}` : cacheQuery;
+		const assetResponse = await fetchEndpoint(
+			`static asset ${assetPath}`,
+			`${base}${assetPath}${assetCacheQuery}`,
+			fetchImpl,
+		);
+		const contentType = (assetResponse.headers.get('content-type') ?? '').toLowerCase();
+		if (!assetResponse.ok || !contentType.startsWith('image/')) {
+			const reason = assetResponse.ok
+				? `content-type ${contentType || 'missing'}`
+				: `HTTP ${assetResponse.status}`;
+			throw new Error(`asset verification failed for ${assetPath}: ${reason}`);
+		}
+		await assetResponse.arrayBuffer().catch(() => {});
+	});
+
+	return { templateCount: templates.length, detailSlug, verifiedAssetCount: assets.length };
 }
 
 export function formatKubectlError(args, error) {
