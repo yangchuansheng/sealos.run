@@ -17,4 +17,7 @@ export async function register() {
 		const { startBlogSchedulers } = await import('./libs/blog/scheduler.ts');
 		startBlogSchedulers();
 	}
+
+	const { startMonitoringScheduler } = await import('./libs/monitoring/scheduler.ts');
+	startMonitoringScheduler();
 }
