@@ -255,9 +255,9 @@ test('verifyProductionEndpoints checks the homepage, templates API, and a real t
 			'https://sealos.cn/',
 			'https://sealos.cn/api/appstore/templates',
 			'https://sealos.cn/products/app-store/agent-desk',
+			'https://sealos.cn/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero.abc.png&w=1080&q=75',
 			'https://sealos.cn/_next/static/media/hero.abc.png',
 			'https://sealos.cn/_next/static/media/card.def.png',
-			'https://sealos.cn/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero.abc.png&w=1080&q=75',
 		],
 	);
 });
@@ -280,9 +280,9 @@ test('verifyProductionEndpoints uses a fresh timeout and cache-bypass key for ev
 			`https://sealos.cn/?site_sha=${siteSha}`,
 			`https://sealos.cn/api/appstore/templates?site_sha=${siteSha}`,
 			`https://sealos.cn/products/app-store/agent-desk?site_sha=${siteSha}`,
+			`https://sealos.cn/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero.abc.png&w=1080&q=75&site_sha=${siteSha}`,
 			`https://sealos.cn/_next/static/media/hero.abc.png?site_sha=${siteSha}`,
 			`https://sealos.cn/_next/static/media/card.def.png?site_sha=${siteSha}`,
-			`https://sealos.cn/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero.abc.png&w=1080&q=75&site_sha=${siteSha}`,
 		],
 	);
 });
@@ -359,4 +359,69 @@ test('verifyProductionEndpoints fails closed on HTTP errors and empty template c
 			),
 		/templates API returned no templates/,
 	);
+});
+
+test('verifyProductionEndpoints checks only image media and never treats woff2 font preloads as images', async () => {
+	const htmlWithFontPreload = `<html><head><link rel="preload" as="font" type="font/woff2" href="/_next/static/media/font.abc123.woff2" crossorigin></head><body>${HOMEPAGE_HTML}</body></html>`;
+	const probedAssetUrls = [];
+	const fetchImpl = async (url) => {
+		const target = String(url);
+		if (target.includes('/api/appstore/templates')) {
+			return new Response(JSON.stringify({ packedTemplates: [['agent-desk', 'Agent Desk']] }), {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			});
+		}
+		if (target.includes('/_next/')) {
+			probedAssetUrls.push(target);
+			if (target.includes('.woff2')) {
+				return new Response('font-bytes', { status: 200, headers: { 'content-type': 'font/woff2' } });
+			}
+			return new Response('img-bytes', { status: 200, headers: { 'content-type': 'image/png' } });
+		}
+		return new Response(target.includes('/agent-desk') ? DETAIL_HTML : htmlWithFontPreload, {
+			status: 200,
+			headers: { 'content-type': 'text/html' },
+		});
+	};
+
+	const result = await verifyProductionEndpoints('https://sealos.cn', fetchImpl);
+	assert.equal(result.templateCount, 1);
+	assert.ok(
+		probedAssetUrls.every((url) => !url.includes('.woff2')),
+		'woff2 font preloads must not be probed or validated as images',
+	);
+	assert.ok(probedAssetUrls.length > 0, 'image assets from HTML must still be verified');
+});
+
+test('verifyProductionEndpoints prioritizes optimizer urls if the asset budget is capped', async () => {
+	const mediaTags = Array.from({ length: 65 }, (_, i) => `<img src="/_next/static/media/m${i}.png">`).join('');
+	const optimizerTags = [
+		'<img src="/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fm0.png&amp;w=640&amp;q=75">',
+		'<img src="/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fm1.png&amp;w=1080&amp;q=75">',
+	].join('');
+	const html = `<html><body>${mediaTags}${optimizerTags}</body></html>`;
+	const probedAssetUrls = [];
+	const fetchImpl = async (url) => {
+		const target = String(url);
+		if (target.includes('/api/appstore/templates')) {
+			return new Response(JSON.stringify({ packedTemplates: [['agent-desk', 'Agent Desk']] }), {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			});
+		}
+		if (target.includes('/_next/')) {
+			probedAssetUrls.push(target);
+			return new Response('img', { status: 200, headers: { 'content-type': 'image/png' } });
+		}
+		return new Response(target.includes('/agent-desk') ? DETAIL_HTML : html, {
+			status: 200,
+			headers: { 'content-type': 'text/html' },
+		});
+	};
+
+	await verifyProductionEndpoints('https://sealos.cn', fetchImpl);
+	const probedOptimizer = probedAssetUrls.filter((url) => url.includes('/_next/image?'));
+	assert.equal(probedOptimizer.length, 2, 'both optimizer urls must be verified ahead of overflowing static media');
+	assert.ok(probedOptimizer.every((url) => url.includes('&site_sha=') || !url.includes('site_sha=')));
 });

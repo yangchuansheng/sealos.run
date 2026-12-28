@@ -370,3 +370,82 @@ test('runAssetHealthCheck never mutates the caller-provided state object', async
 test('createInitialAssetHealthState starts clean', () => {
 	assert.deepEqual(createInitialAssetHealthState(), { lastAlertAtMs: null, alerted: false });
 });
+
+test('extractPageAssetUrls keeps image media only and excludes woff2/woff/ttf/mp4 files even with query strings', () => {
+	const html = [
+		'<link rel="preload" as="font" type="font/woff2" href="/_next/static/media/f1.abc.woff2">',
+		'<link rel="preload" as="font" href="/_next/static/media/f2.abc.woff">',
+		'<link href="/_next/static/media/f3.abc.ttf">',
+		'<video src="/_next/static/media/clip.abc.mp4"></video>',
+		'<img src="/_next/static/media/a.abc.png?x=1" srcset="/_next/static/media/b.def.webp 1x, /_next/static/media/c.123.SVG 2x">',
+		'<img src="/_next/static/media/d.456.jpg"><img src="/_next/static/media/e.789.avif"><img src="/_next/static/media/f.ico">',
+	].join('');
+	const { mediaUrls } = extractPageAssetUrls(html);
+	assert.deepEqual(mediaUrls, [
+		'/_next/static/media/a.abc.png?x=1',
+		'/_next/static/media/b.def.webp',
+		'/_next/static/media/c.123.SVG',
+		'/_next/static/media/d.456.jpg',
+		'/_next/static/media/e.789.avif',
+		'/_next/static/media/f.ico',
+	]);
+});
+
+test('runAssetHealthCheck ignores font preload links and never pages on font/woff2 content-type', async () => {
+	const html =
+		'<link rel="preload" as="font" href="/_next/static/media/font.abc.woff2"><img src="/_next/static/media/pic.abc.png">';
+	const requested: string[] = [];
+	const fetchImpl = async (url: string | URL | Request): Promise<Response> => {
+		const target = String(url);
+		requested.push(target);
+		if (target.includes('/_next/static/media/font.')) {
+			return new Response('font', { status: 200, headers: { 'content-type': 'font/woff2' } });
+		}
+		if (target.includes('/_next/')) {
+			return imageResponse();
+		}
+		return htmlResponse(html);
+	};
+	const notifications: string[] = [];
+	const { result, state } = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/'],
+		notify: async (text: string) => {
+			notifications.push(text);
+		},
+		logger: { warn() {}, error() {} },
+	});
+
+	assert.equal(result.checkedAssets, 1);
+	assert.deepEqual(result.failedAssets, []);
+	assert.equal(notifications.length, 0);
+	assert.equal(state.alerted, false);
+	assert.equal(
+		requested.some((url) => url.includes('.woff2')),
+		false,
+	);
+});
+
+test('runAssetHealthCheck prioritizes optimizer urls within the asset budget so optimizer failures are counted', async () => {
+	const mediaTags = Array.from({ length: 65 }, (_, i) => `<img src="/_next/static/media/m${i}.png">`).join('');
+	const optimizerTags = Array.from(
+		{ length: 4 },
+		(_, i) => `<img src="/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fm${i}.png&amp;w=640&amp;q=75">`,
+	).join('');
+	const { fetchImpl } = createRouteFetch({
+		'https://site.example/_next/': () => imageResponse(),
+		'https://site.example/': () => htmlResponse(mediaTags + optimizerTags),
+	});
+
+	const { result } = await runAssetHealthCheck({
+		baseUrl: 'https://site.example',
+		fetchImpl,
+		pagePaths: ['/'],
+		state: createInitialAssetHealthState(),
+		logger: createLoggerSpy(),
+	});
+
+	assert.equal(result.checkedAssets, 60);
+	assert.equal(result.optimizerChecked, 4, 'all 4 optimizer urls must be probed even when media urls exceed the cap');
+});

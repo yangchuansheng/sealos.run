@@ -36,8 +36,10 @@ export function CertsSection() {
 					>
 						<div className='flex h-52 w-full items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 p-3'>
 							<Image
+								unoptimized
 								src={item.image}
 								alt={item.name}
+								sizes='208px'
 								className='h-full w-full object-contain'
 							/>
 						</div>

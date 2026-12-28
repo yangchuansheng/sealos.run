@@ -41,9 +41,11 @@ export function CultureSection() {
 					>
 						<div className='relative h-64 w-full overflow-hidden bg-zinc-200'>
 							<Image
+								unoptimized
 								src={item.image}
 								alt={item.title}
 								fill
+								sizes='(min-width: 1024px) 33vw, 100vw'
 								className='object-cover'
 							/>
 						</div>

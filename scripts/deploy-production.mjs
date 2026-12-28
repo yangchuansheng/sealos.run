@@ -122,6 +122,7 @@ async function fetchEndpoint(label, url, fetchImpl) {
 
 const MEDIA_URL_PATTERN = /\/_next\/static\/media\/[^\s"'<>\\),]+/gu;
 const OPTIMIZER_URL_PATTERN = /\/_next\/image\?[^\s"'<>\\]+/gu;
+const IMAGE_MEDIA_EXT_PATTERN = /\.(?:png|jpe?g|webp|gif|avif|svg|ico|bmp|tiff?)$/iu;
 const MAX_VERIFIED_ASSETS = 60;
 const ASSET_VERIFY_CONCURRENCY = 8;
 
@@ -148,7 +149,10 @@ function dedupeUrls(html, pattern, { stripTrailingComma = false } = {}) {
 }
 
 export function extractPageAssetUrls(html) {
-	const mediaUrls = dedupeUrls(html, MEDIA_URL_PATTERN).filter((url) => url.startsWith('/_next/static/media/'));
+	const mediaUrls = dedupeUrls(html, MEDIA_URL_PATTERN).filter((url) => {
+		const pathOnly = url.split(/[?#]/u, 1)[0] ?? url;
+		return IMAGE_MEDIA_EXT_PATTERN.test(pathOnly);
+	});
 	const optimizerUrls = dedupeUrls(html, OPTIMIZER_URL_PATTERN, { stripTrailingComma: true }).filter((url) =>
 		url.startsWith('/_next/image?'),
 	);
@@ -243,7 +247,7 @@ export async function verifyProductionEndpoints(baseUrl, fetchImpl = fetch, { si
 		);
 	}
 
-	const assets = [...new Set([...homepageAssets.mediaUrls, ...detailAssets.mediaUrls, ...allOptimizerUrls])].slice(
+	const assets = [...new Set([...allOptimizerUrls, ...homepageAssets.mediaUrls, ...detailAssets.mediaUrls])].slice(
 		0,
 		MAX_VERIFIED_ASSETS,
 	);

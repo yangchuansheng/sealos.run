@@ -21,6 +21,7 @@ const BLOG_LINK_PATTERN = /href="\/blog\/([a-z0-9][a-z0-9-]{1,120})"/gu;
 const BLOG_LINK_EXCLUDED_SLUGS = new Set(['page', 'category']);
 const MEDIA_URL_PATTERN = /\/_next\/static\/media\/[^\s"'<>\\),]+/gu;
 const OPTIMIZER_URL_PATTERN = /\/_next\/image\?[^\s"'<>\\]+/gu;
+const IMAGE_MEDIA_EXT_PATTERN = /\.(?:png|jpe?g|webp|gif|avif|svg|ico|bmp|tiff?)$/iu;
 
 export type AssetFailure = { url: string; status: number | 'error'; reason: string };
 
@@ -68,7 +69,10 @@ export function extractPageAssetUrls(html: string): { mediaUrls: string[]; optim
 	const mediaMatches = [...normalized.matchAll(MEDIA_URL_PATTERN)];
 	const optimizerMatches = [...normalized.matchAll(OPTIMIZER_URL_PATTERN)];
 	return {
-		mediaUrls: dedupeUrls(mediaMatches, false).filter((url) => url.startsWith('/_next/static/media/')),
+		mediaUrls: dedupeUrls(mediaMatches, false).filter((url) => {
+			const pathOnly = url.split(/[?#]/u, 1)[0] ?? url;
+			return IMAGE_MEDIA_EXT_PATTERN.test(pathOnly);
+		}),
 		optimizerUrls: dedupeUrls(optimizerMatches, true).filter((url) => url.startsWith('/_next/image?')),
 	};
 }
@@ -222,7 +226,7 @@ export async function runAssetHealthCheck(options: {
 		}
 	}
 
-	const assetOrder = [...mediaSet, ...optimizerSet];
+	const assetOrder = [...optimizerSet, ...mediaSet];
 	const checkedAssets = [...new Set(assetOrder)].slice(0, ASSET_MAX_CHECKED);
 	const svgOptimizerUrls = findSvgOptimizerUrls([...optimizerSet]);
 
