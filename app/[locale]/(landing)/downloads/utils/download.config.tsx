@@ -47,6 +47,8 @@ export const desktopBenefits = [
 				<Link
 					href='/skills'
 					className='text-brand underline underline-offset-4'
+					data-track='cta_click'
+					data-track-label='home_benefits_skills'
 				>
 					查看 Sealos Skills 指引
 				</Link>
@@ -206,6 +208,8 @@ export const faqs = [
 			<Link
 				href='/pricing/payg'
 				className='text-brand underline underline-offset-4'
+				data-track='cta_click'
+				data-track-label='home_faq_pricing'
 			>
 				按量定价
 			</Link>
@@ -213,6 +217,8 @@ export const faqs = [
 			<Link
 				href='/docs/billing'
 				className='text-brand underline underline-offset-4'
+				data-track='cta_click'
+				data-track-label='home_faq_billing_doc'
 			>
 				计价规则说明
 			</Link>
@@ -230,6 +236,8 @@ export const faqs = [
 			<Link
 				href='/docs/getting-started/deploy-github-repo'
 				className='text-brand underline underline-offset-4'
+				data-track='cta_click'
+				data-track-label='home_faq_github_repo_doc'
 			>
 				GitHub 仓库部署文档
 			</Link>
@@ -237,6 +245,8 @@ export const faqs = [
 			<Link
 				href='/docs/getting-started/deploy-docker-image'
 				className='text-brand underline underline-offset-4'
+				data-track='cta_click'
+				data-track-label='home_faq_docker_image_doc'
 			>
 				容器镜像部署文档
 			</Link>

@@ -177,3 +177,34 @@ test('downloads CSS keeps button layout rules and page link color untouched', as
 		}
 	}
 });
+
+test('homepage faq and skills links emit distinct cta_click labels separate from download completion events', async (t) => {
+	const tsxHooks = registerTsxTestHooks({ stubNavigation: true, stubSvg: true, stubCss: true });
+	t.after(() => tsxHooks.deregister());
+
+	const { faqs, desktopBenefits } = await import('./utils/download.config.tsx');
+	const fragments = [faqs[0]?.[1], faqs[4]?.[1], desktopBenefits[1]?.description];
+	const anchors = fragments.flatMap((node) =>
+		[...renderToStaticMarkup(React.createElement(React.Fragment, null, node)).matchAll(/<a\b[^>]*>/gu)].map(
+			(match) => match[0],
+		),
+	);
+
+	const expectedLabels = new Map([
+		['href="/pricing/payg"', 'home_faq_pricing'],
+		['href="/docs/billing"', 'home_faq_billing_doc'],
+		['href="/docs/getting-started/deploy-github-repo"', 'home_faq_github_repo_doc'],
+		['href="/docs/getting-started/deploy-docker-image"', 'home_faq_docker_image_doc'],
+		['href="/skills"', 'home_benefits_skills'],
+	]);
+
+	for (const [hrefAttr, label] of expectedLabels) {
+		const anchor = anchors.find((tag) => tag.includes(hrefAttr));
+		assert.ok(anchor, `expected a link tag with ${hrefAttr}`);
+		assert.ok(
+			anchor.includes('data-track="cta_click"'),
+			`${hrefAttr} must track cta_click, not download completion`,
+		);
+		assert.ok(anchor.includes(`data-track-label="${label}"`), `${hrefAttr} must carry label ${label}`);
+	}
+});
