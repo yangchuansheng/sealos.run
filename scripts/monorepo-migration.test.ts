@@ -42,6 +42,8 @@ type WorkflowDoc = {
 	jobs?: Record<
 		string,
 		{
+			environment?: unknown;
+			permissions?: Record<string, string>;
 			steps?: Array<{
 				name?: string;
 				uses?: string;
@@ -225,6 +227,24 @@ test('build.yml is removed from this repository because production images build 
 		{ code: 'ENOENT' },
 		'build.yml must not exist in sealos.run; production images are built in labring/sealos-run-content',
 	);
+});
+
+test('notify-image-ready.yml is a thin v1-based notifier and never builds images or deploys production', async () => {
+	const raw = await fs.readFile(path.join(repoRoot, '.github/workflows/notify-image-ready.yml'), 'utf8');
+	const parsed = loadYaml(raw) as WorkflowDoc;
+	assert.ok(parsed.on?.schedule?.length, 'notify-image-ready.yml must run on schedule');
+	assert.equal('workflow_dispatch' in (parsed.on ?? {}), true, 'notify-image-ready.yml must allow workflow_dispatch');
+	const job = parsed.jobs?.['notify'];
+	assert.ok(job, 'notify-image-ready.yml must define jobs.notify');
+	assert.equal(job?.environment, 'ci', 'notify-image-ready.yml must use ci environment secrets');
+	assert.equal(job?.permissions?.['statuses'], 'write', 'notify-image-ready.yml must write commit statuses');
+	const steps = job?.steps ?? [];
+	const checkoutStep = steps.find((step) => step.uses?.startsWith('actions/checkout@'));
+	assert.equal(checkoutStep?.with?.['ref'], 'v1', 'notify-image-ready.yml must checkout v1 for scripts');
+	const runScripts = steps.map((step) => step.run ?? '').join('\n');
+	assert.ok(runScripts.includes('node scripts/notify-site-image-ready.mjs'), 'must invoke notify script');
+	assert.ok(!runScripts.includes('deploy-production.mjs'), 'semi-auto notifier must never run deploy-production.mjs');
+	assert.ok(!runScripts.includes('docker build'), 'semi-auto notifier must not build images');
 });
 
 test('sync-templates.yml and sync-github-metadata.yml run on schedule + workflow_dispatch, check out v1, format content/config, validate changes, and push directly to v1', async () => {

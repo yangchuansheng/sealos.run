@@ -1,0 +1,41 @@
+name: Notify image ready
+
+on:
+  schedule:
+    # Every 10 minutes
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    name: Notify Feishu when built image is ready for manual deploy
+    runs-on: namespace-profile-sealos-apps-amd64
+    environment: ci
+    permissions:
+      contents: read
+      statuses: write
+
+    steps:
+      - name: Checkout v1
+        uses: actions/checkout@v4
+        with:
+          ref: v1
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Notify when image is ready
+        env:
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+          BLOG_ALERT_CHAT_ID: ${{ secrets.BLOG_ALERT_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/notify-site-image-ready.mjs
