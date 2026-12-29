@@ -9,6 +9,10 @@ import {
 	normalizeClientRateLimitIp,
 	TENCENT_PENDING_LEASE_SECONDS,
 } from '../../../../libs/utils/tencent-conversion-server.ts';
+import {
+	MemoryTencentTokenCache,
+	TENCENT_TOKEN_LOCK_LEASE_SECONDS,
+} from '../../../../libs/utils/tencent-oauth-token.ts';
 import { handleTencentConversionRequest } from './route.ts';
 
 const VALID_WIN_INSTALLER =
@@ -584,4 +588,257 @@ test('Tencent conversion route returns 429 without forwarding when Postgres rate
 	});
 	assert.equal(response.status, 429);
 	assert.equal(forwarded, false);
+});
+
+test('Tencent conversion route evicts cache, forces 1 refresh, and retries ONCE with same outer_action_id on 11000/11002 without infinite retry or refreshing on 11017', async () => {
+	const managedEnv: Record<string, string | undefined> = {
+		...BASE_ENV,
+		TENCENT_ADS_CLIENT_ID: '1112048379',
+		TENCENT_ADS_CLIENT_SECRET: 'managed-client-secret',
+		TENCENT_ADS_REFRESH_TOKEN: 'managed-refresh-v1',
+		TENCENT_ADS_ACCESS_TOKEN: 'managed-access-v1',
+	};
+
+	const createCombinedDb = (now: () => number, initialAccessToken: string) => {
+		const outbox = new Map<string, { status: string; attempts: number }>();
+		const tokenRow = {
+			account_id: '97952545',
+			access_token: initialAccessToken,
+			refresh_token: 'managed-refresh-v1',
+			access_token_expires_at: new Date(now() + 20 * 24 * 60 * 60 * 1000),
+			refresh_token_expires_at: new Date(now() + 20 * 24 * 60 * 60 * 1000),
+			refresh_lock_owner: null as string | null,
+			refresh_lock_until: null as Date | null,
+			last_refreshed_at: null as Date | null,
+			last_error: null as string | null,
+		};
+
+		const db = {
+			query: async (sql: string, values: unknown[] = []) => {
+				const normalized = sql.replace(/\s+/g, ' ').trim().toLowerCase();
+				const nowMs = now();
+				if (normalized.includes('insert into ad_conversion_outbox')) {
+					const outerId = String(values[0] ?? '');
+					const existing = outbox.get(outerId);
+					if (!existing) {
+						outbox.set(outerId, { status: 'pending', attempts: 1 });
+						return { rows: [{ outer_action_id: outerId, attempts: 1 }] };
+					}
+					if (existing.status === 'failed') {
+						existing.status = 'pending';
+						existing.attempts += 1;
+						return { rows: [{ outer_action_id: outerId, attempts: existing.attempts }] };
+					}
+					return { rows: [] };
+				}
+				if (normalized.includes("set status = 'sent'")) {
+					const row = outbox.get(String(values[0] ?? ''));
+					if (row && row.status === 'pending' && row.attempts === Number(values[3])) {
+						row.status = 'sent';
+					}
+					return { rows: [] };
+				}
+				if (normalized.includes("set status = 'failed'")) {
+					const row = outbox.get(String(values[0] ?? ''));
+					if (row && row.status === 'pending' && row.attempts === Number(values[3])) {
+						row.status = 'failed';
+					}
+					return { rows: [] };
+				}
+				if (normalized.startsWith('select account_id')) {
+					return { rows: [{ ...tokenRow }] };
+				}
+				if (normalized.startsWith('update tencent_ads_oauth_tokens set refresh_lock_owner = $2')) {
+					if (tokenRow.refresh_lock_until === null || tokenRow.refresh_lock_until.getTime() < nowMs) {
+						tokenRow.refresh_lock_owner = String(values[1] ?? '');
+						tokenRow.refresh_lock_until = new Date(nowMs + TENCENT_TOKEN_LOCK_LEASE_SECONDS * 1000);
+						return { rows: [{ ...tokenRow }] };
+					}
+					return { rows: [] };
+				}
+				if (normalized.startsWith('update tencent_ads_oauth_tokens set access_token = $3')) {
+					if (tokenRow.refresh_lock_owner === String(values[1] ?? '')) {
+						tokenRow.access_token = String(values[2] ?? '');
+						tokenRow.refresh_token = String(values[3] ?? '');
+						tokenRow.access_token_expires_at = new Date(String(values[4] ?? ''));
+						tokenRow.refresh_token_expires_at = new Date(String(values[5] ?? ''));
+						tokenRow.refresh_lock_owner = null;
+						tokenRow.refresh_lock_until = null;
+						tokenRow.last_refreshed_at = new Date(nowMs);
+						tokenRow.last_error = null;
+						return { rows: [{ ...tokenRow }] };
+					}
+					return { rows: [] };
+				}
+				if (normalized.includes('last_error = $3')) {
+					if (tokenRow.refresh_lock_owner === String(values[1] ?? '')) {
+						tokenRow.refresh_lock_owner = null;
+						tokenRow.refresh_lock_until = null;
+						tokenRow.last_error = typeof values[2] === 'string' ? values[2] : null;
+					}
+					return { rows: [] };
+				}
+				return { rows: [] };
+			},
+		};
+		return { db, outbox, tokenRow };
+	};
+
+	const nowMs = Date.parse('2026-12-20T00:00:00.000Z');
+
+	// 1. 11000 triggers cache eviction + 1 forced refresh + 1 retry reusing the exact same outer_action_id and outbox claim.
+	const case1 = createCombinedDb(() => nowMs, 'managed-access-v1');
+	const cache1 = new MemoryTencentTokenCache();
+	// Pre-populate 60s cache with stale token to prove cache eviction occurs on 11000.
+	cache1.set(
+		'97952545',
+		{
+			accessToken: 'managed-access-v1',
+			accessTokenExpiresAtMs: nowMs + 20 * 24 * 60 * 60 * 1000,
+			refreshTokenExpiresAtMs: nowMs + 20 * 24 * 60 * 60 * 1000,
+			lastRefreshedAtMs: null,
+			lastError: null,
+		},
+		nowMs,
+	);
+	const attempts1: TencentForwardParams[] = [];
+	let oauthRefreshCalls1 = 0;
+	const res1 = await handleTencentConversionRequest(createRequest({ body: { gdtVid: 'wx_retry_11000' } }), {
+		env: managedEnv,
+		getPool: () => case1.db,
+		enforceRateLimit: async () => 'allowed',
+		tokenCache: cache1,
+		now: () => nowMs,
+		oauthFetch: async () => {
+			oauthRefreshCalls1 += 1;
+			return new Response(
+				JSON.stringify({
+					code: 0,
+					data: {
+						access_token: 'managed-access-v2',
+						refresh_token: 'managed-refresh-v2',
+						access_token_expires_in: 2_592_000,
+						refresh_token_expires_in: 2_592_000,
+					},
+				}),
+				{ status: 200 },
+			);
+		},
+		forwardConversion: async (params) => {
+			attempts1.push(params);
+			if (attempts1.length === 1) {
+				return { ok: false, status: 200, tencentCode: 11000, tencentMessage: 'Access token is expired.' };
+			}
+			return { ok: true, status: 200, tencentCode: 0, tencentMessage: '' };
+		},
+	});
+	assert.equal(res1.status, 200);
+	assert.equal(oauthRefreshCalls1, 1);
+	assert.equal(attempts1.length, 2);
+	assert.equal(attempts1[0]?.accessToken, 'managed-access-v1');
+	assert.equal(attempts1[1]?.accessToken, 'managed-access-v2');
+	assert.equal(attempts1[0]?.outerActionId, attempts1[1]?.outerActionId);
+	const expectedOuter1 = createDeterministicOuterActionId({
+		clickId: 'wx_retry_11000',
+		actionType: 'LANDING_PAGE_CLICK',
+	});
+	assert.deepEqual(case1.outbox.get(expectedOuter1), { status: 'sent', attempts: 1 });
+	assert.equal(cache1.get('97952545', nowMs)?.accessToken, 'managed-access-v2');
+
+	// 2. Persistent 11002 fails after exactly 1 retry (no infinite loop) and finalizes outbox as 'failed'.
+	const case2 = createCombinedDb(() => nowMs, 'managed-access-v1');
+	const attempts2: TencentForwardParams[] = [];
+	let oauthRefreshCalls2 = 0;
+	const res2 = await handleTencentConversionRequest(createRequest({ body: { gdtVid: 'wx_retry_11002_fail' } }), {
+		env: managedEnv,
+		getPool: () => case2.db,
+		enforceRateLimit: async () => 'allowed',
+		tokenCache: new MemoryTencentTokenCache(),
+		now: () => nowMs,
+		oauthFetch: async () => {
+			oauthRefreshCalls2 += 1;
+			return new Response(
+				JSON.stringify({
+					code: 0,
+					data: {
+						access_token: 'managed-access-v2-still-bad',
+						refresh_token: 'managed-refresh-v2',
+						access_token_expires_in: 2_592_000,
+						refresh_token_expires_in: 2_592_000,
+					},
+				}),
+				{ status: 200 },
+			);
+		},
+		forwardConversion: async (params) => {
+			attempts2.push(params);
+			return { ok: false, status: 200, tencentCode: 11002, tencentMessage: 'Access token is invalid.' };
+		},
+	});
+	assert.equal(res2.status, 502);
+	assert.equal(oauthRefreshCalls2, 1);
+	assert.equal(attempts2.length, 2);
+	const expectedOuter2 = createDeterministicOuterActionId({
+		clickId: 'wx_retry_11002_fail',
+		actionType: 'LANDING_PAGE_CLICK',
+	});
+	assert.deepEqual(case2.outbox.get(expectedOuter2), { status: 'failed', attempts: 1 });
+
+	// 3. 11017 (per-minute rate limit) must NOT trigger token refresh or retry.
+	const case3 = createCombinedDb(() => nowMs, 'managed-access-v1');
+	let oauthRefreshCalls3 = 0;
+	let forwardCalls3 = 0;
+	const res3 = await handleTencentConversionRequest(createRequest({ body: { gdtVid: 'wx_rate_limit_11017' } }), {
+		env: managedEnv,
+		getPool: () => case3.db,
+		enforceRateLimit: async () => 'allowed',
+		tokenCache: new MemoryTencentTokenCache(),
+		now: () => nowMs,
+		oauthFetch: async () => {
+			oauthRefreshCalls3 += 1;
+			throw new Error('must not refresh on 11017');
+		},
+		forwardConversion: async () => {
+			forwardCalls3 += 1;
+			return {
+				ok: false,
+				status: 200,
+				tencentCode: 11017,
+				tencentMessage: 'Application has reached the request limit per minute.',
+			};
+		},
+	});
+	assert.equal(res3.status, 502);
+	assert.equal(oauthRefreshCalls3, 0);
+	assert.equal(forwardCalls3, 1);
+
+	// 4. Missing tencent_ads_oauth_tokens table (42P01) falls back seamlessly to static TENCENT_ADS_ACCESS_TOKEN.
+	const missingTokenTableDb = {
+		query: async (sql: string) => {
+			if (sql.toLowerCase().includes('tencent_ads_oauth_tokens')) {
+				const err = new Error('relation "tencent_ads_oauth_tokens" does not exist') as Error & {
+					code?: string;
+				};
+				err.code = '42P01';
+				throw err;
+			}
+			return { rows: [{ outer_action_id: 'dl_test', attempts: 1 }] };
+		},
+	};
+	let usedToken = '';
+	const res4 = await handleTencentConversionRequest(
+		createRequest({ body: { gdtVid: 'wx_table_missing_fallback' } }),
+		{
+			env: managedEnv,
+			getPool: () => missingTokenTableDb,
+			enforceRateLimit: async () => 'allowed',
+			tokenCache: new MemoryTencentTokenCache(),
+			forwardConversion: async (params) => {
+				usedToken = params.accessToken;
+				return { ok: true, status: 200, tencentCode: 0 };
+			},
+		},
+	);
+	assert.equal(res4.status, 200);
+	assert.equal(usedToken, 'managed-access-v1');
 });

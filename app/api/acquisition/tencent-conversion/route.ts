@@ -25,6 +25,14 @@ import {
 	type MemoryTencentDedupCache,
 	parseTencentAdsServerConfig,
 } from '../../../../libs/utils/tencent-conversion-server.ts';
+import {
+	getSharedMemoryTencentTokenCache,
+	isTencentAccessTokenAuthError,
+	type MemoryTencentTokenCache,
+	parseTencentOAuthManagedConfig,
+	resolveTencentAccessToken,
+	TENCENT_TOKEN_PROACTIVE_REFRESH_SECONDS,
+} from '../../../../libs/utils/tencent-oauth-token.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,6 +70,11 @@ export type TencentConversionRouteDeps = {
 	forwardConversion?: typeof forwardTencentConversion;
 	dedupCache?: MemoryTencentDedupCache;
 	memoryRateLimiter?: MemoryRateLimiter;
+	tokenCache?: MemoryTencentTokenCache;
+	oauthFetch?: typeof fetch;
+	sleep?: (ms: number) => Promise<void>;
+	loserRetryDelaysMs?: readonly number[];
+	createLockOwner?: () => string;
 	createNonce?: () => string;
 	now?: () => number;
 };
@@ -193,18 +206,90 @@ export async function handleTencentConversionRequest(
 		);
 	}
 
-	const result = await (deps.forwardConversion ?? forwardTencentConversion)({
-		accessToken: serverConfig.accessToken,
-		accountId: serverConfig.accountId,
-		userActionSetId: serverConfig.userActionSetId,
-		clickId: resolvedClick.clickId,
-		actionType: serverConfig.actionType,
-		actionTime,
-		outerActionId,
-		landingUrl,
-		timestamp: Math.floor(nowMs / 1000),
-		nonce: deps.createNonce ? deps.createNonce() : createTencentNonce(),
-	});
+	const managedOAuthConfig = parseTencentOAuthManagedConfig(env);
+	const tokenCache = deps.tokenCache ?? getSharedMemoryTencentTokenCache();
+	const tokenResolution =
+		managedOAuthConfig && pool
+			? await resolveTencentAccessToken({
+					db: pool,
+					config: managedOAuthConfig,
+					staticAccessToken: serverConfig.accessToken,
+					accountId: String(serverConfig.accountId),
+					thresholdSeconds: TENCENT_TOKEN_PROACTIVE_REFRESH_SECONDS,
+					allowStaticFallback: true,
+					allowStaleFallback: true,
+					cache: tokenCache,
+					fetchImpl: deps.oauthFetch,
+					now: deps.now,
+					sleep: deps.sleep,
+					loserRetryDelaysMs: deps.loserRetryDelaysMs,
+					createLockOwner: deps.createLockOwner,
+				})
+			: null;
+
+	const forwardConversion = deps.forwardConversion ?? forwardTencentConversion;
+	let result =
+		tokenResolution && !tokenResolution.ok
+			? {
+					ok: false,
+					status: 502,
+					tencentMessage: tokenResolution.lastError ?? 'oauth_token_unavailable',
+				}
+			: await forwardConversion({
+					accessToken: tokenResolution?.accessToken ?? serverConfig.accessToken,
+					accountId: serverConfig.accountId,
+					userActionSetId: serverConfig.userActionSetId,
+					clickId: resolvedClick.clickId,
+					actionType: serverConfig.actionType,
+					actionTime,
+					outerActionId,
+					landingUrl,
+					timestamp: Math.floor(nowMs / 1000),
+					nonce: deps.createNonce ? deps.createNonce() : createTencentNonce(),
+				});
+
+	if (
+		!result.ok &&
+		isTencentAccessTokenAuthError(result.tencentCode) &&
+		managedOAuthConfig &&
+		pool &&
+		tokenResolution?.mode === 'managed' &&
+		tokenResolution.accessToken
+	) {
+		tokenCache.delete(managedOAuthConfig.accountId);
+		const forcedRefresh = await resolveTencentAccessToken({
+			db: pool,
+			config: managedOAuthConfig,
+			accountId: managedOAuthConfig.accountId,
+			thresholdSeconds: TENCENT_TOKEN_PROACTIVE_REFRESH_SECONDS,
+			force: true,
+			bypassCache: true,
+			staleAccessToken: tokenResolution.accessToken,
+			allowStaticFallback: false,
+			allowStaleFallback: false,
+			cache: tokenCache,
+			fetchImpl: deps.oauthFetch,
+			now: deps.now,
+			sleep: deps.sleep,
+			loserRetryDelaysMs: deps.loserRetryDelaysMs,
+			createLockOwner: deps.createLockOwner,
+		});
+		if (forcedRefresh.ok && forcedRefresh.accessToken) {
+			const retryNowMs = deps.now ? deps.now() : Date.now();
+			result = await forwardConversion({
+				accessToken: forcedRefresh.accessToken,
+				accountId: serverConfig.accountId,
+				userActionSetId: serverConfig.userActionSetId,
+				clickId: resolvedClick.clickId,
+				actionType: serverConfig.actionType,
+				actionTime,
+				outerActionId,
+				landingUrl,
+				timestamp: Math.floor(retryNowMs / 1000),
+				nonce: deps.createNonce ? deps.createNonce() : createTencentNonce(),
+			});
+		}
+	}
 
 	await finalizeTencentConversionSlot(
 		pool,

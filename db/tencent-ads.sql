@@ -20,3 +20,17 @@ create table if not exists ad_conversion_outbox (
 
 create index if not exists ad_conversion_outbox_status_idx
 	on ad_conversion_outbox (status, updated_at);
+
+create table if not exists tencent_ads_oauth_tokens (
+	account_id text primary key,
+	access_token text not null,
+	refresh_token text not null,
+	access_token_expires_at timestamptz not null,
+	refresh_token_expires_at timestamptz not null,
+	refresh_lock_owner text,
+	refresh_lock_until timestamptz,
+	last_refreshed_at timestamptz,
+	last_error text,
+	created_at timestamptz not null default now(),
+	updated_at timestamptz not null default now()
+);
