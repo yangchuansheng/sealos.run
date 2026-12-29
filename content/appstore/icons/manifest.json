@@ -95,6 +95,14 @@
 		"source": "local:airbyte/logo.svg",
 		"status": "copied"
 	},
+	"aisoc": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/aisoc.png",
+		"path": "/appstore/icons/aisoc.png",
+		"sha256": "2b96b496052dfe08a8768e8e04600817826fdfa1388a07c104e6dfbd5decf4ad",
+		"source": "local:aisoc/logo.png",
+		"status": "copied"
+	},
 	"alexandrie": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/alexandrie.png",
@@ -245,6 +253,22 @@
 		"path": "/appstore/icons/authentik.png",
 		"sha256": "4fe27c773eea6d5f90a609cd83300561c97f443bd7ba7170689c6eab5dfd966f",
 		"source": "local:authentik/logo.png",
+		"status": "copied"
+	},
+	"auto-ontology": {
+		"contentType": "image/svg+xml",
+		"file": "content/appstore/icons/auto-ontology.svg",
+		"path": "/appstore/icons/auto-ontology.svg",
+		"sha256": "48142f1d5e498035c3ac618a709c2e0b1b3f14397b95484f173360aab2e354ad",
+		"source": "local:auto-ontology/logo.svg",
+		"status": "copied"
+	},
+	"autoclip": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/autoclip.png",
+		"path": "/appstore/icons/autoclip.png",
+		"sha256": "f94dc4bbe74b9b5e2f9ed36aef654699ddb6026800bc50a7dfaba408e44ca29b",
+		"source": "local:autoclip/logo.png",
 		"status": "copied"
 	},
 	"autogpt": {
@@ -415,6 +439,14 @@
 		"source": "local:campfire/logo.png",
 		"status": "copied"
 	},
+	"campfire-rpg": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/campfire-rpg.png",
+		"path": "/appstore/icons/campfire-rpg.png",
+		"sha256": "5277fb4b74a95b1c500138162837d0d4f23a6b94fde936d2c654f64e2885dbd0",
+		"source": "local:campfire-rpg/logo.png",
+		"status": "copied"
+	},
 	"canonry": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/canonry.png",
@@ -429,6 +461,14 @@
 		"path": "/appstore/icons/cap.svg",
 		"sha256": "025bafcbda7cc82ddb87a7cd44e100d94ceab91dc824e429d3105b7681697827",
 		"source": "local:cap/logo.svg",
+		"status": "copied"
+	},
+	"captae": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/captae.png",
+		"path": "/appstore/icons/captae.png",
+		"sha256": "51018a32c0844fc88aafdafea7bc8ecd022b30e550de25a553a219697348de89",
+		"source": "local:captae/logo.png",
 		"status": "copied"
 	},
 	"casdoor": {
@@ -1159,6 +1199,14 @@
 		"source": "local:gatus/logo.png",
 		"status": "copied"
 	},
+	"geolens": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/geolens.png",
+		"path": "/appstore/icons/geolens.png",
+		"sha256": "45b627a5721e52c966f221f16da477752a63d3931ec5f2567de7b59e931347a6",
+		"source": "local:geolens/logo.png",
+		"status": "copied"
+	},
 	"geolibre": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/geolibre.png",
@@ -1237,6 +1285,14 @@
 		"path": "/appstore/icons/gpt-load.svg",
 		"sha256": "d8149fdcaa13f7c5837973396ac0784af1596abd15dfdea4588842d9ce19531e",
 		"source": "local:gpt-load/logo.svg",
+		"status": "copied"
+	},
+	"gpt-researcher": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/gpt-researcher.png",
+		"path": "/appstore/icons/gpt-researcher.png",
+		"sha256": "b0cff1047de48ac6104b249dd5bc69608316c33d9aa82dc71d37e5dc947fe39c",
+		"source": "local:gpt-researcher/logo.png",
 		"status": "copied"
 	},
 	"grafana": {
@@ -2143,6 +2199,14 @@
 		"source": "local:mosquitto/logo.png",
 		"status": "copied"
 	},
+	"motrix": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/motrix.png",
+		"path": "/appstore/icons/motrix.png",
+		"sha256": "574e1dfc03f87210511380c2ccf932374182752c0b2cf43759bafaf6e2991915",
+		"source": "local:motrix/logo.png",
+		"status": "copied"
+	},
 	"mstream": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/mstream.png",
@@ -2359,6 +2423,14 @@
 		"source": "local:onesearch/logo.svg",
 		"status": "copied"
 	},
+	"oneuptime": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/oneuptime.png",
+		"path": "/appstore/icons/oneuptime.png",
+		"sha256": "9ea4f4da7050c0cc408926f6a39c253624e9babb1d43c7977cd821445a60b461",
+		"source": "local:oneuptime/logo.png",
+		"status": "copied"
+	},
 	"ontoplano": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/ontoplano.png",
@@ -2423,6 +2495,14 @@
 		"source": "local:openagents/logo.png",
 		"status": "copied"
 	},
+	"openanalytics": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/openanalytics.png",
+		"path": "/appstore/icons/openanalytics.png",
+		"sha256": "e3caa1109e1ece3ada86f57233f4de0494f0b362395d85d2190c4404d2446375",
+		"source": "local:openanalytics/logo.png",
+		"status": "copied"
+	},
 	"opencanary": {
 		"contentType": "image/png",
 		"file": "content/appstore/icons/opencanary.png",
@@ -2477,6 +2557,22 @@
 		"path": "/appstore/icons/openlist.svg",
 		"sha256": "fe09f04c24101c9b4b8baada86cf77913bc50731082b102f61ad6260626b43db",
 		"source": "local:openlist/logo.svg",
+		"status": "copied"
+	},
+	"openmausbot": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/openmausbot.png",
+		"path": "/appstore/icons/openmausbot.png",
+		"sha256": "d7a8e1082b1ca766b80d446082bd2a8765641e3d6579015127b39867477ab088",
+		"source": "local:openmausbot/logo.png",
+		"status": "copied"
+	},
+	"openmetadata": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/openmetadata.png",
+		"path": "/appstore/icons/openmetadata.png",
+		"sha256": "d9b404c69293518f3db1a37448a1f94d45437077076d54270334f3a3492ffbbd",
+		"source": "local:openmetadata/logo.png",
 		"status": "copied"
 	},
 	"openobserve": {
@@ -2581,30 +2677,6 @@
 		"path": "/appstore/icons/palacms.png",
 		"sha256": "3cfd2909525a058329b0a9ff75df397245a9fa8f6599b7467dd65eded7c64540",
 		"source": "local:palacms/logo.png",
-		"status": "copied"
-	},
-	"palworld": {
-		"contentType": "image/jpeg",
-		"file": "content/appstore/icons/palworld.jpg",
-		"path": "/appstore/icons/palworld.jpg",
-		"sha256": "809cdcdbfb571c2965e9b386a1b95491b51a84661d119c32d7a706c24a83815e",
-		"source": "local:palworld/logo.jpg",
-		"status": "copied"
-	},
-	"palworld-autobackup": {
-		"contentType": "image/jpeg",
-		"file": "content/appstore/icons/palworld-autobackup.jpg",
-		"path": "/appstore/icons/palworld-autobackup.jpg",
-		"sha256": "7557bced2af846c60bd6c3e8dda726ab641ccf1b2fe92721ecf603fd171926fd",
-		"source": "local:palworld-autobackup/logo.jpg",
-		"status": "copied"
-	},
-	"palworld-export": {
-		"contentType": "image/jpeg",
-		"file": "content/appstore/icons/palworld-export.jpg",
-		"path": "/appstore/icons/palworld-export.jpg",
-		"sha256": "809cdcdbfb571c2965e9b386a1b95491b51a84661d119c32d7a706c24a83815e",
-		"source": "local:palworld-export/logo.jpg",
 		"status": "copied"
 	},
 	"pangolin": {
@@ -2925,6 +2997,14 @@
 		"path": "/appstore/icons/qinglong.png",
 		"sha256": "e2630d9ee1960fe5345db19b287b32e738f6735501d2be81bc56ab57792102ad",
 		"source": "local:qinglong/logo.png",
+		"status": "copied"
+	},
+	"quantdinger": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/quantdinger.png",
+		"path": "/appstore/icons/quantdinger.png",
+		"sha256": "4b37ebb1c498d2f73f516cc00a07c7b50d268959542d3ed23756cdf38c460e4d",
+		"source": "local:quantdinger/logo.png",
 		"status": "copied"
 	},
 	"quay": {
@@ -3271,6 +3351,14 @@
 		"source": "local:steel-browser/logo.png",
 		"status": "copied"
 	},
+	"stormdesk": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/stormdesk.png",
+		"path": "/appstore/icons/stormdesk.png",
+		"sha256": "43a09e9571c386b4c6cc343dfb895b41695c44125d1e3719b271de7266204f83",
+		"source": "local:stormdesk/logo.png",
+		"status": "copied"
+	},
 	"strapi": {
 		"contentType": "image/svg+xml",
 		"file": "content/appstore/icons/strapi.svg",
@@ -3365,6 +3453,14 @@
 		"path": "/appstore/icons/tailchat.png",
 		"sha256": "6937cea5d054a0953817ebf50aac162cf811e19f0ea3fbbe05be7cc9a44d765f",
 		"source": "local:tailchat/logo.png",
+		"status": "copied"
+	},
+	"tapo-uploader": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/tapo-uploader.png",
+		"path": "/appstore/icons/tapo-uploader.png",
+		"sha256": "d42ec286bb5c4796da9a41dd83db117e99fcf2177817988f0b28c1d3e4d8ed7d",
+		"source": "local:tapo-uploader/logo.png",
 		"status": "copied"
 	},
 	"teable": {
@@ -3493,6 +3589,14 @@
 		"path": "/appstore/icons/trip.png",
 		"sha256": "fd936d32502fa9f842abdb7797b4c5956cddd1be95e0f38ada8d37123e2bc70c",
 		"source": "local:trip/logo.png",
+		"status": "copied"
+	},
+	"tubehaus": {
+		"contentType": "image/png",
+		"file": "content/appstore/icons/tubehaus.png",
+		"path": "/appstore/icons/tubehaus.png",
+		"sha256": "e4d06bfc0d363a3815b84143ad18d102152afc5b142e15e84a257da029d44203",
+		"source": "local:tubehaus/logo.png",
 		"status": "copied"
 	},
 	"tududi": {
