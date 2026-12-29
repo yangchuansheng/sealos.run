@@ -272,17 +272,15 @@ test('sync-templates.yml and sync-github-metadata.yml run on schedule + workflow
 
 		const buildStep = steps.find((step) => step.run?.includes('pnpm build'));
 		assert.ok(buildStep, `${file} must build the website before pushing to v1`);
-		if (file === '.github/workflows/sync-templates.yml') {
-			assert.equal(buildStep?.name, 'Build website', 'sync-templates.yml must isolate the build step');
-			assert.ok(
-				buildStep?.run?.includes('os.sched_getaffinity(0)'),
-				'sync-templates.yml must select allowed CPU cores before building',
-			);
-			assert.ok(
-				buildStep?.run?.includes('taskset -c "$selected_cores" pnpm build'),
-				'sync-templates.yml must cap build concurrency to reduce CI memory pressure',
-			);
-		}
+		assert.equal(buildStep?.name, 'Build website', `${file} must isolate the build step`);
+		assert.ok(
+			buildStep?.run?.includes('os.sched_getaffinity(0)'),
+			`${file} must select allowed CPU cores before building`,
+		);
+		assert.ok(
+			buildStep?.run?.includes('taskset -c "$selected_cores" pnpm build'),
+			`${file} must cap build concurrency to reduce CI memory pressure`,
+		);
 		assert.ok(
 			steps.some(
 				(step) =>

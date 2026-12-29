@@ -71,7 +71,23 @@ jobs:
           pnpm test:appstore
           pnpm typecheck
           pnpm lint:check
-          pnpm build
+
+      - name: Build website
+        if: steps.changes.outputs.should_open_pr == 'true'
+        run: |
+          selected_cores="$(
+            python3 - <<'PY'
+          import os
+          import sys
+
+          allowed = sorted(os.sched_getaffinity(0))
+          if len(allowed) < 2:
+              sys.exit("at least two allowed CPU cores are required")
+          print(",".join(str(cpu) for cpu in allowed[:2]))
+          PY
+          )"
+          # Next 16.1 loader concurrency follows available CPUs; cap it to reduce CI memory pressure.
+          taskset -c "$selected_cores" pnpm build
 
       - name: Push synced GitHub metadata to v1
         if: steps.changes.outputs.should_open_pr == 'true'
