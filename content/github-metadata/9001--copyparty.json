@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/9001/copyparty/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/9001/copyparty/deployments",
 	"created_at": "2019-05-26T15:28:33Z",
-	"updated_at": "2026-12-24T08:14:35Z",
+	"updated_at": "2026-12-29T02:43:19Z",
 	"pushed_at": "2026-12-06T14:14:35Z",
 	"git_url": "git://github.com/9001/copyparty.git",
 	"ssh_url": "git@github.com:9001/copyparty.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/9001/copyparty",
 	"homepage": "https://copyparty.eu/",
 	"size": 9882,
-	"stargazers_count": 47731,
-	"watchers_count": 47731,
+	"stargazers_count": 47786,
+	"watchers_count": 47786,
 	"language": "Python",
 	"has_issues": true,
 	"has_projects": false,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 1947,
+	"forks_count": 1946,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 281,
+	"open_issues_count": 282,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -111,9 +111,9 @@
 		"webdav-server"
 	],
 	"visibility": "public",
-	"forks": 1947,
-	"open_issues": 281,
-	"watchers": 47731,
+	"forks": 1946,
+	"open_issues": 282,
+	"watchers": 47786,
 	"default_branch": "hovudstraum",
 	"permissions": {
 		"admin": false,
@@ -123,7 +123,7 @@
 		"pull": false
 	},
 	"temp_clone_token": "",
-	"network_count": 1947,
-	"subscribers_count": 133,
+	"network_count": 1946,
+	"subscribers_count": 132,
 	"requested_repo": "9001/copyparty"
 }

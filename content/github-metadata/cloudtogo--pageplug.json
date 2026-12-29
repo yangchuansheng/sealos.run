@@ -83,7 +83,7 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 365,
+	"forks_count": 364,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -114,7 +114,7 @@
 		"weixin"
 	],
 	"visibility": "public",
-	"forks": 365,
+	"forks": 364,
 	"open_issues": 37,
 	"watchers": 2180,
 	"default_branch": "open-v1.9.39",
@@ -148,7 +148,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 365,
+	"network_count": 364,
 	"subscribers_count": 25,
 	"requested_repo": "cloudtogo/pageplug"
 }

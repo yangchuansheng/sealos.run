@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/blossom-editor/blossom/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/blossom-editor/blossom/deployments",
 	"created_at": "2023-08-07T03:02:17Z",
-	"updated_at": "2026-12-23T14:55:13Z",
+	"updated_at": "2026-12-27T14:02:19Z",
 	"pushed_at": "2026-06-27T10:24:28Z",
 	"git_url": "git://github.com/blossom-editor/blossom.git",
 	"ssh_url": "git@github.com:blossom-editor/blossom.git",
@@ -83,7 +83,7 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 333,
+	"forks_count": 334,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -102,7 +102,7 @@
 	"pull_request_creation_policy": "all",
 	"topics": ["blog", "client-server", "editor", "markdown"],
 	"visibility": "public",
-	"forks": 333,
+	"forks": 334,
 	"open_issues": 8,
 	"watchers": 3795,
 	"default_branch": "dev",
@@ -136,7 +136,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 333,
+	"network_count": 334,
 	"subscribers_count": 20,
 	"requested_repo": "blossom-editor/blossom"
 }

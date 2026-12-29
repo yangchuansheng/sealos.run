@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/umami-software/umami/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/umami-software/umami/deployments",
 	"created_at": "2020-07-17T07:59:00Z",
-	"updated_at": "2026-12-24T08:57:17Z",
+	"updated_at": "2026-12-29T03:00:13Z",
 	"pushed_at": "2026-12-24T03:44:09Z",
 	"git_url": "git://github.com/umami-software/umami.git",
 	"ssh_url": "git@github.com:umami-software/umami.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/umami-software/umami",
 	"homepage": "https://umami.is",
 	"size": 36240,
-	"stargazers_count": 41018,
-	"watchers_count": 41018,
+	"stargazers_count": 41116,
+	"watchers_count": 41116,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": true,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 8917,
+	"forks_count": 8951,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 186,
+	"open_issues_count": 223,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -112,9 +112,9 @@
 		"web-analytics"
 	],
 	"visibility": "public",
-	"forks": 8917,
-	"open_issues": 186,
-	"watchers": 41018,
+	"forks": 8951,
+	"open_issues": 223,
+	"watchers": 41116,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
@@ -146,7 +146,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 8917,
-	"subscribers_count": 192,
+	"network_count": 8951,
+	"subscribers_count": 197,
 	"requested_repo": "umami-software/umami"
 }

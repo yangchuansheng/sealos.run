@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/gogs/gogs/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/gogs/gogs/deployments",
 	"created_at": "2014-02-12T01:57:08Z",
-	"updated_at": "2026-12-24T05:57:43Z",
+	"updated_at": "2026-12-28T19:00:25Z",
 	"pushed_at": "2026-12-17T04:55:09Z",
 	"git_url": "git://github.com/gogs/gogs.git",
 	"ssh_url": "git@github.com:gogs/gogs.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/gogs/gogs",
 	"homepage": "https://gogs.io",
 	"size": 435366,
-	"stargazers_count": 48063,
-	"watchers_count": 48063,
+	"stargazers_count": 48079,
+	"watchers_count": 48079,
 	"language": "Go",
 	"has_issues": true,
 	"has_projects": false,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 5080,
+	"forks_count": 5081,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 783,
+	"open_issues_count": 781,
 	"license": {
 		"key": "mit",
 		"name": "MIT License",
@@ -117,9 +117,9 @@
 		"version-control"
 	],
 	"visibility": "public",
-	"forks": 5080,
-	"open_issues": 783,
-	"watchers": 48063,
+	"forks": 5081,
+	"open_issues": 781,
+	"watchers": 48079,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
@@ -151,7 +151,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 5080,
+	"network_count": 5081,
 	"subscribers_count": 998,
 	"requested_repo": "gogs/gogs"
 }

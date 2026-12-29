@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/minio/minio/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/minio/minio/deployments",
 	"created_at": "2015-01-14T19:23:58Z",
-	"updated_at": "2026-12-24T08:20:17Z",
+	"updated_at": "2026-12-29T01:11:13Z",
 	"pushed_at": "2026-04-24T17:54:39Z",
 	"git_url": "git://github.com/minio/minio.git",
 	"ssh_url": "git@github.com:minio/minio.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/minio/minio",
 	"homepage": "",
 	"size": 125263,
-	"stargazers_count": 61269,
-	"watchers_count": 61269,
+	"stargazers_count": 61293,
+	"watchers_count": 61293,
 	"language": "Go",
 	"has_issues": true,
 	"has_projects": false,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": true,
 	"has_discussions": true,
-	"forks_count": 8461,
+	"forks_count": 8476,
 	"mirror_url": null,
 	"archived": true,
 	"disabled": false,
-	"open_issues_count": 78,
+	"open_issues_count": 77,
 	"license": {
 		"key": "agpl-3.0",
 		"name": "GNU Affero General Public License v3.0",
@@ -115,9 +115,9 @@
 		"storage"
 	],
 	"visibility": "public",
-	"forks": 8461,
-	"open_issues": 78,
-	"watchers": 61269,
+	"forks": 8476,
+	"open_issues": 77,
+	"watchers": 61293,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
@@ -149,7 +149,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 8461,
-	"subscribers_count": 75,
+	"network_count": 8476,
+	"subscribers_count": 79,
 	"requested_repo": "minio/minio"
 }

@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/pterodactyl/panel/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/pterodactyl/panel/deployments",
 	"created_at": "2015-12-06T18:37:08Z",
-	"updated_at": "2026-12-24T07:28:50Z",
+	"updated_at": "2026-12-28T11:40:58Z",
 	"pushed_at": "2026-12-20T21:30:42Z",
 	"git_url": "git://github.com/pterodactyl/panel.git",
 	"ssh_url": "git@github.com:pterodactyl/panel.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/pterodactyl/panel",
 	"homepage": "https://pterodactyl.io",
 	"size": 37968,
-	"stargazers_count": 9692,
-	"watchers_count": 9692,
+	"stargazers_count": 9712,
+	"watchers_count": 9712,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": false,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": true,
-	"forks_count": 2768,
+	"forks_count": 2770,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 219,
+	"open_issues_count": 220,
 	"license": {
 		"key": "other",
 		"name": "Other",
@@ -115,9 +115,9 @@
 		"typescript"
 	],
 	"visibility": "public",
-	"forks": 2768,
-	"open_issues": 219,
-	"watchers": 9692,
+	"forks": 2770,
+	"open_issues": 220,
+	"watchers": 9712,
 	"default_branch": "2.0-develop",
 	"permissions": {
 		"admin": false,
@@ -149,7 +149,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 2768,
+	"network_count": 2770,
 	"subscribers_count": 124,
 	"requested_repo": "pterodactyl/panel"
 }

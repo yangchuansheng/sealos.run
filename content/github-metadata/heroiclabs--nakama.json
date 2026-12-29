@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/heroiclabs/nakama/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/heroiclabs/nakama/deployments",
 	"created_at": "2017-01-13T17:15:12Z",
-	"updated_at": "2026-12-24T08:51:01Z",
+	"updated_at": "2026-12-29T03:02:07Z",
 	"pushed_at": "2026-12-19T15:18:48Z",
 	"git_url": "git://github.com/heroiclabs/nakama.git",
 	"ssh_url": "git@github.com:heroiclabs/nakama.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/heroiclabs/nakama",
 	"homepage": "https://heroiclabs.com",
 	"size": 165178,
-	"stargazers_count": 13936,
-	"watchers_count": 13936,
+	"stargazers_count": 13971,
+	"watchers_count": 13971,
 	"language": "Go",
 	"has_issues": true,
 	"has_projects": false,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 1566,
+	"forks_count": 1567,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 124,
+	"open_issues_count": 128,
 	"license": {
 		"key": "apache-2.0",
 		"name": "Apache License 2.0",
@@ -123,9 +123,9 @@
 		"unreal-engine"
 	],
 	"visibility": "public",
-	"forks": 1566,
-	"open_issues": 124,
-	"watchers": 13936,
+	"forks": 1567,
+	"open_issues": 128,
+	"watchers": 13971,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
@@ -157,7 +157,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 1566,
+	"network_count": 1567,
 	"subscribers_count": 207,
 	"requested_repo": "heroiclabs/nakama"
 }

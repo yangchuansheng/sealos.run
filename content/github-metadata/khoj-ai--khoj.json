@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/khoj-ai/khoj/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/khoj-ai/khoj/deployments",
 	"created_at": "2021-08-16T01:48:44Z",
-	"updated_at": "2026-12-24T07:34:54Z",
+	"updated_at": "2026-12-29T01:22:40Z",
 	"pushed_at": "2026-12-20T06:51:54Z",
 	"git_url": "git://github.com/khoj-ai/khoj.git",
 	"ssh_url": "git@github.com:khoj-ai/khoj.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/khoj-ai/khoj",
 	"homepage": "https://khoj.dev",
 	"size": 118008,
-	"stargazers_count": 38528,
-	"watchers_count": 38528,
+	"stargazers_count": 38560,
+	"watchers_count": 38560,
 	"language": "Python",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": true,
 	"has_discussions": true,
-	"forks_count": 2607,
+	"forks_count": 2612,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 18,
+	"open_issues_count": 19,
 	"license": {
 		"key": "agpl-3.0",
 		"name": "GNU Affero General Public License v3.0",
@@ -119,9 +119,9 @@
 		"semantic-search"
 	],
 	"visibility": "public",
-	"forks": 2607,
-	"open_issues": 18,
-	"watchers": 38528,
+	"forks": 2612,
+	"open_issues": 19,
+	"watchers": 38560,
 	"default_branch": "master",
 	"permissions": {
 		"admin": false,
@@ -153,7 +153,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 2607,
+	"network_count": 2612,
 	"subscribers_count": 179,
 	"requested_repo": "khoj-ai/khoj"
 }

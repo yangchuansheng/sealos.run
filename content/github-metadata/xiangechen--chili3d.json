@@ -66,7 +66,7 @@
 	"releases_url": "https://api.github.com/repos/xiangechen/chili3d/releases{/id}",
 	"deployments_url": "https://api.github.com/repos/xiangechen/chili3d/deployments",
 	"created_at": "2022-12-31T23:33:51Z",
-	"updated_at": "2026-12-23T12:43:52Z",
+	"updated_at": "2026-12-29T02:56:30Z",
 	"pushed_at": "2026-12-23T09:47:15Z",
 	"git_url": "git://github.com/xiangechen/chili3d.git",
 	"ssh_url": "git@github.com:xiangechen/chili3d.git",
@@ -74,8 +74,8 @@
 	"svn_url": "https://github.com/xiangechen/chili3d",
 	"homepage": "https://chili3d.com",
 	"size": 238446,
-	"stargazers_count": 5110,
-	"watchers_count": 5110,
+	"stargazers_count": 5128,
+	"watchers_count": 5128,
 	"language": "TypeScript",
 	"has_issues": true,
 	"has_projects": true,
@@ -83,7 +83,7 @@
 	"has_wiki": true,
 	"has_pages": true,
 	"has_discussions": true,
-	"forks_count": 522,
+	"forks_count": 521,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
@@ -115,9 +115,9 @@
 		"webcad"
 	],
 	"visibility": "public",
-	"forks": 522,
+	"forks": 521,
 	"open_issues": 45,
-	"watchers": 5110,
+	"watchers": 5128,
 	"default_branch": "main",
 	"permissions": {
 		"admin": false,
@@ -127,7 +127,7 @@
 		"pull": false
 	},
 	"temp_clone_token": "",
-	"network_count": 522,
+	"network_count": 521,
 	"subscribers_count": 56,
 	"requested_repo": "xiangechen/chili3d"
 }

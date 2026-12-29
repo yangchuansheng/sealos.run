@@ -83,11 +83,11 @@
 	"has_wiki": false,
 	"has_pages": false,
 	"has_discussions": false,
-	"forks_count": 62,
+	"forks_count": 63,
 	"mirror_url": null,
 	"archived": false,
 	"disabled": false,
-	"open_issues_count": 11,
+	"open_issues_count": 13,
 	"license": {
 		"key": "other",
 		"name": "Other",
@@ -102,8 +102,8 @@
 	"pull_request_creation_policy": "all",
 	"topics": [],
 	"visibility": "public",
-	"forks": 62,
-	"open_issues": 11,
+	"forks": 63,
+	"open_issues": 13,
 	"watchers": 416,
 	"default_branch": "main",
 	"permissions": {
@@ -136,7 +136,7 @@
 		"user_view_type": "public",
 		"site_admin": false
 	},
-	"network_count": 62,
+	"network_count": 63,
 	"subscribers_count": 2,
 	"requested_repo": "labring/tentix"
 }
